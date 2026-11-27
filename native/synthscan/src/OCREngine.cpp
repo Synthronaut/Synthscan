@@ -8,7 +8,7 @@
 
 namespace SCMiner {
 
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
 OCREngine::OCREngine() : tessApi_(std::make_unique<tesseract::TessBaseAPI>()) {
 }
 #else
@@ -16,7 +16,7 @@ OCREngine::OCREngine() = default;
 #endif
 
 OCREngine::~OCREngine() {
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
     if (tessApi_) {
         tessApi_->End();
     }
@@ -25,7 +25,7 @@ OCREngine::~OCREngine() {
 
 bool OCREngine::initialize(const OCRConfig& config) {
     config_ = config;
-#ifndef BEDROCK_TESSERACT
+#ifndef SYNTHSCAN_TESSERACT
     // Not in this build: every reading goes on without it, as in release
     // packages, which carry no tessdata
     return false;
@@ -76,7 +76,7 @@ std::string OCREngine::recognizeLine(const cv::Mat& image, const char* whitelist
         gray = image;
     }
 
-#ifndef BEDROCK_TESSERACT
+#ifndef SYNTHSCAN_TESSERACT
     (void)gray;
     (void)whitelist;
     return std::string();
@@ -122,7 +122,7 @@ std::optional<int> OCREngine::recognizeNumber(const cv::Mat& image) {
         gray = image;
     }
 
-#ifndef BEDROCK_TESSERACT
+#ifndef SYNTHSCAN_TESSERACT
     lastRawText_.clear();
     lastConfidence_ = 0.0;
 #else
@@ -256,7 +256,7 @@ std::optional<int> OCREngine::recognizeBest(const std::vector<cv::Mat>& candidat
     // nothing but single-digit noise at 1-10% confidence, and letting the
     // permissive mode pile more votes onto that turns silence into a
     // confident wrong answer.
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
     if (!haveTableHit && bestSoFar >= 35.0 && initialized_) {
         tessApi_->SetPageSegMode(tesseract::PSM_SINGLE_BLOCK);
         runPass("block");

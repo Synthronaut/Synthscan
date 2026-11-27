@@ -29,7 +29,7 @@ def verify(installer,validation=False,output=None):
         (profile/'inventory.json').write_bytes(marker)
         env=dict(os.environ,SYNTHSCAN_DATA_DIR=str(profile))
         try:
-            sequences=[['server_hud','hangars'],list(FEATURES),[name for name in FEATURES if name!='mining_recognition']]
+            sequences=[list(FEATURES),[name for name in FEATURES if name!='mining_recognition'],list(FEATURES)]
             for number,selected in enumerate(sequences):
                 log=base/('install-'+str(number)+'.log')
                 process=subprocess.run([str(installer),'/CURRENTUSER','/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',

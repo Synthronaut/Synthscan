@@ -1,4 +1,4 @@
-BEDROCK - Mining Companion for Star Citizen (4.10)
+SYNTHSCAN - Mining Companion for Star Citizen (4.10)
 =================================================
 
 What it does
@@ -13,7 +13,7 @@ Getting started
 ---------------
 1. Unpack the folder anywhere (not into "Program Files" - the app writes into
    its own folder).
-2. Start Bedrock.exe (best while Star Citizen is already running). Windows
+2. Start SynthScan.exe (best while Star Citizen is already running). Windows
    SmartScreen speaks up on the first start because the exe is not signed:
    "More info" and "Run anyway".
 3. Search area: the app works it out itself - from the game window, on the
@@ -48,14 +48,14 @@ Getting started
 6. OVERLAY puts the compact view over the game - it opens where you last
    put it, and dragging its bottom-right corner makes it bigger or smaller.
    On Windows, clicks go through the overlay to the game; to use its
-   buttons, move it or resize it, Alt-Tab to Bedrock first. ORE FINDER (F)
+   buttons, move it or resize it, Alt-Tab to SynthScan first. ORE FINDER (F)
    opens the ore search, BLUEPRINTS (B) the crafting recipes, REFINERY (R)
    the station table, NOTES (N) your own notebook.
 7. SHIP, next to PLACE, holds the ships you mine with and what they carry -
    heads, modules, crafted bonus - which is what the rock view works with.
    You can save several, also more than one of the same type, each under its
    own name: add one at the bottom of the list, change it with "Edit ship".
-   Pick a ship once while you're sitting in it, after that Bedrock recognizes
+   Pick a ship once while you're sitting in it, after that SynthScan recognizes
    it by itself. (The game's log names each ship by an id. When that id
    changes, pick the ship once more.)
 
@@ -66,21 +66,21 @@ materials in your hold on the left and the stations sort themselves by what
 comes back out; tick nothing and the list shows instead what each station is
 GOOD at. The tabs narrow it to one system.
 
-Work orders: when you use a refinery terminal (REFINEMENT CENTER), Bedrock
+Work orders: when you use a refinery terminal (REFINEMENT CENTER), SynthScan
 reads your work orders off it and lists them under Work orders, the tab on
 the right: what comes out of each and when it's done. The Refinery button in
 the main window shows how many are done. Orders you collect at the terminal
 come off the list by themselves, and "Collected" takes one off by hand.
-Bedrock only looks for the terminal while you're on foot, not while you're
+SynthScan only looks for the terminal while you're on foot, not while you're
 mining. Tested at Levski, Checkmate and Pyro Gateway.
 
 Workloads: since 4.10.2, a busy refinery charges extra for new work orders,
-and only the refinery terminal shows how busy it is. Bedrock reads this when
+and only the refinery terminal shows how busy it is. SynthScan reads this when
 you use a terminal and shows it next to the station: the capacity in per
 cent, the workload in the game's words and how long ago it was read. With
 "Share refinery workloads" ticked (at the top of the window, on by default),
-Bedrock shares these readings and shows the workloads other players have
-seen - see What Bedrock sends.
+SynthScan shares these readings and shows the workloads other players have
+seen - see What SynthScan sends.
 
 A dash means the station's profile names no modifier for that material -
 which is not the same as none, and the app will not print a nought it
@@ -306,7 +306,7 @@ shut. Notes save themselves a moment after you stop typing, and again when
 you close the window - there is no save button and nothing to forget.
 
 Where it all lives: notes\<folder>\<note>.txt in the data folder (see
-"All of it sits in Bedrock's data folder" below). A note IS a
+"All of it sits in SynthScan's data folder" below). A note IS a
 text file - open it in Notepad, copy it, put it in your backup, write one
 from outside and the app picks it up with its first line as the preview.
 Nothing is packed into a database.
@@ -382,18 +382,18 @@ With the box in Blueprints ticked (see Your library), also game_text_LIVE.ini
 - the game's text, kept until the game's files change - and, in the game's
 folder, data\Localization\english\global.ini and one line in user.cfg.
 
-All of it sits in Bedrock's data folder, %LOCALAPPDATA%\Bedrock - not beside
-Bedrock.exe, so that replacing or deleting the program folder on an update
+All of it sits in SynthScan's data folder, %LOCALAPPDATA%\SynthScan - not beside
+SynthScan.exe, so that replacing or deleting the program folder on an update
 can never take your things with it. Backing up is copying that folder: your
 settings, your notes and your blueprint library come along. Or click
 "Backup / restore data" at the foot of the window: Back up writes all of it
-into one .bedrock file, Restore reads it back in (a .txt backup from an
+into one .synthbackup file, Restore reads it back in (a .txt backup from an
 older version too). Leave that file as it is - edited in a text editor, it
-will not restore. A file called portable.txt beside Bedrock.exe keeps
+will not restore. A file called portable.txt beside SynthScan.exe keeps
 everything in the program folder instead, for a USB stick. Nothing is
 written to the registry.
 
-What Bedrock sends
+What SynthScan sends
 ------------------
 Three network requests of its own, and a fourth only if you switch it on:
 
@@ -402,30 +402,30 @@ Three network requests of its own, and a fourth only if you switch it on:
   the Linux build - nothing about you, your machine or your game. update=0 in
   region_config.txt turns it off, and an update itself is only downloaded
   when you click it.
-- Ore prices from UEX: while the Ore Finder is open, Bedrock downloads the
+- Ore prices from UEX: while the Ore Finder is open, SynthScan downloads the
   price list from uexcorp.space (at most every 30 minutes) and UEX's list of
   terminals (once a week). The UEX market tab loads the player listings for
   the selected ore, and the rock view checks them when a rock contains ore of
   quality 900 or higher (each ore at most every 10 minutes). These requests
-  include Bedrock's version, the platform and Bedrock's UEX app token, which
+  include SynthScan's version, the platform and SynthScan's UEX app token, which
   identifies the app, not you. The lists are cached in the uex folder. Set
   uex=0 in region_config.txt to turn this off.
 - Refinery workloads (on unless you untick "Share refinery workloads" in
-  the Refinery window): when you use a refinery terminal on LIVE, Bedrock
-  sends Bedrock's server (the-forsaken.org) what it read there: the
+  the Refinery window): when you use a refinery terminal on LIVE, SynthScan
+  sends SynthScan's server (the-forsaken.org) what it read there: the
   station, its workload (capacity in per cent and the game's word for it)
   and, for a work order you set up, its method, cost, time and the
   materials going in and coming out. Nothing about you goes along - no
   name, no account, nothing of your PC. The server doesn't keep your IP
   address; to tell senders apart it keeps a token made from it that
   changes every day, for 48 hours. While the Refinery window is open,
-  Bedrock fetches the latest workload of every station every five
+  SynthScan fetches the latest workload of every station every five
   minutes, ticked or not.
 - Your UEX account and refinery jobs (both optional): on first start,
-  Bedrock asks whether you want to connect your UEX account. You can skip
+  SynthScan asks whether you want to connect your UEX account. You can skip
   this and connect later in the Ore Finder (Connect UEX, bottom right). Get
   key opens your UEX account page, where you'll find your secret key. After
-  you paste it, Bedrock asks whether to send your refinery jobs to UEX. If
+  you paste it, SynthScan asks whether to send your refinery jobs to UEX. If
   you say yes, every refinery job you start is added to the refinery list
   on your UEX account: the refinery, the method, the cost, the processing
   time and the materials with their amounts. If you say no, nothing is
@@ -456,7 +456,7 @@ When nothing is read
 3. Send the whole debug\ folder (snapshot, session.txt, scan_log.csv and the
    copy of the settings are all in there). That is enough to reproduce the
    case at the desk.
-4. If you like a console: "Bedrock.exe --capture" reports the capture path,
+4. If you like a console: "SynthScan.exe --capture" reports the capture path,
    HDR status and share of white, and writes debug\capture_check.png.
 
 Notes
@@ -480,7 +480,7 @@ handle to the clipboard when clicked. A snapshot helps more than a
 description does: Ctrl+Alt+S while the game runs, then send debug\.
 
 ko-fi.com/ravaxx is there if you want to help with the work and with the
-server the updates come from. Bedrock is free and stays free - nothing in
+server the updates come from. SynthScan is free and stays free - nothing in
 it is held back, and nothing changes if you never look at that link.
 
 Where the tables come from
@@ -489,7 +489,7 @@ Signatures, recipes, quality bands and contract sources come from the game
 files of Star Citizen 4.10 itself (Data.p4k, unpacked with unp4k/unforge).
 Mining places and refinery profiles are compiled from scmdb.net, the refining
 tables from Regolith (regolith.rocks). Apart from the update check, UEX and
-the refinery workloads (see What Bedrock sends) the app needs no internet -
+the refinery workloads (see What SynthScan sends) the app needs no internet -
 it reads the screen and the game's own log file.
 
 The sell prices come from UEX (uexcorp.space), where players report what the
@@ -501,7 +501,7 @@ list.
 
 Who owns what
 -------------
-Bedrock is an unofficial fan tool. It is not made by, endorsed by or
+SynthScan is an unofficial fan tool. It is not made by, endorsed by or
 affiliated with Cloud Imperium Games. Star Citizen(R), Roberts Space
 Industries(R), Squadron 42(R) and Cloud Imperium(R) are trademarks of
 Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd; the game data
@@ -509,9 +509,9 @@ and the in-game text this app shows are their property, shown here in a
 free, non-commercial tool that reads the game the way you do - from the
 screen and from the log the game itself writes.
 
-Bedrock is free software under the GNU General Public License, version 3
+SynthScan is free software under the GNU General Public License, version 3
 or later (LICENSE). Its source code is at
-https://github.com/SC-Ravaxx/Bedrock. The libraries it is built on are
+https://github.com/Synthronaut/Synthscan. The libraries it is built on are
 used under their own licences, reproduced in full in
 THIRD-PARTY-NOTICES.txt - that file travels with the package because
 those licences require it, not as decoration.

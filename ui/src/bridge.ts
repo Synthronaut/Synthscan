@@ -125,6 +125,7 @@ export interface HomeRecapBlueprint {
 }
 
 export interface HomeRecapReputation {
+  rep_key?: string;
   faction: string;
   delta: number;
   scope?: string;
@@ -137,6 +138,7 @@ export interface HomeSessionRecap {
   contracts_completed?: number;
   rep_baseline_at?: number;
   rep_checked_at?: number;
+  hidden_rep_count?: number;
   blueprints?: HomeRecapBlueprint[];
   reputation?: HomeRecapReputation[];
 }
@@ -148,6 +150,23 @@ export interface HomeRefineryEntry {
   dismissed?: boolean;
 }
 
+export interface HomeSpawnState {
+  verified?: boolean;
+  home_label?: string;
+  spawn_label?: string;
+  zone_kind?: string;
+  zone_badge?: string;
+  safety_summary?: string;
+}
+
+export interface HomeWelcomeState {
+  active?: boolean;
+  message?: string;
+  previous_patch?: string;
+  current_patch?: string;
+  days_away?: number;
+}
+
 export interface HomeOverviewState {
   identity?: string;
   connected?: boolean;
@@ -155,6 +174,9 @@ export interface HomeOverviewState {
   previous?: HomeSessionRecap;
   refinery?: HomeRefineryEntry[];
   refinery_notice?: string;
+  spawn?: HomeSpawnState;
+  player_welcome?: HomeWelcomeState;
+  rep_prefs?: { hide_negative?: boolean; muted?: string[] };
   synthstrings?: {
     title?: string;
     patch_label?: string;
@@ -514,6 +536,224 @@ export interface KnickShipEntry {
   quantity: number;
 }
 
+export interface TelemetryLiveMetrics {
+  observed_at?: number;
+  cpu_name?: string;
+  cpu_cores?: number;
+  sc_pid?: number | null;
+  cpu_pct?: number | null;
+  sc_cpu_pct?: number | null;
+  ram_total_mb?: number;
+  ram_used_mb?: number;
+  ram_pct?: number;
+  commit_total_mb?: number;
+  commit_used_mb?: number;
+  sc_ram_mb?: number;
+  sc_commit_mb?: number;
+  sc_io_read_mb_s?: number;
+  sc_io_write_mb_s?: number;
+  gpu_name?: string;
+  gpu_pct?: number | null;
+  sc_gpu_pct?: number | null;
+  gpu_temp_c?: number | null;
+  gpu_power_w?: number | null;
+  gpu_power_limit_w?: number | null;
+  gpu_clock_mhz?: number | null;
+  gpu_mem_clock_mhz?: number | null;
+  gpu_fan_pct?: number | null;
+  vram_total_mb?: number | null;
+  vram_used_mb?: number | null;
+  vram_pct?: number | null;
+  sc_vram_mb?: number | null;
+  vram_shared_mb?: number | null;
+  gpu_thermal_throttle?: boolean;
+  gpu_power_throttle?: boolean;
+  fps?: number | null;
+  fps_1pct?: number | null;
+  frametime_avg_ms?: number | null;
+  gpu_busy_ms?: number | null;
+  rtt_ms?: number | null;
+  bottleneck?: string;
+}
+
+export interface TelemetryPoint {
+  t: number;
+  fps?: number | null;
+  fps_1pct?: number | null;
+  ft_ms?: number | null;
+  gpu_busy_ms?: number | null;
+  cpu?: number | null;
+  sc_cpu?: number | null;
+  gpu?: number | null;
+  gpu_temp?: number | null;
+  vram_mb?: number | null;
+  vram_pct?: number | null;
+  sc_vram_mb?: number | null;
+  ram_mb?: number | null;
+  ram_pct?: number | null;
+  sc_ram_mb?: number | null;
+  sc_commit_mb?: number | null;
+  io_mb_s?: number | null;
+  rtt?: number | null;
+  loc?: string;
+  act?: string;
+  ship?: string;
+  bottleneck?: string;
+}
+
+export interface TelemetryBucketRow {
+  name: string;
+  kind: 'location' | 'activity' | 'ship' | string;
+  samples: number;
+  duration_s: number;
+  avg_fps?: number | null;
+  min_fps?: number | null;
+  max_fps?: number | null;
+  avg_1pct_fps?: number | null;
+  avg_cpu_pct?: number | null;
+  avg_sc_cpu_pct?: number | null;
+  avg_gpu_pct?: number | null;
+  avg_gpu_temp_c?: number | null;
+  avg_vram_mb?: number | null;
+  peak_vram_mb?: number | null;
+  avg_ram_mb?: number | null;
+  peak_ram_mb?: number | null;
+  avg_sc_ram_mb?: number | null;
+  peak_sc_ram_mb?: number | null;
+  avg_rtt_ms?: number | null;
+  avg_io_mb_s?: number | null;
+  bottleneck?: string;
+  last_seen?: number;
+  last_patch?: string;
+}
+
+export interface TelemetrySnapshotEntry {
+  id: string;
+  at: number;
+  label: string;
+  loc: string;
+  act: string;
+  ship: string;
+  patch?: string;
+  fps?: number | null;
+  fps_1pct?: number | null;
+  ft_ms?: number | null;
+  gpu_busy_ms?: number | null;
+  cpu?: number | null;
+  sc_cpu?: number | null;
+  gpu?: number | null;
+  gpu_temp?: number | null;
+  vram_mb?: number | null;
+  ram_mb?: number | null;
+  sc_ram_mb?: number | null;
+  rtt?: number | null;
+  bottleneck?: string;
+}
+
+export interface TelemetryPreferences {
+  show_hud_fps?: boolean;
+  show_hud_net_rtt?: boolean;
+  visible_cards?: {
+    fps?: boolean;
+    gpu?: boolean;
+    vram?: boolean;
+    cpu?: boolean;
+    ram?: boolean;
+    net_io?: boolean;
+  };
+}
+
+export interface TelemetryCrashEntry {
+  id: string;
+  at: number;
+  source?: string;
+  source_file?: string;
+  category: string;
+  title: string;
+  reason: string;
+  suggestions?: string[];
+  exception_name?: string;
+  exception_code?: string;
+  exception_addr?: string;
+  digest?: string;
+  crash_owner?: string;
+  version?: string;
+  changelist?: string;
+  renderer?: string;
+  driver_version?: string;
+  gpu_name?: string;
+  uptime?: string;
+  fatal_message?: string;
+  is_gpu_crash?: boolean;
+  is_timeout?: boolean;
+  is_oom_system?: boolean;
+  is_oom_vram?: boolean;
+  process_ram_mb?: number | null;
+  process_commit_mb?: number | null;
+  peak_commit_mb?: number | null;
+  commit_left_mb?: number | null;
+  free_ram_mb?: number | null;
+  fault_module?: string;
+  context?: {
+    location?: string;
+    activity?: string;
+    ship?: string;
+    fps?: number | null;
+    cpu_pct?: number | null;
+    gpu_pct?: number | null;
+    gpu_temp_c?: number | null;
+    vram_used_mb?: number | null;
+    vram_pct?: number | null;
+    sc_ram_mb?: number | null;
+    sc_commit_mb?: number | null;
+    rtt_ms?: number | null;
+  };
+}
+
+export interface TelemetryState {
+  schema?: number;
+  written_at?: number;
+  game_running?: boolean;
+  sc_pid?: number | null;
+  session_token?: string;
+  patch?: string;
+  preferences?: TelemetryPreferences;
+  context?: {
+    location?: string;
+    activity?: string;
+    ship?: string;
+    jurisdiction?: string;
+    shard_name?: string;
+    region?: string;
+    shard_group_members?: number | null;
+    is_loading?: boolean;
+  };
+  live?: TelemetryLiveMetrics;
+  sources?: {
+    hardware?: string;
+    presentmon?: string;
+    network_rtt?: string;
+    auto_task_installed?: boolean;
+    in_perf_log_users?: boolean;
+    action_note?: string;
+    last_export?: string;
+  };
+  timeline?: TelemetryPoint[];
+  events?: Array<{ t: number; kind: string; label: string }>;
+  crashes?: TelemetryCrashEntry[];
+  session_comparison?: {
+    locations?: TelemetryBucketRow[];
+    activities?: TelemetryBucketRow[];
+    ships?: TelemetryBucketRow[];
+  };
+  comparison?: {
+    locations?: TelemetryBucketRow[];
+    activities?: TelemetryBucketRow[];
+    ships?: TelemetryBucketRow[];
+    snapshots?: TelemetrySnapshotEntry[];
+  };
+}
+
 export interface KnickKnacksState {
   schema?: number;
   status: string;
@@ -530,6 +770,449 @@ export interface KnickKnacksState {
   account_items?: KnickAccountItem[];
   ship_counts?: Record<string, number>;
   ships?: KnickShipEntry[];
+  synth_targets?: { cyan: string[]; red: string[] };
+}
+
+export interface ServerHistoryLocation {
+  name: string;
+  observed_at?: string;
+  observed_local?: string;
+}
+
+export interface ServerHistoryEncounter {
+  target: string;
+  observed_utc?: string;
+  observed_local?: string;
+}
+
+export interface ServerHistoryRow {
+  id: string;
+  name: string;
+  kind?: string;
+  category?: string;
+  detail?: string;
+  notes?: string;
+  joined_local: string;
+  left_local: string;
+  full_shard_id: string;
+  shard_id: string;
+  shard_short?: string;
+  duration: string;
+  duration_sec?: number;
+  is_active?: boolean;
+  status: string;
+  visit: string;
+  region: string;
+  region_display?: string;
+  joined_utc?: string | null;
+  left_utc?: string | null;
+  join_source?: string;
+  leave_source?: string;
+  last_confirmed_utc?: string | null;
+  last_confirmed_local?: string | null;
+  exit_upper_bound_local?: string | null;
+  end_reason?: string;
+  locations?: ServerHistoryLocation[];
+  encounters?: ServerHistoryEncounter[];
+  reminders?: { label: string }[];
+  observation?: {
+    first_recorded_local: string;
+    visits: number;
+    explanation: string;
+  } | null;
+  prior_visit?: {
+    joined_local: string;
+    left_local: string;
+  } | null;
+  interdiction_reports?: number;
+  interdicted_handles?: string;
+  shard_recorded_visits?: number;
+}
+
+export interface ServersWorkspaceState {
+  session_token?: string;
+  full_shard_id?: string;
+  shard_name?: string;
+  game_shard_name?: string;
+  region?: string;
+  location?: string;
+  joined_at?: number | null;
+  hop?: string;
+  cooldowns?: { label?: string; remaining?: string }[];
+  shard_observation?: { visits?: number; first_recorded_local?: string; explanation?: string };
+  storage_warning?: boolean;
+  note?: string;
+  session_log?: {
+    count: number;
+    total: number;
+    offset: number;
+    limit?: number;
+    regions: string[];
+    timezone?: string;
+    filters?: { query?: string; region?: string; date_from?: string; date_to?: string };
+  };
+  session_rows?: ServerHistoryRow[];
+}
+
+export type DiaryEntryKind = 'scanned' | 'mined' | 'haul' | 'refined' | 'sale' | 'trip';
+
+export interface DiaryCompositionPart {
+  material: string;
+  percent: number;
+  quality?: number | null;
+  inert?: boolean;
+}
+
+export interface DiaryEntry {
+  id?: string;
+  kind: DiaryEntryKind;
+  title?: string;
+  occurred_at?: string;
+  material?: string;
+  mass_kg?: number | string | null;
+  quality?: number | string | null;
+  system?: string;
+  location?: string;
+  ship?: string;
+  patch?: string;
+  scu?: number | string | null;
+  proceeds?: number | string | null;
+  crew?: string;
+  notes?: string;
+  screenshot?: string;
+  source?: string;
+  confirmation?: string;
+  location_source?: string;
+  identity?: string;
+  parts?: DiaryCompositionPart[];
+  updated_at?: number;
+}
+
+export interface DiaryRecordSummary {
+  label: string;
+  value: string;
+  id: string;
+  entry?: DiaryEntry | null;
+}
+
+export interface DiaryRowSummary {
+  id: string;
+  name: string;
+  kind: string;
+  category: string;
+  detail: string;
+  entry: DiaryEntry;
+}
+
+export interface DiaryWorkspaceState {
+  diary?: {
+    rows: DiaryRowSummary[];
+    records: DiaryRecordSummary[];
+    systems: string[];
+    patches: string[];
+    count: number;
+    revision: number;
+    offset: number;
+  };
+  diary_result?: {
+    command_id?: string;
+    note?: string;
+    error?: boolean;
+    entry?: DiaryEntry;
+    preview?: string;
+  };
+  auto_log?: boolean;
+  picked_screenshot?: string;
+  picked_screenshot_seq?: number;
+  preview_data_url?: string;
+  note?: string;
+}
+
+export interface HotkeyBinding {
+  key: number;
+  modifiers: number;
+  label?: string;
+}
+
+export interface SettingsWorkspaceState {
+  general?: {
+    auto_start?: boolean;
+    scan_on_launch?: boolean;
+    show_hud?: boolean;
+    session_strip?: boolean;
+    snare_alerts?: boolean;
+    screen_reading?: boolean;
+    activity_available?: boolean;
+    server_hud_available?: boolean;
+    piracy_available?: boolean;
+    strings_available?: boolean;
+    watcher_error?: string;
+  };
+  hotkeys?: {
+    enabled?: boolean;
+    game_only?: boolean;
+    toggle?: HotkeyBinding;
+    cycle?: HotkeyBinding;
+    status_text?: string;
+    hotkey_ok?: boolean;
+    key_error?: string;
+  };
+  privacy?: {
+    paused?: boolean;
+    pause_unfocused?: boolean;
+    account_access?: boolean;
+    game_running?: boolean;
+  };
+  uex?: {
+    connected?: boolean;
+    suffix?: string;
+  };
+  status_message?: string;
+}
+
+export interface AcceptanceWorkspaceState {
+  prefs?: {
+    enabled?: boolean;
+    party_enabled?: boolean;
+    friend_enabled?: boolean;
+    hide_global_chat?: boolean;
+    hide_hud_alerts?: boolean;
+    displayinfo_level?: number;
+  };
+  status?: {
+    fresh?: boolean;
+    armed?: boolean;
+    queued?: number;
+    attempts?: number;
+    confirmed?: number;
+    global_chat_status?: string;
+    paused_reason?: string;
+    error?: string;
+    decision?: string;
+  };
+  status_message?: string;
+}
+
+export interface BookmarkBodyOption {
+  id: string;
+  name: string;
+  system: string;
+}
+
+export interface BookmarkEntry {
+  id: string;
+  name: string;
+  body_id: string;
+  stand_off_m?: number;
+  imported?: boolean;
+  fix?: {
+    xyz_m?: number[];
+    received_at?: number;
+    full_shard_id?: string;
+  };
+  rotation_check?: {
+    at?: number;
+    elapsed_s?: number;
+    error_m: number;
+    passed: boolean;
+  };
+}
+
+export interface BookmarksWorkspaceState {
+  bodies?: BookmarkBodyOption[];
+  marks?: BookmarkEntry[];
+  selected?: string;
+  message?: string;
+  armed?: boolean;
+  capture_until?: number | null;
+  revision?: number;
+  guidance?: {
+    unavailable?: string;
+    distance_m?: number;
+    surface_m?: number;
+    bearing_deg?: number | null;
+    target_height_delta_m?: number;
+    fix_age_s?: number;
+    status?: string;
+  } | null;
+}
+
+export interface DirectoryRowSummary {
+  id: string;
+  item_id?: string;
+  name: string;
+  kind: string;
+  category: string;
+  manufacturer?: string;
+  favorite?: boolean;
+}
+
+export interface DirectoryShopListing {
+  shop: string;
+  place: string;
+  price: number;
+  reported_label?: string;
+  patch_label?: string;
+  different_patch?: boolean;
+  deal?: 'lowest' | 'higher' | 'neutral';
+  delta_vs_lowest?: number;
+}
+
+export interface DirectorySelectedItem {
+  id: string;
+  item_id?: string;
+  name: string;
+  kind: string;
+  category: string;
+  manufacturer?: string;
+  detail?: string;
+  favorite?: boolean;
+  hangar_info?: {
+    hangar?: string;
+    size_label?: string;
+  };
+  ship_overview?: {
+    concept?: boolean;
+    scu?: number;
+    crew?: string;
+    length?: number;
+    width?: number;
+    height?: number;
+  };
+  ship_stats?: {
+    role?: string;
+    hull_hp?: number;
+    body_hp?: number;
+    shield_hp?: number;
+    armor_physical?: number;
+    armor_energy?: number;
+    armor_deflection_physical?: number;
+    armor_deflection_energy?: number;
+    quantum_fuel_scu?: number;
+    quantum_fuel_tanks?: number;
+    hardpoints?: {
+      groups?: { label: string; count: number; minimum?: number; maximum?: number }[];
+    };
+  };
+  weapon_stats?: {
+    status?: string;
+    modes?: {
+      name?: string;
+      alpha?: number;
+      burst_dps?: number;
+      rpm?: number;
+      projectile_speed?: number;
+      distortion_alpha?: number;
+      distortion_dps?: number;
+    }[];
+  };
+  wikelo_turnin?: {
+    task?: string;
+    favors?: number;
+    favors_label?: string;
+    locations?: string;
+    prerequisite?: string;
+    items?: { label?: string; name?: string; detail?: string }[];
+  };
+}
+
+export interface DirectoryWorkspaceState {
+  tab?: 'items' | 'vehicles';
+  query?: string;
+  kind?: string;
+  category?: string;
+  categories?: string[];
+  manufacturer?: string;
+  manufacturers?: string[];
+  sort_col?: number;
+  sort_desc?: boolean;
+  matched?: number;
+  favorites_only_default?: boolean;
+  player_location?: string;
+  external_sync?: boolean;
+  selected_id?: string;
+  rows?: DirectoryRowSummary[];
+  selected_item?: DirectorySelectedItem | null;
+  shops?: {
+    loading?: boolean;
+    error?: boolean;
+    stale?: boolean;
+    checked_label?: string;
+    rows?: DirectoryShopListing[];
+  };
+}
+
+export interface ExecutiveHangarWorkspaceState {
+  timing?: {
+    known?: boolean;
+    phase?: 'open' | 'charging' | 'reset' | 'waiting';
+    lights?: ('green' | 'red' | 'empty')[];
+    remaining_ms?: number;
+    light_remaining_ms?: number;
+    event_ms?: number;
+    next_open_ms?: number;
+    closes_ms?: number;
+    green_ends_ms?: number;
+    source_modified?: string;
+    patch?: string;
+    fetching?: boolean;
+    community_synced?: boolean;
+    reason?: string;
+  };
+  boards?: {
+    ready?: boolean;
+    unavailable?: boolean;
+    auto_synced?: boolean;
+    counts?: number[];
+    complete_sets?: number;
+    can_undo?: boolean;
+    pending?: boolean;
+    note?: string;
+  };
+  exec_ships?: {
+    crc?: number;
+    name: string;
+    role: string;
+    owned?: boolean;
+    quantity?: number;
+  }[];
+}
+
+export interface RouletteWorkspaceState {
+  category_prefs?: Record<string, boolean>;
+  unowned_bp_count?: number;
+  unowned_ship_count?: number;
+  dynamic_blueprints?: {
+    label: string;
+    wheel_label: string;
+    description: string;
+    is_wanted?: boolean;
+    blueprint_index?: number;
+  }[];
+  dynamic_collections?: {
+    label: string;
+    wheel_label: string;
+    description: string;
+    target_material?: string;
+  }[];
+  dynamic_ships?: {
+    label: string;
+    wheel_label: string;
+    description: string;
+    ship_crc?: number;
+    ship_name?: string;
+  }[];
+}
+
+export interface WorkspacePayload {
+  servers?: ServersWorkspaceState;
+  diary?: DiaryWorkspaceState;
+  settings?: SettingsWorkspaceState;
+  acceptance?: AcceptanceWorkspaceState;
+  bookmarks?: BookmarksWorkspaceState;
+  directory?: DirectoryWorkspaceState;
+  executive_hangar?: ExecutiveHangarWorkspaceState;
+  roulette?: RouletteWorkspaceState;
 }
 
 export interface PeopleSnapshot {
@@ -546,7 +1229,15 @@ export interface PeopleSnapshot {
     | 'daylight'
     | 'hud_piracy'
     | 'mission_log'
-    | 'knick_knacks';
+    | 'knick_knacks'
+    | 'telemetry'
+    | 'servers'
+    | 'diary'
+    | 'acceptance'
+    | 'bookmarks'
+    | 'directory'
+    | 'executive_hangar'
+    | 'roulette';
   players: Player[];
   rows?: Player[];
   action_people?: Player[];
@@ -554,7 +1245,7 @@ export interface PeopleSnapshot {
   search?: Player[];
   search_query?: string;
   search_busy?: boolean;
-  tags?: Record<string, { label?: string; handle?: string; alert?: boolean; is_org?: boolean; is_friend?: boolean; in_party?: boolean; on_shard?: boolean; relationship?: string }>;
+  tags?: Record<string, { label?: string; labels?: string[]; handle?: string; alert?: boolean; updated_at?: number; org?: string; pending_match?: boolean; is_org?: boolean; is_friend?: boolean; in_party?: boolean; on_shard?: boolean; relationship?: string }>;
   tag_options?: string[];
   action_limit?: number;
   roster_at?: number;
@@ -592,11 +1283,16 @@ export interface PeopleSnapshot {
   watches?: BuyerWatch[];
   notifications?: CompanionNotice[];
   market_items?: MarketCatalogItem[];
+  uex_connected?: boolean;
+  uex_key_tail?: string;
+  uex_notify_error?: string;
   home?: HomeOverviewState;
   daylight?: DaylightState;
   piracy?: PiracySnapshotPayload;
   mission?: MissionLogState;
   knick_knacks?: KnickKnacksState;
+  telemetry?: TelemetryState;
+  workspace?: WorkspacePayload;
 }
 
 export interface ActionLogEntry {
@@ -629,6 +1325,10 @@ export type DesktopCommandAction =
   | 'stage_tag'
   | 'tag'
   | 'tag_many'
+  | 'save_manual_tag'
+  | 'remove_manual_tag'
+  | 'toggle_tag_alert'
+  | 'bulk_tag_manage'
   | 'mark_org'
   | 'import_org'
   | 'friend'
@@ -652,6 +1352,8 @@ export type DesktopCommandAction =
   | 'add_watch'
   | 'toggle_watch'
   | 'remove_watch'
+  | 'set_uex_key'
+  | 'test_hud_notice'
   | 'dismiss_notices'
   | 'clear_action_log'
   | 'open_uex_ad'
@@ -669,12 +1371,59 @@ export type DesktopCommandAction =
   | 'mission_classify'
   | 'mission_export'
   | 'knick_knacks_refresh'
+  | 'knick_knacks_set_target'
+  | 'telemetry_setup_auto'
+  | 'telemetry_start_session'
+  | 'telemetry_snapshot'
+  | 'telemetry_reset'
+  | 'telemetry_export'
+  | 'telemetry_set_pref'
+  | 'telemetry_clear_crashes'
+  | 'telemetry_rescan_crashes'
+  | 'telemetry_stop_helper'
   | 'nav_back'
   | 'nav_forward'
-  | 'navigate';
+  | 'navigate'
+  | 'open_blueprint'
+  | 'open_blueprints_material'
+  | 'session_view'
+  | 'session_export'
+  | 'session_note'
+  | 'server_rename'
+  | 'server_cooldown'
+  | 'diary_view'
+  | 'diary_save'
+  | 'diary_delete'
+  | 'diary_merge'
+  | 'diary_share'
+  | 'diary_toggle_auto_log'
+  | 'diary_pick_screenshot'
+  | 'settings_save_general'
+  | 'settings_save_hotkeys'
+  | 'settings_save_uex'
+  | 'settings_save_privacy'
+  | 'settings_open_privacy_preview'
+  | 'settings_open_modules'
+  | 'acceptance_save_prefs'
+  | 'nav_arm'
+  | 'nav_select'
+  | 'nav_cancel'
+  | 'nav_delete'
+  | 'nav_export'
+  | 'nav_import'
+  | 'directory_view'
+  | 'directory_toggle_favorite'
+  | 'hangar_open_hud'
+  | 'hangar_refresh_timing'
+  | 'hangar_board_cmd'
+  | 'hangar_open_finder'
+  | 'roulette_save_prefs'
+  | 'roulette_shuffle'
+  | 'roulette_jump';
 
 export interface DesktopCommand {
   action: DesktopCommandAction;
+  blueprint?: string;
   query?: string;
   text?: string;
   player_id?: string;
@@ -722,8 +1471,70 @@ export interface DesktopCommand {
   enabled?: boolean;
   share_now?: boolean;
   handle?: string;
+  material?: string;
   symbol?: string;
   tag_label?: string;
+  new_label?: string;
+  operation?: string;
+  key?: string;
+  value?: boolean;
+  title?: string;
+  detail?: string;
+  region?: string;
+  date_from?: string;
+  date_to?: string;
+  session_id?: string;
+  name?: string;
+  minutes?: number;
+  patch?: string;
+  entry_id?: string;
+  entry_ids?: string[];
+  entry?: DiaryEntry;
+  options?: {
+    name?: string;
+    location?: boolean;
+    crew?: boolean;
+    notes?: boolean;
+    value?: boolean;
+    screenshot?: boolean;
+  };
+  export_kind?: 'preview' | 'png' | 'txt';
+  auto_start?: boolean;
+  scan_on_launch?: boolean;
+  show_hud?: boolean;
+  session_strip?: boolean;
+  snare_alerts?: boolean;
+  game_only?: boolean;
+  toggle_key?: number;
+  toggle_modifiers?: number;
+  cycle_key?: number;
+  cycle_modifiers?: number;
+  paused?: boolean;
+  pause_unfocused?: boolean;
+  account_access?: boolean;
+  party_enabled?: boolean;
+  friend_enabled?: boolean;
+  hide_global_chat?: boolean;
+  hide_hud_alerts?: boolean;
+  displayinfo_level?: number;
+  di_changed?: boolean;
+  bookmark_id?: string;
+  body_id?: string;
+  role?: string;
+  stand_off_m?: string;
+  kind_filter?: string;
+  manufacturer?: string;
+  switch_tab?: boolean;
+  sort_col?: number;
+  sort_desc?: boolean;
+  selected_id?: string;
+  board_op?: 'adjust' | 'add_set' | 'use_set' | 'undo_set';
+  index?: number;
+  delta?: number;
+  ship_name?: string;
+  category_prefs?: Record<string, boolean>;
+  nav_kind?: string;
+  blueprint_index?: number;
 }
 
 export interface DesktopBridge {
@@ -831,6 +1642,8 @@ export function normalizeSnapshot(raw: Partial<PeopleSnapshot>): PeopleSnapshot 
     piracy: raw.piracy,
     mission: raw.mission,
     knick_knacks: raw.knick_knacks,
+    telemetry: raw.telemetry,
+    workspace: raw.workspace,
   };
 }
 
@@ -949,6 +1762,121 @@ export class InMemoryDesktopBridge implements DesktopBridge {
       this.applyTagUpdate([command.player_id], command.label ?? '', Boolean(command.clear_tags), command.alert);
     } else if (command.action === 'tag_many' && Array.isArray(command.player_ids)) {
       this.applyTagUpdate(command.player_ids, command.label ?? '', Boolean(command.clear_tags));
+    } else if (command.action === 'save_manual_tag') {
+      const handle = String(command.handle ?? '').trim();
+      if (!handle) return;
+      const tagsMap = { ...(this.snapshot.tags ?? {}) };
+      const lower = handle.toLowerCase();
+      let targetKey = command.player_id ?? '';
+      if (!targetKey) {
+        const matchedShard = this.snapshot.players.find((p) => p.handle.toLowerCase() === lower);
+        if (matchedShard) targetKey = matchedShard.id;
+      }
+      if (!targetKey) {
+        const existingEntry = Object.entries(tagsMap).find(([, v]) => (v.handle ?? '').toLowerCase() === lower);
+        targetKey = existingEntry ? existingEntry[0] : `handle:${lower}`;
+      }
+      const nextLabels = (command.label ?? '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      if (nextLabels.length === 0) {
+        delete tagsMap[targetKey];
+      } else {
+        const prev = tagsMap[targetKey] ?? {};
+        const merged =
+          command.mode === 'merge' && prev.label
+            ? Array.from(new Set([...(prev.labels ?? prev.label.split(',').map((s) => s.trim()).filter(Boolean)), ...nextLabels]))
+            : Array.from(new Set(nextLabels));
+        const shardRow = this.snapshot.players.find((p) => p.id === targetKey || p.handle.toLowerCase() === lower);
+        tagsMap[targetKey] = {
+          ...prev,
+          handle: shardRow?.handle ?? handle,
+          label: merged.join(', '),
+          labels: merged,
+          alert: typeof command.alert === 'boolean' ? command.alert : Boolean(prev.alert),
+          updated_at: Date.now() / 1000,
+          pending_match: targetKey.startsWith('handle:'),
+          on_shard: Boolean(shardRow?.on_shard),
+        };
+      }
+      this.publish({ tags: tagsMap });
+      if (!targetKey.startsWith('handle:')) {
+        this.applyTagUpdate([targetKey], tagsMap[targetKey]?.label ?? '', !tagsMap[targetKey], tagsMap[targetKey]?.alert);
+      }
+    } else if (command.action === 'remove_manual_tag') {
+      const tagsMap = { ...(this.snapshot.tags ?? {}) };
+      const ids = Array.isArray(command.player_ids)
+        ? command.player_ids
+        : command.player_id
+          ? [command.player_id]
+          : [];
+      const drop = (command.tag_label ?? '').trim().toLowerCase();
+      for (const id of ids) {
+        const entry = tagsMap[id];
+        if (!entry) continue;
+        if (drop) {
+          const cur = (entry.labels ?? (entry.label ?? '').split(',').map((s) => s.trim()).filter(Boolean)).filter(
+            (l) => l.toLowerCase() !== drop,
+          );
+          if (cur.length > 0) {
+            tagsMap[id] = { ...entry, label: cur.join(', '), labels: cur, updated_at: Date.now() / 1000 };
+          } else {
+            delete tagsMap[id];
+          }
+        } else {
+          delete tagsMap[id];
+        }
+      }
+      this.publish({ tags: tagsMap });
+    } else if (command.action === 'toggle_tag_alert' && command.player_id) {
+      const tagsMap = { ...(this.snapshot.tags ?? {}) };
+      const entry = tagsMap[command.player_id];
+      if (entry) {
+        const nextAlert = typeof command.alert === 'boolean' ? command.alert : !Boolean(entry.alert);
+        tagsMap[command.player_id] = { ...entry, alert: nextAlert, updated_at: Date.now() / 1000 };
+        this.publish({ tags: tagsMap });
+      }
+    } else if (command.action === 'bulk_tag_manage') {
+      const tagsMap = { ...(this.snapshot.tags ?? {}) };
+      const op = command.operation ?? '';
+      if (op === 'rename_tag' || op === 'delete_label') {
+        const oldLower = (command.label ?? '').trim().toLowerCase();
+        const newLbl = (command.new_label ?? '').trim();
+        for (const [key, entry] of Object.entries(tagsMap)) {
+          const cur = entry.labels ?? (entry.label ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+          if (!cur.some((l) => l.toLowerCase() === oldLower)) continue;
+          const next = Array.from(
+            new Set(
+              cur.flatMap((l) => {
+                if (l.toLowerCase() !== oldLower) return [l];
+                return op === 'rename_tag' && newLbl ? [newLbl] : [];
+              }),
+            ),
+          );
+          if (next.length > 0) {
+            tagsMap[key] = { ...entry, label: next.join(', '), labels: next, updated_at: Date.now() / 1000 };
+          } else {
+            delete tagsMap[key];
+          }
+        }
+      } else {
+        const ids = Array.isArray(command.player_ids) ? command.player_ids : [];
+        for (const id of ids) {
+          const entry = tagsMap[id];
+          if (!entry) continue;
+          if (op === 'clear_all') {
+            delete tagsMap[id];
+          } else if (op === 'alerts_on' || op === 'alerts_off') {
+            tagsMap[id] = { ...entry, alert: op === 'alerts_on', updated_at: Date.now() / 1000 };
+          } else if (op === 'add_tag' && command.label) {
+            const cur = entry.labels ?? (entry.label ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+            const next = Array.from(new Set([...cur, ...command.label.split(',').map((s) => s.trim()).filter(Boolean)]));
+            tagsMap[id] = { ...entry, label: next.join(', '), labels: next, updated_at: Date.now() / 1000 };
+          }
+        }
+      }
+      this.publish({ tags: tagsMap });
     } else if (command.action === 'kick_party_member' && command.player_id) {
       const nextParty = (this.snapshot.party_people ?? []).filter((p) => p.id !== command.player_id);
       const nextPlayers = this.snapshot.players.map((p) =>
@@ -1118,6 +2046,26 @@ export class InMemoryDesktopBridge implements DesktopBridge {
         total_loot_uec: totalLoot,
       };
       this.publish({ piracy: { ...prev, piracy_watch: watch } });
+    } else if (command.action === 'knick_knacks_set_target' && command.material) {
+      const kk = { ...(this.snapshot.knick_knacks ?? { status: 'ok', locations: [], category_counts: {}, items: [] }) };
+      const prevT = kk.synth_targets ?? { cyan: [], red: [] };
+      const mat = String(command.material).trim();
+      const norm = (s: string) =>
+        s
+          .replace(/\s*\((?:ore|raw)\)\s*$/i, '')
+          .replace(/^raw\s+/i, '')
+          .replace(/aluminium/gi, 'aluminum')
+          .replace(/quantanium/gi, 'quantainium')
+          .replace(/pressurized\s+ice/gi, 'ice')
+          .replace(/[^a-z0-9]/gi, '')
+          .toLowerCase();
+      const matKey = norm(mat);
+      const cyan = (prevT.cyan ?? []).filter((x) => norm(x) !== matKey);
+      const red = (prevT.red ?? []).filter((x) => norm(x) !== matKey);
+      if (command.target === 'cyan') cyan.push(mat);
+      else if (command.target === 'red') red.push(mat);
+      kk.synth_targets = { cyan, red };
+      this.publish({ knick_knacks: kk });
     }
   }
 
@@ -1206,6 +2154,10 @@ export class WebViewDesktopBridge implements DesktopBridge {
             mission: (record.mission as MissionLogState | undefined) ?? stateObj.mission,
             knick_knacks:
               (record.knick_knacks as KnickKnacksState | undefined) ?? stateObj.knick_knacks,
+            telemetry:
+              (record.telemetry as TelemetryState | undefined) ?? stateObj.telemetry,
+            workspace:
+              (record.workspace as WorkspacePayload | undefined) ?? stateObj.workspace,
           });
           for (const listener of this.listeners) {
             listener(this.snapshot);

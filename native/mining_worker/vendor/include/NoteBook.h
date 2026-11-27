@@ -108,7 +108,7 @@ public:
     // is ever looked at, so a note that itself contains the word NOTE, or
     // a row of tabs, is simply a note.
     //
-    //   BEDROCK NOTES 1
+    //   SYNTHSCAN NOTES 1
     //   NOTE <tab> folder <tab> name <tab> 3
     //   ...three lines, exactly as they were...
     //   NOTE <tab> ...
@@ -120,7 +120,7 @@ public:
         std::string name;
         std::string body;
     };
-    static constexpr const char* BUNDLE_MAGIC = "BEDROCK NOTES 1";
+    static constexpr const char* BUNDLE_MAGIC = "SYNTHSCAN NOTES 1";
     // Everything (-1, -1), one folder (f, -1), or the one note (f, n)
     std::vector<BundleNote> collect(int folder = -1, int note = -1) const;
     static std::string writeBundle(const std::vector<BundleNote>& notes);

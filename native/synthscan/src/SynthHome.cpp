@@ -12,6 +12,7 @@
 #include <gdiplus.h>
 #include <dwmapi.h>
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <memory>
 #include <sstream>
@@ -24,8 +25,8 @@ namespace {
 using namespace SynthScan;
 HWND window=nullptr,owner=nullptr,helpPopup=nullptr;std::filesystem::path directory;
 std::function<void(const std::string&)> action;
-Json overview;std::string identity,lastAction;bool connected=false,previous=false,sessionChosen=false,helpHot=false,lockHot=false,navLocked=false,dragActive=false,suppressNextClick=false;
-std::string activePage="home";
+Json overview;std::string identity,lastAction,selectedSessionId;bool connected=false,sessionChosen=false,helpHot=false,lockHot=false,navLocked=false,dragActive=false,suppressNextClick=false;
+std::string activePage="home",miningSubTab="planner";
 std::vector<std::string> pageHistory={"home"};
 int pageHistoryIndex=0;
 bool navigatingHistory=false;
@@ -33,7 +34,7 @@ float scale=1;
 RECT helpRect{};
 HWND dragButton=nullptr;
 POINT dragStartScreen{};
-const Gdiplus::Color BG(255,15,16,19),SIDE(255,19,21,25),CARD(255,24,26,30),BORDER(255,44,47,54),INK(255,238,239,241),MUTED(255,160,166,176),ACCENT(255,98,204,255);
+const Gdiplus::Color BG(255,15,16,19),SIDE(255,19,21,25),CARD(255,24,26,30),BORDER(255,44,47,54),INK(255,238,239,241),MUTED(255,160,166,176),ACCENT(255,98,204,255),GREEN_C(255,118,217,163),CORAL_C(255,240,124,116),AMBER_C(255,255,195,105);
 struct Button {HWND hwnd;int id;std::wstring label;std::string action;bool navigation;};
 std::vector<Button> buttons;
 bool isDraggableNav(const Button& b){return b.navigation&&b.action!="home"&&b.action!="exit";}
@@ -82,17 +83,76 @@ void rounded(Gdiplus::Graphics& g,Gdiplus::RectF r,Gdiplus::Color color,float ra
     p.AddArc(r.GetRight()-d,r.GetBottom()-d,d,d,0,90);p.AddArc(r.X,r.GetBottom()-d,d,d,90,90);p.CloseFigure();
     Gdiplus::SolidBrush b(color);g.FillPath(&b,&p);
 }
-void words(Gdiplus::Graphics& g,const std::wstring& text,float x,float y,float w,float h,float size,Gdiplus::Color color,bool bold=false){
+void words(Gdiplus::Graphics& g,const std::wstring& text,float x,float y,float w,float h,float size,Gdiplus::Color color,bool bold=false,bool alignRight=false){
+    Gdiplus::Font font(L"Segoe UI",size*scale,bold?Gdiplus::FontStyleBold:Gdiplus::FontStyleRegular,Gdiplus::UnitPixel);
+    Gdiplus::StringFormat format;format.SetTrimming(Gdiplus::StringTrimmingEllipsisWord);format.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+    if(alignRight)format.SetAlignment(Gdiplus::StringAlignmentFar);
+    Gdiplus::SolidBrush brush(color);g.DrawString(text.c_str(),-1,&font,Gdiplus::RectF(x*scale,y*scale,std::max(1.f,w*scale),std::max(1.f,h*scale)),&format,&brush);
+}
+void wrappedWords(Gdiplus::Graphics& g,const std::wstring& text,float x,float y,float w,float h,float size,Gdiplus::Color color,bool bold=false){
     Gdiplus::Font font(L"Segoe UI",size*scale,bold?Gdiplus::FontStyleBold:Gdiplus::FontStyleRegular,Gdiplus::UnitPixel);
     Gdiplus::StringFormat format;format.SetTrimming(Gdiplus::StringTrimmingEllipsisWord);
-    Gdiplus::SolidBrush brush(color);g.DrawString(text.c_str(),-1,&font,Gdiplus::RectF(x*scale,y*scale,w*scale,h*scale),&format,&brush);
+    Gdiplus::SolidBrush brush(color);g.DrawString(text.c_str(),-1,&font,Gdiplus::RectF(x*scale,y*scale,std::max(1.f,w*scale),std::max(1.f,h*scale)),&format,&brush);
 }
 std::wstring number(double n){std::wostringstream s;s<<std::fixed<<std::setprecision(0)<<n;return s.str();}
+std::wstring compactAuec(double v,bool signedPrefix=false){
+    std::wostringstream s;
+    if(signedPrefix&&v>0)s<<L"+";
+    else if(v<0)s<<L"-";
+    double av=std::abs(v);
+    if(av>=1000000.0)s<<std::fixed<<std::setprecision(av>=10000000.0?1:2)<<(av/1000000.0)<<L"M";
+    else if(av>=10000.0)s<<std::fixed<<std::setprecision(0)<<(av/1000.0)<<L"k";
+    else{
+        std::wostringstream raw;raw<<std::fixed<<std::setprecision(0)<<av;
+        std::wstring d=raw.str();
+        for(int i=int(d.size())-3;i>0;i-=3)d.insert(i,L",");
+        s<<d;
+    }
+    return s.str();
+}
+std::wstring compactDur(double sec){
+    int total=std::max(0,int(std::lround(sec)));
+    if(total<60)return std::to_wstring(total)+L"s";
+    int mins=total/60;
+    if(mins<60)return std::to_wstring(mins)+L"m";
+    int hrs=mins/60,rem=mins%60;
+    return rem?(std::to_wstring(hrs)+L"h "+std::to_wstring(rem)+L"m"):(std::to_wstring(hrs)+L"h");
+}
 std::wstring clockLabel(double at){if(at<=0)return L"";std::time_t t=static_cast<std::time_t>(at);std::tm local{};localtime_s(&local,&t);wchar_t text[32]{};wcsftime(text,32,L"%H:%M",&local);return text;}
+std::vector<Json> sessionList(){
+    std::vector<Json> out;
+    const auto& arrSessions=field(overview,"sessions").items;
+    if(!arrSessions.empty()){
+        for(const auto& item:arrSessions)if(item.kind==Json::Kind::Object)out.push_back(item);
+        return out;
+    }
+    const auto& cur=field(overview,"current");
+    if(cur.kind==Json::Kind::Object)out.push_back(cur);
+    const auto& prev=field(overview,"previous");
+    if(prev.kind==Json::Kind::Object&&prev.textOr("id")!=cur.textOr("id"))out.push_back(prev);
+    return out;
+}
+const Json* activeSessionJson(const std::vector<Json>& list){
+    if(list.empty())return nullptr;
+    if(!selectedSessionId.empty()){
+        for(const auto& item:list)if(item.textOr("id")==selectedSessionId)return &item;
+    }
+    return &list.front();
+}
+std::wstring sessionDropdownCaption(const std::vector<Json>& list,const Json* chosen){
+    if(!chosen)return L"No saved sessions yet  \u25BE";
+    std::string lbl=chosen->textOr("label");
+    if(!lbl.empty())return wide(lbl)+L"  \u25BE";
+    if(flag(*chosen,"is_live",false)||chosen==&list.front())return L"Current session  \u25BE";
+    return L"Previous session  \u25BE";
+}
 void publish(){
     if(!window)return;RECT r{};GetWindowRect(window,&r);
+    bool isPrev=false;
+    auto list=sessionList();
+    if(const auto* sel=activeSessionJson(list);sel&&!list.empty())isPrev=sel->textOr("id")!=list.front().textOr("id");
     write(directory/L"home_status.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"visible",SynthScan::boolean(IsWindowVisible(window)!=0)},
-        {"last_action",str(lastAction)},{"previous_session",SynthScan::boolean(previous)},
+        {"last_action",str(lastAction)},{"previous_session",SynthScan::boolean(isPrev)},{"selected_session_id",str(selectedSessionId)},
         {"synthstrings",field(overview,"synthstrings")},
         {"active_page",str(activePage)},{"page_handle",num(double(reinterpret_cast<UINT_PTR>(SynthPages::current())))},
         {"left",num(r.left)},{"top",num(r.top)},{"right",num(r.right)},{"bottom",num(r.bottom)}}));
@@ -159,7 +219,7 @@ void showHelpCard(const SynthPageHelp::PageHelp& help,RECT anchorClient,bool pre
             g.Clear(Gdiplus::Color(0,0,0,0));
             SynthPageHelp::paintTooltipCard(g,help,metrics,scale);
         }
-        GdiFlush();
+        ::GdiFlush();
         RECT anchor=anchorClient;
         MapWindowPoints(window,nullptr,reinterpret_cast<POINT*>(&anchor),2);
         MONITORINFO mi{sizeof(mi)};
@@ -207,11 +267,25 @@ void showLockTooltip(){
     };
     showHelpCard(navLocked?lockedHelp:unlockedHelp,anchor,true);
 }
+void homeGeometry(float width,float height,float& patchTop,float& opsTop,float& cardsTop,float& cardsH){
+    (void)width;
+    patchTop=std::max(608.f,height-50.f);
+    opsTop=patchTop-66.f;
+    cardsTop=288.f;
+    cardsH=std::max(210.f,opsTop-cardsTop-10.f);
+}
 void layout(){
     if(!window)return;RECT r{};GetClientRect(window,&r);
     scale=std::max(.7f,std::min(float(GetDpiForWindow(window))/96.f,std::min(r.right/900.f,r.bottom/760.f)));
     int tiles=int(std::count_if(buttons.begin(),buttons.end(),[](const auto& b){return b.id>=200&&b.id<=203;})),tileAt=0;
     float width=r.right/scale,height=r.bottom/scale,main=width-248,gap=12,tile=(main-std::max(0,tiles-1)*gap)/std::max(1,tiles);
+    float col3=(main-24.f)/3.f,xCol2=224.f+col3+12.f;
+    float patchTop=0,opsTop=0,cardsTop=0,cardsH=0;
+    homeGeometry(width,height,patchTop,opsTop,cardsTop,cardsH);
+    const bool hasRefinery=available("refinery")&&!overview.textOr("refinery_notice").empty();
+    const bool hasStrings=available("strings_settings")&&!field(overview,"synthstrings").textOr("title").empty();
+    const auto list=sessionList();
+    const Json* sel=activeSessionJson(list);
     int nav=0;
     float navStep=navStepLogical(height);
     NativeRedraw::Layout pending(window);
@@ -220,14 +294,22 @@ void layout(){
         if(b.id==117){x=16;y=height-134;w=170;h=32;}
         else if(b.id==118){x=158;y=height-70;w=28;h=22;}
         else if(b.navigation)nav++;
-        else if(b.id>=200&&b.id<=203){x=224+(tileAt++)*(tile+gap);y=119;w=tile;h=82;}
-        else if(b.id==210||b.id==211){w=136;h=30;x=width-302+(b.id-210)*142;y=234;}
-        else if(b.id==212){x=width-192;y=622;w=166;h=30;}
-        else if(b.id==213){x=width-160;y=686;w=134;h=28;}
-        else if(b.id==214){x=width-306;y=686;w=134;h=28;}
-        const bool hasNotice=(b.id!=212||!overview.textOr("refinery_notice").empty())&&
-            ((b.id!=213&&b.id!=214)||(available("strings_settings")&&!field(overview,"synthstrings").textOr("title").empty()));
-        pending.place(b.hwnd,int(x*scale),int(y*scale),int(w*scale),int(h*scale),b.navigation||b.id==118||(activePage=="home"&&hasNotice));
+        else if(b.id>=200&&b.id<=203){x=224+(tileAt++)*(tile+gap);y=98;w=tile;h=66;}
+        else if(b.id==218){w=std::min(286.f,main*0.44f);h=26;x=224+main-w;y=176;b.label=sessionDropdownCaption(list,sel);}
+        else if(b.id==212){x=224+main-108;y=opsTop+15.f;w=94;h=28;}
+        else if(b.id==213){x=224+main-110;y=patchTop+6.f;w=96;h=24;}
+        else if(b.id==214){x=224+main-228;y=patchTop+6.f;w=110;h=24;}
+        else if(b.id==215){w=120;h=32;x=width-386;y=32;}
+        else if(b.id==219){w=128;h=32;x=width-260;y=32;}
+        else if(b.id==216){w=108;h=32;x=width-126;y=32;}
+        else if(b.id==217){w=88;h=22;x=xCol2+col3-100.f;y=cardsTop+10.f;}
+        const bool isSubTab=(b.id==215||b.id==216||b.id==219);
+        const bool repHideNeg=flag(field(overview,"rep_prefs"),"hide_negative",false);
+        const auto& repMuted=field(field(overview,"rep_prefs"),"muted").items;
+        if(b.id==217)b.label=repHideNeg?L"Show losses":L"Hide losses";
+        const bool showRepToggle=(b.id!=217)||(available("strings_settings")||available("mission_log")||!repMuted.empty()||repHideNeg);
+        const bool hasNotice=(b.id!=212||hasRefinery)&&((b.id!=213&&b.id!=214)||hasStrings)&&showRepToggle;
+        pending.place(b.hwnd,int(x*scale),int(y*scale),int(w*scale),int(h*scale),b.navigation||b.id==118||(activePage=="home"&&!isSubTab&&hasNotice)||(activePage=="planner"&&isSubTab));
     }
     pending.apply();
     updateHelpRect();
@@ -239,6 +321,7 @@ struct FleetRecap {
     int pledgedCount=0;
     int execEarned=0;
     int wikeloEarned=0;
+    std::string syncStatus;
     std::vector<std::wstring> recentShips;
 };
 FleetRecap cachedFleet;
@@ -256,9 +339,11 @@ const FleetRecap& loadFleetRecap(){
     if(!ec&&cachedFleetDir==directory&&mtime==cachedFleetMtime&&cachedFleet.synced)return cachedFleet;
     cachedFleetDir=directory;cachedFleetMtime=mtime;
     Json st=read(path,16*1024*1024);
-    if(st.kind!=Json::Kind::Object||st.textOr("status")!="ok")return cachedFleet;
+    const bool hasData=st.kind==Json::Kind::Object&&(st.textOr("status")=="ok"||!field(st,"ships").items.empty()||!field(st,"account_items").items.empty()||!field(st,"items").items.empty());
+    if(!hasData)return cachedFleet;
     FleetRecap next;
     next.synced=true;
+    next.syncStatus=st.textOr("sync_status");
     const auto& sc=field(st,"ship_counts");
     next.earnedCount=int(sc.numberOr("ingame_earned",0));
     next.pledgedCount=int(sc.numberOr("pledged",0));
@@ -296,21 +381,23 @@ const FleetRecap& loadFleetRecap(){
     cachedFleet=std::move(next);
     return cachedFleet;
 }
-// Paint the same surface in parent and child coordinates. A flat child clear
-// leaves visible square corners around translucent rounded buttons.
 void paintSurface(Gdiplus::Graphics& g,int widthPixels,int heightPixels){
     g.Clear(BG);SynthGlass::ambient(g,{0,0,float(widthPixels),float(heightPixels)});
-    float width=widthPixels/scale,height=heightPixels/scale,main=width-248,col3=(main-24.f)/3.f,kpiW=(main-36.f)/4.f;
+    float width=widthPixels/scale,height=heightPixels/scale,main=width-248,col3=(main-24.f)/3.f,kpiW=(main-40.f)/5.f;
+    float patchTop=0,opsTop=0,cardsTop=0,cardsH=0;
+    homeGeometry(width,height,patchTop,opsTop,cardsTop,cardsH);
     Gdiplus::SolidBrush side(SIDE);g.FillRectangle(&side,0.f,0.f,200*scale,float(heightPixels));
     SynthGlass::panel(g,{12*scale,14*scale,188*scale,float(heightPixels)-28*scale},false,false,18*scale);
     Gdiplus::Pen sep(Gdiplus::Color(40,174,193,219),std::max(1.f,scale));
     g.DrawLine(&sep,24*scale,(height-144)*scale,188*scale,(height-144)*scale);
     if(activePage!="home")return;
-    for(int i=0;i<4;i++)rounded(g,{(224.f+i*(kpiW+12.f))*scale,282*scale,kpiW*scale,72*scale},CARD);
-    for(int i=0;i<3;i++)rounded(g,{(224.f+i*(col3+12.f))*scale,371*scale,col3*scale,220*scale},CARD);
-    if(available("refinery")&&!overview.textOr("refinery_notice").empty())rounded(g,{224*scale,609*scale,main*scale,59*scale},CARD);
-    if(available("strings_settings")&&!field(overview,"synthstrings").textOr("title").empty())
-        rounded(g,{224*scale,678*scale,main*scale,std::max(70.f,height-696.f)*scale},CARD);
+    for(int i=0;i<5;i++)rounded(g,{(224.f+i*(kpiW+10.f))*scale,214*scale,kpiW*scale,64*scale},CARD);
+    for(int i=0;i<3;i++)rounded(g,{(224.f+i*(col3+12.f))*scale,cardsTop*scale,col3*scale,cardsH*scale},CARD);
+    float spawnW=main*0.58f,refX=224.f+spawnW+12.f,refW=std::max(120.f,main-spawnW-12.f);
+    rounded(g,{224*scale,opsTop*scale,spawnW*scale,58*scale},CARD);
+    rounded(g,{refX*scale,opsTop*scale,refW*scale,58*scale},CARD);
+    const bool hasStrings=available("strings_settings")&&!field(overview,"synthstrings").textOr("title").empty();
+    if(hasStrings||true)rounded(g,{224*scale,patchTop*scale,main*scale,36*scale},CARD);
 }
 void buttonSurface(Gdiplus::Graphics& g,HWND child){
     RECT at{},root{};GetWindowRect(child,&at);MapWindowPoints(nullptr,window,reinterpret_cast<POINT*>(&at),2);GetClientRect(window,&root);
@@ -324,9 +411,38 @@ std::wstring patchDetails(){
     if(strings.numberOr("at")>0){std::time_t t=static_cast<std::time_t>(strings.numberOr("at"));std::tm local{};localtime_s(&local,&t);wchar_t label[80]{};wcsftime(label,80,L"%d %b %Y, %H:%M",&local);text+="\nLast text check: "+utf8(label);}
     return wide(text);
 }
+void openSessionDropdown(HWND anchorBtn){
+    auto list=sessionList();
+    if(list.empty()||!window)return;
+    HMENU menu=CreatePopupMenu();
+    const Json* sel=activeSessionJson(list);
+    for(size_t i=0;i<std::min(size_t(20),list.size());++i){
+        const auto& s=list[i];
+        std::wstring lbl=wide(s.textOr("label"));
+        if(lbl.empty())lbl=flag(s,"is_live",false)?L"Current session":L"Saved session";
+        if(field(s,"net_auec").kind==Json::Kind::Number){
+            lbl+=L"  \u00B7  "+compactAuec(s.numberOr("net_auec"),true)+L" aUEC";
+        }
+        int shipsCount=int(field(s,"ships_used").items.size());
+        int deathsCount=int(s.numberOr("deaths_count",0));
+        if(shipsCount>0)lbl+=L"  \u00B7  "+std::to_wstring(shipsCount)+L" ship"+(shipsCount==1?L"":L"s");
+        if(deathsCount>0)lbl+=L"  \u00B7  "+std::to_wstring(deathsCount)+L" KIA";
+        UINT flags=MF_STRING|((sel&&sel->textOr("id")==s.textOr("id"))?MF_CHECKED:0);
+        AppendMenuW(menu,flags,900+UINT_PTR(i),lbl.c_str());
+    }
+    RECT br{};GetWindowRect(anchorBtn,&br);
+    int cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTALIGN|TPM_TOPALIGN,br.right,br.bottom,0,window,nullptr);
+    DestroyMenu(menu);
+    if(cmd>=900&&cmd<900+int(list.size())){
+        selectedSessionId=list[size_t(cmd-900)].textOr("id");
+        sessionChosen=true;
+        layout();
+        InvalidateRect(window,nullptr,FALSE);
+        for(auto& b:buttons)if(b.id==218||b.id==217)InvalidateRect(b.hwnd,nullptr,FALSE);
+        publish();
+    }
+}
 LRESULT CALLBACK navigationHover(HWND hwnd,UINT m,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR){
-    // BUTTON's default erase uses the system button-face brush, which is light
-    // even though WM_DRAWITEM later paints a dark tile.
     if(m==WM_ERASEBKGND){Gdiplus::Graphics g(reinterpret_cast<HDC>(w));g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);buttonSurface(g,hwnd);return 1;}
     if(m==WM_LBUTTONDOWN){
         int id=GetDlgCtrlID(hwnd);
@@ -409,19 +525,19 @@ LRESULT CALLBACK navigationHover(HWND hwnd,UINT m,WPARAM w,LPARAM l,UINT_PTR,DWO
 }
 void add(int id,const wchar_t* label,const char* command,bool navigation){
     const auto release=read(SCMiner::AppPaths::program().parent_path().parent_path()/L"release.json");
-    if(!HudModules::actionAvailable(release,command,SynthEdition::screenReading))return;
+    if(command&&command[0]&&!HudModules::actionAvailable(release,command,SynthEdition::screenReading))return;
     HWND child=CreateWindowExW(0,L"BUTTON",label,WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_TABSTOP|BS_OWNERDRAW,0,0,10,10,window,reinterpret_cast<HMENU>(INT_PTR(id)),GetModuleHandleW(nullptr),nullptr);
     SetWindowSubclass(child,navigationHover,1,0);
-    buttons.push_back({child,id,label,command,navigation});
+    buttons.push_back({child,id,label,command?command:"",navigation});
 }
 void paintButton(const DRAWITEMSTRUCT& item){
-    auto found=std::find_if(buttons.begin(),buttons.end(),[&](const auto& b){return b.id==int(item.CtlID);});if(found==buttons.end())return;
+    auto found=std::find_if(buttons.begin(),buttons.end(),[&](const auto& b){return b.hwnd==item.hwndItem||b.id==int(item.CtlID);});if(found==buttons.end())return;
     const auto& b=*found;int width=item.rcItem.right-item.rcItem.left,height=item.rcItem.bottom-item.rcItem.top;
     if(width<=0||height<=0)return;
     Gdiplus::Bitmap frame(width,height,PixelFormat32bppPARGB);
     {Gdiplus::Graphics g(&frame);g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);g.SetTextRenderingHint(Gdiplus::TextRenderingHintClearTypeGridFit);
     bool dragging=(dragActive&&b.hwnd==dragButton);
-    bool selected=(b.navigation&&b.action==activePage)||(b.id==210&&!previous)||(b.id==211&&previous)||dragging;
+    bool selected=(b.navigation&&b.action==activePage)||(b.id==215&&miningSubTab=="planner")||(b.id==219&&miningSubTab=="diary")||(b.id==216&&miningSubTab=="refinery")||dragging;
     buttonSurface(g,item.hwndItem);
     Gdiplus::RectF r(0,0,float(item.rcItem.right),float(item.rcItem.bottom));
     bool hot=(item.itemState&ODS_HOTLIGHT)!=0||GetPropW(item.hwndItem,L"SynthGlass.Hot")!=nullptr;
@@ -442,7 +558,7 @@ void paintButton(const DRAWITEMSTRUCT& item){
             g.DrawLine(&p,cx-1.f*scale,cy-3.3f*scale,cx-1.f*scale,cy-1.f*scale);
         }
     }else{
-    if(!b.navigation||selected||hot)SynthGlass::panel(g,{1,1,r.Width-2,r.Height-2},selected,hot||bool(item.itemState&ODS_SELECTED),9*scale);
+    SynthGlass::panel(g,{1,1,r.Width-2,r.Height-2},selected||(b.id==218),hot||bool(item.itemState&ODS_SELECTED),9*scale);
     const bool tile=b.id>=200&&b.id<=203;
     std::wstring label=b.label;auto cut=label.find(L'\n');
     if(b.navigation){SynthGlass::rounded(g,{8*scale,(r.Height-24*scale)/2,24*scale,24*scale},Gdiplus::Color(38,154,185,206),7*scale);SynthGlass::icon(g,b.action,{12*scale,(r.Height-16*scale)/2,16*scale,16*scale},selected?SynthGlass::Accent:SynthGlass::Muted);
@@ -454,13 +570,15 @@ void paintButton(const DRAWITEMSTRUCT& item){
             for(int row=0;row<3;++row)for(int col=0;col<2;++col)
                 g.FillEllipse(&grip,gx+col*3.2f*scale,gy+row*3.5f*scale,dr*2,dr*2);
         }
-    }else if(tile)words(g,label.substr(0,cut),16,16,r.Width/scale-28,26,15,INK,true);
-    else SynthGlass::text(g,label,{12*scale,0,r.Width-24*scale,r.Height},12*scale,INK,true);
-    if(cut!=std::wstring::npos)words(g,label.substr(cut+1),16,45,r.Width/scale-28,28,11,MUTED);
+    }else if(tile){
+        words(g,label.substr(0,cut),14,12,r.Width/scale-24,24,14,INK,true);
+        if(cut!=std::wstring::npos)words(g,label.substr(cut+1),14,37,r.Width/scale-24,22,10.5f,MUTED);
+    }else if(b.id==218){
+        SynthGlass::text(g,label,{12*scale,0,r.Width-24*scale,r.Height},11.5f*scale,ACCENT,true);
+    }else SynthGlass::text(g,label,{10*scale,0,r.Width-20*scale,r.Height},11.f*scale,INK,true);
     }
     if(item.itemState&ODS_FOCUS){Gdiplus::Pen pen(Gdiplus::Color(100,161,205,208));Gdiplus::GraphicsPath focus;SynthGlass::shape(focus,{2,2,r.Width-5,r.Height-5},8*scale);g.DrawPath(&pen,&focus);}
     }
-    // Commit only the complete button, respecting the supplied owner's DC clip.
     Gdiplus::Graphics screen(item.hDC);screen.DrawImage(&frame,int(item.rcItem.left),int(item.rcItem.top));
 }
 void paint(HDC target=nullptr){
@@ -469,6 +587,9 @@ void paint(HDC target=nullptr){
         Gdiplus::Bitmap bitmap(r.right,r.bottom,PixelFormat32bppPARGB);Gdiplus::Graphics g(&bitmap);
         g.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);g.SetTextRenderingHint(Gdiplus::TextRenderingHintClearTypeGridFit);
         float width=r.right/scale,height=r.bottom/scale,main=width-248,col=(main-16)/2;
+        (void)col;
+        float patchTop=0,opsTop=0,cardsTop=0,cardsH=0;
+        homeGeometry(width,height,patchTop,opsTop,cardsTop,cardsH);
         paintSurface(g,r.right,r.bottom);
         static HICON logo=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(IDI_APPICON));
         HDC iconDC=g.GetHDC();DrawIconEx(iconDC,int(24*scale),int(29*scale),logo,int(32*scale),int(32*scale),0,nullptr,DI_NORMAL);g.ReleaseHDC(iconDC);
@@ -479,7 +600,7 @@ void paint(HDC target=nullptr){
         words(g,L"LOCAL PROFILE",24,height-66,130,20,9,ACCENT,true);
         words(g,L"Your records stay on this PC",24,height-45,166,30,10,MUTED);
         std::wstring heading=currentHeading();
-        words(g,heading,224,30,main,40,29,INK,true);
+        words(g,heading,224,28,main,38,28,INK,true);
         updateHelpRect(&g);
         if(SynthPageHelp::find(activePage)&&helpRect.right>helpRect.left){
             Gdiplus::RectF hr(float(helpRect.left),float(helpRect.top),float(helpRect.right-helpRect.left),float(helpRect.bottom-helpRect.top));
@@ -492,77 +613,236 @@ void paint(HDC target=nullptr){
             Gdiplus::SolidBrush qBrush(helpHot?INK:ACCENT);
             g.DrawString(L"?",-1,&qFont,hr,&qFmt,&qBrush);
         }
-        words(g,activePage=="home"?L"Find your next upgrade. See what you've accomplished.":activePage=="people"?L"A familiar face in a very large universe.":activePage=="executive_hangar"?L"Watch the window. Keep your next full set ready.":activePage=="planner"?L"Ore finder, location presets, rock memories and hauls.":activePage=="roulette"?L"Let fate decide your next challenge in the verse.":L"",224,76,main,28,13,MUTED);
+        words(g,activePage=="home"?L"Session ROI, ships flown, deaths, spawn safety, and what you earned.":activePage=="people"?L"A familiar face in a very large universe.":activePage=="executive_hangar"?L"Watch the window. Keep your next full set ready.":activePage=="planner"?(miningSubTab=="refinery"?L"Yield estimates, station bonuses, active work orders and collected stock.":miningSubTab=="diary"?L"Your discoveries, journeys, confirmed hauls and local share cards.":L"Ore finder, location presets, rock memories and hauls."):activePage=="roulette"?L"Let fate decide your next challenge in the verse.":L"",224,70,main,22,12.5f,MUTED);
         if(activePage=="home"){
-        float col3=(main-24.f)/3.f,kpiW=(main-36.f)/4.f;
-        float xCol1=240.f,xCol2=240.f+col3+12.f,xCol3=240.f+2.f*(col3+12.f),colTextW=col3-32.f;
-        const auto& fleet=loadFleetRecap();
-        words(g,L"SESSION & FLEET RECAP",224,241,main-300,24,11,ACCENT,true);
-        const Json& session=field(overview,previous?"previous":"current");
-        const auto& blueprints=field(session,"blueprints").items;const auto& rep=field(session,"reputation").items;
-        for(int i=0;i<4;i++){
-            float x=224.f+i*(kpiW+12.f);
-            std::wstring count=i==0?number(double(blueprints.size())):i==1?number(session.numberOr("contracts_completed")):i==2?number(double(rep.size())):(fleet.synced?number(double(fleet.earnedCount)):L"—");
-            words(g,count,x+15,290,kpiW-30,33,25,i==3&&fleet.synced?Gdiplus::Color(255,118,217,163):INK,true);
-            words(g,i==0?L"Blueprints received":i==1?L"Contracts completed":i==2?L"Reputation changes":L"Ships earned in-game",x+15,327,kpiW-30,20,11,MUTED);
-        }
-        words(g,L"Blueprints received",xCol1,387,colTextW,26,14,INK,true);
-        words(g,L"Reputation balance changes",xCol2,387,colTextW,26,14,INK,true);
-        words(g,L"Ships earned in-game",xCol3,387,colTextW,26,14,INK,true);
-        auto baseline=clockLabel(session.numberOr("rep_baseline_at"));
-        auto checked=clockLabel(session.numberOr("rep_checked_at"));
-        if(!baseline.empty())words(g,L"Baseline "+baseline+L" · last read "+checked,xCol2,411,colTextW,18,10,MUTED);
-        const bool reputationAvailable=available("strings_settings")||available("mission_log");
-        words(g,reputationAvailable?L"Account balances · checks about every 30s":L"Saved account balance changes",xCol2,430,colTextW,18,10,MUTED);
-        if(blueprints.empty())words(g,session.kind==Json::Kind::Null?L"No saved session yet. Play normally to build your recap.":L"No blueprint grants recorded in this session.",xCol1,432,colTextW,68,12,MUTED);
-        for(size_t i=0;i<std::min(size_t(6),blueprints.size());i++)words(g,wide(blueprints[i].textOr("name")),xCol1,428+23*float(i),colTextW,23,12,INK);
-        if(blueprints.size()>6)words(g,L"+ "+std::to_wstring(blueprints.size()-6)+(available("blueprints")?L" more · open Blueprint library":L" more saved grants"),xCol1,568,colTextW,18,10,ACCENT);
-        if(rep.empty())words(g,session.numberOr("rep_checked_at")>0?L"No balance changes between the saved reads.":!reputationAvailable?L"No saved balance changes. Your retained records stay available here.":L"Waiting for verified reputation balances. Mission payouts aren't treated as confirmed gains.",xCol2,453,colTextW,85,12,MUTED);
-        for(size_t i=0;i<std::min(size_t(4),rep.size());i++){
-            const auto& change=rep[i];float y=453+32*float(i);
-            auto delta=change.numberOr("delta");auto label=wide(change.textOr("faction"))+L"  "+(delta>0?L"+":L"")+number(delta);
-            words(g,label,xCol2,y,colTextW,22,12,delta>0?ACCENT:INK,true);
-            auto scope=wide(change.textOr("scope"));if(flag(change,"standing_changed"))scope+=L" · standing changed";
-            words(g,scope+L" · "+number(change.numberOr("before"))+L" → "+number(change.numberOr("after")),xCol2,y+17,colTextW,18,10,MUTED);
-        }
-        if(!fleet.synced){
-            words(g,L"Long-Term Persistence fleet · syncs automatically",xCol3,411,colTextW,18,10,MUTED);
-            words(g,L"Open Knick-Knacks while signed in to sync your earned ships, Executive Hangar collection, and Wikelo fleet.",xCol3,442,colTextW,85,12,MUTED);
-        }else{
-            std::wstring breakdown=std::to_wstring(fleet.execEarned)+L"/8 Exec Hangar · "+std::to_wstring(fleet.wikeloEarned)+L" Wikelo · "+std::to_wstring(fleet.pledgedCount)+L" Pledged";
-            words(g,breakdown,xCol3,411,colTextW,18,10,ACCENT,true);
-            words(g,L"Latest additions to your LTP fleet",xCol3,430,colTextW,18,10,MUTED);
-            if(fleet.recentShips.empty()){
-                words(g,L"No in-game earned ships recorded yet.",xCol3,453,colTextW,60,12,MUTED);
-            }else{
-                for(size_t i=0;i<std::min(size_t(5),fleet.recentShips.size());++i){
-                    words(g,fleet.recentShips[i],xCol3,452+22*float(i),colTextW,22,12,INK);
+            const auto list=sessionList();
+            const Json* sessionPtr=activeSessionJson(list);
+            const Json session=sessionPtr?*sessionPtr:Json{};
+            const auto& blueprints=field(session,"blueprints").items;
+            const auto& rep=field(session,"reputation").items;
+            const auto& shipsUsed=field(session,"ships_used").items;
+            const auto& deathEvents=field(session,"death_events").items;
+            const int deathsCount=int(session.numberOr("deaths_count",double(deathEvents.size())));
+            const int contractsCount=int(session.numberOr("contracts_completed",0));
+            const bool hasWallet=(field(session,"net_auec").kind==Json::Kind::Number);
+            const double netAuec=session.numberOr("net_auec",0.0);
+            const double auecHr=session.numberOr("auec_per_hour",0.0);
+            const double repNet=session.numberOr("rep_net_gain",0.0);
+            const double durSec=session.numberOr("duration_seconds",0.0);
+
+            words(g,L"SESSION ROI & HISTORY",224,178,240,18,10.5f,ACCENT,true);
+            std::wstring subClock=session.kind==Json::Kind::Object
+                ?(wide(session.textOr("label","Current session"))+(durSec>0?L"  \u00B7  "+compactDur(durSec)+L" tracked":L""))
+                :L"Launch Star Citizen to start recording your session ROI";
+            words(g,subClock,224,193,main-300,18,10,MUTED);
+
+            // 5 ROI KPI tiles
+            float kpiW=(main-40.f)/5.f;
+            for(int i=0;i<5;i++){
+                float x=224.f+i*(kpiW+10.f);
+                std::wstring val,sub;
+                Gdiplus::Color col=INK;
+                if(i==0){
+                    val=hasWallet?compactAuec(netAuec,true):L"\u2014";
+                    col=!hasWallet?MUTED:(netAuec>0?GREEN_C:(netAuec<0?CORAL_C:INK));
+                    sub=hasWallet?(compactAuec(auecHr,true)+L"/hr · Net aUEC"):L"Awaiting wallet";
+                }else if(i==1){
+                    bool anyRep=!rep.empty()||repNet!=0;
+                    val=anyRep?((repNet>0?L"+":L"")+number(repNet)):L"\u2014";
+                    col=repNet>0?ACCENT:(repNet<0?CORAL_C:INK);
+                    sub=std::to_wstring(rep.size())+L" rep change"+(rep.size()==1?L"":L"s");
+                }else if(i==2){
+                    val=std::to_wstring(contractsCount)+L" \u00B7 "+std::to_wstring(blueprints.size());
+                    sub=L"Contracts \u00B7 Blueprints";
+                }else if(i==3){
+                    val=std::to_wstring(shipsUsed.size());
+                    col=shipsUsed.empty()?MUTED:GREEN_C;
+                    sub=shipsUsed.empty()?L"Ships flown":wide(shipsUsed[0].textOr("name","Ships flown"));
+                }else{
+                    val=std::to_wstring(deathsCount);
+                    col=deathsCount>0?CORAL_C:GREEN_C;
+                    sub=deathsCount==0?L"Deaths · clean run":(deathsCount==1?L"Death recorded":L"Deaths recorded");
                 }
-                int moreShips=std::max(0,fleet.earnedCount-int(std::min(size_t(5),fleet.recentShips.size())));
-                std::wstring foot=moreShips>0?(L"+ "+std::to_wstring(moreShips)+L" more · open Knick-Knacks Fleet ↗"):L"Open Knick-Knacks Fleet ↗";
-                words(g,foot,xCol3,568,colTextW,18,10,ACCENT);
+                words(g,val,x+12,221,kpiW-24,28,20,col,true);
+                words(g,sub,x+12,251,kpiW-24,18,10,MUTED);
             }
-        }
-        auto notice=overview.textOr("refinery_notice");
-        if(available("refinery")&&!notice.empty()){
-            words(g,wide(notice),240,621,main-200,23,13,ACCENT,true);
-            words(g,L"Confirmed game notification · dismiss after reviewing your orders",240,645,main-200,19,10,MUTED);
-        }
-        const auto& strings=field(overview,"synthstrings");
-        if(available("strings_settings")&&!strings.textOr("title").empty()){
-            const auto kind=strings.textOr("status_kind");
-            const auto color=kind=="ready"?Gdiplus::Color(255,118,217,163):(kind=="off"||kind=="info")?MUTED:kind=="updating"?ACCENT:Gdiplus::Color(255,255,195,105);
-            float cardHeight=std::max(70.f,height-696.f);
-            if(kind=="ready")SynthGlass::icon(g,"check",{240*scale,690*scale,17*scale,17*scale},color);
-            else if(kind=="off"||kind=="updating")SynthGlass::icon(g,kind=="updating"?"refresh":"clear",{240*scale,690*scale,17*scale,17*scale},color);
-            else if(kind!="info") {Gdiplus::Pen pen(color,1.5f*scale);Gdiplus::PointF points[]={{248.5f*scale,690*scale},{240*scale,706*scale},{257*scale,706*scale},{248.5f*scale,690*scale}};g.DrawLines(&pen,points,4);g.DrawLine(&pen,248.5f*scale,695*scale,248.5f*scale,700*scale);g.DrawLine(&pen,248.5f*scale,702.5f*scale,248.5f*scale,703*scale);}
-            words(g,wide(strings.textOr("patch_label","Star Citizen · patch number unavailable")),kind=="info"?240:263,688,kind=="info"?main-324:main-347,24,13,INK,true);
-            std::string detail=strings.textOr("status_label","Text status unavailable")+" · "+strings.textOr("summary");
-            words(g,wide(detail),240,716,main-32,cardHeight-42,11,color);
-        }else{
-            words(g,connected?wide(identity):L"No live shard observation",224,690,main,22,11,connected?INK:MUTED);
-            words(g,flag(overview,"history_warning")?L"Saved recap could not be read. The original file has been preserved.":L"Reputation is net balance change between reads; activity before the baseline is not included.",224,716,main,28,10,MUTED);
-        }
+
+            float col3=(main-24.f)/3.f;
+            float xCol1=238.f,xCol2=238.f+col3+12.f,xCol3=238.f+2.f*(col3+12.f),colTextW=col3-28.f;
+            const auto& fleet=loadFleetRecap();
+
+            // Column 1: Ships Flown & Blueprints Received
+            words(g,L"Ships used",xCol1,cardsTop+12.f,colTextW,22,13.5f,INK,true);
+            float yLeft=cardsTop+38.f;
+            int maxShips=cardsH>280.f?4:3;
+            if(shipsUsed.empty()){
+                words(g,L"No flights logged in this session yet.",xCol1,yLeft,colTextW,20,11,MUTED);
+                yLeft+=24.f;
+            }else{
+                for(size_t i=0;i<std::min(size_t(maxShips),shipsUsed.size());++i){
+                    const auto& sh=shipsUsed[i];
+                    std::wstring fl=std::to_wstring(int(sh.numberOr("flights",1)))+L"\u00D7 \u00B7 "+compactDur(sh.numberOr("duration_s",0));
+                    words(g,wide(sh.textOr("name")),xCol1,yLeft,colTextW-74.f,20,11.5f,INK);
+                    words(g,fl,xCol1+colTextW-70.f,yLeft+1.f,70.f,18,10,ACCENT,false,true);
+                    yLeft+=21.f;
+                }
+            }
+            float bpSectionY=std::max(yLeft+10.f,cardsTop+cardsH*0.50f);
+            Gdiplus::Pen divPen(Gdiplus::Color(50,174,193,219),std::max(1.f,scale));
+            g.DrawLine(&divPen,xCol1*scale,(bpSectionY-4.f)*scale,(xCol1+colTextW)*scale,(bpSectionY-4.f)*scale);
+            words(g,L"Blueprints earned",xCol1,bpSectionY+2.f,colTextW,20,12.5f,INK,true);
+            float yBp=bpSectionY+25.f;
+            if(blueprints.empty()){
+                words(g,L"No blueprints granted in this session.",xCol1,yBp,colTextW,20,11,MUTED);
+            }else{
+                int room=std::max(2,int((cardsTop+cardsH-yBp-18.f)/20.f));
+                for(size_t i=0;i<std::min(size_t(room),blueprints.size());++i){
+                    words(g,wide(blueprints[i].textOr("name")),xCol1,yBp+20.f*float(i),colTextW,19,11.5f,INK);
+                }
+                if(int(blueprints.size())>room){
+                    words(g,L"+ "+std::to_wstring(int(blueprints.size())-room)+L" more · open Blueprint Library",xCol1,cardsTop+cardsH-20.f,colTextW,16,10,ACCENT);
+                }
+            }
+
+            // Column 2: Reputation & Wallet ROI
+            words(g,L"Rep & ROI",xCol2,cardsTop+12.f,std::max(40.f,colTextW-84.f),22,13.5f,INK,true);
+            float yMid=cardsTop+38.f;
+            if(hasWallet){
+                std::wstring beforeStr=compactAuec(session.numberOr("wallet_before"));
+                std::wstring afterStr=compactAuec(session.numberOr("wallet_after"));
+                std::wstring wLine;
+                Gdiplus::Color wCol=MUTED;
+                if(std::llround(netAuec)==0){
+                    wLine=L"Wallet: "+afterStr+L" \u00B7 No change yet";
+                    wCol=MUTED;
+                }else if(beforeStr==afterStr){
+                    wLine=L"Wallet: "+compactAuec(netAuec,true)+L" ("+afterStr+L" bal)";
+                    wCol=netAuec>0?GREEN_C:CORAL_C;
+                }else{
+                    wLine=L"Wallet: "+beforeStr+L" \u2192 "+afterStr+L" ("+compactAuec(netAuec,true)+L")";
+                    wCol=netAuec>0?GREEN_C:CORAL_C;
+                }
+                words(g,wLine,xCol2,yMid,colTextW,19,11,wCol,true);
+                yMid+=21.f;
+            }else{
+                words(g,L"Wallet ROI populates on ledger sync",xCol2,yMid,colTextW,18,10,MUTED);
+                yMid+=19.f;
+            }
+            const int hiddenRep=int(session.numberOr("hidden_rep_count",0));
+            const bool reputationAvailable=available("strings_settings")||available("mission_log");
+            auto baseline=clockLabel(session.numberOr("rep_baseline_at"));
+            auto checked=clockLabel(session.numberOr("rep_checked_at"));
+            if(!baseline.empty())words(g,L"Rep baseline "+baseline+L" \u00B7 read "+checked,xCol2,yMid,colTextW,16,9.5f,MUTED);
+            else words(g,hiddenRep>0?(std::to_wstring(hiddenRep)+L" filtered \u00B7 click \u00D7 to mute"):L"Click \u00D7 on a faction row to hide it",xCol2,yMid,colTextW,16,9.5f,MUTED);
+            yMid+=19.f;
+            if(rep.empty()){
+                wrappedWords(g,hiddenRep>0?L"All balance changes are filtered.":session.numberOr("rep_checked_at")>0?L"No rep changes between reads.":!reputationAvailable?L"No saved rep changes.":L"Waiting for verified reputation balance reads.",xCol2,yMid+4.f,colTextW,54,11,MUTED);
+            }else{
+                int repRoom=std::max(3,int((cardsTop+cardsH-yMid-8.f)/30.f));
+                for(size_t i=0;i<std::min(size_t(repRoom),rep.size());++i){
+                    const auto& change=rep[i];float y=yMid+30.f*float(i);
+                    auto delta=change.numberOr("delta");
+                    auto label=wide(change.textOr("faction"))+L"  "+(delta>0?L"+":L"")+number(delta);
+                    words(g,label,xCol2,y,colTextW-20.f,18,11.5f,delta>0?ACCENT:CORAL_C,true);
+                    words(g,L"\u00D7",xCol2+colTextW-14.f,y,16.f,18.f,11.5f,MUTED,true);
+                    auto scope=wide(change.textOr("scope"));if(flag(change,"standing_changed"))scope+=L" \u00B7 standing";
+                    words(g,scope+L" \u00B7 "+number(change.numberOr("before"))+L" \u2192 "+number(change.numberOr("after")),xCol2,y+15.f,colTextW,15,9.5f,MUTED);
+                }
+            }
+
+            // Column 3: Deaths & Earned LTP Fleet
+            words(g,L"Deaths & LTP fleet",xCol3,cardsTop+12.f,colTextW,22,13.5f,INK,true);
+            float yRight=cardsTop+38.f;
+            if(deathsCount==0&&deathEvents.empty()){
+                words(g,L"0 pilot deaths · Clean survival record",xCol3,yRight,colTextW,20,11,GREEN_C);
+                yRight+=24.f;
+            }else{
+                int dRoom=std::min(3,int(deathEvents.size()));
+                for(int i=0;i<dRoom;++i){
+                    const auto& de=deathEvents[size_t(i)];
+                    std::wstring dline=clockLabel(de.numberOr("at"))+L" \u00B7 ";
+                    std::string k=de.textOr("killer"),z=de.textOr("zone");
+                    if(!k.empty()&&!z.empty())dline+=wide(k)+L" @ "+wide(z);
+                    else if(!k.empty())dline+=L"Killed by "+wide(k);
+                    else if(!z.empty())dline+=L"Died @ "+wide(z);
+                    else dline+=L"Pilot K.I.A.";
+                    words(g,dline,xCol3,yRight,colTextW,19,11,CORAL_C);
+                    yRight+=20.f;
+                }
+            }
+            float fleetY=std::max(yRight+10.f,cardsTop+cardsH*0.50f);
+            g.DrawLine(&divPen,xCol3*scale,(fleetY-4.f)*scale,(xCol3+colTextW)*scale,(fleetY-4.f)*scale);
+            words(g,L"Earned ships (LTP)",xCol3,fleetY+2.f,colTextW,20,12.5f,INK,true);
+            float yFl=fleetY+24.f;
+            if(!fleet.synced){
+                wrappedWords(g,L"Open Knick-Knacks while signed in to sync your earned ships, Exec Hangar & Wikelo fleet.",xCol3,yFl,colTextW,56,11,MUTED);
+            }else{
+                std::wstring breakdown=std::to_wstring(fleet.execEarned)+L"/8 Exec \u00B7 "+std::to_wstring(fleet.wikeloEarned)+L" Wikelo \u00B7 "+std::to_wstring(fleet.pledgedCount)+L" Pledged";
+                words(g,breakdown,xCol3,yFl,colTextW,17,10,ACCENT,true);
+                yFl+=19.f;
+                if(fleet.recentShips.empty()){
+                    words(g,L"No in-game earned ships recorded yet.",xCol3,yFl,colTextW,20,11,MUTED);
+                }else{
+                    int sRoom=std::max(2,int((cardsTop+cardsH-yFl-18.f)/20.f));
+                    for(size_t i=0;i<std::min(size_t(sRoom),fleet.recentShips.size());++i){
+                        words(g,fleet.recentShips[i],xCol3,yFl+20.f*float(i),colTextW,19,11.5f,INK);
+                    }
+                    int moreShips=std::max(0,fleet.earnedCount-int(std::min(size_t(sRoom),fleet.recentShips.size())));
+                    words(g,moreShips>0?(L"+ "+std::to_wstring(moreShips)+L" more \u00B7 open Fleet \u2197"):L"Open Knick-Knacks Fleet \u2197",xCol3,cardsTop+cardsH-20.f,colTextW,16,10,ACCENT);
+                }
+            }
+
+            // Operational Readiness Row (Spawn/Safety left + Refinery Status right)
+            float spawnW=main*0.58f,refX=224.f+spawnW+12.f,refW=std::max(120.f,main-spawnW-12.f);
+            {
+                const auto& spawn=field(overview,"spawn");
+                words(g,L"HOME & ACTIVE SPAWN",238,opsTop+8.f,spawnW*0.55f,16,9.5f,ACCENT,true);
+                std::string zKind=spawn.textOr("zone_kind","offline"),zBadge=spawn.textOr("zone_badge","ZONE SAFETY"),zSum=spawn.textOr("safety_summary");
+                Gdiplus::Color badgeCol=zKind=="safe_armistice"?GREEN_C:zKind=="monitored"?ACCENT:zKind=="lawless"?AMBER_C:MUTED;
+                words(g,wide(zBadge),238+spawnW-210.f,opsTop+8.f,184.f,16,9.5f,badgeCol,true,true);
+                std::string hLabel=spawn.textOr("home_label"),sLabel=spawn.textOr("spawn_label");
+                std::wstring spawnLine;
+                if(!hLabel.empty()||!sLabel.empty()){
+                    if(!hLabel.empty()&&!sLabel.empty()&&hLabel!=sLabel)spawnLine=L"Home: "+wide(hLabel)+L" \u00B7 Spawn: "+wide(sLabel);
+                    else if(!sLabel.empty())spawnLine=L"Spawn: "+wide(sLabel);
+                    else spawnLine=L"Primary Home: "+wide(hLabel);
+                }else{
+                    spawnLine=connected?L"Waiting for CIG home/spawn sync":L"Launch SC to read active spawn";
+                }
+                words(g,spawnLine,238,opsTop+24.f,spawnW-28.f,18,11,INK,true);
+                words(g,zSum.empty()?L"Death/respawn expectations update live with your zone.":wide(zSum),238,opsTop+40.f,spawnW-28.f,15,9.5f,MUTED);
+            }
+            {
+                auto notice=overview.textOr("refinery_notice");
+                const bool hasRefinery=available("refinery")&&!notice.empty();
+                words(g,L"REFINERY ORDERS",refX+14.f,opsTop+8.f,refW-120.f,16,9.5f,ACCENT,true);
+                if(hasRefinery){
+                    words(g,wide(notice),refX+14.f,opsTop+24.f,refW-128.f,18,11,INK,true);
+                    words(g,L"Auto-clears next spawn once collected",refX+14.f,opsTop+40.f,refW-128.f,15,9.5f,MUTED);
+                }else{
+                    words(g,L"No pending refinery pickups",refX+14.f,opsTop+24.f,refW-28.f,18,11,MUTED);
+                    words(g,L"Completed work orders appear here",refX+14.f,opsTop+40.f,refW-28.f,15,9.5f,MUTED);
+                }
+            }
+
+            // Slim 36px Patch & Text Status Footer Strip
+            const auto& strings=field(overview,"synthstrings");
+            const auto& welcome=field(overview,"player_welcome");
+            if(available("strings_settings")&&!strings.textOr("title").empty()){
+                const auto kind=strings.textOr("status_kind");
+                const auto color=kind=="ready"?GREEN_C:(kind=="off"||kind=="info")?MUTED:kind=="updating"?ACCENT:AMBER_C;
+                float iconX=238.f,textX=kind=="info"?238.f:260.f;
+                if(kind=="ready")SynthGlass::icon(g,"check",{iconX*scale,(patchTop+10.f)*scale,16*scale,16*scale},color);
+                else if(kind=="off"||kind=="updating")SynthGlass::icon(g,kind=="updating"?"refresh":"clear",{iconX*scale,(patchTop+10.f)*scale,16*scale,16*scale},color);
+                else if(kind!="info"){Gdiplus::Pen pen(color,1.4f*scale);Gdiplus::PointF pts[]={{(iconX+7.5f)*scale,(patchTop+11.f)*scale},{iconX*scale,(patchTop+25.f)*scale},{(iconX+15.f)*scale,(patchTop+25.f)*scale},{(iconX+7.5f)*scale,(patchTop+11.f)*scale}};g.DrawLines(&pen,pts,4);}
+                std::string strip=strings.textOr("patch_label","Star Citizen")+"  \u00B7  "+strings.textOr("status_label","Ready");
+                if(flag(welcome,"active",false)&&!welcome.textOr("message").empty())strip+="  \u00B7  "+welcome.textOr("message");
+                words(g,wide(strip),textX,patchTop+9.f,main-265.f,19,11,color,true);
+            }else{
+                std::wstring msg=connected?wide(identity):L"No live shard observation";
+                if(flag(welcome,"active",false)&&!welcome.textOr("message").empty())msg+=L"  \u00B7  "+wide(welcome.textOr("message"));
+                words(g,msg,238,patchTop+9.f,main-28.f,19,11,connected?INK:MUTED);
+            }
         }
         Gdiplus::Graphics screen(dc);screen.DrawImage(&bitmap,0,0);
     }if(!target)EndPaint(window,&ps);
@@ -580,15 +860,32 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     if(message==WM_LBUTTONDOWN&&activePage=="home"){
         RECT r{};GetClientRect(hwnd,&r);
         float lx=float(GET_X_LPARAM(l))/scale,ly=float(GET_Y_LPARAM(l))/scale;
-        float width=r.right/scale,main=width-248.f,col3=(main-24.f)/3.f,kpiW=(main-36.f)/4.f;
-        if(ly>=282.f&&ly<=354.f){
-            float x4=224.f+3.f*(kpiW+12.f);
-            if(lx>=x4&&lx<=x4+kpiW&&available("knick_knacks")){navigate("knick_knacks");return 0;}
-        }
-        if(ly>=371.f&&ly<=591.f){
-            float x1=224.f,x2=224.f+col3+12.f,x3=224.f+2.f*(col3+12.f);
-            if(lx>=x1&&lx<=x1+col3&&available("blueprints")){navigate("blueprints");return 0;}
-            if(lx>=x2&&lx<=x2+col3&&available("mission_log")){navigate("mission_log");return 0;}
+        float width=r.right/scale,height=r.bottom/scale,main=width-248.f,col3=(main-24.f)/3.f;
+        float patchTop=0,opsTop=0,cardsTop=0,cardsH=0;
+        homeGeometry(width,height,patchTop,opsTop,cardsTop,cardsH);
+        if(ly>=cardsTop&&ly<=cardsTop+cardsH){
+            float x1=224.f,x2=224.f+col3+12.f,x3=224.f+2.f*(col3+12.f),colTextW=col3-28.f;
+            const auto list=sessionList();
+            const Json* selPtr=activeSessionJson(list);
+            const Json session=selPtr?*selPtr:Json{};
+            if(lx>=x2&&lx<=x2+col3){
+                const auto& rep=field(session,"reputation").items;
+                bool hasW=(field(session,"net_auec").kind==Json::Kind::Number);
+                float yMid=cardsTop+38.f+(hasW?21.f:19.f)+19.f;
+                int repRoom=std::max(3,int((cardsTop+cardsH-yMid-8.f)/30.f));
+                for(size_t i=0;i<std::min(size_t(repRoom),rep.size());i++){
+                    float y=yMid+30.f*float(i);
+                    if(ly>=y-2.f&&ly<=y+26.f&&lx>=x2+14.f+colTextW-20.f&&lx<=x2+col3-4.f){
+                        std::string rk=rep[i].textOr("rep_key");
+                        if(!rk.empty()&&action){action("mute_rep:"+rk);return 0;}
+                    }
+                }
+                if(available("mission_log")){navigate("mission_log");return 0;}
+            }
+            if(lx>=x1&&lx<=x1+col3){
+                if(ly<cardsTop+cardsH*0.48f&&available("hud_piracy")){navigate("hud_piracy");return 0;}
+                if(available("blueprints")){navigate("blueprints");return 0;}
+            }
             if(lx>=x3&&lx<=x3+col3&&available("knick_knacks")){navigate("knick_knacks");return 0;}
         }
     }
@@ -629,11 +926,15 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             const auto kind=field(overview,"synthstrings").textOr("status_kind");
             MessageBoxW(hwnd,patchDetails().c_str(),L"Star Citizen patch status",MB_OK|((kind=="attention"||kind=="unknown")?MB_ICONWARNING:MB_ICONINFORMATION));return 0;
         }
-        if(id==210||id==211){previous=id==211;sessionChosen=true;InvalidateRect(hwnd,nullptr,FALSE);for(auto& b:buttons)InvalidateRect(b.hwnd,nullptr,FALSE);publish();return 0;}
+        if(id==218){
+            auto found=std::find_if(buttons.begin(),buttons.end(),[](const auto& b){return b.id==218;});
+            if(found!=buttons.end())openSessionDropdown(found->hwnd);
+            return 0;
+        }
         auto found=std::find_if(buttons.begin(),buttons.end(),[&](const auto& b){return b.id==id;});
         if(found!=buttons.end()){
             lastAction=found->action;
-            if(found->navigation&&lastAction!="modules"&&lastAction!="exit")navigate(lastAction);
+            if((found->navigation||found->id==215||found->id==216)&&lastAction!="modules"&&lastAction!="exit")navigate(lastAction);
             else if(action)action(lastAction);
             publish();
         }return 0;
@@ -652,21 +953,23 @@ void create(){
     if(window)return;WNDCLASSW cls{};cls.hInstance=GetModuleHandleW(nullptr);cls.lpszClassName=L"SynthScanHome";cls.lpfnWndProc=procedure;cls.hbrBackground=CreateSolidBrush(RGB(15,16,19));cls.hCursor=LoadCursor(nullptr,IDC_ARROW);cls.hIcon=LoadIconW(cls.hInstance,MAKEINTRESOURCEW(IDI_APPICON));RegisterClassW(&cls);
     MONITORINFO info{sizeof(info)};GetMonitorInfo(MonitorFromWindow(owner,MONITOR_DEFAULTTONEAREST),&info);
     float dpi=GetDpiForWindow(owner)/96.f;int width=std::min(int(1360*dpi),int(info.rcWork.right-info.rcWork.left)-48),height=std::min(int(940*dpi),int(info.rcWork.bottom-info.rcWork.top)-48);
-    // The page controls already buffer their own painting. Whole-tree Windows
-    // compositing re-enters the custom People controls during layout and can
-    // trap this UI thread in a synchronous WM_PAINT loop.
-    window=CreateWindowExW(WS_EX_APPWINDOW|WS_EX_CONTROLPARENT,cls.lpszClassName,L"SynthScan — Home",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+    window=CreateWindowExW(WS_EX_APPWINDOW|WS_EX_CONTROLPARENT,cls.lpszClassName,L"SynthScan \u2014 Home",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
         info.rcWork.left+(info.rcWork.right-info.rcWork.left-width)/2,info.rcWork.top+(info.rcWork.bottom-info.rcWork.top-height)/2,width,height,nullptr,nullptr,cls.hInstance,nullptr);
     BOOL dark=TRUE;DwmSetWindowAttribute(window,20,&dark,sizeof(dark));
     SynthPages::initialize(window);
-    const wchar_t* names[]={L"Home",L"Item & Ship Finder",L"Citizens",L"Mission & Wallet Log",L"Knick-Knacks",L"Server History",L"Blueprint Library",L"Mining Tools",L"Refinery",L"Executive Hangar",L"Flight / Piracy",L"Day/Night Forecast",L"Automations",L"Fate Roulette",L"Settings"};
-    const char* actions[]={"home","directory","people","mission_log","knick_knacks","servers","blueprints","planner","refinery","executive_hangar","hud_piracy","daylight","acceptance","roulette","settings"};
-    for(int i=0;i<int(sizeof(names)/sizeof(names[0]));i++)add(strcmp(actions[i],"settings")==0?114:100+i,names[i],actions[i],true);
+    const wchar_t* names[]={L"Home",L"Item & Ship Finder",L"Citizens",L"Mission & Wallet Log",L"Knick-Knacks",L"Server History",L"Blueprint Library",L"Mining Tools",L"Executive Hangar",L"Flight / Piracy",L"Hardware Monitor",L"Day/Night Forecast",L"Automations",L"Fate Roulette",L"Settings"};
+    const char* actions[]={"home","directory","people","mission_log","knick_knacks","servers","blueprints","planner","executive_hangar","hud_piracy","telemetry","daylight","acceptance","roulette","settings"};
+    for(int i=0;i<int(sizeof(names)/sizeof(names[0]));i++){int cid=strcmp(actions[i],"settings")==0?114:strcmp(actions[i],"telemetry")==0?119:strcmp(actions[i],"roulette")==0?120:100+i;add(cid,names[i],actions[i],true);}
     add(200,L"Mining HUD\nAutomatic scan reading","hud_mining",false);add(201,L"Finder HUD\nShops & player market","hud_finder",false);
     add(202,L"Missions HUD\nContracts & reputation","hud_missions",false);add(203,L"Hangars HUD\nContested-zone timing","hud_hangars",false);
-    add(210,L"This session","this",false);add(211,L"Previous session","previous",false);add(212,L"Dismiss notices","dismiss_refinery",false);
-    add(213,L"Patch status","strings_details",false);
+    add(218,L"Current session  \u25BE","",false);
+    add(212,L"Dismiss","dismiss_refinery",false);
+    add(213,L"Patch details","strings_details",false);
     add(214,L"Text settings","strings_settings",false);
+    add(215,L"Ore Finder","mining_tools",false);
+    add(219,L"Mining Diary","diary",false);
+    add(216,L"Refinery","refinery",false);
+    add(217,L"Hide losses","toggle_hide_negative_rep",false);
     add(117,L"Exit SynthScan","exit",true);
     add(118,L"Lock tab order","toggle_nav_lock",false);
     loadSidebarOrder();
@@ -684,21 +987,27 @@ void update(const SCMiner::JsonValue& incoming,const std::string& label,bool liv
     bool noticesChanged=overview.textOr("refinery_notice")!=value.textOr("refinery_notice")||
         field(overview,"synthstrings").textOr("title")!=field(value,"synthstrings").textOr("title");
     overview=value;identity=label;connected=live;
-    if(window&&noticesChanged)layout();
     if(!sessionChosen&&value.kind==Json::Kind::Object){
-        const auto& current=field(value,"current");
-        previous=field(value,"previous").kind==Json::Kind::Object&&field(current,"blueprints").items.empty()&&field(current,"reputation").items.empty()&&current.numberOr("contracts_completed")==0;
-        sessionChosen=true;
+        const auto list=sessionList();
+        if(!list.empty()){
+            const auto& first=list.front();
+            bool emptyFirst=field(first,"blueprints").items.empty()&&field(first,"reputation").items.empty()&&field(first,"ships_used").items.empty()&&first.numberOr("contracts_completed")==0&&first.numberOr("deaths_count")==0;
+            if(list.size()>1&&emptyFirst)selectedSessionId=list[1].textOr("id");
+            else selectedSessionId=first.textOr("id");
+            sessionChosen=true;
+        }
     }
+    if(window&&noticesChanged)layout();
     if(window)publish();
     if(window&&changed){
+        if(activePage=="home")layout();
         RECT r{};GetClientRect(window,&r);
         RECT statusStrip{0,std::max(0,int(r.bottom)-int(105*scale)),int(200*scale),r.bottom};
         InvalidateRect(window,&statusStrip,FALSE);
         if(activePage=="home"){
             RECT content{int(200*scale),0,r.right,r.bottom};
             InvalidateRect(window,&content,FALSE);
-            for(auto& b:buttons)if(b.id==210||b.id==211)InvalidateRect(b.hwnd,nullptr,FALSE);
+            for(auto& b:buttons)if(b.id==218||b.id==217||b.id==212)InvalidateRect(b.hwnd,nullptr,FALSE);
         }
         publish();
     }
@@ -719,7 +1028,7 @@ void selectPage(const std::string& name){
                 InvalidateRect(b.hwnd,nullptr,FALSE);
         }
         RECT r{};GetClientRect(window,&r);
-        if((previousPage=="home")!=(activePage=="home")||previousPage.empty()){
+        if((previousPage=="home")!=(activePage=="home")||(previousPage=="planner")!=(activePage=="planner")||previousPage.empty()){
             layout();
             RECT content{int(200*scale),0,r.right,r.bottom};
             InvalidateRect(window,&content,FALSE);
@@ -727,15 +1036,20 @@ void selectPage(const std::string& name){
             RECT header{int(200*scale),0,r.right,int(110*scale)};
             InvalidateRect(window,&header,FALSE);
         }
+        for(const auto& b:buttons)if(b.id==215||b.id==216||b.id==219)InvalidateRect(b.hwnd,nullptr,FALSE);
     }
     publish();
 }
 void navigate(const std::string& name){
     if(!available(name))return;
-    // Copy before dispatch: navigation may update the selected action itself.
     const std::string destination=name;lastAction=destination;
+    if(destination=="refinery")miningSubTab="refinery";
+    else if(destination=="diary")miningSubTab="diary";
+    else if(destination=="bookmarks")miningSubTab="bookmarks";
+    else if(destination=="mining_tools")miningSubTab="planner";
     SynthPages::beginTransition();
-    const std::string pageDest=(destination=="bookmarks"||destination=="diary")?"planner":destination;
+    const std::string pageDest=(destination=="bookmarks"||destination=="diary"||destination=="refinery"||destination=="mining_tools")?"planner":destination;
+    const std::string actionDest=(destination=="planner")?miningSubTab:destination;
     if(!navigatingHistory&&pageDest!="modules"&&pageDest!="exit"&&pageDest!="strings_settings"&&pageDest!="strings_details"&&pageDest.rfind("hud_",0)!=0){
         if(pageHistory.empty()||pageHistory[size_t(pageHistoryIndex)]!=pageDest){
             if(pageHistoryIndex+1<int(pageHistory.size()))pageHistory.resize(size_t(pageHistoryIndex+1));
@@ -745,8 +1059,10 @@ void navigate(const std::string& name){
         }
     }
     selectPage(pageDest);
-    if(destination!="home"&&action)action(destination);
-    SynthPages::endTransition();publish();
+    if(destination!="home"&&action)action(actionDest);
+    SynthPages::endTransition();
+    if(pageDest=="blueprints"){if(HWND current=SynthPages::current())SetFocus(current);}
+    publish();
 }
 bool stepPageHistory(int delta){
     if(!visible())return false;
@@ -773,6 +1089,7 @@ bool stepPageHistory(int delta){
 bool navigateBack(){return stepPageHistory(-1);}
 bool navigateForward(){return stepPageHistory(1);}
 std::string selectedPage(){return activePage;}
+std::string activeMiningSubTab(){return miningSubTab;}
 bool visible(){return window&&IsWindowVisible(window);}
 bool active(){return visible()&&GetAncestor(GetForegroundWindow(),GA_ROOT)==window;}
 bool routeMessage(MSG& message){
@@ -818,13 +1135,17 @@ bool routeMessage(MSG& message){
     if(activePage=="blueprints"){
         HWND current=SynthPages::current();
         if(current&&(message.hwnd==current||IsChild(current,message.hwnd)))return false;
+        if(current&&message.hwnd==window&&(message.message==WM_KEYDOWN||message.message==WM_CHAR)){
+            SetFocus(current);
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+            return true;
+        }
     }
     return window&&(message.hwnd==window||IsChild(window,message.hwnd))&&IsDialogMessage(window,&message);
 }
 void close(){helpHot=false;lockHot=false;dragButton=nullptr;dragActive=false;suppressNextClick=false;hideHelpTooltip();if(helpPopup)DestroyWindow(helpPopup);helpPopup=nullptr;SynthPages::close();if(window)DestroyWindow(window);window=nullptr;buttons.clear();helpRect={};}
 int paintCheck(const std::filesystem::path& output){
-    // Exercise the actual Home BUTTON procedures, including the erase phase
-    // that a final-frame WM_PRINT screenshot cannot reveal. All HWNDs stay hidden.
     std::filesystem::create_directories(output);
     HWND foreground=GetForegroundWindow();
     INITCOMMONCONTROLSEX controls{sizeof(controls),ICC_STANDARD_CLASSES};InitCommonControlsEx(&controls);
@@ -837,7 +1158,7 @@ int paintCheck(const std::filesystem::path& output){
     HDC dc=CreateCompatibleDC(nullptr);void* pixels=nullptr;HBITMAP bitmap=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&pixels,nullptr,0);HGDIOBJ old=SelectObject(dc,bitmap);
     RECT all{0,0,2048,1024};HBRUSH sentinel=CreateSolidBrush(RGB(241,12,219));bool eraseDark=true,bounded=true,painted=true,cornersMatch=true;
     HDC referenceDC=CreateCompatibleDC(nullptr);void* referencePixels=nullptr;HBITMAP referenceBitmap=CreateDIBSection(referenceDC,&info,DIB_RGB_COLORS,&referencePixels,nullptr,0);auto referenceOld=SelectObject(referenceDC,referenceBitmap);
-    overview=obj({{"synthstrings",obj({{"title",str("Fixture")},{"patch_label",str("Star Citizen 4.10.2 · LIVE")},{"status_kind",str("info")},{"status_label",str("Game text unchanged")},{"summary",str("No action needed.")}})}});layout();
+    overview=obj({{"synthstrings",obj({{"title",str("Fixture")},{"patch_label",str("Star Citizen 4.10.2 \u00B7 LIVE")},{"status_kind",str("info")},{"status_label",str("Game text unchanged")},{"summary",str("No action needed.")}})}});layout();
     auto sameColor=[](COLORREF a,COLORREF b){return std::abs(int(GetRValue(a))-int(GetRValue(b)))<=1&&std::abs(int(GetGValue(a))-int(GetGValue(b)))<=1&&std::abs(int(GetBValue(a))-int(GetBValue(b)))<=1;};
     int cases=0;LARGE_INTEGER start{},finish{},frequency{};QueryPerformanceFrequency(&frequency);QueryPerformanceCounter(&start);
     for(int cycle=0;cycle<12;cycle++){
@@ -861,8 +1182,6 @@ int paintCheck(const std::filesystem::path& output){
             ++cases;
         }
     }
-    // Render hidden, synthetic Home fixtures through the actual parent and
-    // owner-draw procedures. No game capture, focus changes or game file writes.
     bool sidebarClean=GetDlgItem(window,116)==nullptr;
     bool screenshots=true,patchShown=patchDetails().find(L"4.10.2")!=std::wstring::npos;
     auto models=read(output/L"home_test_model.json");
@@ -886,7 +1205,6 @@ int paintCheck(const std::filesystem::path& output){
         screenshots&=cropped&&cropped->Save(path.c_str(),&png,nullptr)==Gdiplus::Ok;
         write(output/(L"patch_dialog_"+wide(sample.textOr("status_kind","unknown"))+L".json"),obj({{"text",str(utf8(patchDetails()))}}));
     }
-    // Verify page-help coverage, header ? badge bounds, and offscreen tooltip rendering
     bool helpVerified=SynthPageHelp::find("home")==nullptr;
     selectPage("home");
     helpVerified&=(helpRect.right==helpRect.left);
@@ -917,7 +1235,6 @@ int paintCheck(const std::filesystem::path& output){
         }
     }
     selectPage("home");
-    // Verify Exit button separation, lock toggle, and sidebar drag order persistence
     bool exitBelowNav=false,lockVerified=GetDlgItem(window,118)!=nullptr;
     {
         RECT exitRect{};HWND exitBtn=GetDlgItem(window,117);
@@ -940,22 +1257,19 @@ int paintCheck(const std::filesystem::path& output){
             for(int i=0;i<int(buttons.size());++i)if(isDraggableNav(buttons[i])){if(firstIdx<0)firstIdx=i;else if(secondIdx<0){secondIdx=i;break;}}
             if(firstIdx>=0&&secondIdx>firstIdx){
                 std::swap(buttons[firstIdx],buttons[secondIdx]);
-                SendMessageW(window,WM_COMMAND,MAKEWPARAM(118,BN_CLICKED),0); // toggles navLocked=true and saves
+                SendMessageW(window,WM_COMMAND,MAKEWPARAM(118,BN_CLICKED),0);
                 lockVerified&=navLocked;
-                std::swap(buttons[firstIdx],buttons[secondIdx]); // scramble in memory, then reload saved order
+                std::swap(buttons[firstIdx],buttons[secondIdx]);
                 loadSidebarOrder();
                 std::vector<std::string> afterOrder;
                 for(const auto& b:buttons)if(isDraggableNav(b))afterOrder.push_back(b.action);
                 lockVerified&=(afterOrder.size()==beforeOrder.size()&&afterOrder[0]==beforeOrder[1]&&afterOrder[1]==beforeOrder[0]);
-                // Restore default unlocked state in fixture output
                 std::swap(buttons[firstIdx],buttons[secondIdx]);
                 SendMessageW(window,WM_COMMAND,MAKEWPARAM(118,BN_CLICKED),0);
                 lockVerified&=!navLocked;
             }
         }
     }
-    // Repeating an unchanged layout must not send another WINDOWPOSCHANGED to
-    // every control. Count actual native notifications, not requested positions.
     unsigned notifications=0;
     auto count=+[](HWND h,UINT m,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR data)->LRESULT{if(m==WM_WINDOWPOSCHANGED)++*reinterpret_cast<unsigned*>(data);return DefSubclassProc(h,m,w,l);};
     for(const auto& b:buttons)SetWindowSubclass(b.hwnd,count,99,reinterpret_cast<DWORD_PTR>(&notifications));

@@ -25,7 +25,7 @@ std::string JsonValue::textOr(const std::string& key, const std::string& fallbac
 
 namespace {
 
-// Deeper than any answer Bedrock reads; a bound, so a hostile answer cannot
+// Deeper than any answer SynthScan reads; a bound, so a hostile answer cannot
 // run the stack out
 constexpr int MAX_DEPTH = 64;
 

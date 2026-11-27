@@ -43,7 +43,7 @@ class NativeMiningClient:
                         raise ValueError('Native mining binary does not match its build manifest')
             except (OSError,ValueError,KeyError) as exc:
                 raise NativeMiningError('Native mining reader unavailable: '+str(exc)) from exc
-            env={k:v for k,v in os.environ.items() if not k.startswith(('SCMINER_','BEDROCK_'))}
+            env={k:v for k,v in os.environ.items() if not k.startswith(('SCMINER_','SYNTHSCAN_'))}
             self.responses=responses=queue.Queue(maxsize=4)
             self.process=p=subprocess.Popen([str(self.directory/'synthscan-mining.exe')],cwd=self.directory,
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',errors='replace',

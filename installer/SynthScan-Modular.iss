@@ -31,7 +31,7 @@ MinVersion=10.0
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
-DisableWelcomePage=no
+DisableWelcomePage=yes
 WizardStyle=modern dark polar includetitlebar hidebevels
 WizardBackColor=#10151D
 WizardSizePercent=150,150
@@ -58,25 +58,25 @@ ExtraDiskSpaceRequired={#SelectionReserve}
 #endif
 
 [Types]
-Name: "complete"; Description: "All features (recommended)"
-Name: "custom"; Description: "Choose my features"; Flags: iscustom
+Name: "standard"; Description: "No OCR / Screen-Free (recommended) - Everything without OCR or screen reading"
+Name: "complete"; Description: "Complete - Everything including Local Mining OCR"
 
 [Components]
-Name: "core"; Description: "SynthScan Core - app, local records, verified updates and recovery"; Types: complete custom; Flags: fixed
-Name: "synthstrings"; Description: "SynthStrings & Reputation - in-game labels and owned blueprint markers"; Types: complete
-Name: "mining_tools"; Description: "Mining Tools - planner, diary, rock bookmarks and refinery records"; Types: complete
+Name: "core"; Description: "SynthScan Core - app, local records, verified updates and recovery"; Types: complete standard; Flags: fixed
+Name: "synthstrings"; Description: "SynthStrings & Reputation - in-game labels and owned blueprint markers"; Types: complete standard; Flags: fixed
+Name: "mining_tools"; Description: "Mining Tools - planner, diary, rock bookmarks and refinery records"; Types: complete standard; Flags: fixed
 Name: "mining_recognition"; Description: "Live Mining Recognition [SCREEN READING] - signatures, rock details and refinery imports"; Types: complete
-Name: "blueprints"; Description: "Crafting & Blueprints - library, recipes, quality and acquisition details"; Types: complete
-Name: "item_finder"; Description: "Item & Ship Finder - equipment, locations and market information"; Types: complete
-Name: "server_hud"; Description: "Server HUD - region, shard and supported background measurements (no OCR)"; Types: complete
-Name: "server_history"; Description: "Server History - visits, timestamps, hopping history and notes"; Types: complete
-Name: "people"; Description: "People - player lists, tags, relationships and alerts"; Types: complete
-Name: "piracy"; Description: "Piracy - manual timer and available log reports (no OCR)"; Types: complete
-Name: "missions"; Description: "Missions & Ledger - contracts, durations, wallet and reputation changes"; Types: complete
-Name: "hangars"; Description: "Hangars & Compboards - five-light schedule and local board inventory (no OCR)"; Types: complete
-Name: "daylight"; Description: "Day/Night Forecast - plan daylight at your destination"; Types: complete
-Name: "acceptance"; Description: "Automatic Acceptance [AUTOMATED INPUT] - optional helper, off until enabled"; Types: complete
-Name: "patch_prep"; Description: "Patch Preparation & Staging - pre-load test builds, swap RC to LIVE, preserve keybinds and character appearance"; Types: complete
+Name: "blueprints"; Description: "Crafting & Blueprints - library, recipes, quality and acquisition details"; Types: complete standard; Flags: fixed
+Name: "item_finder"; Description: "Item & Ship Finder - equipment, locations and market information"; Types: complete standard; Flags: fixed
+Name: "server_hud"; Description: "Server HUD - region, shard and supported background measurements (no OCR)"; Types: complete standard; Flags: fixed
+Name: "server_history"; Description: "Server History - visits, timestamps, hopping history and notes"; Types: complete standard; Flags: fixed
+Name: "people"; Description: "Citizens - player lists, tags, relationships and alerts"; Types: complete standard; Flags: fixed
+Name: "piracy"; Description: "Piracy - manual timer and available log reports (no OCR)"; Types: complete standard; Flags: fixed
+Name: "missions"; Description: "Missions & Ledger - contracts, durations, wallet and reputation changes"; Types: complete standard; Flags: fixed
+Name: "hangars"; Description: "Hangars & Compboards - five-light schedule and local board inventory (no OCR)"; Types: complete standard; Flags: fixed
+Name: "daylight"; Description: "Day/Night Forecast - plan daylight at your destination"; Types: complete standard; Flags: fixed
+Name: "acceptance"; Description: "Automatic Acceptance [AUTOMATED INPUT] - optional helper, off until enabled"; Types: complete standard; Flags: fixed
+Name: "patch_prep"; Description: "Patch Preparation & Staging - pre-load test builds, swap RC to LIVE, preserve keybinds and character appearance"; Types: complete standard; Flags: fixed
 
 [Tasks]
 #ifdef ValidationBuild
@@ -125,11 +125,11 @@ Type: files; Name: "{app}\validation-install.txt"
 
 [Messages]
 WelcomeLabel1=Less friction.%nMore Star Citizen.
-WelcomeLabel2=SynthScan brings the information you need into one place, so you can spend more time playing.%n%n  •  Clear, movable HUDs for the way you play%n  •  Reputation and owned blueprints where they matter%n  •  Mining, crafting and mission planning together%n  •  Your records, kept on your PC%n%nBuild your own toolkit. Everything starts included; switch off whatever you don't need.
-SelectComponentsDesc=Choose the features to install. Unchecked features are not installed. Live Mining Recognition is the only screen-reading add-on.
-SelectComponentsLabel2=Screen reading processes the Star Citizen window locally; it does not upload screenshots. Server HUD, hangars, blueprints, reputation and piracy work without it. Recognition needs Mining Tools.
+WelcomeLabel2=SynthScan brings the information you need into one place, so you can spend more time playing.%n%n  •  Clear, movable HUDs for the way you play%n  •  Reputation and owned blueprints where they matter%n  •  Mining, crafting, Citizens, and mission planning together%n  •  Your records, kept on your PC%n%nScreen-Free (Everything without OCR) is pre-selected by default; you can switch to Complete (with local Mining OCR) in one click.
+SelectComponentsDesc=Everything Without OCR is pre-selected by default, or click Complete to include local Live Mining OCR.
+SelectComponentsLabel2=All core HUDs, Citizens, Blueprints, Missions, Hangars, Mining Diary, Piracy and Patch Prep install in Screen-Free mode with zero capture or OCR files. Switch to Complete only if you want local Live Mining OCR.
 FinishedHeadingLabel=SynthScan is ready
-FinishedLabelNoIcons=Your selected features are installed and verified. Open SynthScan to find your game and prepare local reference data.%n%nSynthStrings can require one game restart after setup. Your records stay in AppData, outside the game folder.
+FinishedLabelNoIcons=Your chosen SynthScan setup is installed and verified. Open SynthScan to find your game and prepare local reference data.%n%nSynthStrings can require one game restart after setup. Your records stay in AppData, outside the game folder.
 
 [Code]
 var
@@ -186,9 +186,6 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
-  if (CurPageID = wpSelectComponents) and WizardIsComponentSelected('mining_recognition') and not WizardIsComponentSelected('mining_tools') then begin
-    WizardSelectComponents(WizardSelectedComponents(False) + ',mining_tools');
-  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

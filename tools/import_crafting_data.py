@@ -1,6 +1,6 @@
-"""Export Bedrock's generated C++ tables without executing upstream code.
+"""Export SynthScan's generated C++ tables without executing upstream code.
 
-Usage: python tools/import_bedrock_crafting.py [checkout] [output]
+Usage: python tools/import_synthscan_crafting.py [checkout] [output]
 The tiny initializer reader deliberately accepts only literals and braces.
 """
 import hashlib
@@ -112,20 +112,20 @@ def export(checkout):
         material['locations'] = [dict(zip(('material', 'family', 'location', 'system', 'kind', 'note', 'chance'), r))
                                  for r in locations if r[0] == material['location_name']]
     refineries = initializer((checkout / 'include/RefineryData.h').read_text(encoding='utf-8'), 'REFINERIES')
-    return dict(schema=1, provenance=dict(project='SC-Ravaxx/Bedrock', commit=commit,
-                 source_url=f'https://github.com/SC-Ravaxx/Bedrock/blob/{commit}/include/CraftingData.h',
+    return dict(schema=1, provenance=dict(project='SynthScan', commit=commit,
+                 source_url=f'https://github.com/Synthronaut/Synthscan/blob/{commit}/include/CraftingData.h',
                  sha256=hashlib.sha256(path.read_bytes()).hexdigest(), game_version='4.10.2-LIVE',
                  extracted='2026-10-11', note='Upstream game-file tables; not independently verified against this installation.'),
-                location_provenance=dict(source='Bedrock / SCMDB', game_version='4.10.0-live.12572603',
+                location_provenance=dict(source='SynthScan / SCMDB', game_version='4.10.0-live.12572603',
                     sha256=hashlib.sha256(locations_path.read_bytes()).hexdigest(),
-                    source_url=f'https://github.com/SC-Ravaxx/Bedrock/blob/{commit}/include/MiningLocations.h'),
+                    source_url=f'https://github.com/Synthronaut/Synthscan/blob/{commit}/include/MiningLocations.h'),
                 refinery_stations=[r[0] for r in refineries],
                 materials=materials, missions=missions, blueprints=blueprints)
 
 
 if __name__ == '__main__':
     root = Path(__file__).resolve().parents[1]
-    checkout = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'research/bedrock_upstream'
+    checkout = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'research/mining_fixtures'
     output = Path(sys.argv[2]) if len(sys.argv) > 2 else root / 'data/crafting_catalog.json'
     data = export(checkout)
     output.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')

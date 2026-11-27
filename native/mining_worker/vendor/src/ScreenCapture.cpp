@@ -150,13 +150,13 @@ cv::Mat ScreenCapture::captureScreen() {
     return result;
 }
 
-// Bedrock's own windows as the picture of the screen shows them, to be
+// SynthScan's own windows as the picture of the screen shows them, to be
 // masked out. Above all the overlay: a player lays it over the game
 // wherever it is least in the way, often inside the search area, and its
 // own figures would be read back as a signature on every scan.
 //
 // Only where they are on top, though. The window list comes topmost
-// first, and a window of Bedrock's that comes after the game's is under
+// first, and a window of SynthScan's that comes after the game's is under
 // it: the game is what the picture shows there. Masking such a window
 // whole blacks out the game with it - on a one-screen machine the full
 // window left open behind the game sits in the middle, where the
@@ -171,8 +171,8 @@ static std::vector<cv::Rect> ownWindows() {
             Walk& walk = *reinterpret_cast<Walk*>(param);
             if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) return TRUE;
             // A window on another virtual desktop counts as visible and is not
-            // on the screen - the game's no more than one of Bedrock's: taken
-            // for the one in front, it would leave Bedrock's own window in the
+            // on the screen - the game's no more than one of SynthScan's: taken
+            // for the one in front, it would leave SynthScan's own window in the
             // picture unmasked
             BOOL cloaked = FALSE;
             if (SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked) {
@@ -337,7 +337,7 @@ std::optional<cv::Rect> ScreenCapture::gameViewport() {
     return cv::Rect(origin.x, origin.y, width, height);
 }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
 int ScreenCapture::replayFrame() {
     return -1;   // the replay is on the Linux side only
 }
@@ -353,7 +353,7 @@ LinuxCapture& linuxCapture() {
     return capture;
 }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
 // A recording played back as the game window. SCMINER_REPLAY names a folder
 // of pictures, shown in name order SCMINER_REPLAY_MS apart (300 - the pace
 // they were cut at), the last one held once they run out; the clock starts
@@ -410,7 +410,7 @@ Replay* replay() {
 #endif
 }  // namespace
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
 int ScreenCapture::replayFrame() {
     Replay* r = replay();
     return r ? r->shown : -1;
@@ -418,7 +418,7 @@ int ScreenCapture::replayFrame() {
 #endif
 
 cv::Mat ScreenCapture::captureScreen() {
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (Replay* r = replay()) {
         lastSource_ = Source::Composite;
         return r->current().clone();
@@ -431,7 +431,7 @@ cv::Mat ScreenCapture::captureScreen() {
 }
 
 cv::Mat ScreenCapture::captureRegion(const CaptureRegion& region) {
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (Replay* r = replay()) {
         const cv::Mat& whole = r->current();
         const cv::Rect want = cv::Rect(region.x, region.y, region.width, region.height) &
@@ -451,7 +451,7 @@ HWND ScreenCapture::gameWindow() {
 }
 
 std::optional<cv::Rect> ScreenCapture::gameViewport() {
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (Replay* r = replay()) {
         const cv::Size s = r->size();
         return cv::Rect(0, 0, s.width, s.height);

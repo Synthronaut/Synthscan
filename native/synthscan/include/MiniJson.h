@@ -6,7 +6,7 @@
 
 namespace SCMiner {
 
-// A JSON value - just enough of a reader for the answers Bedrock takes in
+// A JSON value - just enough of a reader for the answers SynthScan takes in
 // from the web (UEX's prices and terminals). Strings come out as UTF-8.
 struct JsonValue {
     enum class Kind { Null, Bool, Number, String, Array, Object };

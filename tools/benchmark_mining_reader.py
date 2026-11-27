@@ -25,7 +25,7 @@ def main():
     detector._pending_count = 0
     detector._pending_at = 0
     rows = []
-    for path in sorted((ROOT / "research/bedrock_upstream/tests").glob("*marker*.png")):
+    for path in sorted((ROOT / "research/mining_fixtures/tests").glob("*marker*.png")):
         image = Image.open(path).convert("RGB")
         detector._grab_rect_pil = lambda rect: image
         detector._pending_sig = None
@@ -41,7 +41,7 @@ def main():
     report = {"fixture_count": len(rows), "correct": sum(row["correct"] for row in rows),
               "incorrect_accepted": sum(row["accepted"] is not None and not row["correct"] for row in rows),
               "scope": "Four upstream crops, no live game or full-screen marker localization; misses remain.", "readings": rows}
-    output = ROOT / "research/bedrock_mining_replay.json"
+    output = ROOT / "research/mining_replay.json"
     output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 

@@ -3,7 +3,7 @@
 // second reader's model and alphabet, the self-test's pictures - on both
 // platforms.
 //
-// Windows keeps them as RCDATA resources (resources/bedrock.rc) and this
+// Windows keeps them as RCDATA resources (resources/synthscan.rc) and this
 // asks FindResource. Linux has no resource section; there the same files
 // are assembled into .rodata with .incbin (see EmbeddedData.cpp), so a
 // Linux binary is as self-contained as the exe and a fresh install reads

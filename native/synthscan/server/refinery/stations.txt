@@ -1,4 +1,4 @@
-# The refineries Bedrock knows, as its refinery tables name them
+# The refineries SynthScan knows, as its refinery tables name them
 # (include/RefineryData.h). A reading from a station not listed here is
 # kept, but left out of /v1/refinery/stations and /v1/refinery/quotes until
 # the name is added: a new station comes with a patch, a made-up one never.

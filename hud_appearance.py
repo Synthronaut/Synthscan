@@ -37,14 +37,31 @@ def render_original_bar(self):
 
     mem_rec = getattr(self, "memory_recovery", None) or getattr(self, "memory_hud", None)
     mem_state = mem_rec.cache_state() if mem_rec else None
+    hide_alerts = bool(getattr(self, "hide_hud_alerts", False))
+    notices_list = [] if hide_alerts else (getattr(self, "notifications_history", None) or [])
+    nh_obj = None if hide_alerts else getattr(self, "notification_history", None)
+    unread_notices = nh_obj.unread_count(notices_list) if hasattr(nh_obj, "unread_count") else len(notices_list)
+    latest_notice_id = notices_list[-1].get("id") if notices_list and isinstance(notices_list[-1], dict) else None
+    banner = {} if hide_alerts else (getattr(self, "banner_state", None) or {})
+    banner_phase = banner.get("phase", "idle")
+    banner_event = banner.get("event") if isinstance(banner.get("event"), dict) else None
+
+    cfps_key = int(round(cfps)) if cfps is not None else None
+    ping_key = (round(ping, 1) if packet_ping else int(round(ping))) if ping is not None else None
+    sfps_key = round(sfps, 1) if sfps is not None else None
 
     cache_key = (
-        game_running, is_connected, sfps, cfps, ping, packet_ping, rst, ent,
+        game_running, is_connected, sfps_key, cfps_key, ping_key, packet_ping, rst, ent,
         shard_pop, srv_pop, shard_id, srv_id, srv_name, callsign,
         reg_raw, loc_display, self.bar_width,
         s.get("hop_status"), s.get("region_shards_seen"), s.get("health", {}).get("label"),
         (s.get('shard_observation') or {}).get('history_label'), s.get('feed_status'),
-        hasattr(self, 'region_history'), bool(getattr(self, 'activity_button', None)),
+        hasattr(self, 'region_history'), hasattr(self, 'notification_history') and not hide_alerts,
+        hide_alerts,
+        len(notices_list), unread_notices, latest_notice_id,
+        banner_phase, banner.get("stats_dy_frac", 0.0), banner.get("notif_dy_frac", -1.0),
+        banner.get("hold_rem_frac", 0.0), (banner_event or {}).get("id"), banner.get("extra_count", 0),
+        bool(getattr(self, 'activity_button', None)),
         mem_state,
     )
     if getattr(self, "_last_rendered_key", None) == cache_key:
@@ -73,6 +90,13 @@ def render_original_bar(self):
     c.create_line(14, h - 1, 42, h - 1, fill="#334155", width=1)
     if w > 120:
         c.create_line(w - 42, h - 1, w - 14, h - 1, fill="#334155", width=1)
+    def _canvas_ids():
+        if not hasattr(c, "find_all"):
+            return set()
+        found = c.find_all()
+        return set(found) if isinstance(found, (tuple, list, set)) else set()
+
+    bg_ids = _canvas_ids()
 
     # Color-coded critical telemetry
     if sfps is not None:
@@ -241,7 +265,7 @@ def render_original_bar(self):
         c.delete(tmp_id)
         text_w = (tb[2] - tb[0]) if tb else (len(badge_txt) * 7)
         gauge_space = 22 if has_meter else 10
-        pill_w = gauge_space + text_w + 10
+        pill_w = max(112, gauge_space + text_w + 10)
 
         c.create_rectangle(x, 3, x + pill_w, h - 4, fill=badge_bg, outline=badge_bdr, width=1)
 
@@ -260,48 +284,8 @@ def render_original_bar(self):
         self.memory_hit = dict(left=seg_start, right=x + pill_w)
         x += pill_w
 
-    # Missing telemetry occupies no space and never becomes a green health claim.
-    if sfps is not None:
-        _begin_segment()
-        sfps_tid = c.create_text(x + 18, cy, text=sfps_txt, anchor="w", fill=sfps_col, font=font_std)
-        tb = c.bbox(sfps_tid)
-        sfps_w = (tb[2] - tb[0]) if tb else 80
-        pill_w = 18 + sfps_w + 8
-        c.create_rectangle(x, 3, x + pill_w, h - 4, fill=sfps_bg, outline=sfps_bdr, width=1)
-        c.tag_raise(sfps_tid)
-        c.create_oval(x + 6, cy - 3, x + 12, cy + 3, fill=sfps_col, outline="")
-        x += pill_w
-
-    # Local frame presentation has an independent source and needs no server FPS.
-    if cfps is not None:
-        _begin_segment()
-        label = c.create_text(x, cy, text="PLAYER FPS:", anchor="w", fill="#64748b", font=font_std)
-        bounds = c.bbox(label)
-        x = (bounds[2] + lbl_gap) if bounds else x + 72
-        value = c.create_text(x, cy, text=f"{cfps:.0f}", anchor="w", fill="#cbd5e1", font=font_std)
-        bounds = c.bbox(value)
-        x = bounds[2] if bounds else x + 28
-
-    # Show a badge only for an observed symptom, not a permanent health box.
-    hlth = s.get("health") or {}
-    if hlth.get("status") in ("DISCONNECTED", "RECOVERING", "STALLED", "SLOW", "PACKET_LOSS", "LATENCY"):
-        _begin_segment()
-        h_label = hlth["label"]
-        tmp_h = c.create_text(0, 0, text=h_label, font=font_std)
-        hb = c.bbox(tmp_h)
-        c.delete(tmp_h)
-        h_w = ((hb[2] - hb[0]) + 14) if hb else (len(h_label) * 6 + 14)
-        c.create_rectangle(x, 3, x + h_w, h - 4, fill=hlth["bg_color"], outline=hlth["border_color"], width=1)
-        c.create_text(x + h_w // 2, cy, text=h_label, anchor="center", fill=hlth["color"], font=font_std)
-        x += h_w
-
-    # Segment B: Server Callsign / Shard Identifier
-    if s.get('feed_status'):
-        _begin_segment()
-        label = c.create_text(x, cy, text=s['feed_status'], anchor='w', fill='#62ccff', font=font_std)
-        bounds = c.bbox(label)
-        x = bounds[2] if bounds else x + 170
-
+    # Keep stable server identity & region anchored BEFORE transient telemetry metrics
+    # so popping metrics or changing digits never slide core labels horizontally.
     _begin_segment()
     lbl_id = c.create_text(x, cy, text="SERVER:", anchor="w", fill="#64748b", font=font_std)
     bbox = c.bbox(lbl_id)
@@ -323,18 +307,6 @@ def render_original_bar(self):
         cs_id = c.create_text(x, cy, text=display_srv, anchor="w", fill="#cbd5e1", font=font_std)
         bbox = c.bbox(cs_id)
         x = bbox[2] if bbox else (x + 95)
-
-    if is_connected and shard_id != "--" and hop_status:
-        is_new = "NEW" in hop_status
-        h_col = "#38bdf8" if is_new else "#94a3b8"
-        badge_txt = f"{hop_status} · {reg_seen} SEEN" if reg_seen > 0 else hop_status
-        history_label = (s.get('shard_observation') or {}).get('history_label')
-        if history_label:
-            badge_txt += ' · ' + history_label
-        _begin_segment()
-        visit_item = c.create_text(x, cy, text=badge_txt, anchor="w", fill=h_col, font=font_std)
-        tb = c.bbox(visit_item)
-        x = tb[2] if tb else (x + len(badge_txt) * 6)
 
     # Segment D: Region (Color-Coded: Asia=Dark Red, US=Blue, Europe=Gray, Australia=Yellow)
     reg_txt_low = reg_txt.lower()
@@ -366,15 +338,70 @@ def render_original_bar(self):
         self.region_hit = dict(left=arrow_left, right=x + 4, value_x=3, label='', text='▾', color=reg_col,
                                region_text=reg_txt)
 
+    if is_connected and shard_id != "--" and hop_status:
+        is_new = "NEW" in hop_status
+        h_col = "#38bdf8" if is_new else "#94a3b8"
+        badge_txt = f"{hop_status} · {reg_seen} SEEN" if reg_seen > 0 else hop_status
+        history_label = (s.get('shard_observation') or {}).get('history_label')
+        if history_label:
+            badge_txt += ' · ' + history_label
+        _begin_segment()
+        visit_item = c.create_text(x, cy, text=badge_txt, anchor="w", fill=h_col, font=font_std)
+        tb = c.bbox(visit_item)
+        x = tb[2] if tb else (x + len(badge_txt) * 6)
+
+    # Show a badge only for an observed symptom, not a permanent health box.
+    hlth = s.get("health") or {}
+    if hlth.get("status") in ("DISCONNECTED", "RECOVERING", "STALLED", "SLOW", "PACKET_LOSS", "LATENCY"):
+        _begin_segment()
+        h_label = hlth["label"]
+        tmp_h = c.create_text(0, 0, text=h_label, font=font_std)
+        hb = c.bbox(tmp_h)
+        c.delete(tmp_h)
+        h_w = ((hb[2] - hb[0]) + 14) if hb else (len(h_label) * 6 + 14)
+        c.create_rectangle(x, 3, x + h_w, h - 4, fill=hlth["bg_color"], outline=hlth["border_color"], width=1)
+        c.create_text(x + h_w // 2, cy, text=h_label, anchor="center", fill=hlth["color"], font=font_std)
+        x += h_w
+
+    if s.get('feed_status'):
+        _begin_segment()
+        label = c.create_text(x, cy, text=s['feed_status'], anchor='w', fill='#62ccff', font=font_std)
+        bounds = c.bbox(label)
+        x = bounds[2] if bounds else x + 170
+
+    # Missing telemetry occupies no space and never becomes a green health claim.
+    if sfps is not None:
+        _begin_segment()
+        sfps_tid = c.create_text(x + 18, cy, text=sfps_txt, anchor="w", fill=sfps_col, font=font_std)
+        tb = c.bbox(sfps_tid)
+        sfps_w = (tb[2] - tb[0]) if tb else 80
+        pill_w = max(106, 18 + sfps_w + 8)
+        c.create_rectangle(x, 3, x + pill_w, h - 4, fill=sfps_bg, outline=sfps_bdr, width=1)
+        c.tag_raise(sfps_tid)
+        c.create_oval(x + 6, cy - 3, x + 12, cy + 3, fill=sfps_col, outline="")
+        x += pill_w
+
+    # Local frame presentation has an independent source and needs no server FPS.
+    if cfps is not None:
+        _begin_segment()
+        label = c.create_text(x, cy, text="PLAYER FPS:", anchor="w", fill="#64748b", font=font_std)
+        bounds = c.bbox(label)
+        x = (bounds[2] + lbl_gap) if bounds else x + 72
+        val_x = x
+        value = c.create_text(val_x, cy, text=f"{cfps:.0f}", anchor="w", fill="#cbd5e1", font=font_std)
+        bounds = c.bbox(value)
+        x = max(val_x + 32, bounds[2]) if bounds else val_x + 32
+
     # Segment POP: Population (Shard Population & Local Node Server Population)
     if is_connected and pop_txt != "--":
         _begin_segment()
         pop_lbl = c.create_text(x, cy, text="POP:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(pop_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 28)
-        pop_val = c.create_text(x, cy, text=pop_txt, anchor="w", fill=pop_col, font=font_std)
+        val_x = x
+        pop_val = c.create_text(val_x, cy, text=pop_txt, anchor="w", fill=pop_col, font=font_std)
         bbox = c.bbox(pop_val)
-        x = bbox[2] if bbox else (x + 60)
+        x = max(val_x + 88, bbox[2]) if bbox else (val_x + 88)
 
     # Segment E: Only a fresh measured ping, never a placeholder.
     if ping is not None:
@@ -382,9 +409,10 @@ def render_original_bar(self):
         p_lbl = c.create_text(x, cy, text="NET RTT:" if packet_ping else "PING:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(p_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 32)
-        p_val = c.create_text(x, cy, text=ping_txt, anchor="w", fill=ping_col, font=font_std)
+        val_x = x
+        p_val = c.create_text(val_x, cy, text=ping_txt, anchor="w", fill=ping_col, font=font_std)
         bbox = c.bbox(p_val)
-        x = bbox[2] if bbox else (x + 42)
+        x = max(val_x + 56, bbox[2]) if bbox else (val_x + 56)
 
     # Segment F: Restarts (Color Coded)
     if is_connected and rst_txt != "--":
@@ -392,9 +420,10 @@ def render_original_bar(self):
         rst_lbl = c.create_text(x, cy, text="RST:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(rst_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 28)
-        rst_val = c.create_text(x, cy, text=rst_txt, anchor="w", fill=rst_col, font=font_std)
+        val_x = x
+        rst_val = c.create_text(val_x, cy, text=rst_txt, anchor="w", fill=rst_col, font=font_std)
         bbox = c.bbox(rst_val)
-        x = bbox[2] if bbox else (x + 18)
+        x = max(val_x + 22, bbox[2]) if bbox else (val_x + 22)
 
     # Segment G: Fresh entities only, with no fallback to old log values.
     if ent is not None:
@@ -402,20 +431,115 @@ def render_original_bar(self):
         e_lbl = c.create_text(x, cy, text="ENT:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(e_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 28)
-        e_val = c.create_text(x, cy, text=ent_txt, anchor="w", fill="#cbd5e1", font=font_std)
+        val_x = x
+        e_val = c.create_text(val_x, cy, text=ent_txt, anchor="w", fill="#cbd5e1", font=font_std)
         bbox = c.bbox(e_val)
-        x = bbox[2] if bbox else (x + 45)
+        x = max(val_x + 60, bbox[2]) if bbox else (val_x + 60)
 
     # Logs provide a last-known location hint, not continuous player tracking.
     if is_connected and loc_txt not in ("--", "UNKNOWN", ""):
+        loc_short = loc_txt if len(loc_txt) <= 26 else (loc_txt[:25] + "…")
         _begin_segment()
         l_lbl = c.create_text(x, cy, text="LAST LOC:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(l_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 58)
-        l_val = c.create_text(x, cy, text=loc_txt, anchor="w", fill="#38bdf8", font=font_std)
+        l_val = c.create_text(x, cy, text=loc_short, anchor="w", fill="#38bdf8", font=font_std)
         bbox = c.bbox(l_val)
         x = bbox[2] if bbox else (x + 65)
 
+    stats_ids = _canvas_ids() - bg_ids
+
+    # Segment H: Historic Notifications Drop-Down Trigger (ALERTS: N ▾)
+    if hasattr(self, "notification_history") and not hide_alerts:
+        from companion_toasts import event_style
+        latest_ev = banner_event or (notices_list[-1] if notices_list and isinstance(notices_list[-1], dict) else None)
+        alert_col = (event_style(latest_ev)["accent"] if latest_ev else "#38bdf8") if unread_notices > 0 else "#64748b"
+        if banner_phase != "idle" and banner_event:
+            target_right_x = max(x, min(max(w - 130, x), 740))
+            x = target_right_x
+        _begin_segment()
+        seg_left = x
+        a_lbl = c.create_text(x, cy, text="ALERTS:", anchor="w", fill="#64748b", font=font_std)
+        bbox = c.bbox(a_lbl)
+        x = (bbox[2] + lbl_gap) if bbox else (x + 44)
+        a_txt = f"{unread_notices} ▾"
+        val_x = x
+        a_val = c.create_text(val_x, cy, text=a_txt, anchor="w", fill=alert_col, font=font_std)
+        bbox = c.bbox(a_val)
+        x = max(val_x + 30, bbox[2]) if bbox else (val_x + 30)
+        self.notices_hit = dict(
+            left=seg_left - 2,
+            right=x + 4,
+            value_x=3,
+            label="ALERTS:",
+            text=a_txt,
+            color=alert_col,
+            count=unread_notices,
+        )
+    else:
+        self.notices_hit = None
+
+    base_content_width = x + pad_x
+
+    # In-Bar 10-Second Scroll-Down Notification Animation
+    if banner_phase != "idle" and banner_event and not hide_alerts:
+        from companion_toasts import event_style
+        st = event_style(banner_event)
+        stats_dy = int(round(h * float(banner.get("stats_dy_frac", 0.0))))
+        notif_dy = int(round(h * float(banner.get("notif_dy_frac", 0.0))))
+        hold_rem = max(0.0, min(1.0, float(banner.get("hold_rem_frac", 0.0))))
+        extra_cnt = int(banner.get("extra_count", 0) or 0)
+
+        # Hide stats items as soon as the alert banner slides in so letters never bleed through
+        if abs(stats_dy) > 0:
+            for iid in stats_ids:
+                c.delete(iid)
+
+        banner_right = (self.notices_hit["left"] - sep_gap - 4) if (hasattr(self, "notification_history") and getattr(self, "notices_hit", None)) else (w - pad_x)
+        banner_right = max(240, min(w - 8, banner_right))
+        ny1 = max(2, notif_dy + 2)
+        ny2 = max(ny1 + 8, notif_dy + h - 3)
+        ncy = (ny1 + ny2) // 2
+
+        c.create_rectangle(pad_x - 4, ny1, banner_right, ny2, fill=st["bg"], outline=st["border"], width=1)
+
+        pill_txt = st["label"]
+        tmp_p = c.create_text(0, 0, text=pill_txt, font=font_std)
+        pb = c.bbox(tmp_p)
+        c.delete(tmp_p)
+        pill_w = ((pb[2] - pb[0]) + 14) if pb else (len(pill_txt) * 7 + 14)
+        px1 = pad_x + 2
+        px2 = px1 + pill_w
+        c.create_rectangle(px1, ny1 + 2, px2, ny2 - 2, fill=st["pill_bg"], outline=st["accent"], width=1)
+        c.create_text((px1 + px2) // 2, ncy, text=pill_txt, anchor="center", fill=st["pill_fg"], font=font_std)
+
+        tx = px2 + 10
+        title_str = str(banner_event.get("title") or "Notification").strip()
+        if extra_cnt > 0:
+            title_str += f" (+{extra_cnt} more)"
+        max_title_chars = max(12, int((banner_right - tx - 14) / 7.2))
+        if len(title_str) > max_title_chars:
+            title_str = title_str[: max(1, max_title_chars - 1)] + "…"
+        t_item = c.create_text(tx, ncy, text=title_str, anchor="w", fill="#f8fafc", font=font_std)
+        tb = c.bbox(t_item)
+        tx = (tb[2] + 8) if tb else (tx + len(title_str) * 7 + 8)
+
+        detail_str = str(banner_event.get("detail") or "").strip()
+        if detail_str and tx < banner_right - 90:
+            max_chars = max(12, int((banner_right - tx - 14) / 6.5))
+            if len(detail_str) > max_chars:
+                detail_str = detail_str[: max(1, max_chars - 1)] + "…"
+            d_item = c.create_text(tx, ncy, text="·  " + detail_str, anchor="w", fill=st["accent"], font=font_std)
+            db = c.bbox(d_item)
+            tx = db[2] if db else (tx + len(detail_str) * 7)
+
+        if hold_rem > 0:
+            prog_w = max(4, int((banner_right - (pad_x - 4)) * hold_rem))
+            c.create_line(pad_x - 4, ny2, (pad_x - 4) + prog_w, ny2, fill=st["accent"], width=2)
+
+        notices_w = (w - banner_right) if hasattr(self, "notification_history") else pad_x
+        base_content_width = max(base_content_width, min(1180, max(760, tx + notices_w + 28)))
+
     # Saved medical text has no verified automatic source. It belongs in the
     # app's manual notes, never in this ribbon as the player's active imprint.
-    self._content_width = x + pad_x
+    self._content_width = base_content_width

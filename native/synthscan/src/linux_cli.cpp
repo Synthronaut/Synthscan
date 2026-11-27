@@ -1,13 +1,13 @@
-// bedrock-read - Bedrock's core as a native Linux tool.
+// synthscan-read - SynthScan's core as a native Linux tool.
 //
 // What it can do, and each of these is the same code path the Windows build
 // takes at that point:
 //
-//   bedrock-read <image.png> ...     read the signature out of a picture
-//   bedrock-read -v <number> ...     say what a number can stand for
-//   bedrock-read --windows           list the windows it can see
-//   bedrock-read --shot <file.png>   save a picture of the game's window
-//   bedrock-read --live              watch the game and report what it reads
+//   synthscan-read <image.png> ...     read the signature out of a picture
+//   synthscan-read -v <number> ...     say what a number can stand for
+//   synthscan-read --windows           list the windows it can see
+//   synthscan-read --shot <file.png>   save a picture of the game's window
+//   synthscan-read --live              watch the game and report what it reads
 //
 // SCMINER_SYSTEM, SCMINER_PLACE and SCMINER_GROUND narrow the answer, exactly
 // as they do for the Windows build's --analyze.
@@ -63,7 +63,7 @@ void report(SCMiner::SignatureAnalyzer& analyzer, int value) {
                   << " is known for explains this - what follows is from elsewhere\n";
     }
     // What the window puts on top: the first row, a near miss included when
-    // nothing exact is at the place - the same line Bedrock.exe --analyze
+    // nothing exact is at the place - the same line SynthScan.exe --analyze
     // prints
     if (!results.empty()) {
         const auto& top = results.front();
@@ -103,10 +103,10 @@ void report(SCMiner::SignatureAnalyzer& analyzer, int value) {
 
 // The program carries its templates (EmbeddedData, on Linux too). A
 // glyphs folder, where there is one - beside the program, in the working
-// directory, or wherever BEDROCK_GLYPHS says - replaces them, exactly as
+// directory, or wherever SYNTHSCAN_GLYPHS says - replaces them, exactly as
 // a folder beside the exe does on Windows.
 std::string findGlyphs() {
-    if (const char* env = std::getenv("BEDROCK_GLYPHS")) return env;
+    if (const char* env = std::getenv("SYNTHSCAN_GLYPHS")) return env;
     const std::filesystem::path beside = SCMiner::AppPaths::program() / "glyphs";
     if (std::filesystem::is_directory(beside)) return beside.string();
     if (std::filesystem::is_directory("glyphs")) return "glyphs";
@@ -242,13 +242,13 @@ int shot(const std::string& path) {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cout << "bedrock-read <image.png> ...     read the signature out of a picture\n"
-                     "bedrock-read -v <number> ...     say what a number can stand for\n"
-                     "bedrock-read --windows           list the windows it can see\n"
-                     "bedrock-read --shot <file.png>   save a picture of the game's window\n"
-                     "bedrock-read --live              watch the game and report readings\n"
-                     "bedrock-read --pipeline <frames> locate and read the marker in saved frames\n"
-                     "bedrock-read --panelbench <dir> <out.csv>  read the rock panel in every frame\n";
+        std::cout << "synthscan-read <image.png> ...     read the signature out of a picture\n"
+                     "synthscan-read -v <number> ...     say what a number can stand for\n"
+                     "synthscan-read --windows           list the windows it can see\n"
+                     "synthscan-read --shot <file.png>   save a picture of the game's window\n"
+                     "synthscan-read --live              watch the game and report readings\n"
+                     "synthscan-read --pipeline <frames> locate and read the marker in saved frames\n"
+                     "synthscan-read --panelbench <dir> <out.csv>  read the rock panel in every frame\n";
         return 1;
     }
 

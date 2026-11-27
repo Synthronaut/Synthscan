@@ -56,7 +56,8 @@ independent picture evidence, which this decoder does not have.
             "count": None if ambiguous else first["count"], "base_rs": None if ambiguous else first["base_rs"],
             "diff": 0, "match_kind": "exact_table", "ambiguous": ambiguous,
             "candidates": matches, "alternates": matches[1:], "details": " | ".join(row["label"] for row in matches),
-            "source": TABLE["source_url"], "game_version_family": TABLE["game_version_family"]}
+            "source": TABLE.get("source_url") or TABLE.get("provenance", ""),
+            "game_version_family": TABLE["game_version_family"]}
 
 
 def match_summary(match):

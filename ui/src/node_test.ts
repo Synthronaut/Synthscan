@@ -4,6 +4,7 @@ import { runDaylightRegressionSuite } from './daylight_suite';
 import { runPiracyRegressionSuite } from './piracy_suite';
 import { runMissionRegressionSuite } from './mission_suite';
 import { runKnickKnacksRegressionSuite } from './knick_knacks_suite';
+import { runWorkspaceViewsRegressionSuite } from './workspace_views_suite';
 
 type Listener = (ev: FakeEvent) => void;
 
@@ -184,6 +185,10 @@ class FakeElement {
       this.classList.syncFrom(val);
     } else if (name === 'hidden') {
       this.hidden = true;
+    } else if (name === 'disabled') {
+      this.disabled = true;
+    } else if (name === 'checked') {
+      this.checked = true;
     } else if (name === 'value') {
       this.value = val;
     } else if (name === 'placeholder') {
@@ -424,6 +429,8 @@ async function main(): Promise<void> {
   console.log(JSON.stringify(missionResult, null, 2));
   const knickKnacksResult = await runKnickKnacksRegressionSuite(doc.createElement('div') as unknown as HTMLElement);
   console.log(JSON.stringify(knickKnacksResult, null, 2));
+  const workspaceViewsResult = await runWorkspaceViewsRegressionSuite(doc.createElement('div') as unknown as HTMLElement);
+  console.log(JSON.stringify(workspaceViewsResult, null, 2));
 
   if (
     !result.passed ||
@@ -432,7 +439,8 @@ async function main(): Promise<void> {
     !daylightResult.passed ||
     !piracyResult.passed ||
     !missionResult.passed ||
-    !knickKnacksResult.passed
+    !knickKnacksResult.passed ||
+    !workspaceViewsResult.passed
   ) {
     const proc = (globalThis as { process?: { exit?: (code: number) => void } }).process;
     if (proc?.exit) proc.exit(1);

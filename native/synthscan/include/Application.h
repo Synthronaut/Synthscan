@@ -283,7 +283,7 @@ private:
     // Refinery workloads (RefineryShare): what the terminals show of them,
     // read by the player - shown in the Refinery window, and sent unless the
     // player takes the tick off in it (sharerefinery=0) where the build
-    // carries the service's address (BEDROCK_REFINERY_URL), LIVE's refineries
+    // carries the service's address (SYNTHSCAN_REFINERY_URL), LIVE's refineries
     // only - and what other players read, fetched while the Refinery window
     // is open
     bool refineryShare_ = true;
@@ -347,7 +347,7 @@ private:
     std::set<std::string> ordersSaid_;   // gathering orders the log line was written for, by MissionId
     int gadgetChangesSeen_ = 0;          // GameState::gadgetChanges(), as last acted on
     bool sessionQuiet_ = false;          // the log has not been written to for a quarter of an hour
-    // The box in the Blueprints window: Bedrock's marks in the game's own
+    // The box in the Blueprints window: SynthScan's marks in the game's own
     // contract texts, rewritten when the library changes - see GameTexts.
     // gametexts= in region_config.txt. Off until asked for: it writes into
     // the game's folder.
@@ -364,7 +364,7 @@ private:
     // for only while the Ore Finder is open: the price list once the one
     // kept is half an hour old, the terminal list once a week; both kept in
     // the data folder's uex\ between runs. What goes along is the version
-    // and the platform in the User-Agent, and Bedrock's app token where the
+    // and the platform in the User-Agent, and SynthScan's app token where the
     // build has one (CMakeLists.txt) - nothing of the player. uex=0 in
     // region_config.txt and it is never asked.
 public:
@@ -373,7 +373,7 @@ public:
         long long fetchedAt = 0;                   // when the price list was fetched, Unix seconds
         std::string note;                          // why the price list is not fresh; "" when it is
         std::string placesNote;                    // why the offers have no places (the terminal list)
-        bool tokenRefused = false;                 // UEX turned Bedrock's app token away, and was asked without it
+        bool tokenRefused = false;                 // UEX turned SynthScan's app token away, and was asked without it
     };
     // The two lists, kept in `folder` and fetched where they are too old -
     // waits for UEX, so never on the UI thread (--uexprobe calls it as well)

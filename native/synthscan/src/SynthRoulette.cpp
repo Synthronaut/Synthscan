@@ -44,6 +44,15 @@ std::wstring wideUtf8(const char* s) {
     return out;
 }
 
+std::string utf8FromWide(const std::wstring& s) {
+    if (s.empty()) return {};
+    int needed = WideCharToMultiByte(CP_UTF8, 0, s.c_str(), int(s.size()), nullptr, 0, nullptr, nullptr);
+    if (needed <= 0) return {};
+    std::string out(size_t(needed), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, s.c_str(), int(s.size()), out.data(), needed, nullptr, nullptr);
+    return out;
+}
+
 Color scaleColor(Color c, int delta) {
     auto clampByte = [](int v) -> BYTE { return BYTE(std::clamp(v, 0, 255)); };
     return Color(c.GetA(), clampByte(int(c.GetR()) + delta),
@@ -1714,22 +1723,113 @@ LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     return DefWindowProcW(hwnd, msg, w, l);
 }
 
-} // namespace
-
-void show(HWND parent, const std::filesystem::path& directory,
-          std::function<bool(int)> isOwnedFn,
-          std::function<bool(int)> isWantedFn,
-          NavigateFn onNavigateFn) {
+void ensureInitialized(const std::filesystem::path& directory,
+                       std::function<bool(int)> isOwnedFn,
+                       std::function<bool(int)> isWantedFn) {
     dataDir = directory;
     if (isOwnedFn) ownedQuery = std::move(isOwnedFn);
     if (isWantedFn) wantedQuery = std::move(isWantedFn);
-    if (onNavigateFn) navigateCallback = std::move(onNavigateFn);
-
     static bool prefsLoaded = false;
     if (!prefsLoaded) {
         loadPrefs();
         prefsLoaded = true;
     }
+}
+
+} // namespace
+
+SynthScan::Json snapshotState(const std::filesystem::path& directory,
+                              std::function<bool(int)> isOwnedFn,
+                              std::function<bool(int)> isWantedFn) {
+    ensureInitialized(directory, std::move(isOwnedFn), std::move(isWantedFn));
+    refreshBlueprintsIfStale();
+    refreshShipsIfStale();
+    if (sampledCollections.empty()) sampleQualityCollections();
+
+    SynthScan::Json prefs = SynthScan::obj({});
+    for (const auto& c : categories) {
+        prefs.members.push_back({c.id, SynthScan::boolean(c.enabled)});
+    }
+
+    SynthScan::Json bps = SynthScan::arr();
+    for (const auto& f : sampledBlueprints) {
+        bps.items.push_back(SynthScan::obj({
+            {"label", SynthScan::str(utf8FromWide(f.label))},
+            {"wheel_label", SynthScan::str(utf8FromWide(f.wheelLabel))},
+            {"description", SynthScan::str(utf8FromWide(f.description))},
+            {"is_wanted", SynthScan::boolean(f.isWanted)},
+            {"blueprint_index", SynthScan::num(f.blueprintIndex)},
+        }));
+    }
+
+    SynthScan::Json cols = SynthScan::arr();
+    for (const auto& f : sampledCollections) {
+        cols.items.push_back(SynthScan::obj({
+            {"label", SynthScan::str(utf8FromWide(f.label))},
+            {"wheel_label", SynthScan::str(utf8FromWide(f.wheelLabel))},
+            {"description", SynthScan::str(utf8FromWide(f.description))},
+            {"target_material", SynthScan::str(f.targetMaterial)},
+        }));
+    }
+
+    SynthScan::Json ships = SynthScan::arr();
+    for (const auto& f : sampledShips) {
+        ships.items.push_back(SynthScan::obj({
+            {"label", SynthScan::str(utf8FromWide(f.label))},
+            {"wheel_label", SynthScan::str(utf8FromWide(f.wheelLabel))},
+            {"description", SynthScan::str(utf8FromWide(f.description))},
+            {"ship_crc", SynthScan::num(double(f.shipCrc))},
+            {"ship_name", SynthScan::str(utf8FromWide(f.shipName))},
+        }));
+    }
+
+    return SynthScan::obj({
+        {"category_prefs", std::move(prefs)},
+        {"unowned_bp_count", SynthScan::num(missingObtainableCount)},
+        {"unowned_ship_count", SynthScan::num(missingShipsCount)},
+        {"dynamic_blueprints", std::move(bps)},
+        {"dynamic_collections", std::move(cols)},
+        {"dynamic_ships", std::move(ships)},
+    });
+}
+
+void setCategoryPrefs(const std::filesystem::path& directory, const SynthScan::Json& enabledMap) {
+    ensureInitialized(directory, {}, {});
+    bool changedBpMode = false;
+    bool changedShipMode = false;
+    bool prevBp = categoryEnabled("blueprints");
+    bool prevShips = categoryEnabled("ships");
+    for (auto& c : categories) {
+        if (const auto* val = enabledMap.find(c.id)) {
+            if (val->kind == SynthScan::Json::Kind::Bool) {
+                c.enabled = val->boolean;
+            }
+        }
+    }
+    if (categoryEnabled("blueprints") && (!prevBp || sampledBlueprints.empty())) changedBpMode = true;
+    if (categoryEnabled("ships") && (!prevShips || sampledShips.empty())) changedShipMode = true;
+    savePrefs();
+    if (categoryEnabled("blueprints")) sampleMissingBlueprints();
+    else if (changedBpMode) sampleMissingBlueprints();
+    if (categoryEnabled("ships")) sampleMissingShips();
+    else if (changedShipMode) sampleMissingShips();
+}
+
+void reshufflePools(const std::filesystem::path& directory,
+                    std::function<bool(int)> isOwnedFn,
+                    std::function<bool(int)> isWantedFn) {
+    ensureInitialized(directory, std::move(isOwnedFn), std::move(isWantedFn));
+    sampleMissingBlueprints();
+    sampleQualityCollections();
+    sampleMissingShips();
+}
+
+void show(HWND parent, const std::filesystem::path& directory,
+          std::function<bool(int)> isOwnedFn,
+          std::function<bool(int)> isWantedFn,
+          NavigateFn onNavigateFn) {
+    if (onNavigateFn) navigateCallback = std::move(onNavigateFn);
+    ensureInitialized(directory, std::move(isOwnedFn), std::move(isWantedFn));
     refreshBlueprintsIfStale();
     refreshShipsIfStale();
     if (sampledCollections.empty()) sampleQualityCollections();

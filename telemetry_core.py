@@ -159,6 +159,7 @@ class IncrementalGameLog:
         self.entities = None
         self.is_loading_screen = False
         self.gameplay_ready_at = None
+        self._pu_spawn_emitted = False
         self.observations.clear()
         if previous:
             self.events.append({"type": "left", "session": previous, "at": event_at if event_at is not None else time.time(), "reason": reason,
@@ -227,6 +228,34 @@ class IncrementalGameLog:
         match = re.search(r"User Login Success - Handle\[([^\]]+)\]", line)
         if match:
             self.player_name = match.group(1)
+        if self.player_name and ("CActor::Kill:" in line or "<[ActorState] Dead>" in line):
+            kill_m = re.search(
+                r"CActor::Kill:\s+'([^']+)'\s+\[\d+\](?:\s+in zone\s+'([^']+)')?\s+killed by\s+'([^']+)'\s+\[\d+\](?:\s+using\s+'([^']+)')?",
+                line,
+            )
+            if kill_m:
+                victim, zone, killer, weapon = (kill_m.group(1), kill_m.group(2) or '', kill_m.group(3), kill_m.group(4) or '')
+                if victim.casefold() == self.player_name.casefold():
+                    self.events.append({
+                        "type": "player_death",
+                        "at": at,
+                        "victim": victim,
+                        "killer": killer,
+                        "zone": zone,
+                        "weapon": weapon,
+                    })
+            elif "<[ActorState] Dead>" in line:
+                dead_m = re.search(r"Actor\s+'([^']+)'\s+\[\d+\]", line)
+                if dead_m and dead_m.group(1).casefold() == self.player_name.casefold():
+                    zone_m = re.search(r"(?:in|from)\s+zone\s+'([^']+)'", line)
+                    self.events.append({
+                        "type": "player_death",
+                        "at": at,
+                        "victim": dead_m.group(1),
+                        "killer": "Destroyed vehicle" if "destroyed vehicle" in line else "",
+                        "zone": zone_m.group(1) if zone_m else '',
+                        "weapon": "",
+                    })
         if "OpenLoadingScreen" in line:
             self.is_loading_screen = True
             self.gameplay_ready_at = None
@@ -279,6 +308,8 @@ class IncrementalGameLog:
             # final loading-screen event authorizes on-join automation.
             if self.gameplay_ready_at is None and time_source=='game_log_timestamp':
                 self.gameplay_ready_at = at
+        if "CSessionManager::OnClientSpawned" in line:
+            self.events.append({"type": "pu_spawned", "at": at, "session": self.session_token})
 
         # Prefer explicit, player-scoped location names. Numeric inventory IDs are
         # not assumed to be universal station identifiers.

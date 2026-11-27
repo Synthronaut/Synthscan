@@ -3,7 +3,7 @@
 SynthScan is an independent Star Citizen companion. Its product name and HUD
 are SynthScan's; credits below identify the actual sources of reused material.
 
-- SC-Ravaxx/Bedrock: https://github.com/SC-Ravaxx/Bedrock
+- SynthScan: https://github.com/Synthronaut/Synthscan
   The full native SynthScan application is a modified GPL-3.0-or-later fork of
   commit 8fd809d84ff614d466447dd8b370cee86a7822ce. Its source is native/synthscan/;
   original tracked-file hashes are in native/synthscan-upstream.json. The new
@@ -19,11 +19,11 @@ are SynthScan's; credits below identify the actual sources of reused material.
   SynthScan's IPC and scheduling adapters are in native/mining_worker/.
   Build provenance and license copies accompany third_party/mining_core/.
   Original notices and the license for the earlier Python integration are in
-  third_party/bedrock/NOTICE.txt and third_party/bedrock/LICENSE. Imported
+  third_party/ocr_models/NOTICE.txt and third_party/ocr_models/LICENSE. Imported
   reference tables preserve their exact upstream commit, URL and hash in data/.
 - The PP-OCRv4 model is from PaddleOCR (Apache-2.0) through gutenye/ocr-models
   (MIT), with fixed input dimensions. Notices accompany the model under
-  third_party/bedrock/textline/.
+  third_party/ocr_models/textline/.
 - StarBreaker v0.3.2: https://github.com/diogotr7/StarBreaker (MIT).
   Its license and pinned download provenance are in third_party/starbreaker/.
 - PresentMon v2.6.0: https://github.com/GameTechDev/PresentMon (MIT).

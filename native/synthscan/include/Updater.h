@@ -1,5 +1,5 @@
 #pragma once
-// Keeping Bedrock up to date without anyone losing anything.
+// Keeping SynthScan up to date without anyone losing anything.
 //
 // The player's things live in AppPaths::data(), never in the program folder,
 // so replacing the program folder is safe by construction. That is what
@@ -9,10 +9,10 @@
 // What it does, in order:
 //   1. Fetches a small manifest over HTTPS - key=value lines:
 //        version=4.9.0
-//        url=https://.../Bedrock_4.9.0.zip
+//        url=https://.../SynthScan_4.9.0.zip
 //        sha256=<64 hex characters of that zip>
 //        notes=one line about what changed
-//        url_linux=https://.../Bedrock-4.9.0-x86_64.AppImage
+//        url_linux=https://.../SynthScan-4.9.0-x86_64.AppImage
 //        sha256_linux=<64 hex characters of that AppImage>
 //      The last two are the Linux build's; each build reads its own pair
 //      and passes over the other's. A file without url_linux is no update
@@ -29,7 +29,7 @@
 // ("SynthScan/<version> (Windows)", "(Linux)"), and nothing about the player -
 // no name, no id, no counter; it is a plain GET for a text file. What it
 // deliberately does NOT do: run anything out of the zip except the new
-// Bedrock.exe. Set update=0 in region_config.txt and it never looks at all.
+// SynthScan.exe. Set update=0 in region_config.txt and it never looks at all.
 
 #include <atomic>
 #include <cstdint>

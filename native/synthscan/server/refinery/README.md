@@ -1,20 +1,20 @@
 # Refinery observations
 
-A small service that collects what Bedrock reads off refinery terminals and
+A small service that collects what SynthScan reads off refinery terminals and
 hands it back per station. The game sets a refinery's cost and processing
 time by its current workload, and only the terminal shows that workload
 ("Current capacity 106 %", "Refinery currently has a moderate workload. A
-small surcharge will be added."). With readings from many players, Bedrock
+small surcharge will be added."). With readings from many players, SynthScan
 can show how busy each refinery is and what it quotes.
 
-Bedrock only sends readings when the player has agreed to it.
+SynthScan only sends readings when the player has agreed to it.
 
 ## What is kept
 
 For each reading: the station, when the terminal showed it, the capacity in
 per cent and the workload level, and, when a work order was being set up,
 its quote: method, cost, processing time and each material with its
-quantity, quality and yield. The Bedrock version and the game version go
+quantity, quality and yield. The SynthScan version and the game version go
 with it.
 
 Nothing about the player is kept: no name, no account and no IP address.
@@ -26,8 +26,8 @@ holds addresses in memory for an hour, salted and hashed. The log has the
 request line and the status code only.
 
 Requests that come through nginx are counted, by the hour (two weeks) and
-by the day (180 days): what was asked for, the Bedrock version and platform
-from the User-Agent (`Bedrock/2.6.6 (Windows)`), and how many installs asked
+by the day (180 days): what was asked for, the SynthScan version and platform
+from the User-Agent (`SynthScan/2.6.6 (Windows)`), and how many installs asked
 for the stations or sent a reading that day. Installs are told apart by the
 same daily token, kept in memory for the day; only the counts are stored.
 
@@ -51,7 +51,7 @@ nothing is taken on its word:
      10 points either side. It is used once 10 readings from 3 senders are
      in, and only while the levels' medians rise in the game's order
      (light, moderate, heavy, extreme).
-   - A quote cannot yield more than was put in. Where Bedrock's refining
+   - A quote cannot yield more than was put in. Where SynthScan's refining
      model has the factors (`tables.json`), the yield has to match the
      model within 15 % (the model matched every work order measured), and
      cost and time have to stay within wide bands around it (0.5 to 6 times
@@ -74,7 +74,7 @@ nothing is taken on its word:
 
 ## API
 
-All paths start with `/bedrock/api`. Answers are JSON unless noted.
+All paths start with `/synthscan/api`. Answers are JSON unless noted.
 
 ### `POST /v1/refinery/observations`
 
@@ -83,7 +83,7 @@ One reading, `Content-Type: application/json`, at most 16 KB:
 ```json
 {
   "v": 1,
-  "bedrock": "2.6.7",
+  "synthscan": "2.6.7",
   "game": "4.10.2",
   "channel": "LIVE",
   "observed": 1791709800,
@@ -102,7 +102,7 @@ One reading, `Content-Type: application/json`, at most 16 KB:
 ```
 
 - `observed` is UTC seconds. Readings up to three days old are accepted, so
-  Bedrock can send them after being offline.
+  SynthScan can send them after being offline.
 - `station` is spelled as in `stations.txt`. A station that is not listed
   there is stored, but it is not shown until it is added.
 - `workload` is one of `light`, `moderate`, `heavy` or `extreme`.
@@ -165,24 +165,24 @@ Python 3.12 or newer, nothing else:
     python app.py --backup FILE        # a consistent copy while the service runs
     python make_tables.py              # tables.json again, after the refining headers change
 
-The environment variables `BEDROCK_API_DB`, `BEDROCK_API_PORT`,
-`BEDROCK_API_PREFIX`, `BEDROCK_API_STATIONS`, `BEDROCK_API_TABLES`,
-`BEDROCK_API_POSTS_PER_HOUR` and `BEDROCK_API_POSTS_PER_HOUR_ALL` change
+The environment variables `SYNTHSCAN_API_DB`, `SYNTHSCAN_API_PORT`,
+`SYNTHSCAN_API_PREFIX`, `SYNTHSCAN_API_STATIONS`, `SYNTHSCAN_API_TABLES`,
+`SYNTHSCAN_API_POSTS_PER_HOUR` and `SYNTHSCAN_API_POSTS_PER_HOUR_ALL` change
 the defaults.
 
 ## Deploying it behind nginx with Docker Compose
 
 1. Copy `app.py`, `stations.txt`, `tables.json` and `Dockerfile` into a
-   folder next to the compose file, for example `./bedrock-api`.
+   folder next to the compose file, for example `./synthscan-api`.
 2. Add the service in `deploy/compose-service.yml` to the compose file,
-   along with its volume, and run `docker compose up -d --build bedrock-api`.
+   along with its volume, and run `docker compose up -d --build synthscan-api`.
 3. Add the two parts of `deploy/nginx.conf` to the site's configuration.
    Then check it with `nginx -t` and reload.
 4. Check it from outside:
-   `https://the-forsaken.org/bedrock/api/v1/health`.
+   `https://the-forsaken.org/synthscan/api/v1/health`.
 5. Add `deploy/backup.sh` to the daily backup.
 
 The container runs as a user without privileges, with a read-only file
 system apart from its data volume, and is reached only through nginx on the
 stack's network. To look at the data or clean it up on the server, use
-`docker exec bedrock-api python app.py --stats` or the same with `--purge`.
+`docker exec synthscan-api python app.py --stats` or the same with `--purge`.

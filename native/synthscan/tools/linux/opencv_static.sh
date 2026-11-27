@@ -1,9 +1,9 @@
 #!/bin/bash
-# OpenCV for the Linux package: static, and only what Bedrock uses.
+# OpenCV for the Linux package: static, and only what SynthScan uses.
 #
 # Ubuntu's OpenCV is built for everybody - its imgcodecs alone pull in GDAL,
 # HDF5, Poppler, MySQL - and the package that carried it was 116 MB, most of
-# it never called. Bedrock reads PNG and JPEG, does image processing, and
+# it never called. SynthScan reads PNG and JPEG, does image processing, and
 # runs one ONNX model through dnn. That is core, imgproc, imgcodecs and dnn,
 # with PNG, JPEG, zlib and protobuf from OpenCV's own 3rdparty tree, and it
 # is what the Windows build has too (vcpkg, no OpenCL, no CUDA).

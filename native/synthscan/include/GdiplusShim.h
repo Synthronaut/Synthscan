@@ -19,7 +19,7 @@
 // The card code, the tables, the layout arithmetic, the hit rectangles: all of
 // it compiles unchanged against this.
 //
-// What this is not: a general GDI+ implementation. It covers what Bedrock
+// What this is not: a general GDI+ implementation. It covers what SynthScan
 // draws and nothing else, and it says so where it cuts a corner.
 
 #include "Win32Shim.h"
@@ -297,7 +297,7 @@ public:
     Font(const FontFamily* family, REAL size, int style = FontStyleRegular,
          Unit unit = UnitPixel) {
         f_.setFamily(family ? family->name() : FontFamily::GenericSansSerif()->name());
-        // Bedrock asks in pixels everywhere, which is the honest unit for a
+        // SynthScan asks in pixels everywhere, which is the honest unit for a
         // program that lays itself out in pixels.
         if (unit == UnitPixel) {
             f_.setPixelSize((int)std::lround(size));
@@ -513,7 +513,7 @@ public:
         : img_(w, h, QImage::Format_ARGB32_Premultiplied) { img_.fill(0); }
     // A packed DIB, as the clipboard hands one over
     Bitmap(const BITMAPINFO* info, void* bits) {
-        img_ = bedrock_shim::imageFromDib(info ? &info->bmiHeader : nullptr, bits);
+        img_ = synthscan_shim::imageFromDib(info ? &info->bmiHeader : nullptr, bits);
         if (img_.isNull()) status_ = GenericError;
         else img_ = img_.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     }
@@ -571,7 +571,7 @@ public:
     // Whatever transform and clip the painter already carries is the DC's
     // own - PrintWindow shifts it to where a child control sits - and stays;
     // what this Graphics adds is taken back when it goes.
-    explicit Graphics(HDC hdc) : p_(bedrock_shim::painterFor(hdc)) {
+    explicit Graphics(HDC hdc) : p_(synthscan_shim::painterFor(hdc)) {
         if (p_) {
             p_->save();
             restoreOnExit_ = true;

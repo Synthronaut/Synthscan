@@ -167,6 +167,8 @@ class TestFlightTracker(unittest.TestCase):
         latest = summary['combat_log'][0]
         self.assertEqual(latest['kind'], 'loss')
         self.assertEqual(latest['killer'], 'Selsi01')
+        self.assertEqual(latest['flags'], '4066')
+        self.assertFalse(latest['is_ordnance_blast'])
         self.assertTrue(latest['pilot_kia'])
 
         # Persistence check

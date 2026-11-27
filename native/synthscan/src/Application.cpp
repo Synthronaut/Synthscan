@@ -36,7 +36,7 @@
 
 namespace SCMiner {
 
-// Bedrock's UEX app token, read from beside the program (see below)
+// SynthScan's UEX app token, read from beside the program (see below)
 static std::string uexToken();
 
 namespace {
@@ -208,7 +208,7 @@ constexpr int STUCK_DRIFT_PX = 3;        // what still counts as "the same pixel
 constexpr int BLACKLIST_SCANS = 150;     // ~1 min before it may be tried again
 const char* const REGION_CONFIG_FILE = "region_config.txt";
 
-// Everything the app writes goes under AppPaths::data() - %LOCALAPPDATA%\Bedrock,
+// Everything the app writes goes under AppPaths::data() - %LOCALAPPDATA%\SynthScan,
 // or beside the exe when portable.txt says so. Never simply beside the exe:
 // a program folder gets replaced or deleted on an update, and the player's
 // library, notes and settings must not be in the way when it does.
@@ -369,7 +369,7 @@ void logScan(int slot, const std::string& result, int value,
     else log << ",,";
     log << "," << g_line << "," << static_cast<int>(g_lineMs);
     log << "," << g_ship << "," << g_font << "," << g_place;
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     // the recording's frame on show, while one is replayed (SCMINER_REPLAY)
     if (ScreenCapture::replayFrame() >= 0) log << "," << ScreenCapture::replayFrame();
 #endif
@@ -591,7 +591,7 @@ bool Application::initialize() {
     loadRegionConfig();
     if(!featureInstalled("synthstrings"))gameTextsWanted_=false;
     if(!featureInstalled("mining_tools")&&!featureInstalled("item_finder"))uexWanted_=false;
-#ifndef BEDROCK_DEV_TOOLS
+#ifndef SYNTHSCAN_DEV_TOOLS
     recordScans_=false;
 #endif
     g_debugImages = false;
@@ -640,7 +640,7 @@ bool Application::initialize() {
     ocrConfig.pageSegMode = 8;      // PSM 8 = single word (best for lone numbers)
     ocrConfig.minConfidence = 20.0; // low threshold, we add a consistency check on top
 
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
     std::cout << "Initializing Tesseract OCR..." << std::endl;
     std::cout << "tessdata path: " << ocrConfig.tessdataPath << std::endl;
 #endif
@@ -652,7 +652,7 @@ bool Application::initialize() {
     // Tesseract is opt-in (SCMINER_OCR=1) and its data is not shipped; without
     // it the app simply has no OCR, which is the normal state
     ocrAvailable_ = ocrEngine_.initialize(ocrConfig);
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
     if (!ocrAvailable_) std::cout << "OCR: no tessdata beside the exe - off (the reader does not need it)" << std::endl;
 #endif
     std::cout << (glyphReader_.usesEmbeddedTemplates() ? "Templates: built in" : "Templates: from ./glyphs") << std::endl;
@@ -973,7 +973,7 @@ void Application::runWithGUI(HINSTANCE hInstance) {
     // First-run setup and release notes belong to SynthScan's shell/installer.
     // The inherited news window could appear over the game during autostart.
     // UEX, offered once: at the first start, when nobody has a key in yet.
-    // It waits for the window to be free. A build without Bedrock's app token
+    // It waits for the window to be free. A build without SynthScan's app token
     // can do nothing with an account.
     if (uexWanted_ && !uexOffered_ && uexKey_.empty() && !uexToken().empty()) gui_->offerUex();
 
@@ -1294,7 +1294,7 @@ void Application::logRockReading(const ScanPanel& panel, const RockStats* steady
 // and what makes a rock come in late is the looks in between.
 static void logRockLook(double lookMs, double sinceLastMs, int waitMs, bool panelUp, bool quick, int misses,
                         double glance, const ScanPanel& panel) {
-#ifndef BEDROCK_DEV_TOOLS
+#ifndef SYNTHSCAN_DEV_TOOLS
     // The notes in this log say in words how the reader works. A release
     // keeps the figures of a scan (scan_log.csv) and not this.
     (void)lookMs; (void)sinceLastMs; (void)waitMs; (void)panelUp; (void)quick; (void)misses; (void)glance; (void)panel;
@@ -1350,7 +1350,7 @@ static void logRockLook(double lookMs, double sinceLastMs, int waitMs, bool pane
 // figures read; this one says why its list came late or not at all.
 static void logRockList(const char* event, float jobMass, float rockMass, const RockContents* read, int tries,
                         const std::string& why) {
-#ifndef BEDROCK_DEV_TOOLS
+#ifndef SYNTHSCAN_DEV_TOOLS
     (void)event; (void)jobMass; (void)rockMass; (void)read; (void)tries; (void)why;
     return;
 #endif
@@ -1397,7 +1397,7 @@ static void logRockList(const char* event, float jobMass, float rockMass, const 
 }
 
 // The ship the log names mines - or no ship is named yet, which says nothing
-// either way. The three Bedrock reads, and whatever else carries a mining
+// either way. The three SynthScan reads, and whatever else carries a mining
 // head: its scan panel comes up there too, even where the view cannot read
 // its HUD yet. Standing beside the ship, or in one of a MOLE's turrets, the
 // ship is still the one last boarded.
@@ -3552,7 +3552,7 @@ LRESULT CALLBACK Application::KeyboardProc(int nCode, WPARAM wParam, LPARAM lPar
 // A first-ever run is not an update. Nothing is new about a program someone
 // is opening for the first time, so the first start only writes the marker.
 // region_config.txt is the tell - it is written as soon as anything is
-// changed or the app is closed, so anyone who has used Bedrock before has one.
+// changed or the app is closed, so anyone who has used SynthScan before has one.
 void Application::maybeShowWhatsNew() {
     if (!gui_) return;
     const std::string marker = dataPath("seen_version.txt");
@@ -3563,14 +3563,14 @@ void Application::maybeShowWhatsNew() {
     }
     while (!seen.empty() && (seen.back() == '\r' || seen.back() == ' '))
         seen.pop_back();
-    if (seen == BEDROCK_VERSION) return;
+    if (seen == SYNTHSCAN_VERSION) return;
 
     std::error_code ec;
     const bool firstEverRun =
         seen.empty() && !std::filesystem::exists(dataPath(REGION_CONFIG_FILE), ec);
     {
         std::ofstream out(marker, std::ios::trunc);
-        if (out.is_open()) out << BEDROCK_VERSION << std::endl;
+        if (out.is_open()) out << SYNTHSCAN_VERSION << std::endl;
     }
     if (firstEverRun) return;
     // Coming from anything before 2.5 (1.x, 2.0.x, or a build older than the
@@ -3709,7 +3709,7 @@ void Application::loadRegionConfig() {
                 // therefore large - about 90 MB per minute of scanning, ~460 MB
                 // for the full ring of five.
                 else if (key == "record") {
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
                     recordScans_ = (value != 0);
 #else
                     recordScans_ = false;
@@ -4227,8 +4227,8 @@ void Application::takeRefineryScreen(const RefineryScreen& read, const std::stri
 
 std::string Application::refineryServiceUrl() {
     if (const char* dev = DEV_ENV("SCMINER_REFINERY_URL")) return dev;
-#ifdef BEDROCK_REFINERY_URL
-    return BEDROCK_REFINERY_URL;
+#ifdef SYNTHSCAN_REFINERY_URL
+    return SYNTHSCAN_REFINERY_URL;
 #else
     return "";
 #endif
@@ -4296,7 +4296,7 @@ void Application::shareRefineryScreen(const RefineryScreen& read, const std::str
 bool Application::queueRefineryShare(const RefineryShare::Reading& reading) {
     if (!refineryShare_ || refineryServiceUrl().empty()) return false;
     if (library_.channel().rfind("LIVE", 0) != 0) return false;   // the PTU's refineries are not LIVE's
-    shareQueue_.push_back(RefineryShare::body(reading, BEDROCK_VERSION, library_.liveGameVersion(), "LIVE"));
+    shareQueue_.push_back(RefineryShare::body(reading, SYNTHSCAN_VERSION, library_.liveGameVersion(), "LIVE"));
     while (shareQueue_.size() > 200) shareQueue_.pop_front();
     return true;
 }
@@ -4506,7 +4506,7 @@ void Application::pollLibrary() {
 }
 
 // The box in the Blueprints window. Ticked, the game's texts are written at
-// once and again whenever the library changes; unticked, Bedrock's file is
+// once and again whenever the library changes; unticked, SynthScan's file is
 // taken away and the game shows its own texts from its next start. Either way
 // the choice is gametexts= in region_config.txt, written at once.
 void Application::setGameTextsWanted(bool wanted) {
@@ -4563,7 +4563,7 @@ void Application::serviceGameTexts() {
 // UEX's API, at the address its documentation gives (api.uexcorp.space answers too)
 static const char* const UEX_API = "https://api.uexcorp.uk/2.0/";
 
-// Bedrock's app token for UEX: uex_token.dat beside the program, which the
+// SynthScan's app token for UEX: uex_token.dat beside the program, which the
 // build writes out of uex_token.txt and a release carries (CMakeLists.txt).
 // Read once; "" without the file - a build that asks UEX anonymously.
 static std::string uexToken() {
@@ -4627,7 +4627,7 @@ Application::UexOutcome Application::loadUex(const std::filesystem::path& folder
     const long long now = (long long)std::time(nullptr);
     // A token UEX no longer takes is answered 403, "Invalid bearer token.",
     // where the same question without one is answered in full - so a token
-    // withdrawn must not cost every Bedrock its prices: asked again without
+    // withdrawn must not cost every SynthScan its prices: asked again without
     auto ask = [&](const char* endpoint, std::string& body, std::string& why) {
         if (httpsGet(API + endpoint, headers, body, why)) return true;
         if (headers.empty() || (why != "the server answered 401" && why != "the server answered 403")) return false;
@@ -4820,7 +4820,7 @@ std::string Application::uexMarketForProbe(const std::filesystem::path& folder, 
     return out;
 }
 
-// One question to UEX's API with Bedrock's app token, and once more without
+// One question to UEX's API with SynthScan's app token, and once more without
 // it where UEX turns the token away
 static bool uexAsk(const std::string& path, std::string& body, std::string& why) {
     std::vector<std::string> headers;
@@ -5200,16 +5200,16 @@ void Application::uexAccountAction(int action, const std::string& text) {
     pushUexAccount();
 }
 
-// A patch moves the game's text on, and Bedrock's file - which the game reads
+// A patch moves the game's text on, and SynthScan's file - which the game reads
 // in place of its own - stays on the build it was written from until it is
-// written again: at Bedrock's next start, or with the next blueprint. What
+// written again: at SynthScan's next start, or with the next blueprint. What
 // the patch added or changed is missing from the game until then, and on a
-// channel Bedrock does not follow at the moment (the PTU while the log is
-// LIVE's) until it is played with Bedrock open.
+// channel SynthScan does not follow at the moment (the PTU while the log is
+// LIVE's) until it is played with SynthScan open.
 // So every half minute: on the channel followed the file is written anew,
 // out of the patched game; on any other it is taken away - that channel's
 // library is not the one at hand - and the game shows its own text there
-// until it is played with Bedrock open again, rather than an old one.
+// until it is played with SynthScan open again, rather than an old one.
 void Application::keepGameTextsFresh() {
 #ifdef _WIN32
     // The resident Python guard now monitors build identity before game launch,
@@ -5349,8 +5349,8 @@ void Application::pushRanks() {
 }
 
 void Application::describeSetup(std::ostream& out) const {
-    out << "SynthScan " << BEDROCK_VERSION << "  " << timeStamp("%Y-%m-%d %H:%M:%S") << "\n";
-    out << "commit:  " << BEDROCK_GIT_SHA << "\n";
+    out << "SynthScan " << SYNTHSCAN_VERSION << "  " << timeStamp("%Y-%m-%d %H:%M:%S") << "\n";
+    out << "commit:  " << SYNTHSCAN_GIT_SHA << "\n";
     // Where the player's things are. First question in every support
     // conversation, and the answer moved in 4.9.
     out << "program: " << AppPaths::program().string() << "\n";

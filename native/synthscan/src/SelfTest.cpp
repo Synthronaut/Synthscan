@@ -8,8 +8,8 @@
 #include "SynthFinderHUD.h"
 // The self-test: what the program checks about itself, on both platforms.
 //
-// The Linux and Windows builds run the same checks: bedrock --selftest,
-// Bedrock.exe --selftest. The pictures it reads come out of the program on
+// The Linux and Windows builds run the same checks: synthscan --selftest,
+// SynthScan.exe --selftest. The pictures it reads come out of the program on
 // both sides (EmbeddedData); beside a build, the ones under tests/ are taken
 // instead.
 #include "SelfTest.h"
@@ -790,13 +790,13 @@ int runSelfTest() {
             "\"confirmed\":false}]}", states, why);
         const bool shared =
             S::body(r, "2.6.7", 41002, "LIVE") ==
-                "{\"v\":1,\"bedrock\":\"2.6.7\",\"game\":\"4.10.2\",\"channel\":\"LIVE\",\"observed\":1791709800,"
+                "{\"v\":1,\"synthscan\":\"2.6.7\",\"game\":\"4.10.2\",\"channel\":\"LIVE\",\"observed\":1791709800,"
                 "\"station\":\"HUR-L1 Green Glade Station\",\"capacity\":106,\"workload\":\"moderate\",\"quote\":{"
                 "\"method\":\"DINYX_SOLVENTATION\",\"cost\":4210,\"seconds\":23040,\"items\":["
                 "{\"material\":\"Iron (Ore)\",\"quantity\":1050,\"quality\":874,\"yield\":958},"
                 "{\"material\":\"Gold \\\"(Ore)\\\"\",\"quantity\":20,\"yield\":17}]}}" &&
             S::body(bare, "2.6.7", 0, "") ==
-                "{\"v\":1,\"bedrock\":\"2.6.7\",\"observed\":5,\"station\":\"Checkmate\",\"workload\":\"light\"}" &&
+                "{\"v\":1,\"synthscan\":\"2.6.7\",\"observed\":5,\"station\":\"Checkmate\",\"workload\":\"light\"}" &&
             readsBack && states.size() == 2 && states["Checkmate"].capacity == 103 && states["Checkmate"].workload == 1 &&
             states["Checkmate"].sources == 2 && states["Checkmate"].confirmed && states["Levski"].capacity == -1 &&
             states["Levski"].workload == 3 && !states["Levski"].confirmed &&
@@ -979,7 +979,7 @@ int runSelfTest() {
         book.take("Levski", screen({at(running, 300), at(second, 209)}), t0 + 144);
         book.take("Levski", screen({at(running, 299), at(second, 208)}), t0 + 145);
         const bool another = book.orders().size() == 2 && book.sorted()[0].number == 2 && book.sorted()[0].method.empty();
-        const std::filesystem::path file = std::filesystem::temp_directory_path() / "bedrock_selftest_refinery_orders.txt";
+        const std::filesystem::path file = std::filesystem::temp_directory_path() / "synthscan_selftest_refinery_orders.txt";
         SCMiner::RefineryOrderBook again;
         const bool handed = book.markHanded(0, t0 + 500) && !book.markHanded(0, t0 + 501);
         const bool kept = handed && book.save(file) && again.load(file) && again.orders().size() == 2 &&
@@ -1768,7 +1768,7 @@ int runSelfTest() {
         allPassed &= check(!title.empty() && !withP.empty() && marked == 2 && out.compare(0, first.size(), first) == 0 &&
                                out.find("\r\nnot_a_contract=Stays\r\n") != std::string::npos &&
                                out.find("=Text\\n\\n<EM4>BLUEPRINTS</EM4>") != std::string::npos &&
-                               out.find("\r\nbedrock_game_texts=Written by SynthScan") != std::string::npos,
+                               out.find("\r\nsynthscan_game_texts=Written by SynthScan") != std::string::npos,
                            "the game's file comes back line for line, marks added, and SynthScan's line last (" +
                                std::to_string(marked) + " marked)");
         allPassed &= check(GameTexts::isOurs(out) && GameTexts::isOurs("a=b\\n<EM4>BLUEPRINTS</EM4> \xC2\xB7 one of 3") &&
@@ -1794,7 +1794,7 @@ int runSelfTest() {
         // A ZIP64 archive the way Data.p4k is made: one entry stored, one a
         // zstd frame whose sizes and offset stand in the ZIP64 extra field
         const std::string plain = "hello from the archive";
-        // one contract Bedrock knows, for the whole write further down
+        // one contract SynthScan knows, for the whole write further down
         std::string ini = "\xEF\xBB\xBFkey=value\r\n" + title + "=A contract\r\n";
         for (int i = 0; i < 500; i++) ini += "k" + std::to_string(i) + "=a line of text to squeeze\r\n";
         std::string packed(ZSTD_compressBound(ini.size()), '\0');
@@ -1828,7 +1828,7 @@ int runSelfTest() {
         put32(zip, 0x07064b50); put32(zip, 0); put64(zip, end64At); put32(zip, 1);
         put32(zip, 0x06054b50); put16(zip, 0xFFFF); put16(zip, 0xFFFF); put16(zip, 0xFFFF); put16(zip, 0xFFFF);
         put32(zip, 0xFFFFFFFFu); put32(zip, 0xFFFFFFFFu); put16(zip, 0);
-        const std::filesystem::path archive = std::filesystem::temp_directory_path() / "bedrock_selftest.p4k";
+        const std::filesystem::path archive = std::filesystem::temp_directory_path() / "synthscan_selftest.p4k";
         {
             std::ofstream f(archive, std::ios::binary);
             f.write(zip.data(), (std::streamsize)zip.size());
@@ -1847,13 +1847,13 @@ int runSelfTest() {
         std::filesystem::remove(archive, ec);
 
         // The whole write, in a game folder spelt the way Windows lets it be
-        // and Linux tells apart: Bedrock's
+        // and Linux tells apart: SynthScan's
         // file goes into the Data\localization there is, not into a second
         // data\Localization; USER.cfg is told english, no user.cfg is put
-        // beside it; a pack in another spelling keeps Bedrock out; remove()
-        // finds Bedrock's own in any spelling. Under Windows each spelling is
+        // beside it; a pack in another spelling keeps SynthScan out; remove()
+        // finds SynthScan's own in any spelling. Under Windows each spelling is
         // one file anyway, and the same checks hold.
-        const std::filesystem::path channel = std::filesystem::temp_directory_path() / "bedrock_selftest_LIVE";
+        const std::filesystem::path channel = std::filesystem::temp_directory_path() / "synthscan_selftest_LIVE";
         std::filesystem::remove_all(channel, ec);
         std::filesystem::create_directories(channel / "Data" / "localization", ec);
         {
@@ -1905,8 +1905,8 @@ int runSelfTest() {
                                GameTexts::spellings(channel, steps).size() == 1,
                            "a pack in another spelling is seen, and left as it is");
 #ifndef _WIN32
-        // Only Linux can hold both: Bedrock's beside the pack, in the other
-        // spelling. The game would read one of them - Bedrock's goes.
+        // Only Linux can hold both: SynthScan's beside the pack, in the other
+        // spelling. The game would read one of them - SynthScan's goes.
         std::filesystem::create_directories(channel / "data" / "Localization" / "english", ec);
         {
             std::ofstream f(channel / "data" / "Localization" / "english" / "global.ini", std::ios::binary);
@@ -1938,16 +1938,16 @@ int runSelfTest() {
                            "a USER.cfg set to another language is read in its spelling, and nothing is written");
         std::filesystem::remove_all(channel, ec);
         // and the game's text the first write kept for this channel
-        std::filesystem::remove(SCMiner::AppPaths::data() / "game_text_bedrock_selftest_LIVE.ini", ec);
-        std::filesystem::remove(SCMiner::AppPaths::data() / "game_text_bedrock_selftest_LIVE.txt", ec);
+        std::filesystem::remove(SCMiner::AppPaths::data() / "game_text_synthscan_selftest_LIVE.ini", ec);
+        std::filesystem::remove(SCMiner::AppPaths::data() / "game_text_synthscan_selftest_LIVE.txt", ec);
 
-        // A patch after Bedrock's file was written: the channel's Data.p4k
+        // A patch after SynthScan's file was written: the channel's Data.p4k
         // newer than the file, and still for a while since - the file stands
         // on the old build and says so. Not while the archive is still being
         // written, not when the file is the newer, not for anyone else's. The
         // channels beside one are the folders with a Data.p4k of their own.
         {
-            const std::filesystem::path root = std::filesystem::temp_directory_path() / "bedrock_selftest_channels";
+            const std::filesystem::path root = std::filesystem::temp_directory_path() / "synthscan_selftest_channels";
             std::filesystem::remove_all(root, ec);
             const std::filesystem::path live = root / "LIVE", ptu = root / "PTU";
             for (const auto& d : {live, ptu}) {
@@ -2053,7 +2053,7 @@ int runSelfTest() {
                            "an empty file survives");
 
         allPassed &= check(!DB::read("something else entirely", back, error) &&
-                               error.find("BEDROCK BACKUP") != std::string::npos,
+                               error.find("SYNTHSCAN BACKUP") != std::string::npos,
                            "any other file is refused, and says why");
         const std::string cut = std::string(DB::MAGIC) + "\nFILE\tcut.txt\t40\nshort\n";
         allPassed &= check(!DB::read(cut, back, error) &&
@@ -2091,7 +2091,7 @@ int runSelfTest() {
         namespace DB = SCMiner::DataBackup;
         namespace fs = std::filesystem;
         std::error_code ec;
-        const fs::path root = fs::temp_directory_path(ec) / "bedrock-backup-selftest";
+        const fs::path root = fs::temp_directory_path(ec) / "synthscan-backup-selftest";
         fs::remove_all(root, ec);
         fs::create_directories(root / "notes" / "Routes", ec);
         fs::create_directories(root / "debug", ec);
@@ -4164,7 +4164,7 @@ int runSelfTest() {
                            "a moon is ground under the ship, a station is not");
     }
 
-    // Bedrock's own windows are blacked out of a picture of the screen, and
+    // SynthScan's own windows are blacked out of a picture of the screen, and
     // nothing else is: otherwise the overlay over the game is read back as
     // a signature of its own making
     {
@@ -4180,7 +4180,7 @@ int runSelfTest() {
                              cv::countNonZero(picture.reshape(1)) == (100 * 50 - 10 * 20) * 3;
         allPassed &= check(covered, "what of the picture one of SynthScan's own windows lies over is blacked out, "
                                     "and only that");
-        // ...and a window of Bedrock's under the game's is the game where
+        // ...and a window of SynthScan's under the game's is the game where
         // the game's window lies over it: otherwise the full window behind
         // the game on a one-screen machine blacks out the middle of the
         // screen

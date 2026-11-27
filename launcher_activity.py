@@ -65,23 +65,33 @@ class LauncherActivity:
         if self.pending_start:
             request_check(self.profile,'launcher_open',session)
             for game in channels(self.profile):
-                values=signature(game)
-                recent=values[1] and now-values[1][1]/1e9<SETTLE_SECONDS
-                self.rows[game]=dict(watch=self.watch_factory(game),signature=values,
-                                     pending=bool(recent),due=now+SETTLE_SECONDS if recent else 0)
+                try:
+                    if not Path(game).is_dir():continue
+                    values=signature(game)
+                    recent=values[1] and now-values[1][1]/1e9<SETTLE_SECONDS
+                    self.rows[game]=dict(watch=self.watch_factory(game),signature=values,
+                                         pending=bool(recent),due=now+SETTLE_SECONDS if recent else 0)
+                except OSError:
+                    continue
             self.pending_start=False
-        for game,row in self.rows.items():
-            resumed=row['watch'] is None
-            if resumed:row['watch']=self.watch_factory(game)
-            if resumed or row['watch'].changed():
-                values=signature(game)
-                if values!=row['signature']:
-                    if not row['pending']:
-                        request_check(self.profile,'patch_started',session+':'+str(game)+':'+str(now))
-                    row.update(signature=values,pending=True,due=now+SETTLE_SECONDS)
-            if row['pending'] and now>=row['due']:
-                request_check(self.profile,'patch_finished',session+':'+str(game)+':'+digest(repr(row['signature']).encode()))
-                row['pending']=False
+        for game,row in list(self.rows.items()):
+            try:
+                resumed=row['watch'] is None
+                if resumed:row['watch']=self.watch_factory(game)
+                if resumed or row['watch'].changed():
+                    values=signature(game)
+                    if values!=row['signature']:
+                        if not row['pending']:
+                            request_check(self.profile,'patch_started',session+':'+str(game)+':'+str(now))
+                        row.update(signature=values,pending=True,due=now+SETTLE_SECONDS)
+                if row['pending'] and now>=row['due']:
+                    request_check(self.profile,'patch_finished',session+':'+str(game)+':'+digest(repr(row['signature']).encode()))
+                    row['pending']=False
+            except OSError:
+                if row.get('watch'):
+                    try:row['watch'].close()
+                    except Exception:pass
+                self.rows.pop(game,None)
         self.playing=False
         return opened
 

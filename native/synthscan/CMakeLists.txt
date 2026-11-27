@@ -7,11 +7,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # The developer's workshop - the harvest, bench and probe commands in
 # main.cpp, the SCMINER_* switches, the rock look log - is compiled in only
 # when asked for. A release carries the app and nothing of how it was made:
-#     cmake -S . -B build -DBEDROCK_DEV_TOOLS=ON      the workshop
+#     cmake -S . -B build -DSYNTHSCAN_DEV_TOOLS=ON      the workshop
 #     cmake -S . -B build-release                     what ships
-option(BEDROCK_DEV_TOOLS "Compile the developer tools and switches in" OFF)
-if(BEDROCK_DEV_TOOLS)
-    add_compile_definitions(BEDROCK_DEV_TOOLS=1)
+option(SYNTHSCAN_DEV_TOOLS "Compile the developer tools and switches in" OFF)
+if(SYNTHSCAN_DEV_TOOLS)
+    add_compile_definitions(SYNTHSCAN_DEV_TOOLS=1)
 endif()
 
 # Tesseract reads nothing in a release: the signature is read by the glyph
@@ -20,52 +20,52 @@ endif()
 # not carry. So only the workshop links it; a release leaves it out, and
 # with it nine DLLs (13 MB, libcurl and OpenSSL among them) that nothing
 # else needs.
-option(BEDROCK_WITH_TESSERACT "Link Tesseract - the developer tools' OCR" ${BEDROCK_DEV_TOOLS})
-if(BEDROCK_WITH_TESSERACT)
-    add_compile_definitions(BEDROCK_TESSERACT=1)
+option(SYNTHSCAN_WITH_TESSERACT "Link Tesseract - the developer tools' OCR" ${SYNTHSCAN_DEV_TOOLS})
+if(SYNTHSCAN_WITH_TESSERACT)
+    add_compile_definitions(SYNTHSCAN_TESSERACT=1)
 endif()
 
 # Where the app looks for a newer version (an https address of a
-# bedrock-latest.txt, see include/resource.h). Official releases set it; a
+# synthscan-latest.txt, see include/resource.h). Official releases set it; a
 # build without it never checks for updates.
-set(BEDROCK_UPDATE_URL "" CACHE STRING "Update manifest address (official builds only; empty = no update check)")
-set(BEDROCK_REFINERY_URL "" CACHE STRING "Refinery observations service, server/refinery (official builds only; empty = none)")
+set(SYNTHSCAN_UPDATE_URL "" CACHE STRING "Update manifest address (official builds only; empty = no update check)")
+set(SYNTHSCAN_REFINERY_URL "" CACHE STRING "Refinery observations service, server/refinery (official builds only; empty = none)")
 
 # The commit the build is made from, so a binary names the exact source it
 # came from (shown in the ? window and session.txt, checked by
 # tools/make_release.py). "-dirty" when tracked files differ from the commit.
 # Read again whenever HEAD or the index changes.
-set(BEDROCK_GIT_SHA "unknown")
-set(BEDROCK_GIT_SHORT "unknown")
+set(SYNTHSCAN_GIT_SHA "unknown")
+set(SYNTHSCAN_GIT_SHORT "unknown")
 find_package(Git QUIET)
 if(GIT_FOUND)
     execute_process(COMMAND "${GIT_EXECUTABLE}" -c safe.directory=* rev-parse HEAD
-                    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" RESULT_VARIABLE BEDROCK_GIT_RC
-                    OUTPUT_VARIABLE BEDROCK_GIT_HEAD OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-    if(BEDROCK_GIT_RC EQUAL 0 AND BEDROCK_GIT_HEAD MATCHES "^[0-9a-f]+$")
+                    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" RESULT_VARIABLE SYNTHSCAN_GIT_RC
+                    OUTPUT_VARIABLE SYNTHSCAN_GIT_HEAD OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(SYNTHSCAN_GIT_RC EQUAL 0 AND SYNTHSCAN_GIT_HEAD MATCHES "^[0-9a-f]+$")
         execute_process(COMMAND "${GIT_EXECUTABLE}" -c safe.directory=* status --porcelain --untracked-files=no
                         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-                        OUTPUT_VARIABLE BEDROCK_GIT_CHANGES OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-        string(SUBSTRING "${BEDROCK_GIT_HEAD}" 0 7 BEDROCK_GIT_SHORT)
-        set(BEDROCK_GIT_SHA "${BEDROCK_GIT_HEAD}")
-        if(BEDROCK_GIT_CHANGES)
-            string(APPEND BEDROCK_GIT_SHA "-dirty")
-            string(APPEND BEDROCK_GIT_SHORT "-dirty")
+                        OUTPUT_VARIABLE SYNTHSCAN_GIT_CHANGES OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+        string(SUBSTRING "${SYNTHSCAN_GIT_HEAD}" 0 7 SYNTHSCAN_GIT_SHORT)
+        set(SYNTHSCAN_GIT_SHA "${SYNTHSCAN_GIT_HEAD}")
+        if(SYNTHSCAN_GIT_CHANGES)
+            string(APPEND SYNTHSCAN_GIT_SHA "-dirty")
+            string(APPEND SYNTHSCAN_GIT_SHORT "-dirty")
         endif()
         execute_process(COMMAND "${GIT_EXECUTABLE}" -c safe.directory=* rev-parse --absolute-git-dir
                         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-                        OUTPUT_VARIABLE BEDROCK_GIT_DIR OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+                        OUTPUT_VARIABLE SYNTHSCAN_GIT_DIR OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
         execute_process(COMMAND "${GIT_EXECUTABLE}" -c safe.directory=* symbolic-ref -q HEAD
                         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-                        OUTPUT_VARIABLE BEDROCK_GIT_REF OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-        foreach(watched HEAD index packed-refs ${BEDROCK_GIT_REF})
-            if(EXISTS "${BEDROCK_GIT_DIR}/${watched}")
-                set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BEDROCK_GIT_DIR}/${watched}")
+                        OUTPUT_VARIABLE SYNTHSCAN_GIT_REF OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+        foreach(watched HEAD index packed-refs ${SYNTHSCAN_GIT_REF})
+            if(EXISTS "${SYNTHSCAN_GIT_DIR}/${watched}")
+                set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SYNTHSCAN_GIT_DIR}/${watched}")
             endif()
         endforeach()
     endif()
 endif()
-message(STATUS "Bedrock is built from commit ${BEDROCK_GIT_SHA}")
+message(STATUS "SynthScan is built from commit ${SYNTHSCAN_GIT_SHA}")
 
 # Reproducible builds: the same commit, built with the same tools, gives the
 # same binary byte for byte. MSVC stamps the time into every object and the
@@ -76,25 +76,25 @@ if(MSVC)
     add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/Brepro>")
     add_link_options("/Brepro")
     # __FILE__ (OpenCV's CV_Assert carries it) without the checkout's folder
-    file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" BEDROCK_SOURCE_NATIVE)
-    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/d1trimfile:${BEDROCK_SOURCE_NATIVE}>")
+    file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" SYNTHSCAN_SOURCE_NATIVE)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/d1trimfile:${SYNTHSCAN_SOURCE_NATIVE}>")
 else()
     add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-ffile-prefix-map=${CMAKE_SOURCE_DIR}/=>"
                         "$<$<COMPILE_LANGUAGE:CXX>:-ffile-prefix-map=${CMAKE_BINARY_DIR}/=build/>")
 endif()
-add_compile_definitions("$<$<COMPILE_LANGUAGE:CXX>:BEDROCK_GIT_SHA=\"${BEDROCK_GIT_SHA}\">"
-                        "$<$<COMPILE_LANGUAGE:CXX>:BEDROCK_GIT_SHORT=\"${BEDROCK_GIT_SHORT}\">")
-if(BEDROCK_UPDATE_URL)
-    add_compile_definitions("$<$<COMPILE_LANGUAGE:CXX>:BEDROCK_UPDATE_URL=\"${BEDROCK_UPDATE_URL}\">")
+add_compile_definitions("$<$<COMPILE_LANGUAGE:CXX>:SYNTHSCAN_GIT_SHA=\"${SYNTHSCAN_GIT_SHA}\">"
+                        "$<$<COMPILE_LANGUAGE:CXX>:SYNTHSCAN_GIT_SHORT=\"${SYNTHSCAN_GIT_SHORT}\">")
+if(SYNTHSCAN_UPDATE_URL)
+    add_compile_definitions("$<$<COMPILE_LANGUAGE:CXX>:SYNTHSCAN_UPDATE_URL=\"${SYNTHSCAN_UPDATE_URL}\">")
 endif()
-if(BEDROCK_REFINERY_URL)
-    add_compile_definitions("$<$<COMPILE_LANGUAGE:CXX>:BEDROCK_REFINERY_URL=\"${BEDROCK_REFINERY_URL}\">")
+if(SYNTHSCAN_REFINERY_URL)
+    add_compile_definitions("$<$<COMPILE_LANGUAGE:CXX>:SYNTHSCAN_REFINERY_URL=\"${SYNTHSCAN_REFINERY_URL}\">")
 endif()
 
 # Find required packages
 find_package(OpenCV REQUIRED)
 if(WIN32)
-    if(BEDROCK_WITH_TESSERACT)
+    if(SYNTHSCAN_WITH_TESSERACT)
         find_package(Tesseract CONFIG REQUIRED)
     endif()
     # zstd: Data.p4k packs its files with it (P4kReader). Tesseract's tiff
@@ -102,7 +102,7 @@ if(WIN32)
     find_package(zstd CONFIG REQUIRED)
 else()
     find_package(PkgConfig REQUIRED)
-    if(BEDROCK_WITH_TESSERACT)
+    if(SYNTHSCAN_WITH_TESSERACT)
         pkg_check_modules(TESSERACT REQUIRED tesseract)
     endif()
     pkg_check_modules(ZSTD REQUIRED libzstd)
@@ -113,7 +113,7 @@ endif()
 include_directories(${OpenCV_INCLUDE_DIRS})
 include_directories(${CMAKE_SOURCE_DIR}/include)
 
-# The Ore Finder's prices come from UEX (uexcorp.space). Asked with Bedrock's
+# The Ore Finder's prices come from UEX (uexcorp.space). Asked with SynthScan's
 # own app token, UEX knows which app is asking; without one it answers all
 # the same, but takes no reports. The token is uex_token.txt beside this file
 # - never committed (.gitignore). It does not go into the program: it is
@@ -273,7 +273,7 @@ if(WIN32)
     # Create executable (WIN32 for a GUI application)
     enable_language(RC)
     add_executable(${PROJECT_NAME} WIN32 ${SOURCES} ${HEADERS} resources/synthscan.rc)
-    set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "Bedrock")
+    set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "SynthScan")
 
     # Source files are UTF-8 (without BOM) - required for the unicode UI strings
     if(MSVC)
@@ -318,7 +318,7 @@ if(WIN32)
         shell32
         ole32
     )
-    if(BEDROCK_WITH_TESSERACT)
+    if(SYNTHSCAN_WITH_TESSERACT)
         target_link_libraries(${PROJECT_NAME} PRIVATE Tesseract::libtesseract)
     endif()
 else()
@@ -327,40 +327,40 @@ else()
     # layer, and in time the window - can be added one at a time and each one
     # measured against the Windows build rather than assumed.
     # ----------------------------------------------------------------------
-    add_library(bedrock_core STATIC ${CORE_SOURCES})
-    target_include_directories(bedrock_core PUBLIC
+    add_library(synthscan_core STATIC ${CORE_SOURCES})
+    target_include_directories(synthscan_core PUBLIC
         ${CMAKE_SOURCE_DIR}/include
         ${OpenCV_INCLUDE_DIRS}
         ${ZSTD_INCLUDE_DIRS}
     )
-    target_link_libraries(bedrock_core PUBLIC ${OpenCV_LIBS} ${ZSTD_LIBRARIES})
-    target_link_directories(bedrock_core PUBLIC ${ZSTD_LIBRARY_DIRS})
+    target_link_libraries(synthscan_core PUBLIC ${OpenCV_LIBS} ${ZSTD_LIBRARIES})
+    target_link_directories(synthscan_core PUBLIC ${ZSTD_LIBRARY_DIRS})
     # by name only when asked for: pkg-config's answers stay in the cache of
     # a build folder that once had them, and would be linked in regardless
-    if(BEDROCK_WITH_TESSERACT)
-        target_include_directories(bedrock_core PUBLIC ${TESSERACT_INCLUDE_DIRS})
-        target_link_libraries(bedrock_core PUBLIC ${TESSERACT_LIBRARIES})
-        target_link_directories(bedrock_core PUBLIC ${TESSERACT_LIBRARY_DIRS})
+    if(SYNTHSCAN_WITH_TESSERACT)
+        target_include_directories(synthscan_core PUBLIC ${TESSERACT_INCLUDE_DIRS})
+        target_link_libraries(synthscan_core PUBLIC ${TESSERACT_LIBRARIES})
+        target_link_directories(synthscan_core PUBLIC ${TESSERACT_LIBRARY_DIRS})
     endif()
     # what the binary carries inside itself - see src/EmbeddedData.cpp
-    target_compile_definitions(bedrock_core PRIVATE
-        BEDROCK_RES_DIR="${CMAKE_SOURCE_DIR}/resources"
-        BEDROCK_TESTS_DIR="${CMAKE_SOURCE_DIR}/tests")
+    target_compile_definitions(synthscan_core PRIVATE
+        SYNTHSCAN_RES_DIR="${CMAKE_SOURCE_DIR}/resources"
+        SYNTHSCAN_TESTS_DIR="${CMAKE_SOURCE_DIR}/tests")
     # .incbin reads those files while the object is assembled, out of make's
     # sight, so a changed file would not be picked up. Named here, a changed one
     # rebuilds the object. Read off EmbeddedData.cpp itself, so its list
     # stays the only one; a line added there runs cmake again.
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/EmbeddedData.cpp")
-    file(STRINGS "${CMAKE_SOURCE_DIR}/src/EmbeddedData.cpp" BEDROCK_BLOB_LINES REGEX "^BEDROCK_BLOB\\(")
-    set(BEDROCK_EMBEDDED "")
-    foreach(line IN LISTS BEDROCK_BLOB_LINES)
-        if(line MATCHES "BEDROCK_RES_DIR \"([^\"]+)\"")
-            list(APPEND BEDROCK_EMBEDDED "${CMAKE_SOURCE_DIR}/resources${CMAKE_MATCH_1}")
-        elseif(line MATCHES "BEDROCK_TESTS_DIR \"([^\"]+)\"")
-            list(APPEND BEDROCK_EMBEDDED "${CMAKE_SOURCE_DIR}/tests${CMAKE_MATCH_1}")
+    file(STRINGS "${CMAKE_SOURCE_DIR}/src/EmbeddedData.cpp" SYNTHSCAN_BLOB_LINES REGEX "^SYNTHSCAN_BLOB\\(")
+    set(SYNTHSCAN_EMBEDDED "")
+    foreach(line IN LISTS SYNTHSCAN_BLOB_LINES)
+        if(line MATCHES "SYNTHSCAN_RES_DIR \"([^\"]+)\"")
+            list(APPEND SYNTHSCAN_EMBEDDED "${CMAKE_SOURCE_DIR}/resources${CMAKE_MATCH_1}")
+        elseif(line MATCHES "SYNTHSCAN_TESTS_DIR \"([^\"]+)\"")
+            list(APPEND SYNTHSCAN_EMBEDDED "${CMAKE_SOURCE_DIR}/tests${CMAKE_MATCH_1}")
         endif()
     endforeach()
-    set_source_files_properties(src/EmbeddedData.cpp PROPERTIES OBJECT_DEPENDS "${BEDROCK_EMBEDDED}")
+    set_source_files_properties(src/EmbeddedData.cpp PROPERTIES OBJECT_DEPENDS "${SYNTHSCAN_EMBEDDED}")
 
     # Reading the screen, the way it has to be done under X11: the game's
     # window is found in the window tree and its pixels come out of its
@@ -370,17 +370,17 @@ else()
     # capture and sit in an #ifdef, the remaining 1,200 are the locator - the
     # plate search, the channel splitting, the probe. Shared rather than
     # copied, so a fix to the locator reaches both platforms at once.
-    add_library(bedrock_capture STATIC src/LinuxCapture.cpp src/ScreenCapture.cpp src/DevTools.cpp)
-    target_include_directories(bedrock_capture PUBLIC
+    add_library(synthscan_capture STATIC src/LinuxCapture.cpp src/ScreenCapture.cpp src/DevTools.cpp)
+    target_include_directories(synthscan_capture PUBLIC
         ${CMAKE_SOURCE_DIR}/include
         ${OpenCV_INCLUDE_DIRS}
         ${X11_INCLUDE_DIRS}
     )
-    target_link_libraries(bedrock_capture PUBLIC bedrock_core ${X11_LIBRARIES})
-    target_link_directories(bedrock_capture PUBLIC ${X11_LIBRARY_DIRS})
+    target_link_libraries(synthscan_capture PUBLIC synthscan_core ${X11_LIBRARIES})
+    target_link_directories(synthscan_capture PUBLIC ${X11_LIBRARY_DIRS})
 
-    add_executable(bedrock-read src/linux_cli.cpp)
-    target_link_libraries(bedrock-read PRIVATE bedrock_capture)
+    add_executable(synthscan-read src/linux_cli.cpp)
+    target_link_libraries(synthscan-read PRIVATE synthscan_capture)
 
     # The window, step one: does MinerGUI's drawing code run on QPainter as it
     # stands? GdiplusShim.h answers to the ten GDI+ calls the app actually
@@ -389,19 +389,19 @@ else()
     # capture layer do not need it.
     find_package(Qt6 QUIET COMPONENTS Core Gui Widgets Network)
     if(Qt6_FOUND)
-        add_executable(bedrock-shim-demo src/linux_gui_demo.cpp)
+        add_executable(synthscan-shim-demo src/linux_gui_demo.cpp)
         # against the real core, so the figures in the picture come from the
         # real analyzer rather than being made up for the demo
-        target_link_libraries(bedrock-shim-demo PRIVATE bedrock_core Qt6::Core Qt6::Gui)
-        target_include_directories(bedrock-shim-demo PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/include/win32)
-        target_compile_definitions(bedrock-shim-demo PRIVATE QT_NO_KEYWORDS)
+        target_link_libraries(synthscan-shim-demo PRIVATE synthscan_core Qt6::Core Qt6::Gui)
+        target_include_directories(synthscan-shim-demo PRIVATE ${CMAKE_SOURCE_DIR}/include ${CMAKE_SOURCE_DIR}/include/win32)
+        target_compile_definitions(synthscan-shim-demo PRIVATE QT_NO_KEYWORDS)
 
         # The window itself: MinerGUI.cpp as it stands, compiled against the
         # Win32 shim (include/win32/ answers to <Windows.h>, <gdiplus.h> and
         # the rest; include/Win32Shim.h says what it covers). Nothing of the
         # Windows build is touched by it - the shim is only on this target's
         # include path.
-        add_executable(bedrock
+        add_executable(synthscan
             src/linux/linux_app.cpp
             src/Application.cpp
             src/MinerGUI.cpp
@@ -413,19 +413,19 @@ else()
             src/linux/Win32Controls.cpp
             src/linux/X11Hotkeys.cpp
         )
-        target_include_directories(bedrock BEFORE PRIVATE
+        target_include_directories(synthscan BEFORE PRIVATE
             ${CMAKE_SOURCE_DIR}/include/win32
             ${CMAKE_SOURCE_DIR}/include
             ${CMAKE_SOURCE_DIR}/src/linux
         )
         # xcb: the hotkey filter reads the key events off Qt's own X connection
         find_library(XCB_LIBRARY xcb)
-        target_link_libraries(bedrock PRIVATE bedrock_capture Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network
+        target_link_libraries(synthscan PRIVATE synthscan_capture Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network
                               ${XCB_LIBRARY})
         # Qt's signals/slots/emit macros would collide with words MinerGUI
         # uses for its own; the Q_ spellings do the same job
-        target_compile_definitions(bedrock PRIVATE QT_NO_KEYWORDS)
-        target_compile_options(bedrock PRIVATE -Wno-unknown-pragmas)
+        target_compile_definitions(synthscan PRIVATE QT_NO_KEYWORDS)
+        target_compile_options(synthscan PRIVATE -Wno-unknown-pragmas)
     else()
         message(STATUS "Qt6 not found - skipping the GDI+ shim demo and the window")
     endif()

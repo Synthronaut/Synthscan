@@ -1,6 +1,6 @@
 // System-wide hotkeys on X11: what RegisterHotKey means on Windows.
 //
-// Ctrl+Alt+S and Ctrl+Alt+K have to reach Bedrock from inside the game -
+// Ctrl+Alt+S and Ctrl+Alt+K have to reach SynthScan from inside the game -
 // the one moment anyone knows the last minute is worth keeping is while
 // looking at the game. On X11 that is XGrabKey on the root window: the
 // server hands the key to the grabbing client whoever has the focus. The
@@ -63,7 +63,7 @@ public:
         const unsigned int state = key->state & ~(LockMask | Mod2Mask);
         for (const Grab& g : grabs) {
             if (g.keycode == key->detail && g.mods == state) {
-                bedrock_shim::postMessage(nullptr, WM_HOTKEY, (WPARAM)g.id, MAKELPARAM(g.modifiers & 0xFF, g.vk));
+                synthscan_shim::postMessage(nullptr, WM_HOTKEY, (WPARAM)g.id, MAKELPARAM(g.modifiers & 0xFF, g.vk));
                 return true;
             }
         }
@@ -102,7 +102,7 @@ KeySym keysymFor(UINT vk) {
 
 }  // namespace
 
-namespace bedrock_shim {
+namespace synthscan_shim {
 
 bool grabGlobalHotkey(int id, UINT modifiers, UINT vk) {
     Display* display = x11Display();
@@ -139,4 +139,4 @@ void ungrabGlobalHotkey(int id) {
     XFlush(display);
 }
 
-}  // namespace bedrock_shim
+}  // namespace synthscan_shim

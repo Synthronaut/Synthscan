@@ -117,7 +117,7 @@ class NativeReaderReplayTests(unittest.TestCase):
 
     def test_four_original_marker_crops_require_two_reads(self):
         for name,value in [('canopy_marker_60000',60000),('lamp_marker_21350',21350),('lamp_marker_3170',3170),('mfd_marker_15420',15420)]:
-            path=ROOT/'research/bedrock_upstream/tests'/(name+'.png')
+            path=ROOT/'research/mining_fixtures/tests'/(name+'.png')
             with self.subTest(name=name):
                 args=dict(path=str(path),session=name,cropped=True)
                 first=self.client.request('scan_file',**args)
@@ -128,7 +128,7 @@ class NativeReaderReplayTests(unittest.TestCase):
                 self.assertEqual(marker_match(second)[1],value)
 
     def test_unicode_frame_path_and_session_reset(self):
-        source=ROOT/'research/bedrock_upstream/tests/lamp_marker_3170.png'
+        source=ROOT/'research/mining_fixtures/tests/lamp_marker_3170.png'
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'礦石 é.png';shutil.copyfile(source,path)
             for session in ['unicode-a','unicode-b']:
@@ -145,7 +145,7 @@ class NativeReaderReplayTests(unittest.TestCase):
     def test_marker_locator_in_a_reconstructed_frame_at_three_resolutions(self):
         from PIL import Image
         frame=Image.new('RGB',(2560,1440),(30,34,30))
-        with Image.open(ROOT/'research/bedrock_upstream/tests/canopy_marker_60000.png') as crop:
+        with Image.open(ROOT/'research/mining_fixtures/tests/canopy_marker_60000.png') as crop:
             frame.paste(crop,(1280-crop.width//2,475-crop.height//2))
         for height in [1080,1440,2160]:
             with self.subTest(height=height):

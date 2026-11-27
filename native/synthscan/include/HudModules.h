@@ -18,12 +18,12 @@ inline const char* featureForAction(const std::string& action){
     if(action=="people")return "people";
     if(action=="mission_log"||action=="hud_missions")return "missions";
     if(action=="servers")return "server_history";
-    if(action=="planner"||action=="diary"||action=="refinery"||action=="bookmarks"||action=="dismiss_refinery")return "mining_tools";
+    if(action=="planner"||action=="mining_tools"||action=="diary"||action=="refinery"||action=="bookmarks"||action=="dismiss_refinery")return "mining_tools";
     if(action=="executive_hangar"||action=="hud_hangars")return "hangars";
     if(action=="hud_piracy")return "piracy";
     if(action=="daylight")return "daylight";
     if(action=="acceptance")return "acceptance";
-    if(action=="knick_knacks"||action=="roulette"||action=="fate_roulette")return ""; // always available
+    if(action=="knick_knacks"||action=="roulette"||action=="fate_roulette"||action=="telemetry")return ""; // always available
     if(action=="hud_mining"||action=="mining")return "mining_recognition";
     if(action=="strings_settings"||action=="strings_details")return "synthstrings";
     return "";

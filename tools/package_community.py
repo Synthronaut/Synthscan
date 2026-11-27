@@ -54,7 +54,7 @@ PRIVATE.update({'game_text','localization_backups','uninstall_result.json'})
 PRIVATE.update({'module_selection.json','module_install_error.json','module_text_cleanup.json'})
 PRIVATE.add('validation-install.txt')
 PRIVATE.update({'active_build.json','patch_state.json','saved_contracts.json','blueprint_ownership.json','mission_completions.json','user_settings.json','synthscan_settings.json','catalogues'})
-PRIVATE.update({'knick_knacks_state.json','knick_knacks_state.json.tmp','knick_knacks_commands','roulette_history.json','roulette_history.json.tmp'})
+PRIVATE.update({'knick_knacks_state.json','knick_knacks_state.json.tmp','knick_knacks_commands','roulette_history.json','roulette_history.json.tmp','crafting_availability.json','crafting_availability.json.tmp'})
 
 
 def is_private(name):
@@ -88,7 +88,7 @@ def stage_source(destination,edition="full"):
     copy_tree(ROOT/'installer',destination/'installer')
     (destination/'tests').mkdir()
     for file in (ROOT/'tests').glob('*.py'):shutil.copy2(file,destination/'tests'/file.name)
-    for name in ['bedrock','starbreaker','game_artwork','presentmon','executive_hangar','versetime']:copy_tree(ROOT/'third_party'/name,destination/'third_party'/name)
+    for name in ['ocr_models','starbreaker','game_artwork','presentmon','executive_hangar','versetime']:copy_tree(ROOT/'third_party'/name,destination/'third_party'/name)
     for name in ['opencv_download.json','zstd_source.json','vc_runtime.json','vc_runtime_NOTICE.txt']:
         target=destination/'third_party/build_tools'/name;target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(ROOT/'third_party/build_tools'/name,target)

@@ -52,7 +52,7 @@ cleanup conflicts remain in force.
 
 ## Ownership and recovery
 
-Automatic quarantine requires the explicit `bedrock_game_texts` ownership key and,
+Automatic quarantine requires the explicit `synthscan_game_texts` ownership key and,
 when journaled, an exact match to the last owned file hash. A blueprint heading
 alone is insufficient. Unrelated packs and externally edited files are preserved
 and reported for review. Failed access/removal is an attention state, never a

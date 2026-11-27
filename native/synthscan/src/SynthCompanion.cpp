@@ -32,6 +32,9 @@ std::string mode,lastState,lastWebExtra,selected,selectedWatch;Json model;
 std::vector<Json> people,actionRows,items,notices;bool filling=false;double lastLoad=0;
 std::vector<std::string> selectedIds;
 std::vector<std::string> actionEditorIds;std::string tagOptions;
+std::function<void(const std::string&, const std::string&)> blueprintNavCallback;
+std::function<Json(const std::string&)> workspaceStateProvider;
+std::function<bool(const Json&, HWND)> workspaceCommandHandler;
 std::string peopleView;
 bool showMatches=false;
 bool inPreview=false;
@@ -211,7 +214,7 @@ void queue(Json command){
     double writtenAt=model.numberOr("written_at");
     double diff=now()-writtenAt;
     const std::string act=command.textOr("action");
-    const bool needsSession=!(act=="add_watch"||act=="toggle_watch"||act=="remove_watch"||act=="refresh_market"||act=="dismiss_notices"||act=="clear_action_log"||act=="import_org");
+    const bool needsSession=!(act=="add_watch"||act=="toggle_watch"||act=="remove_watch"||act=="refresh_market"||act=="dismiss_notices"||act=="clear_action_log"||act=="import_org"||act=="save_manual_tag"||act=="remove_manual_tag"||act=="toggle_tag_alert"||act=="bulk_tag_manage");
     if((needsSession&&model.textOr("session_token").empty())||diff<-10||diff>60){
         label(590,"Companion services unavailable. Please wait for a fresh update.");
         return;
@@ -224,6 +227,11 @@ void queue(Json command){
 }
 void handleWebViewCommand(const Json& command){
     const std::string action=command.textOr("action");
+    if(action=="open_blueprint"||action=="open_blueprints_material"){
+        const std::string val=(action=="open_blueprint")?command.textOr("blueprint"):command.textOr("material");
+        if(!val.empty()&&blueprintNavCallback)blueprintNavCallback(action,val);
+        return;
+    }
     if(action=="nav_back"){SynthHome::navigateBack();return;}
     if(action=="nav_forward"){SynthHome::navigateForward();return;}
     if(action=="navigate"){
@@ -295,6 +303,25 @@ void handleWebViewCommand(const Json& command){
         cmd.members.push_back({"owner_pid",num(GetCurrentProcessId())});
         cmd.members.push_back({"at",num(now())});
         write(folder/L"piracy_command.json",cmd);
+        return;
+    }
+    if(action.rfind("telemetry_",0)==0){
+        if(folder.empty())folder=SCMiner::AppPaths::data();
+        Json cmd=command;
+        if(action=="telemetry_export"){
+            wchar_t path[32768]{};wcscpy_s(path,L"SynthScan telemetry comparison.csv");
+            OPENFILENAMEW dialog{sizeof(dialog)};dialog.hwndOwner=page;dialog.lpstrFile=path;dialog.nMaxFile=32768;
+            dialog.lpstrFilter=L"CSV data\0*.csv\0";dialog.lpstrDefExt=L"csv";
+            dialog.Flags=OFN_OVERWRITEPROMPT|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST;
+            if(!GetSaveFileNameW(&dialog))return;
+            cmd.members.push_back({"path",str(utf8(path))});
+        }
+        cmd.members.push_back({"owner_pid",num(GetCurrentProcessId())});
+        cmd.members.push_back({"at",num(now())});
+        write(folder/L"telemetry_command.json",cmd);
+        return;
+    }
+    if(workspaceCommandHandler&&workspaceCommandHandler(command,page)){
         return;
     }
     queue(command);
@@ -547,14 +574,37 @@ void refresh(bool force=false){
             {"game_running", field(sess,"game_running")}
         });
         const std::string pageName = SynthHome::selectedPage();
-        const std::string snapMode = (!pageName.empty() && pageName != "home" && pageName != "people" && pageName != "buyer_alerts") ? pageName : mode;
+        const std::string miningSub = pageName == "planner" ? SynthHome::activeMiningSubTab() : "";
+        const std::string snapMode =
+            (pageName == "planner" && (miningSub == "diary" || miningSub == "bookmarks")) ? miningSub :
+            (!pageName.empty() && pageName != "home" && pageName != "people" && pageName != "buyer_alerts" && pageName != "planner") ? pageName :
+            mode;
         Json missionState=snapMode=="mission_log"?read(folder/L"mission_log_view.json",32*1024*1024):obj({});
         Json knickKnacksState=snapMode=="knick_knacks"?read(folder/L"knick_knacks_state.json",16*1024*1024):obj({});
-        const std::string extraSig = snapMode + "|" + encode(homeOverview) + "|" + encode(daylightState) + "|" + encode(piracyPayload) + "|" + encode(missionState) + "|" + encode(knickKnacksState);
+        if(snapMode=="knick_knacks"){
+            if(knickKnacksState.kind!=SynthScan::Json::Kind::Object)knickKnacksState=obj({});
+            Json rawTargets=read(folder/L"synthstrings_targets.json",512*1024);
+            Json cyanArr=field(rawTargets,"cyan");
+            if(cyanArr.kind!=SynthScan::Json::Kind::Array)cyanArr=arr();
+            Json redArr=field(rawTargets,"red");
+            if(redArr.kind!=SynthScan::Json::Kind::Array)redArr=arr();
+            Json synthTargets=obj({{"cyan",std::move(cyanArr)},{"red",std::move(redArr)}});
+            bool replaced=false;
+            for(auto& m:knickKnacksState.members){
+                if(m.first=="synth_targets"){m.second=std::move(synthTargets);replaced=true;break;}
+            }
+            if(!replaced)knickKnacksState.members.push_back({"synth_targets",std::move(synthTargets)});
+        }
+        Json telemetryState=snapMode=="telemetry"?read(folder/L"telemetry_state.json",4*1024*1024):obj({});
+        Json workspacePayload=obj({});
+        if((snapMode=="servers"||snapMode=="diary"||snapMode=="settings"||snapMode=="acceptance"||snapMode=="bookmarks"||snapMode=="directory"||snapMode=="executive_hangar"||snapMode=="roulette")&&workspaceStateProvider){
+            workspacePayload=obj({{snapMode,workspaceStateProvider(snapMode)}});
+        }
+        const std::string extraSig = snapMode + "|" + encode(homeOverview) + "|" + encode(daylightState) + "|" + encode(piracyPayload) + "|" + encode(missionState) + "|" + encode(knickKnacksState) + "|" + encode(telemetryState) + "|" + encode(workspacePayload);
         if(changed || force || extraSig != lastWebExtra){
             lastWebExtra = extraSig;
             Json marketItems=arr();for(const auto& item:items)marketItems.items.push_back(item);
-            SynthWebView::pushSnapshot(snapMode, model, marketItems, homeOverview, daylightState, piracyPayload, missionState, knickKnacksState);
+            SynthWebView::pushSnapshot(snapMode, model, marketItems, homeOverview, daylightState, piracyPayload, missionState, knickKnacksState, telemetryState, workspacePayload);
         }
     }
 }
@@ -698,6 +748,10 @@ void show(HWND parent,const std::filesystem::path& directory,const std::string& 
     layout();
 }
 void close(){SynthWebView::detach();if(page){KillTimer(page,1);DestroyWindow(page);}page=nullptr;if(font)DeleteObject(font);font=nullptr;}
+void setBlueprintNavCallback(std::function<void(const std::string&, const std::string&)> cb){blueprintNavCallback=std::move(cb);}
+void setWorkspaceStateProvider(std::function<Json(const std::string&)> cb){workspaceStateProvider=std::move(cb);}
+void setWorkspaceCommandHandler(std::function<bool(const Json&, HWND)> cb){workspaceCommandHandler=std::move(cb);}
+void nudgeRefresh(){if(page)refresh(true);}
 int stylePreview(const std::filesystem::path& output){
     Gdiplus::GdiplusStartupInput input;ULONG_PTR token=0;if(Gdiplus::GdiplusStartup(&token,&input,nullptr)!=Gdiplus::Ok)return 2;
     int result=2;{

@@ -58,6 +58,11 @@ def main():
         q.enabled={kind:var.get() for kind,var in switches.items()}
         chat.set_enabled(hide_chat.get(),time.time())
         payload=dict(enabled=q.enabled['contract'],party_enabled=q.enabled['party'],friend_enabled=q.enabled['friend'],hide_global_chat=hide_chat.get())
+        try:
+            existing=read_shared_json(DATA/'contract_share_preferences.json')
+            if isinstance(existing,dict) and 'hide_hud_alerts' in existing:
+                payload['hide_hud_alerts']=bool(existing['hide_hud_alerts'])
+        except (OSError,ValueError,TypeError):pass
         if di_explicit or di_level:payload['displayinfo_level']=di_level
         return publish_json(DATA/'contract_share_preferences.json',payload)
     def disarm():

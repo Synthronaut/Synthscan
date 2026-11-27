@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Bedrock
+Name=SynthScan
 Comment=Mining companion for Star Citizen
-Exec=bedrock
-Icon=bedrock
+Exec=synthscan
+Icon=synthscan
 Terminal=false
 Categories=Game;Utility;

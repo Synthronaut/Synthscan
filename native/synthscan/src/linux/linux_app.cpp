@@ -1,14 +1,14 @@
-// bedrock - the app on Linux.
+// synthscan - the app on Linux.
 //
 // The same Application the Windows build runs, on the Win32 shim (see
 // include/Win32Shim.h and docs/linux-port.md): the window, the scan, the log
 // reader, the updater's check. Reading the game's picture goes through
 // LinuxCapture, which ScreenCapture stands in front of on this platform.
 //
-//   bedrock                    the window
-//   bedrock --console          the console mode, no window
-//   bedrock --screenshot <dir> every window photographed into <dir>, then quit
-//   bedrock --selftest         the program's checks on itself
+//   synthscan                    the window
+//   synthscan --console          the console mode, no window
+//   synthscan --screenshot <dir> every window photographed into <dir>, then quit
+//   synthscan --selftest         the program's checks on itself
 #include "AppPaths.h"
 #include "Application.h"
 #include "DevShots.h"
@@ -28,10 +28,10 @@
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
-    QApplication::setApplicationName("Bedrock");
+    QApplication::setApplicationName("SynthScan");
     // Qt sets the C library's locale from the environment on Unix, and with
     // it the decimal comma of a German or French system: atof("64.16") is 64
-    // there, and every figure Bedrock reads, writes or parses (the panel's
+    // there, and every figure SynthScan reads, writes or parses (the panel's
     // instability and SCU, a crafted laser's per cent in loadout.txt, a
     // trade's amount) would lose what stands after its point. The numbers are
     // the C locale's; Qt's own formatting goes by QLocale and is not touched.
@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
     SCMiner::AppPaths::migrateFromProgramFolder();
 
     // The faces the layout was measured in, out of the program itself
-    bedrock_shim::registerFonts();
+    synthscan_shim::registerFonts();
 
     // The icon the exe carries as a resource on Windows
     {
@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
         size_t size = 0;
         if (SCMiner::embeddedResource("APPICON", &data, &size)) {
             QImage icon;
-            if (icon.loadFromData(data, (int)size)) bedrock_shim::setApplicationIcon(icon);
+            if (icon.loadFromData(data, (int)size)) synthscan_shim::setApplicationIcon(icon);
         }
     }
 
@@ -68,19 +68,19 @@ int main(int argc, char** argv) {
         else if (std::strcmp(argv[i], "--selftest") == 0 || std::strcmp(argv[i], "--test") == 0) selfTest = true;
         else if (std::strcmp(argv[i], "--screenshot") == 0 && i + 1 < argc) shots = argv[++i];
         else if (std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0) {
-            std::cout << "bedrock [--console] [--selftest] [--screenshot <dir>]" << std::endl;
+            std::cout << "synthscan [--console] [--selftest] [--screenshot <dir>]" << std::endl;
             return 0;
         }
     }
     if (!shots.empty()) return runScreenshots(shots);
     if (selfTest) return runSelfTest();
 
-    SCMiner::Application bedrock;
-    if (!bedrock.initialize()) {
+    SCMiner::Application synthscan;
+    if (!synthscan.initialize()) {
         std::cerr << "Initialization failed." << std::endl;
         return 1;
     }
-    if (console) bedrock.run();
-    else bedrock.runWithGUI(nullptr);
+    if (console) synthscan.run();
+    else synthscan.runWithGUI(nullptr);
     return 0;
 }

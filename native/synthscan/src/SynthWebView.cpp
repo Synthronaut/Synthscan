@@ -265,7 +265,15 @@ bool allowedAction(const std::string& action) {
         "daylight_preferences", "daylight_observe", "daylight_refresh", "daylight_copy_forecast",
         "piracy_toggle_wait", "piracy_reset_wait", "piracy_log_pull", "piracy_delete_pull",
         "mission_view", "mission_classify", "mission_export",
-        "knick_knacks_refresh"
+        "knick_knacks_refresh",
+        "telemetry_setup_auto", "telemetry_start_session", "telemetry_snapshot", "telemetry_reset", "telemetry_export",
+        "telemetry_set_pref", "telemetry_clear_crashes", "telemetry_rescan_crashes", "telemetry_stop_helper",
+        "session_view", "session_export", "session_note", "server_rename", "server_cooldown",
+        "diary_view", "diary_save", "diary_delete", "diary_merge", "diary_share", "diary_toggle_auto_log", "diary_pick_screenshot",
+        "settings_save_general", "settings_save_hotkeys", "settings_save_uex", "settings_save_privacy", "settings_open_privacy_preview", "settings_open_modules",
+        "acceptance_save_prefs",
+        "nav_arm", "nav_select", "nav_cancel", "nav_delete", "nav_export", "nav_import",
+        "directory_view", "directory_toggle_favorite", "open_blueprint"
     };
     return allowed.count(action) > 0;
 }
@@ -314,6 +322,8 @@ Json g_pendingDaylight;
 Json g_pendingPiracy;
 Json g_pendingMission;
 Json g_pendingKnickKnacks;
+Json g_pendingTelemetry;
+Json g_pendingWorkspace;
 Json g_suiteResult;
 bool g_hasSuiteResult = false;
 std::wstring g_initialUrl = L"https://synthscan.local/index.html";
@@ -330,7 +340,9 @@ void sendSnapshotMessage() {
         {"daylight", g_pendingDaylight},
         {"piracy", g_pendingPiracy},
         {"mission", g_pendingMission},
-        {"knick_knacks", g_pendingKnickKnacks}
+        {"knick_knacks", g_pendingKnickKnacks},
+        {"telemetry", g_pendingTelemetry},
+        {"workspace", g_pendingWorkspace}
     });
     auto payload = wide(encode(envelope));
     g_webview->PostWebMessageAsJson(payload.c_str());
@@ -575,7 +587,7 @@ bool attach(HWND parent, const std::filesystem::path& dataFolder, const std::str
     return true;
 }
 
-void pushSnapshot(const std::string& mode, const Json& state, const Json& marketItems, const Json& homeOverview, const Json& daylight, const Json& piracy, const Json& mission, const Json& knickKnacks) {
+void pushSnapshot(const std::string& mode, const Json& state, const Json& marketItems, const Json& homeOverview, const Json& daylight, const Json& piracy, const Json& mission, const Json& knickKnacks, const Json& telemetry, const Json& workspace) {
     g_pendingMode = mode;
     g_pendingState = state;
     g_pendingMarketItems = marketItems;
@@ -584,6 +596,8 @@ void pushSnapshot(const std::string& mode, const Json& state, const Json& market
     g_pendingPiracy = piracy;
     g_pendingMission = mission;
     g_pendingKnickKnacks = knickKnacks;
+    g_pendingTelemetry = telemetry;
+    g_pendingWorkspace = workspace;
     sendSnapshotMessage();
 }
 

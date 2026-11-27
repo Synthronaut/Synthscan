@@ -11,24 +11,14 @@ import tempfile
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app_updates import config,write
-from feature_modules import FEATURES,installed,resolve
+from feature_modules import FEATURES,NON_OCR_DEFAULTS,installed,resolve
 from module_distribution import catalog,check_sequence,selection_token,activation_payload
 from module_setup import verify_runtime
 
 
 def selection_matrix():
-    """Every single feature and every removal, including dependency removal."""
-    cases=[[],['server_hud','hangars'],['people'],['synthstrings'],list(FEATURES)]
-    for name in FEATURES:
-        cases.append(resolve([name]))
-        removed={name}
-        while True:
-            dependents={key for key,row in FEATURES.items() if set(row[1])&removed}
-            if dependents<=removed:break
-            removed.update(dependents)
-        cases.append([key for key in FEATURES if key not in removed])
-    unique={tuple(sorted(row)):sorted(row) for row in cases}
-    return list(unique.values())
+    """Two-option product matrix: Standard (No OCR) and Complete (With OCR)."""
+    return [sorted(NON_OCR_DEFAULTS), sorted(FEATURES)]
 
 
 def startup(target,profile):
@@ -102,7 +92,7 @@ def verify(payload,output=None):
             # anchored to each assembly and avoids the developer's site packages.
             probe="import sys;sys.path.insert(0,sys.argv[1]);import module_ui;from module_setup import verify_runtime;verify_runtime(sys.argv[1])"
             subprocess.run([str(target/'runtime/python.exe'),'-I','-B','-c',probe,str(target)],env=env,check=True,timeout=90,creationflags=0x08000000)
-            if not selected or set(selected)==set(FEATURES):
+            if set(selected)==set(FEATURES) or set(selected)==set(NON_OCR_DEFAULTS):
                 result=subprocess.run([str(target/'dist/native/SynthScan.exe'),'--selftest'],env=env,cwd=target/'dist/native',capture_output=True,text=True,timeout=180,creationflags=0x08000000)
                 if result.returncode:raise ValueError('Native selftest failed for '+str(selected)+': '+result.stdout[-6000:])
             assert installed(target)==set(selected)

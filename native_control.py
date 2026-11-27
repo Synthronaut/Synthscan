@@ -152,6 +152,8 @@ def main():
     p.add_argument('--watch',action='store_true');p.add_argument('--install',action='store_true');p.add_argument('--uninstall',action='store_true');p.add_argument('--status',action='store_true')
     p.add_argument('--timing',type=int,metavar='OWNER_PID')
     p.add_argument('--network',type=int,metavar='OWNER_PID')
+    p.add_argument('--telemetry',type=int,metavar='OWNER_PID')
+    p.add_argument('--setup-telemetry',type=int,metavar='OWNER_PID')
     args=p.parse_args()
     DATA.mkdir(parents=True,exist_ok=True)
     logging.basicConfig(filename=DATA/'native_control.log',level=logging.INFO)
@@ -162,18 +164,50 @@ def main():
             from auto_launch import uninstall
             uninstall()
         elif args.launch:launch(args.autostart)
-        elif args.timing or args.network:
-            import sys
-            if instance_running('network-probe' if args.network else 'native-timing'):return
+        elif args.setup_telemetry:
+            import getpass, sys
+            from pc_telemetry import scheduled_task_installed, launch_scheduled_helper
+            if scheduled_task_installed():
+                launch_scheduled_helper()
+                atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Automatic telemetry helper started.'))
+                return
             pythonw=Path(sys.executable).with_name('pythonw.exe')
-            script=ROOT/'tools/live_network_probe.py' if args.network else ROOT/'native_timing.py'
-            fields=[str(script),'--owner',str(args.network or args.timing)]
-            if args.network:fields+=['--seconds','0']
+            script=ROOT/'tools/setup_telemetry_task.py'
+            user_acct=f"{os.environ.get('USERDOMAIN','')}\\{getpass.getuser()}".lstrip('\\')
+            parameters=subprocess.list2cmdline([str(script),'--user',user_acct,'--owner',str(args.setup_telemetry)])
+            shell=ctypes.windll.shell32.ShellExecuteW
+            shell.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_int];shell.restype=ctypes.c_void_p
+            code=shell(None,'runas',str(pythonw),parameters,str(ROOT),0)
+            if not code or code<=32:raise RuntimeError('Windows permission was not granted for automatic telemetry setup.')
+            atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Automatic FPS & Network RTT telemetry enabled.'))
+        elif args.timing or args.network or args.telemetry:
+            import sys
+            from pc_telemetry import scheduled_task_installed, launch_scheduled_helper
+            if args.telemetry or args.network:
+                if instance_running('network-probe'):
+                    atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper (FPS + Network RTT) is already active.'))
+                    return
+                if scheduled_task_installed() and launch_scheduled_helper():
+                    atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper started automatically.'))
+                    return
+                script=ROOT/'tools/live_network_probe.py'
+                fields=[str(script),'--owner',str(args.telemetry or args.network),'--seconds','0']
+            else:
+                if instance_running('native-timing') or instance_running('network-probe'):
+                    atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Player FPS timing helper is already active.'))
+                    return
+                if scheduled_task_installed() and launch_scheduled_helper():
+                    atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper started automatically.'))
+                    return
+                script=ROOT/'native_timing.py'
+                fields=[str(script),'--owner',str(args.timing)]
+            pythonw=Path(sys.executable).with_name('pythonw.exe')
             parameters=subprocess.list2cmdline(fields)
             shell=ctypes.windll.shell32.ShellExecuteW
             shell.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_int];shell.restype=ctypes.c_void_p
             code=shell(None,'runas',str(pythonw),parameters,str(ROOT),0)
             if not code or code<=32:raise RuntimeError('Windows timing permission was not granted')
+            atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper started.'))
         else:
             from auto_launch import shortcut_path
             print(json.dumps(dict(installed=shortcut_path().exists(),watcher_running=instance_running('watcher'),app_running=native_running(),ready=native_ready(),game_pids=sorted(game_process_ids()),native_status=read_status())))

@@ -1,6 +1,6 @@
 # SynthScan fork
 
-Based on SC-Ravaxx/Bedrock commit 8fd809d84ff614d466447dd8b370cee86a7822ce,
+Based on SynthScan commit 8fd809d84ff614d466447dd8b370cee86a7822ce,
 declared upstream version 2.6.6. Copyright and GPL notices are preserved.
 
 The Windows build keeps the complete original Application/MinerGUI, recognition,

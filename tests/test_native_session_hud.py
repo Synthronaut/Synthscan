@@ -112,4 +112,109 @@ class NativeSessionHUDTests(unittest.TestCase):
         for label in ('PLAYER FPS:','SRV FPS:','PING:','MAIN MENU'):
             self.assertNotIn(label,text)
 
+    def test_ribbon_banner_animator_10s_scroll_in_hold_and_scroll_out(self):
+        from companion_toasts import RibbonBannerAnimator
+        from hud_appearance import render_original_bar
+        anim=RibbonBannerAnimator(scroll_in=0.28,hold=10.0,scroll_out=0.26)
+        ev=dict(id='ev-1',kind='uex_message',category='uex',title='UEX Message · Ouratite (Q960)',detail='From TraderJoe · 25M aUEC',at=100.0)
+        anim.enqueue([ev],now=100.0)
+        self.assertTrue(anim.active())
+        st_in=anim.step(now=100.14,session_token='join',enabled=True)
+        self.assertEqual(st_in['phase'],'scrolling_in')
+        self.assertGreater(st_in['stats_dy_frac'],0.0)
+        self.assertLess(st_in['notif_dy_frac'],0.0)
+        # Enters 10s holding phase at 100.28
+        st_hold=anim.step(now=100.30,session_token='join',enabled=True)
+        self.assertEqual(st_hold['phase'],'holding')
+        self.assertEqual(st_hold['notif_dy_frac'],0.0)
+        # Still holding 9 seconds later
+        st_hold_late=anim.step(now=109.50,session_token='join',enabled=True)
+        self.assertEqual(st_hold_late['phase'],'holding')
+        self.assertGreater(st_hold_late['hold_rem_frac'],0.0)
+        # Render bar while holding notification
+        view=RibbonSessionState();state=view.update(self.snapshot(),42,101)
+        canvas=Mock();canvas.bbox.return_value=(0,0,100,16);canvas.find_all.return_value=(1,2,3)
+        hud=SimpleNamespace(state=state,bar_canvas=canvas,bar_width=1600,BAR_HEIGHT=24,compact=True,
+                            notification_history=object(),notifications_history=[ev],banner_state=st_hold_late)
+        render_original_bar(hud)
+        text=' | '.join(str(call.kwargs.get('text','')) for call in canvas.create_text.call_args_list)
+        self.assertIn('UEX MSG',text)
+        self.assertIn('UEX Message · Ouratite (Q960)',text)
+        self.assertIn('ALERTS:',text)
+        self.assertEqual(hud.notices_hit['count'],1)
+        # Scrolls out after 10s hold and returns to idle
+        st_out=anim.step(now=110.35,session_token='join',enabled=True)
+        self.assertEqual(st_out['phase'],'scrolling_out')
+        st_idle=anim.step(now=110.70,session_token='join',enabled=True)
+        self.assertEqual(st_idle['phase'],'idle')
+        self.assertFalse(anim.active())
+
+    def test_combat_and_bomb_kill_styles_render_in_top_server_hud(self):
+        from companion_toasts import NoticeGate, RibbonBannerAnimator, event_style
+        from hud_appearance import render_original_bar
+        gate=NoticeGate(started_at=90.0)
+        events=[
+            dict(id='c1',kind='combat_death',category='killed_by',title='KILLED BY: Selsi01',detail='Destroyed your Anvil Arrow · Combat [flag 4066]',at=100.0),
+            dict(id='c2',kind='combat_kill',category='you_killed',title='YOU KILLED: Twinkiefingers (Aegis Gladius)',detail='Destroyed Twinkiefingers · Combat [flag 4066]',at=101.0),
+            dict(id='c3',kind='bomb_kill',category='bomb_kill',title='BOMBED / BLASTED BY: FuntimeAuditorium',detail='Destroyed your Drake Golem OX · Explosive / Ordnance flag [2022]',at=102.0),
+        ]
+        consumed=gate.consume(dict(owner_pid=42,written_at=102.0,events=events),42,'join',True,102.5)
+        self.assertEqual(len(consumed),3)
+        self.assertEqual(event_style(events[0])['label'],'KILLED BY')
+        self.assertEqual(event_style(events[1])['label'],'KILL')
+        self.assertEqual(event_style(events[2])['label'],'BOMB / BLAST')
+
+        anim=RibbonBannerAnimator()
+        anim.enqueue([events[2]],now=102.0)
+        st_hold=anim.step(now=103.0,session_token='join',enabled=True)
+        view=RibbonSessionState();state=view.update(self.snapshot(),42,103)
+        canvas=Mock();canvas.bbox.return_value=(0,0,100,16);canvas.find_all.return_value=(1,2,3)
+        hud=SimpleNamespace(state=state,bar_canvas=canvas,bar_width=1600,BAR_HEIGHT=24,compact=True,
+                            notification_history=object(),notifications_history=events,banner_state=st_hold)
+        render_original_bar(hud)
+        text=' | '.join(str(call.kwargs.get('text','')) for call in canvas.create_text.call_args_list)
+        self.assertIn('BOMB / BLAST',text)
+        self.assertIn('BOMBED / BLASTED BY: FuntimeAuditorium',text)
+
+    def test_calm_ribbon_telemetry_rate_limits_and_smooths_jitter(self):
+        from native_session_hud import CalmRibbonTelemetry, stabilize_ribbon_width
+        calm = CalmRibbonTelemetry(refresh_seconds=5.0, hold_seconds=9.0)
+        base = {'connection_status': 'connected', 'session_token': 'tok-1', 'full_shard_id': 'pub_use1b_1_200',
+                'client_fps': 61.4, 'ping_ms': 14.3, 'server_fps': 29.8}
+        first = calm.apply(base, 100.0)
+        self.assertEqual(first['client_fps'], 61.0)
+        self.assertEqual(first['ping_ms'], 14.0)
+        self.assertEqual(first['server_fps'], 29.8)
+
+        # Within 5s window, rapid 1s jitter does not change displayed values.
+        jitter = dict(base, client_fps=72.0, ping_ms=28.0, server_fps=20.0)
+        second = calm.apply(jitter, 102.0)
+        self.assertEqual(second['client_fps'], 61.0)
+        self.assertEqual(second['ping_ms'], 14.0)
+
+        # After 5s, sub-deadband noise (+/-1 FPS / +/-1ms) still stays still.
+        small = dict(base, client_fps=62.4, ping_ms=15.4, server_fps=29.5)
+        third = calm.apply(small, 105.5)
+        self.assertEqual(third['client_fps'], 61.0)
+        self.assertEqual(third['ping_ms'], 14.0)
+
+        # Large real shift after 5s updates cleanly.
+        shifted = dict(base, client_fps=45.0, ping_ms=32.0, server_fps=14.0)
+        fourth = calm.apply(shifted, 111.0)
+        self.assertEqual(fourth['client_fps'], 45.0)
+        self.assertEqual(fourth['ping_ms'], 32.0)
+
+        # Brief metric absence within hold_seconds does not pop segment out/in.
+        dropped = {'connection_status': 'connected', 'session_token': 'tok-1', 'full_shard_id': 'pub_use1b_1_200'}
+        held = calm.apply(dropped, 115.0)
+        self.assertEqual(held['client_fps'], 45.0)
+
+        # Monotonic ribbon width stabilization grows in coarse steps and never shrinks mid-session.
+        w1 = stabilize_ribbon_width(720, None, mode_changed=True, connected=True)
+        w2 = stabilize_ribbon_width(930, w1, mode_changed=False, connected=True)
+        w3 = stabilize_ribbon_width(700, w2, mode_changed=False, connected=True)
+        self.assertEqual(w1, 896)
+        self.assertGreaterEqual(w2, 960)
+        self.assertEqual(w3, w2)
+
 if __name__=='__main__':unittest.main()

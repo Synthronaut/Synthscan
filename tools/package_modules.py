@@ -20,24 +20,11 @@ from feature_modules import FEATURES, RETIRED as RETIRED_FEATURES
 from module_distribution import inspect_package, catalog, REPLACEMENTS
 from update_signing import envelope, private_key, signature
 
-# Runtime entry points/resources, rather than copies of player data. Some
-# algorithms are deliberately shared by multiple features and remain in Core.
-OWNERS = {
-    'synthstrings': {'strings_settings.py','blueprint_strings.py'},
-    'mining_tools': {'mining_diary.py','rock_navigation.py','position_capture.py','mining_planner_ui.py','mining_planner.py','mining_setup_ui.py'},
-    'blueprints': {'crafting_db.py'},
-    'item_finder': {'game_library_ui.py'},
-    'server_hud': {'native_session_hud.py','region_history_hud.py','native_timing.py','frame_telemetry.py','network_protocol.py',
-        'tools/live_network_probe.py','tools/analyze_game_network.py','third_party/presentmon/PresentMon-2.6.0-x64.exe','third_party/presentmon/LICENSE.txt','third_party/presentmon/provenance.json'},
-    'server_history': {'server_log_manager.py','SERVER_HISTORY.md'},
-    'people': {'companion_features.py','companion_toasts.py','party_invites.py','chat_codec.py','data/zh_chat_codes.json','voice_dictation.py'},
-    'piracy': {'piracy_watch.py','snare_alert_ui.py','assets/snare_watch.wav'},
-    'missions': {'mission_hud.py','mission_log.py','mission_log_service.py','mission_log_report.py','mission_analytics.py','mission_capture.py'},
-    'hangars': {'executive_hangar.py','executive_hangar_hud.py','hangar_card.py','hangar_verification.py','hangar_reset_feed.py','compboard_inventory.py','data/executive_hangar_schedule.json'},
-    'daylight': {'daylight.py','daylight_catalogue.py','daylight_planner.py','data/daylight_catalogue.json'},
-    'acceptance': {'contract_share.py','contract_share_helper.py'},
-    'patch_prep': {'patch_prep.py','patch_prep_ui.py'},
-}
+# All non-OCR runtime code, shared UI, and catalogs live in Core so no manual
+# per-feature file ownership table drifts as new tools are added. Descriptor
+# manifests keep existing signed catalog updates compatible across versions,
+# while `mining_recognition` exclusively supplies the Full OCR binary/payload.
+OWNERS = {}
 RETIRED = {'main.py','detector.py','telemetry_hud.py','blueprint_library_ui.py',
     'telemetry_hud.py','overlay.py','performance_lab_ui.py','performance_lab.py',
     'terminal_tracking_ui.py','radar_db.py','voice.py','native_displayinfo_bindings.py',

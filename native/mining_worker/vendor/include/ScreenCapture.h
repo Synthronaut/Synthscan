@@ -58,16 +58,16 @@ public:
     // picture IS the window, so this is (0, 0, width, height).
     static std::optional<cv::Rect> gameViewport();
     // Blacks out, in a picture of the screen region `area`, every part one
-    // of `covers` (screen rectangles) lies over. For Bedrock's own windows:
+    // of `covers` (screen rectangles) lies over. For SynthScan's own windows:
     // on Windows the picture is the desktop as it is shown, so the overlay
     // laid over the game is in it and would be read as a signature of its
     // own making. Public for the self-test.
     static void maskCovered(cv::Mat& picture, const cv::Rect& area, const std::vector<cv::Rect>& covers);
     // What of `rect` the rectangle `over` leaves showing, in up to four
-    // pieces: a window of Bedrock's under the game's is in the picture only
+    // pieces: a window of SynthScan's under the game's is in the picture only
     // where the game's window is not. Public for the self-test.
     static std::vector<cv::Rect> uncovered(const cv::Rect& rect, const cv::Rect& over);
-    // Whether captureRegion blacks Bedrock's own windows out (on unless a
+    // Whether captureRegion blacks SynthScan's own windows out (on unless a
     // dev check wants the picture as the screen gives it)
     static inline bool maskOwnWindows = true;
     // The game's window itself (class CryENGINE), or null when it is not up.
@@ -75,7 +75,7 @@ public:
     // and the two callers only ask whether it has the focus and where its
     // exe is.
     static HWND gameWindow();
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     // SCMINER_REPLAY=<folder>: a recording on show in place of the game
     // (Linux only for now) - the index of the frame on show, -1 when none is
     static int replayFrame();

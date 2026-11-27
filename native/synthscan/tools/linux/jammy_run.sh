@@ -2,10 +2,10 @@
 # Runs a command inside the jammy build root (see jammy_setup.sh), with the
 # Windows drive and the tools folder mounted where the scripts expect them:
 #   /mnt/c       the same as outside (the sources somewhere under it)
-#   /opt/tools   ~/bedrock-tools (linuxdeploy and its Qt plugin)
+#   /opt/tools   ~/synthscan-tools (linuxdeploy and its Qt plugin)
 #   /work        the build folders, kept between runs
 ROOT=${JAMMY_ROOT:-/srv/jammy}
-TOOLS=${BEDROCK_TOOLS:-$HOME/bedrock-tools}
+TOOLS=${SYNTHSCAN_TOOLS:-$HOME/synthscan-tools}
 mount_once() {
     mountpoint -q "$ROOT$2" 2>/dev/null || mount $1 "$ROOT$2"
 }

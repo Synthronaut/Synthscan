@@ -91,7 +91,7 @@ std::string now() {
 }
 
 // The game's own text for this channel, out of its Data.p4k - or out of the
-// copy kept in Bedrock's data folder, while the archive is the same one
+// copy kept in SynthScan's data folder, while the archive is the same one
 bool baseText(const std::filesystem::path& channel, std::string& text, std::string& error, bool fresh = false) {
     const std::filesystem::path archive = GameTexts::placeFor(channel, {"Data.p4k"});
     std::error_code ec;
@@ -253,16 +253,16 @@ int GameTexts::compose(const std::string& base, const OwnedFn& owned, std::strin
         out += nl;
         at = end + nl.size();
     }
-    // The last line is Bedrock's: a key the game never asks for, that says
+    // The last line is SynthScan's: a key the game never asks for, that says
     // whose file this is - and so whose it is to rewrite or take away
     if (!out.empty() && out.compare(out.size() - nl.size(), nl.size(), nl) != 0) out += nl;
-    out += std::string(MARKER_KEY) + "=Written by SynthScan " + BEDROCK_VERSION +
+    out += std::string(MARKER_KEY) + "=Written by SynthScan " + SYNTHSCAN_VERSION +
            ". Untick the box in its Blueprints window to take this file away again.";
     return marked;
 }
 
 bool GameTexts::isOurs(const std::string& text) {
-    // Bedrock's last line - or, in a file made by hand before Bedrock wrote
+    // SynthScan's last line - or, in a file made by hand before SynthScan wrote
     // them, the heading of its lists
     return text.find(std::string("\n") + MARKER_KEY + "=") != std::string::npos ||
            text.find("<EM4>BLUEPRINTS</EM4>") != std::string::npos;
@@ -333,9 +333,9 @@ GameTexts::Outcome GameTexts::writeFixture(const std::filesystem::path& channel,
     if(std::filesystem::exists(channel/"Bin64/StarCitizen.exe"))return {false,"Fixture writer refuses a real game installation"};
     Outcome o;
     // The file in every spelling there is. Someone else's in any of them keeps
-    // Bedrock out - and Bedrock's own goes, should it stand beside a pack in
+    // SynthScan out - and SynthScan's own goes, should it stand beside a pack in
     // another spelling (only under Linux can it): the game would read one of
-    // the two, and never should that be Bedrock's over the pack. Under
+    // the two, and never should that be SynthScan's over the pack. Under
     // Windows the pack would have replaced it.
     std::vector<std::filesystem::path> ours;
     bool foreign = false;
@@ -384,7 +384,7 @@ GameTexts::Outcome GameTexts::writeFixture(const std::filesystem::path& channel,
             return o;
         }
     }
-    // a second one of Bedrock's in another spelling (a folder renamed by hand)
+    // a second one of SynthScan's in another spelling (a folder renamed by hand)
     for (size_t i = 1; i < ours.size(); i++) {
         std::error_code ignored;
         std::filesystem::remove(ours[i], ignored);
@@ -409,7 +409,7 @@ GameTexts::Outcome GameTexts::remove(const std::filesystem::path& channel) {
 GameTexts::Outcome GameTexts::removeFixture(const std::filesystem::path& channel) {
     if(std::filesystem::exists(channel/"Bin64/StarCitizen.exe"))return {false,"Fixture removal refuses a real game installation"};
     Outcome o;
-    // Bedrock's in every spelling there is, and nobody else's
+    // SynthScan's in every spelling there is, and nobody else's
     bool any = false, foreign = false;
     std::error_code failed;
     for (const auto& one : spellings(channel, targetSteps())) {

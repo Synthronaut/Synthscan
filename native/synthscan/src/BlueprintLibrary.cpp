@@ -97,7 +97,7 @@ std::int64_t ContractScan::secondsOf(std::string_view line) {
 
 std::string ContractScan::bareTitle(std::string_view logTitle) {
     std::string s(logTitle);
-    // Bedrock's own marks, when its language file is in: "<EM4>[BP]</EM4>"
+    // SynthScan's own marks, when its language file is in: "<EM4>[BP]</EM4>"
     for (;;) {
         const size_t a = s.find('<');
         if (a == std::string::npos) break;

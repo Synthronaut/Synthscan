@@ -24,11 +24,11 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
-var I: Integer; Selector,SourceButton: TNewButton; Report: String;
+var I: Integer; SourceButton: TNewButton; Report: String;
 begin
   if CurStep<>ssInstall then exit;
-  Selector:=TNewButton.Create(WizardForm);Selector.Tag:=0;
   RequireState(ShouldSkipPage(wpSelectTasks),'additional tasks page is skipped');
+  RequireState(ShouldSkipPage(wpSelectComponents),'stock checklist page is skipped');
 #ifdef ValidationBuild
   RequireState(not WizardIsTaskSelected('startup'),'test startup remains off');
   RequireState(not WizardIsTaskSelected('desktop'),'test desktop shortcut remains off');
@@ -47,68 +47,55 @@ begin
   end;
   RequireState(ContentFits(WizardForm.WelcomeLabel1.Caption,WizardForm.WelcomeLabel1.Font,WizardForm.WelcomeLabel1.Width,WizardForm.WelcomeLabel1.Height),'welcome heading fits');
   RequireState(ContentFits(WizardForm.WelcomeLabel2.Caption,WizardForm.WelcomeLabel2.Font,WizardForm.WelcomeLabel2.Width,WizardForm.WelcomeLabel2.Height),'welcome body fits');
+  RequireState(ContentFits(Headings[0].Caption,Headings[0].Font,Headings[0].Width,Headings[0].Height),'page heading fits');
+  RequireState(ContentFits(Subheadings[0].Caption,Subheadings[0].Font,Subheadings[0].Width,Subheadings[0].Height),'page subtitle fits');
+  RequireState(not AssuranceBodies[0].AutoSize,'bounded assurance body');
+  RequireState(not AssuranceTitles[0].AutoSize,'bounded assurance heading');
+  RequireState(TextFits(AssuranceBodies[0]),'wrapped assurance body');
+  RequireState(TextFits(AssuranceTitles[0]),'wrapped assurance heading');
+  RequireState(AssuranceBodies[0].Left+AssuranceBodies[0].Width<=AssuranceBodies[0].Parent.ClientWidth,'assurance right edge');
+  RequireState(AssuranceBodies[0].Top+AssuranceBodies[0].Height<=AssuranceBodies[0].Parent.ClientHeight,'assurance bottom edge');
+
+  // Verify default Complete mode and visual bounds for both cards
+  SelectInstallMode(True);
+  CurPageChanged(ModulesPage.ID);
+  RequireState(WizardForm.NextButton.Caption='Install SynthScan','setup page installs directly');
+  RequireState(WizardIsComponentSelected('mining_recognition'),'complete defaults OCR on');
+  RequireState(WizardIsComponentSelected('mining_tools'),'complete includes core features');
+  RequireState(WizardIsComponentSelected('people'),'complete includes people');
   for I:=0 to 1 do begin
-    RequireState(ContentFits(Headings[I].Caption,Headings[I].Font,Headings[I].Width,Headings[I].Height),'page heading fits');
-    RequireState(ContentFits(Subheadings[I].Caption,Subheadings[I].Font,Subheadings[I].Width,Subheadings[I].Height),'page subtitle fits');
-    RequireState(not AssuranceBodies[I].AutoSize,'bounded assurance body');
-    RequireState(not AssuranceTitles[I].AutoSize,'bounded assurance heading');
-    RequireState(TextFits(AssuranceBodies[I]),'wrapped assurance body');
-    RequireState(TextFits(AssuranceTitles[I]),'wrapped assurance heading');
-    RequireState(AssuranceBodies[I].Left+AssuranceBodies[I].Width<=AssuranceBodies[I].Parent.ClientWidth,'assurance right edge');
-    RequireState(AssuranceBodies[I].Top+AssuranceBodies[I].Height<=AssuranceBodies[I].Parent.ClientHeight,'assurance bottom edge');
-  end;
-  for I:=2 to FeaturePageCount-1 do begin
-    RequireState(ContentFits(Headings[I].Caption,Headings[I].Font,Headings[I].Width,Headings[I].Height),'extra page heading fits');
-    RequireState(ContentFits(Subheadings[I].Caption,Subheadings[I].Font,Subheadings[I].Width,Subheadings[I].Height),'extra page subtitle fits');
-  end;
-  for I:=0 to 12 do begin
-    SelectAllCards(Selector);
-    RequireState(WizardIsComponentSelected(CardIds[I]),'initial included '+CardIds[I]);
     RequireState(TextFits(CardDescriptions[I]),'readable description '+CardIds[I]);
     RequireState(CardDescriptions[I].Top+CardDescriptions[I].Height<=CardBadges[I].Top-ScaleY(4),'description stays above badge '+CardIds[I]);
     RequireState(TextFits(CardTitles[I]),'readable title '+CardIds[I]);
     RequireState(TextFits(CardBadges[I]),'readable badge '+CardIds[I]);
     RequireState(Cards[I].Left+Cards[I].Width<=Cards[I].Parent.ClientWidth,'card right edge '+CardIds[I]);
     RequireState(Cards[I].Top+Cards[I].Height<=Cards[I].Parent.ClientHeight,'card bottom edge '+CardIds[I]);
-    ToggleCard(CardPaint[I]);
-    RequireState(not WizardIsComponentSelected(CardIds[I]),'card excludes '+CardIds[I]);
-    RequireState(Pos('Not installing',CardButtons[I].Caption)>0,'off label '+CardIds[I]);
-    RequireState(Pos(CardTitles[I].Caption,CardButtons[I].Caption)>0,'accessible feature name '+CardIds[I]);
-    RequireState(CardTitles[I].Font.Color=$00827D76,'dim title '+CardIds[I]);
-    RequireState(CardDescriptions[I].Font.Color=$00736F68,'dim body '+CardIds[I]);
-    ToggleCard(CardButtons[I]);
-    RequireState(WizardIsComponentSelected(CardIds[I]),'button includes '+CardIds[I]);
-    RequireState(CardTitles[I].Font.Color=$00FFFFFF,'bright title '+CardIds[I]);
-    ToggleCard(CardTitles[I]);
-    RequireState(not WizardIsComponentSelected(CardIds[I]),'title excludes '+CardIds[I]);
-    ToggleCard(CardDescriptions[I]);
-    RequireState(WizardIsComponentSelected(CardIds[I]),'description includes '+CardIds[I]);
-    ToggleCard(CardBadges[I]);
-    RequireState(not WizardIsComponentSelected(CardIds[I]),'badge excludes '+CardIds[I]);
-    ToggleCard(CardIcons[I]);
-    RequireState(WizardIsComponentSelected(CardIds[I]),'icon includes '+CardIds[I]);
   end;
-  SelectAllCards(Selector);ToggleCard(CardPaint[1]);
-  RequireState(not WizardIsComponentSelected('mining_tools'),'mining off');
-  RequireState(not WizardIsComponentSelected('mining_recognition'),'dependent reader off');
-  ToggleCard(CardPaint[2]);
-  RequireState(WizardIsComponentSelected('mining_tools'),'reader restores dependency');
-  RequireState(WizardIsComponentSelected('mining_recognition'),'reader restored');
-  Selector.Tag:=1;SelectAllCards(Selector);
-  CurPageChanged(FeaturePages[FeaturePageCount-1].ID);
-  RequireState(WizardForm.NextButton.Caption='Install features','last feature page installs directly');
-  CurPageChanged(ToolsPage.ID);CurPageChanged(ModulesPage.ID);
-  for I:=0 to 12 do
-    RequireState(WizardIsComponentSelected(CardIds[I])=(I<>2),'reader-free preset '+CardIds[I]);
-  for I:=0 to 12 do
-    if WizardIsComponentSelected(CardIds[I]) then ToggleCard(CardPaint[I]);
-  RequireState(WizardSelectedComponents(False)='core','Core-only install selection');
-  RequireState(SelectionLabels[0].Caption='0 features included  /  Core always included','zero-feature summary');
-  Selector.Tag:=0;SelectAllCards(Selector);
-  for I:=0 to 12 do RequireState(WizardIsComponentSelected(CardIds[I]),'restore all '+CardIds[I]);
+
+  // Test clicking every sub-element on Card 1 (Standard No OCR) switches exclusively to No-OCR
+  ToggleCard(CardPaint[1]);
+  RequireState(not WizardIsComponentSelected('mining_recognition'),'no-OCR excludes OCR');
+  RequireState(WizardIsComponentSelected('mining_tools') and WizardIsComponentSelected('people') and WizardIsComponentSelected('patch_prep'),'no-OCR keeps all non-OCR tools');
+  RequireState(Pos('Selected',CardButtons[1].Caption)>0,'no-OCR selected pill');
+  RequireState(Pos('Click to choose',CardButtons[0].Caption)>0,'complete dimmed pill');
+  RequireState(CardTitles[0].Font.Color=$00827D76,'dimmed complete title');
+  RequireState(CardTitles[1].Font.Color=$00FFFFFF,'bright no-OCR title');
+
+  // Test clicking title/desc/badge/icon/button on Card 0 restores Complete mode
+  ToggleCard(CardTitles[0]);
+  RequireState(WizardIsComponentSelected('mining_recognition'),'title switches to complete');
+  ToggleCard(CardDescriptions[1]);
+  RequireState(not WizardIsComponentSelected('mining_recognition'),'description switches to no-OCR');
+  ToggleCard(CardBadges[0]);
+  RequireState(WizardIsComponentSelected('mining_recognition'),'badge switches to complete');
+  ToggleCard(CardIcons[1]);
+  RequireState(not WizardIsComponentSelected('mining_recognition'),'icon switches to no-OCR');
+  ToggleCard(CardButtons[0]);
+  RequireState(WizardIsComponentSelected('mining_recognition'),'button restores complete');
+
   Report:=ExpandConstant('{param:REPORT|}');
   RequireState(Report<>'','missing report destination');
-  RequireState(SaveStringsToUTF8File(Report,['{"passed":true,"feature_cards":13,"event_targets_per_card":6,"dependency_rules":true,"reader_free_preset":true,"page_persistence":true,"core_only":true,"inactive_state_dimmed":true,"surface_width":'+IntToStr(ModulesPage.SurfaceWidth)+',"surface_height":'+IntToStr(ModulesPage.SurfaceHeight)+',"columns":'+IntToStr(GridColumns)+',"rows":'+IntToStr(GridRows)+',"pages":'+IntToStr(FeaturePageCount)+'}'],False),'save report');
+  RequireState(SaveStringsToUTF8File(Report,['{"passed":true,"option_cards":2,"two_option_install":true,"no_ocr_omits_recognition":true,"inactive_state_dimmed":true,"surface_width":'+IntToStr(ModulesPage.SurfaceWidth)+',"surface_height":'+IntToStr(ModulesPage.SurfaceHeight)+',"columns":'+IntToStr(GridColumns)+',"rows":'+IntToStr(GridRows)+',"pages":'+IntToStr(FeaturePageCount)+'}'],False),'save report');
 end;
 '''
 

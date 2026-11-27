@@ -416,4 +416,135 @@ class PartyContractShareTests(unittest.TestCase):
             finally:service.close()
 
 
+class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
+    def test_all_tagged_players_and_friends_alert_on_shard_arrival_even_when_alert_flag_false(self):
+        with tempfile.TemporaryDirectory() as d:
+            friend_p=dict(id=PLAYER_PREFIX+'10',handle='BestFriend')
+            tagged_p=dict(id=PLAYER_PREFIX+'11',handle='TaggedTrader')
+            hostile_p=dict(id=PLAYER_PREFIX+'12',handle='KnownPirate')
+            roster_state=[[dict(id=PLAYER_PREFIX+'1',handle='Me',is_self=True)]]
+            def fake_social(kind,*args,**kwargs):
+                if kind=='relationships':
+                    return dict(self_id=PLAYER_PREFIX+'1',friends=[friend_p['id']],friends_at=1000,party=[],party_at=1000)
+                if kind=='roster':
+                    return dict(rows=list(roster_state[0]),observed_at=1000)
+                return {}
+            service=CompanionService(d,42,social=Mock(side_effect=fake_social),pool=ImmediatePool())
+            try:
+                # Tagged players with alert=False should still trigger join notifications
+                service.store.data['tags'][tagged_p['id']]=dict(handle=tagged_p['handle'],label='Trader',alert=False)
+                service.store.data['tags'][hostile_p['id']]=dict(handle=hostile_p['handle'],label='Aggressive',alert=False)
+                # Initial baseline in game (people_visible=False, in_game_alerts=True)
+                service.tick(CONTEXT,False,1000,in_game_alerts=True)
+                service.tick(CONTEXT,False,1001,in_game_alerts=True)
+                self.assertEqual(service.store.data['notifications'],[])
+                # 35s later, friend_p, tagged_p, and hostile_p join the shard
+                roster_state[0].extend([friend_p,tagged_p,hostile_p])
+                service.tick(CONTEXT,False,1035,in_game_alerts=True)
+                service.tick(CONTEXT,False,1036,in_game_alerts=True)
+                notices=service.store.data['notifications']
+                self.assertEqual(len(notices),3)
+                by_cat={n['category']:n for n in notices}
+                self.assertIn('friend',by_cat)
+                self.assertIn('BestFriend',by_cat['friend']['title'])
+                self.assertIn('tagged',by_cat)
+                self.assertIn('TaggedTrader',by_cat['tagged']['title'])
+                self.assertIn('enemy_org',by_cat)
+                self.assertIn('KnownPirate',by_cat['enemy_org']['title'])
+            finally:service.close()
+
+    def test_uex_activity_result_quiet_initial_load_and_alerts_on_new_messages_and_notifications(self):
+        with tempfile.TemporaryDirectory() as d:
+            store=CompanionStore(d)
+            initial=dict(
+                notifications=[dict(id='n1',title='UEX · TraderJoe',detail='Old notification',url='https://uexcorp.space/marketplace/',is_read=True,date_added=500)],
+                negotiations=[dict(hash='abc123',date_modified=1000,title='UEX Message · Ouratite',detail='From TraderJoe · Offer 25M',url='https://uexcorp.space/marketplace/negotiate/abc123/')],
+            )
+            self.assertFalse(store.uex_activity_result(initial,1000))
+            self.assertEqual(store.data['notifications'],[])
+            # Subsequent poll with a new notification and an updated negotiation thread
+            updated=dict(
+                notifications=[
+                    dict(id='n1',title='UEX · TraderJoe',detail='Old notification',url='https://uexcorp.space/marketplace/',is_read=True,date_added=500),
+                    dict(id='n2',title='UEX · MinerBob',detail='Sent you a trade offer',url='https://uexcorp.space/marketplace/',is_read=False,date_added=1060),
+                ],
+                negotiations=[
+                    dict(hash='abc123',date_modified=1065,title='UEX Message · Ouratite',detail='From TraderJoe · When can we meet?',url='https://uexcorp.space/marketplace/negotiate/abc123/'),
+                ],
+            )
+            self.assertTrue(store.uex_activity_result(updated,1065))
+            kinds=[n['kind'] for n in store.data['notifications']]
+            self.assertEqual(kinds,['uex_notice','uex_message'])
+            self.assertTrue(all(n['category']=='uex' for n in store.data['notifications']))
+
+    def test_combat_log_alerts_for_killed_by_you_killed_and_bomb_ordnance_flag_2022(self):
+        with tempfile.TemporaryDirectory() as d:
+            log_file=Path(d)/'Game.log'
+            # Initial baseline log with login identity and an old historical kill (should not alert on initial attach)
+            log_file.write_text(
+                '<2026-11-17T06:00:00.000Z> [Notice] <AccountLoginCharacterStatus_Character> Character: createdAt 1 - updatedAt 2 - geid 205621716799 - accountId 3586819 - name Synthronaut - state STATE_CURRENT [Login]\n'
+                '<2026-11-17T06:17:43.583Z> [Notice] <Player entered carriage> [TRANSPORT] Player Twinkiefingers[204751676751] entered this carriage, which is NOT authoritative\n'
+                '<2026-11-17T06:20:00.000Z> [Notice] <Vehicle Destroyed> Vehicle \'ANVL_Arrow_1\' [1] class \'ANVL_Arrow\' (owner player [205621716799], driver [205621716799]) destroyed: reason [Combat] level [0] -> [2] flags [4066] killer \'OldKiller\' [999111222333] authority [0] [Team_CGP4][Vehicle]\n',
+                encoding='utf-8',
+            )
+            service=CompanionService(d,42,social=Mock(return_value=dict(rows=[],observed_at=1000)),pool=ImmediatePool(),combat_log_path=log_file)
+            try:
+                service.store.data['tags'][PLAYER_PREFIX+'210417742818']=dict(handle='FuntimeAuditorium',label='Aggressive',alert=True)
+                # Initial tick attaches to Game.log at EOF without re-emitting OldKiller
+                service.tick(CONTEXT,False,1000)
+                self.assertEqual(service.store.data['notifications'],[])
+                self.assertEqual(service.combat_watch.player_id,'205621716799')
+                self.assertEqual(service.combat_watch.player_handle,'Synthronaut')
+
+                # Append live combat events:
+                # 1) Direct gunfire death (flags [4066]) by Selsi01
+                # 2) Direct gunfire player kill (flags [4066]) on Twinkiefingers
+                # 3) Multi-vehicle bomb blast (flags [2022]) by FuntimeAuditorium destroying Synthronaut's Golem OX + Twinkiefingers' Cyclone RC
+                # 4) Multi-vehicle bomb kill (flags [2022]) by Synthronaut destroying 2 vehicles at the same timestamp
+                with open(log_file,'a',encoding='utf-8') as f:
+                    f.write(
+                        '<2026-11-17T07:10:00.100Z> [Notice] <Vehicle Destroyed> Vehicle \'ANVL_Arrow_929000000002\' [929000000002] class \'ANVL_Arrow\' (owner player [205621716799], driver [205621716799]) destroyed: reason [Combat] level [0] -> [2] flags [4066] killer \'Selsi01\' [204717123605] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:15:00.200Z> [Notice] <Vehicle Destroyed> Vehicle \'AEGS_Gladius_938454891482\' [938454891482] class \'AEGS_Gladius\' (owner player [204751676751], driver [204751676751]) destroyed: reason [Combat] level [0] -> [2] flags [4066] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:23:51.931Z> [Notice] <Vehicle Destroyed> Vehicle \'DRAK_Golem_OX_938208064474\' [938208064474] class \'DRAK_Golem_OX\' (owner player [205621716799], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'FuntimeAuditorium\' [210417742818] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:23:51.931Z> [Notice] <Vehicle Destroyed> Vehicle \'TMBL_Cyclone_RC_938041695786\' [938041695786] class \'TMBL_Cyclone_RC\' (owner player [204751676751], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'FuntimeAuditorium\' [210417742818] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:30:10.500Z> [Notice] <Vehicle Destroyed> Vehicle \'AEGS_Gladius_991\' [991] class \'AEGS_Gladius\' (owner player [204751676751], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:30:10.500Z> [Notice] <Vehicle Destroyed> Vehicle \'ANVL_C8R_Pisces_992\' [992] class \'ANVL_C8R_Pisces\' (owner player [210417742818], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
+                    )
+                service.tick(CONTEXT,False,1005)
+                notices=service.store.data['notifications']
+                self.assertEqual(len(notices),4)
+
+                # 1. Direct gunfire death
+                n_death=notices[0]
+                self.assertEqual(n_death['kind'],'combat_death')
+                self.assertEqual(n_death['category'],'killed_by')
+                self.assertEqual(n_death['title'],'KILLED BY: Selsi01')
+                self.assertIn('Anvil Arrow',n_death['detail'])
+                self.assertIn('[flag 4066]',n_death['detail'])
+
+                # 2. Bombed by FuntimeAuditorium (grouped with +1 other vehicle in blast and Aggressive tag)
+                n_bombed=next(n for n in notices if 'BOMBED / BLASTED BY: FuntimeAuditorium' in n['title'])
+                self.assertEqual(n_bombed['kind'],'bomb_kill')
+                self.assertEqual(n_bombed['category'],'bomb_kill')
+                self.assertIn('Drake Golem (OX)',n_bombed['detail'])
+                self.assertIn('flag [2022]',n_bombed['detail'])
+                self.assertIn('(+1 other vehicle in blast)',n_bombed['detail'])
+                self.assertIn('[Aggressive]',n_bombed['detail'])
+
+                # 3. Direct gunfire player kill on Twinkiefingers
+                n_kill=next(n for n in notices if n['kind']=='combat_kill')
+                self.assertEqual(n_kill['category'],'you_killed')
+                self.assertEqual(n_kill['title'],'YOU KILLED: Twinkiefingers (Aegis Gladius)')
+                self.assertIn('[flag 4066]',n_kill['detail'])
+
+                # 4. Multi-vehicle bomb kill by Synthronaut
+                n_bomb_kill=next(n for n in notices if 'BOMB MULTI-KILL (×2)' in n['title'])
+                self.assertEqual(n_bomb_kill['kind'],'bomb_kill')
+                self.assertEqual(n_bomb_kill['category'],'bomb_kill')
+                self.assertIn('Twinkiefingers (Aegis Gladius)',n_bomb_kill['title'])
+                self.assertIn('FuntimeAuditorium',n_bomb_kill['title'])
+                self.assertIn('Flag [2022]',n_bomb_kill['detail'])
+            finally:service.close()
+
+
 if __name__=='__main__':unittest.main()

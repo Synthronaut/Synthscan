@@ -87,14 +87,15 @@ def update_title_tag(title_line: str, owned_count: int, total_count: int) -> str
 
     if owned_count == total_count:
         new_tag = "[ALL BP OWNED]"
+        new_title = re.sub(r'(?:<EM4>)?\[(?:ALL BP OWNED|BP(?:: \d+ LEFT)?)\*?\]\*?(?:</EM4>)?', new_tag, title_line)
     elif owned_count > 0:
         rem = total_count - owned_count
         new_tag = f"[BP: {rem} LEFT]"
+        new_title = re.sub(r'\[(?:ALL BP OWNED|BP(?:: \d+ LEFT)?)\*?\]\*?', new_tag, title_line)
     else:
         new_tag = "[BP]"
+        new_title = re.sub(r'\[(?:ALL BP OWNED|BP(?:: \d+ LEFT)?)\*?\]\*?', new_tag, title_line)
 
-    # Replace any existing tag variation like [BP], [BP]*, [ALL BP OWNED], [BP: X LEFT]
-    new_title = re.sub(r'\[(?:ALL BP OWNED|BP(?:: \d+ LEFT)?)\*?\]\*?', new_tag, title_line)
     return new_title
 
 def sync_blueprints_to_global_ini(ini_path=DEFAULT_INI_PATH, owned_blueprints=None):

@@ -40,6 +40,7 @@ class FrameWindow:
     def __init__(self, pid, frequency):
         self.pid, self.frequency = pid, frequency
         self.chains = {}
+        self.metrics = {}
         self.total_frames = 0
 
     def add(self, row, now_qpc):
@@ -54,11 +55,31 @@ class FrameWindow:
                 if len(self.chains) >= 32:
                     oldest = min(self.chains, key=lambda c: self.chains[c][-1] if self.chains[c] else -math.inf)
                     del self.chains[oldest]
+                    self.metrics.pop(oldest, None)
                 self.chains[chain] = deque(maxlen=4000)
+                self.metrics[chain] = deque(maxlen=4000)
             points = self.chains[chain]
             if points and stamp <= points[-1]:
                 return False
+            dt_ms = (stamp - points[-1]) * 1000.0 if points else None
+            try:
+                raw_ft = row.get('MsBetweenPresents')
+                ft_ms = float(raw_ft) if raw_ft not in (None, '', 'NA') else dt_ms
+                if ft_ms is not None and (not math.isfinite(ft_ms) or ft_ms <= 0 or ft_ms > 5000):
+                    ft_ms = dt_ms
+            except (TypeError, ValueError):
+                ft_ms = dt_ms
+            gpu_ms = None
+            try:
+                raw_gpu = row.get('MsUntilRenderComplete') or row.get('GPUBusy')
+                if raw_gpu not in (None, '', 'NA'):
+                    val = float(raw_gpu)
+                    if math.isfinite(val) and 0 <= val <= 5000:
+                        gpu_ms = val
+            except (TypeError, ValueError):
+                gpu_ms = None
             points.append(stamp)
+            self.metrics[chain].append((stamp, ft_ms, gpu_ms))
             self.total_frames += 1
             return True
         except (KeyError, TypeError, ValueError, OverflowError):
@@ -66,22 +87,48 @@ class FrameWindow:
 
     def sample(self, now_qpc, now_wall):
         candidates = []
-        for points in self.chains.values():
+        for chain, points in self.chains.items():
+            meta = self.metrics.get(chain)
             while points and now_qpc-points[0] > 4:
                 points.popleft()
+                if meta:
+                    meta.popleft()
             recent = [stamp for stamp in points if points[-1]-stamp <= 1]
             if len(recent) >= 3 and -.05 <= now_qpc-recent[-1] <= 2:
                 span = recent[-1]-recent[0]
                 if span > 0:
                     fps = (len(recent)-1)/span
                     if 0 < fps <= 2000:
-                        candidates.append((len(recent), fps, recent[-1]))
+                        candidates.append((len(recent), fps, recent[-1], chain))
         if not candidates:
             return None
-        count, fps, last = max(candidates)
-        return {'client_fps': fps, 'observed_at': now_wall-max(0, now_qpc-last),
-                'frames_in_window': count, 'source': 'presentmon_application_presents',
-                'definition': 'application present rate; not server FPS or hardware display refresh'}
+        count, fps, last, best_chain = max(candidates)
+        ft_samples = []
+        gpu_samples = []
+        for stamp, ft_ms, gpu_ms in self.metrics.get(best_chain, ()):
+            if last - stamp <= 4.0:
+                if ft_ms is not None:
+                    ft_samples.append(ft_ms)
+                if gpu_ms is not None:
+                    gpu_samples.append(gpu_ms)
+        result = {
+            'client_fps': fps,
+            'observed_at': now_wall-max(0, now_qpc-last),
+            'frames_in_window': count,
+            'source': 'presentmon_application_presents',
+            'definition': 'application present rate; not server FPS or hardware display refresh',
+        }
+        if ft_samples:
+            ft_sorted = sorted(ft_samples)
+            p99_idx = min(len(ft_sorted) - 1, max(0, int(math.ceil(0.99 * len(ft_sorted))) - 1))
+            p99_ms = ft_sorted[p99_idx]
+            avg_ms = sum(ft_sorted) / len(ft_sorted)
+            result['frametime_avg_ms'] = round(avg_ms, 2)
+            result['frametime_p99_ms'] = round(p99_ms, 2)
+            result['fps_1pct_low'] = round(1000.0 / p99_ms, 1) if p99_ms > 0 else None
+        if gpu_samples:
+            result['gpu_busy_ms'] = round(sum(gpu_samples) / len(gpu_samples), 2)
+        return result
 
 
 class PresentMonCollector:
@@ -109,7 +156,7 @@ class PresentMonCollector:
             return
         self.output.parent.mkdir(parents=True, exist_ok=True)
         args = [str(self.executable), '--process_id', str(self.pid), '--session_name', self.session,
-                '--output_stdout', '--no_console_stats', '--no_track_input', '--no_track_gpu',
+                '--output_stdout', '--no_console_stats', '--no_track_input',
                 '--no_track_display', '--qpc_time', '--v1_metrics']
         rows = 0
         try:

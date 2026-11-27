@@ -7,7 +7,7 @@
 src/main.cpp -text
 
 # The second reader's model and its character list go into the exe byte for
-# byte (resources/bedrock.rc): no line-ending conversion, ever
+# byte (resources/synthscan.rc): no line-ending conversion, ever
 resources/textline.onnx binary
 resources/textline_keys.txt -text
 

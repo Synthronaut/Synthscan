@@ -1,5 +1,5 @@
 {
-  "url": "https://github.com/SC-Ravaxx/Bedrock",
+  "url": "https://github.com/Synthronaut/Synthscan",
   "commit": "8fd809d84ff614d466447dd8b370cee86a7822ce",
   "files": {
     ".gitattributes": "35620d3dc453c1b81be94bd9e57cebd3014dfa797af1ebd31ace1a953ac35e99",
@@ -1639,8 +1639,8 @@
     "include/UexReports.h": "4a8600da9cf55b5baaa0f0b50996a0d94c6c916af023d8fd7b9d055257fcf770",
     "include/Updater.h": "0e79fb1bb20f240d119d1841577f461497c5666d9f8cf5f917303006a524d064",
     "include/Win32Shim.h": "2974c83a357a6f7a9d2aac478b26b65c6009cd0aa95b9a3d909be779fafef9ff",
-    "resources/bedrock.ico": "18d4bb06d0ffeeb291aba9ee6058d73b99643d7e22deb22e7fc280d7cde97971",
-    "resources/bedrock.rc": "4288b28f4af2645d27706586b59db5a79ec38b3407c7de546b2ed08ce54e4b60",
+    "resources/synthscan.ico": "18d4bb06d0ffeeb291aba9ee6058d73b99643d7e22deb22e7fc280d7cde97971",
+    "resources/synthscan.rc": "4288b28f4af2645d27706586b59db5a79ec38b3407c7de546b2ed08ce54e4b60",
     "resources/glyphs.bin": "7e491fb3b0234ad1660c3f031d0134bf9c707cd46bd82d05523183e0df43875a",
     "resources/glyphs_mfd.bin": "be846c1edf37c2aded61b7a34cfeade5e4328c815955a2f7f0abf17c822ddb0d",
     "resources/icon_128.png": "7b09f9d2fd15dd820b47a780d81af877862a3c896a8c93862566da2b5828e6ae",
@@ -1745,7 +1745,7 @@
     "resources/fonts/selawkb.ttf": "f0db5e174a90e0956ad7d2844bdca1d5e6da92ec65b2c04e57ba9b180668c904",
     "resources/fonts/selawkl.ttf": "8e19d073091a1e869b5b0d48b925e605c0a4c6ece7df7b22a364fb065314c4c5",
     "resources/fonts/selawksb.ttf": "0a9e9d0549a10f24bef9b3a29e06fe6e0b5c21e7a784c503b048a307841a7783",
-    "resources/linux/bedrock.desktop": "46be0afba47b714e332cb13a6310a2423dcd77a43d4223873529c217788494f5",
+    "resources/linux/synthscan.desktop": "46be0afba47b714e332cb13a6310a2423dcd77a43d4223873529c217788494f5",
     "include/win32/commctrl.h": "da66c17e7a47f1177fd2568ce988dcaabcfd8a843cbb852c9b1848b56867f7fb",
     "include/win32/commdlg.h": "da66c17e7a47f1177fd2568ce988dcaabcfd8a843cbb852c9b1848b56867f7fb",
     "include/win32/conio.h": "3d8f7f7ea7f4e564c88124b271c2a20323577b314e0028c9181e3c417a7aa892",

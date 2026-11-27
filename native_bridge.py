@@ -1,12 +1,13 @@
 """Owned, headless services for the native SynthScan UI. No Tk or game input."""
 import argparse,ctypes,json,logging,os,time,sqlite3,subprocess,sys
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from telemetry_core import IncrementalGameLog,ShardHistory,SHARD_RE
 from session_store import ServerLogManager,format_duration
 from refinery_orders import atomic_json
 from telemetry_labels import translate_region
-from network_source import read_network_ping
-from frame_source import read_client_fps
+from network_source import read_network_ping, DEFAULT_PATH as LIVE_NETWORK
+from frame_source import read_client_fps, LIVE_FRAMES
 from native_workspace_data import migrate,plan_rows
 from app_lifecycle import game_process_ids,launcher_process_ids,instance_running
 from feature_modules import enabled
@@ -26,8 +27,11 @@ def optional_state(path):
 def ribbon_snapshot(state):
     """Publish the small server ribbon before optional catalog/reputation work."""
     keys=('schema','written_at','owner_pid','game_pids','session_token','full_shard_id','joined_at',
-          'region','shard_name','game_shard_name','shard_name_source','hop','location','hud_state','shard_observation','sessions','interdictions')
-    return {key:state[key] for key in keys if key in state}
+          'region','shard_name','game_shard_name','shard_name_source','hop','location','hud_state','shard_observation','sessions','interdictions','menu_status')
+    out={key:state[key] for key in keys if key in state}
+    if isinstance(out.get('sessions'),list):
+        out['sessions']=[{k:v for k,v in item.items() if k!='locations'} if isinstance(item,dict) else item for item in out['sessions'][:30]]
+    return out
 
 def poll_latest(reader):
     """Publish only the end-of-file state, including after a process/log restart."""
@@ -209,6 +213,13 @@ class SessionService:
             self.note='Fabricator screen import has been retired. Use blueprint ownership checkboxes or game-log imports.'
         elif action=='dismiss_refinery_notices':
             self.overview.dismiss_refinery();self.overview.save();self.note='Refinery reminders dismissed.'
+        elif action=='toggle_hide_negative_rep':
+            hidden=self.overview.toggle_hide_negative_rep();self.overview.save()
+            self.note='Negative reputation changes hidden on Home.' if hidden else 'Showing all reputation changes on Home.'
+        elif action=='mute_rep_entry':
+            self.overview.mute_rep_entry(command.get('rep_key',''));self.overview.save();self.note='Reputation entry hidden on Home.'
+        elif action=='clear_rep_filters':
+            self.overview.clear_muted_rep();self.overview.save();self.note='Reputation filters reset on Home.'
         else:raise ValueError('Unknown workspace command')
 
     def close(self):
@@ -227,9 +238,22 @@ def owner_alive(pid):
     try:return api.WaitForSingleObject(handle,0)==258
     finally:api.CloseHandle(handle)
 
+def _configure_bridge_logging(directory):
+    root_logger=logging.getLogger()
+    root_logger.setLevel(logging.INFO)
+    log_path=str((Path(directory)/'bridge.log').resolve())
+    for existing in list(root_logger.handlers):
+        if isinstance(existing,RotatingFileHandler) and getattr(existing,'baseFilename',None)==log_path:
+            return
+    handler=RotatingFileHandler(log_path,maxBytes=1024*1024,backupCount=2,encoding='utf-8')
+    handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
+    root_logger.addHandler(handler)
+
+
 def run(data_dir,owner,native=None):
     directory=Path(data_dir);directory.mkdir(parents=True,exist_ok=True)
-    logging.basicConfig(filename=directory/'bridge.log',level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
+    _configure_bridge_logging(directory)
+    logging.info('Native bridge started owner=%s',owner)
     ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(),0x4000)
     migrate(directory)
     service=SessionService(directory)
@@ -253,6 +277,15 @@ def run(data_dir,owner,native=None):
     launcher_activity=LauncherActivity(directory,enabled=enabled('synthstrings'))
     from data_updates import DataUpdateService
     updates=DataUpdateService(directory,exclusive=True)
+    from pc_telemetry import TelemetryMonitor, launch_scheduled_helper
+    telemetry=TelemetryMonitor(directory,game_dir=Path(service.reader.log_path).parent)
+    from patch_version import PlayHistoryTracker
+    play_history=PlayHistoryTracker(directory,game_dir=Path(service.reader.log_path).parent)
+    from spawn_status import SpawnStatusService
+    spawn_service=SpawnStatusService(directory)
+    from main_menu_status import MainMenuStatusService
+    menu_status=MainMenuStatusService(directory,history=service.history)
+    helper_autostart_done=False
     item_directory=finder_market=companion=None;extras=[]
     if enabled('item_finder'):
         from item_directory import ItemDirectoryService
@@ -268,6 +301,16 @@ def run(data_dir,owner,native=None):
     from knick_knacks import KnickKnacksRunner
     extras.append(KnickKnacksRunner(directory,owner))
     from finder_services import FinderServices
+    try:
+        init_games=game_process_ids()
+        service.game_pids=sorted(init_games)
+        init_state=service.tick(bool(init_games))
+        init_state['game_pids']=sorted(init_games);init_state['owner_pid']=owner
+        init_state['home']=service.overview.view(quests.balance_names,quests.scopes,flight_state=init_state.get('flight'))
+        publish_json(directory/'session_ribbon.json',ribbon_snapshot(init_state))
+        publish_json(directory/'session_state.json',init_state)
+    except Exception:
+        logging.exception('Initial ribbon snapshot publish failed')
     finder_services=FinderServices(item_directory,finder_market,extras=extras)
     finder_services.current_patch=updates.local.get('patch','')
     finder_services.start()
@@ -300,19 +343,35 @@ def run(data_dir,owner,native=None):
             try:
                 # Refresh the join before applying a command tagged by the UI.
                 state=service.tick(bool(games))
+                ran_cmd=False
                 command=directory/'workspace_command.json'
                 if command.exists():
-                    try:service.command(json.loads(command.read_text(encoding='utf-8')))
+                    try:
+                        cmd_obj=json.loads(command.read_text(encoding='utf-8'))
+                        if cmd_obj.get('action')=='dismiss_welcome':
+                            play_history.dismiss_welcome();service.note='Welcome notice dismissed.'
+                        else:
+                            service.command(cmd_obj);ran_cmd=True
                     except (ValueError,KeyError,TypeError,OSError) as exc:service.note=str(exc)
                     command.unlink(missing_ok=True)
                 quest_command=directory/'questing_command.json'
                 if quest_command.exists():
                     value=read_shared_json(quest_command) or {}
                     if value.get('action')=='next' and value.get('owner_pid')==owner:
-                        quests.next_contract()
+                        quests.next_contract();ran_cmd=True
                     quest_command.unlink(missing_ok=True)
-                service.diary_commands()
-                state=service.tick(bool(games));state['game_pids']=sorted(games);state['owner_pid']=owner
+                if service.diary_commands():ran_cmd=True
+                if ran_cmd:state=service.tick(bool(games))
+                state['game_pids']=sorted(games);state['owner_pid']=owner
+                hud_map=state.get('hud_state')
+                if isinstance(hud_map,dict):
+                    if not telemetry.prefs.get('show_hud_fps',True):
+                        hud_map.pop('client_fps',None)
+                        if isinstance(hud_map.get('metric_meta'),dict):hud_map['metric_meta'].pop('client_fps',None)
+                    if not telemetry.prefs.get('show_hud_net_rtt',True):
+                        hud_map.pop('ping_ms',None)
+                        if isinstance(hud_map.get('metric_meta'),dict):hud_map['metric_meta'].pop('ping_ms',None)
+                state['menu_status']=menu_status.view(spawn_state=spawn_service.view(jurisdiction=state.get('jurisdiction'),location=str(state.get('location') or ''),connected=bool(state.get('session_token'))))
                 if not publish_json(directory/'session_ribbon.json',ribbon_snapshot(state)):
                     logging.warning('Server ribbon publication delayed; previous snapshot retained')
                 try:state['data_updates']=updates.tick(game_running=bool(games))
@@ -341,22 +400,148 @@ def run(data_dir,owner,native=None):
                 try:
                     if enabled('synthstrings') or enabled('missions'):
                         service.overview.reputation(read_shared_json(directory/'reputation_snapshot.json',limit=2*1024*1024))
+                        ms_snap=read_shared_json(directory/'mission_service_snapshot.json',limit=2*1024*1024)
+                        if isinstance(ms_snap,dict) and isinstance(ms_snap.get('wallet'),dict):
+                            service.overview.wallet(ms_snap['wallet'])
                 except (OSError,ValueError,TypeError):pass
                 if not instance_running('watcher'):launcher_activity.update(launcher_process_ids(),games)
                 strings_guard.tick()
-                state['home']=service.overview.view(quests.balance_names,quests.scopes);service.overview.save()
+                spawn_service.maybe_refresh(game_running=bool(games),location=str(state.get('location') or ''))
+                menu_status.maybe_refresh(game_running=bool(games),in_server=bool(state.get('session_token')))
+                service.overview.reconcile_refinery()
+                state['home']=service.overview.view(quests.balance_names,quests.scopes,flight_state=state.get('flight'));service.overview.save()
                 if not enabled('mining_tools'):state['home']['refinery_notice']=''
                 state['home']['synthstrings']=strings_view(directory,games) if enabled('synthstrings') else {}
+                state['home']['spawn']=spawn_service.view(jurisdiction=state.get('jurisdiction'),location=str(state.get('location') or ''),connected=bool(state.get('session_token')))
+                state['menu_status']=menu_status.view(spawn_state=state['home']['spawn'])
+                welcome_info=play_history.update(game_dir=Path(service.reader.log_path).parent,session_started_at=(service.overview.data.get('current') or {}).get('started_at'),game_running=bool(games))
+                state['home']['player_welcome']={k:welcome_info.get(k) for k in ('active','message','previous_patch','current_patch','previous_at','days_away')}
+                state['home']['game_patch']=welcome_info.get('resolved_patch') or {}
+                try:
+                    kk_file=directory/'knick_knacks_state.json'
+                    bp_file=directory/'owned_blueprints.txt'
+                    bls_file=directory/'blueprint_library_snapshot.json'
+                    sig=(kk_file.stat().st_mtime_ns if kk_file.exists() else 0,
+                         bp_file.stat().st_mtime_ns if bp_file.exists() else 0,
+                         bls_file.stat().st_mtime_ns if bls_file.exists() else 0,
+                         bool((directory/'crafting_availability.json').exists()))
+                    if sig!=getattr(service,'_craft_avail_sig',None) and enabled('blueprints'):
+                        from craft_planner import write_availability
+                        write_availability(directory)
+                        service._craft_avail_sig=sig
+                except Exception:logging.exception('Craft availability update failed')
                 blueprint_texts.tick()
                 rep_view=reputation_view(directory,time.time(),state) if enabled('synthstrings') or enabled('missions') else {}
                 if rep_notices.consume(rep_view,games):rep_notice='restart:'+','.join(map(str,sorted(games)))
                 state['reputation_notice']=rep_notice if rep_view.get('state')=='restart' else ''
                 state['fps_permission_required']=bool(games and not read_client_fps(time.time()))
+                now_tick=time.time()
+                live_frames=read_client_fps(now_tick,current_pids=set(games)) if games else None
+                live_ping=read_network_ping(service.reader,now_tick) if state.get('session_token') else None
+                frames_raw=optional_state(LIVE_FRAMES)
+                net_raw=optional_state(LIVE_NETWORK)
+                frame_status=str(frames_raw.get('status') or '') if now_tick-float(frames_raw.get('written_at') or 0)<=5 else ''
+                net_status=str(net_raw.get('status') or '') if now_tick-float(net_raw.get('written_at') or 0)<=5 else ''
+                if not frame_status and instance_running('native-timing'):frame_status='waiting_for_game' if not games else 'starting'
+                if not net_status and instance_running('network-probe'):net_status='waiting_for_game' if not games else 'starting'
+                companion_snap=optional_state(directory/'companion_state.json')
+                shard_members=len(companion_snap.get('rows') or []) if companion_snap.get('session_token') and companion_snap.get('session_token')==state.get('session_token') and companion_snap.get('roster_at') else None
+                telemetry_cmd=directory/'telemetry_command.json'
+                if telemetry_cmd.exists():
+                    tcmd=read_shared_json(telemetry_cmd) or {}
+                    taction=str(tcmd.get('action') or '')
+                    if tcmd.get('owner_pid')==owner and 0<=now_tick-float(tcmd.get('at') or 0)<20:
+                        if taction=='telemetry_setup_auto':
+                            telemetry._action_note='Requesting Windows administrator approval for one-time telemetry setup…'
+                            subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'native_control.py'),'--setup-telemetry',str(owner)],
+                                             cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                            telemetry._last_task_check=0.0
+                        elif taction=='telemetry_start_session':
+                            telemetry._action_note='Starting telemetry helper (FPS + Network RTT)…'
+                            subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'native_control.py'),'--telemetry',str(owner)],
+                                             cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                        elif taction=='telemetry_reset':
+                            telemetry.ledger.reset()
+                            telemetry.session_by_location.clear();telemetry.session_by_activity.clear();telemetry.session_by_ship.clear()
+                            telemetry._action_note='Telemetry comparison history cleared.'
+                        elif taction=='telemetry_export':
+                            export_path=Path(str(tcmd.get('path') or (directory/'telemetry_export.csv')))
+                            export_path.write_text(telemetry.ledger.export_csv(),encoding='utf-8')
+                            telemetry._last_export=str(export_path)
+                            telemetry._action_note=f'Exported CSV to {export_path.name}'
+                        elif taction=='telemetry_set_pref':
+                            telemetry.set_preference(str(tcmd.get('key') or ''),tcmd.get('value'))
+                        elif taction=='telemetry_clear_crashes':
+                            telemetry.crashes.clear()
+                            telemetry._action_note='Crash history cleared.'
+                        elif taction=='telemetry_rescan_crashes':
+                            telemetry.crashes.scan(force=True)
+                            telemetry._action_note='Crash logs rescanned.'
+                        elif taction=='telemetry_stop_helper':
+                            helper_autostart_done=True
+                            stop_sig=directory.parent/'network-research'/'stop-live-network'
+                            stop_sig.parent.mkdir(parents=True,exist_ok=True)
+                            stop_sig.write_text(str(now_tick),encoding='utf-8')
+                            telemetry._action_note='Telemetry helper stopped for this session.'
+                    telemetry_cmd.unlink(missing_ok=True)
+                else:
+                    tcmd=None
+                if not helper_autostart_done and telemetry._task_installed:
+                    helper_autostart_done=True
+                    if not instance_running('network-probe'):
+                        try:launch_scheduled_helper()
+                        except Exception:logging.exception('Could not auto-start scheduled telemetry helper')
+                ctrl_status=optional_state(directory/'control_status.json')
+                if ctrl_status and 0<=now_tick-float(ctrl_status.get('at') or 0)<12:
+                    telemetry._action_note=str(ctrl_status.get('message') or ctrl_status.get('error') or telemetry._action_note)
+                if time.time()-float(state.get('written_at') or 0)>1.5:
+                    state['written_at']=time.time()
+                    publish_json(directory/'session_ribbon.json',ribbon_snapshot(state))
+                telem_state=telemetry.tick(
+                    game_pids=sorted(games),
+                    session_token=state.get('session_token'),
+                    is_loading=bool(state.get('is_loading_screen')),
+                    location=str(state.get('location') or ''),
+                    jurisdiction=str((state.get('jurisdiction') or {}).get('label') or ''),
+                    shard_name=str(state.get('game_shard_name') or state.get('shard_name') or ''),
+                    region=str(state.get('region') or ''),
+                    flight=state.get('flight') or {},
+                    frames=live_frames,
+                    ping=live_ping,
+                    shard_group_members=shard_members,
+                    patch=str(updates.local.get('patch') or ''),
+                    now=now_tick,
+                    frame_status=frame_status,
+                    network_status=net_status,
+                )
+                if tcmd and tcmd.get('action')=='telemetry_snapshot' and tcmd.get('owner_pid')==owner:
+                    snap_point=telem_state['timeline'][-1] if telem_state['timeline'] else {'t':now_tick}
+                    telemetry.ledger.add_snapshot(str(tcmd.get('label') or ''),snap_point,patch=str(updates.local.get('patch') or ''))
+                    telemetry._action_note='Benchmark snapshot recorded.'
+                    telem_state['comparison']=telemetry.ledger.summary()
+                    telem_state['sources']['action_note']=telemetry._action_note
+                hud_map=state.get('hud_state')
+                if isinstance(hud_map,dict):
+                    if not telemetry.prefs.get('show_hud_fps',True):
+                        hud_map.pop('client_fps',None)
+                        if isinstance(hud_map.get('metric_meta'),dict):hud_map['metric_meta'].pop('client_fps',None)
+                    if not telemetry.prefs.get('show_hud_net_rtt',True):
+                        hud_map.pop('ping_ms',None)
+                        if isinstance(hud_map.get('metric_meta'),dict):hud_map['metric_meta'].pop('ping_ms',None)
+                publish_json(directory/'telemetry_state.json',telem_state)
+                if time.time()-float(state.get('written_at') or 0)>0.5:
+                    state['written_at']=time.time()
+                    publish_json(directory/'session_ribbon.json',ribbon_snapshot(state))
                 if not publish_json(directory/'session_state.json',state):logging.warning('Session snapshot is temporarily locked; consumers will expire the old reading')
             except Exception:
                 logging.exception('Native bridge tick failed')
             time.sleep(1)
+    except BaseException:
+        logging.exception('Native bridge exited with fatal error')
+        raise
     finally:
+        logging.info('Native bridge stopping owner_alive=%s',owner_alive(owner))
+        telemetry.close()
         launcher_activity.close()
         strings_guard.close()
         from app_lifecycle import send_signal

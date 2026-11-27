@@ -1,6 +1,6 @@
 #pragma once
 // The screenshot run - see src/DevShots.cpp. Compiled into a developer
-// build on Windows (-DBEDROCK_DEV_TOOLS=ON) and into the Linux window.
+// build on Windows (-DSYNTHSCAN_DEV_TOOLS=ON) and into the Linux window.
 #include <string>
 
 // Photographs the windows into <dir>: main.png, overlay.png, planner.png and

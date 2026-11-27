@@ -8,7 +8,8 @@ from localization_lock import localization_lock
 INI='Data/Localization/english/global.ini'
 CFG='user.cfg'
 ALLOWED=(INI,CFG)
-MARKERS=(b'bedrock_game_texts=',b'<EM4>BLUEPRINTS</EM4>')
+MARKER_KEY=b'synthscan_game_texts='
+MARKERS=(b'synthscan_game_texts=',b'<EM4>BLUEPRINTS</EM4>',b'<EM4>Potential Blueprints</EM4>')
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def atomic(path,raw,on_temp=None):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
@@ -184,10 +185,8 @@ class Manager:
                     self.store(state)
                 return False
             raw=path.read_bytes()
-            # A whole generated pack has the explicit final ownership key.
-            # A blueprint heading alone does not establish exclusive ownership.
             if replace_sha256 is not None and digest(raw)!=replace_sha256:raise ValueError('The language pack changed after you chose to replace it; original preserved')
-            if replace_sha256 is None and not re.search(rb'(?m)^bedrock_game_texts=',raw.lstrip(b'\xef\xbb\xbf')):return False
+            if replace_sha256 is None and not re.search(rb'(?m)^synthscan_game_texts=',raw.lstrip(b'\xef\xbb\xbf')):return False
             entry=state['files'].get(INI)
             if entry and entry.get('last_sha256')!=digest(raw) and replace_sha256 is None:return False
             entry=self.capture(state,INI)
@@ -350,33 +349,41 @@ def _apply_native(game,bits,profile,native,cancel):
     manager=Manager(game,profile)
     from installation import valid_game
     from synthstrings_guard import snapshot,validate_render,record,current_pids
+    from synthstrings_healer import heal_channel
     if not valid_game(game):raise ValueError('The selected Star Citizen installation is unavailable')
-    pids=current_pids();removed=False;source=None;ini=manager.target(INI)
-    manager.folder.mkdir(parents=True,exist_ok=True);render=manager.folder/('render-'+uuid.uuid4().hex+'.ini');baseline=Path(str(render)+'.base')
+    pids=current_pids();source=None;ini=manager.target(INI)
+    manager.folder.mkdir(parents=True,exist_ok=True)
     try:
         with localization_lock(Path(game)/INI):
-            if not enabled(game,profile):return dict(written=False,note='SynthStrings is disabled for this channel')
-            entry=manager.read().get('files',{}).get(INI,{})
-            if ini.exists() and not any(mark in ini.read_bytes() for mark in MARKERS):return dict(written=False,note="Existing localization pack preserved; its annotations can be synchronized separately")
+            if not enabled(game,profile):return dict(written=False,note='SynthStrings is off for this channel')
+            state=manager.state()
+            entry=state.get('files',{}).get(INI,{})
             source=snapshot(game)
             changed_build=entry.get('source',{}).get('fingerprint')!=source['fingerprint']
             missing_pack=not ini.exists()
-            if changed_build or missing_pack:removed=manager.suspend(pids)
-            if ini.exists() and changed_build:
-                raise ValueError('Externally edited localization needs review before adaptation')
-            if changed_build and time.time()-source['archive_mtime']<120:raise ValueError('Waiting for the game patch to settle before adaptation')
-        env=dict(os.environ,SYNTHSCAN_DATA_DIR=str(profile))
-        _run_text_renderer([str(native or ROOT/'dist/native/SynthScan.exe'),'--render-texts',str(game),str(render),bits],env,cancel)
-        raw=render.read_bytes();validation=validate_render(baseline.read_bytes(),raw)
+            if changed_build and time.time()-source['archive_mtime']<120 and not missing_pack:
+                # Wait for patch download to finish without deleting existing SynthStrings.
+                pass
+        base_bytes,raw,heal_report=heal_channel(game,profile,source,cancel=cancel)
+        validation=validate_render(base_bytes,raw)
         source.update(validation)
         with localization_lock(Path(game)/INI):
-            if not enabled(game,profile):return dict(written=False,note='SynthStrings was disabled during preparation; no text was activated')
+            if not enabled(game,profile):return dict(written=False,note='SynthStrings was turned off during preparation; no text was activated')
             if cancel is not None and cancel.is_set():raise ValueError('SynthStrings preparation was stopped before activation')
             if snapshot(game)['fingerprint']!=source['fingerprint']:raise ValueError('Game files changed while SynthStrings was adapting')
-            # Read config at commit, so settings changed during extraction survive.
             cfg=manager.target(CFG);existing=cfg.read_bytes() if cfg.exists() else b''
             match=re.search(rb'^\s*g_language\s*=\s*[\"\x27]?([\w-]+)',existing.lstrip(b'\xef\xbb\xbf'),re.I|re.M)
             if match and match[1].lower()!=b'english':raise ValueError('SynthStrings requires the English game language')
+            # Adopt any existing file safely with a backup instead of failing with an external-edit loop.
+            state=manager.state()
+            if ini.exists():
+                cur_raw=ini.read_bytes()
+                cur_sha=digest(cur_raw)
+                file_entry=manager.capture(state,INI)
+                if file_entry.get('last_sha256')!=cur_sha:
+                    manager.backup(INI,cur_raw,'pre-heal-backup')
+                    file_entry['last_sha256']=cur_sha
+                    manager.store(state)
             written=manager.write(INI,raw,source=source)
             if not match:
                 ending=b'\r\n' if b'\r\n' in existing or not existing else b'\n'
@@ -384,24 +391,21 @@ def _apply_native(game,bits,profile,native,cancel):
             if snapshot(game)['fingerprint']!=source['fingerprint']:raise ValueError('Game files changed during localization activation')
             status=load(manager.folder/'guard_status.json')
             if changed_build or missing_pack or status.get('state') not in ('ready','adapted'):
-                record(manager,'adapted','SynthStrings adapted successfully',
-                       f"Fresh text for this game build was verified: {validation['keys']} game strings preserved. Enhancements will load on the next game start.",
-                       source,affected=set(pids)|set(current_pids()) if written or removed else ())
-            return dict(written=True,changed=written,note='SynthStrings prepared from verified current game text; see Home for patch and restart status')
-    except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as error:
+                added_n=heal_report.get('diff',{}).get('added_count',0)
+                diff_note=f" ({added_n} new game keys detected)" if added_n else ""
+                record(manager,'adapted','SynthStrings is up to date',
+                       f"Verified {validation['keys']} game strings{diff_note}; {heal_report.get('title_marked',0)} blueprint missions and {heal_report.get('mining_labels_applied',0)} mining labels synced.",
+                       source,affected=set(pids)|set(current_pids()) if written else ())
+            return dict(written=True,changed=written,report=heal_report,note='SynthStrings updated for this game patch')
+    except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError) as error:
         with localization_lock(Path(game)/INI):
-            if not enabled(game,profile):return dict(written=False,note='SynthStrings is disabled for this channel')
-            try:removed=manager.suspend(set(pids)|set(current_pids())) or removed
-            except (OSError,ValueError) as cleanup_error:error=ValueError(str(error)+'; automatic quarantine could not complete: '+str(cleanup_error))
+            if not enabled(game,profile):return dict(written=False,note='SynthStrings is off for this channel')
             defaults=not ini.exists()
             record(manager,'fallback' if defaults else 'attention',
-                   'SynthStrings is temporarily using game defaults' if defaults else 'The existing language file was preserved',
-                   ('The text update could not be verified. Game defaults will be used; choose Check now in Text settings to retry. ' if defaults else
-                    'The text update stopped without replacing the existing file. Open Text settings to review it. ')+str(error),
-                   source,affected=set(pids)|set(current_pids()) if removed else ())
+                   'SynthStrings needs attention' if not defaults else 'SynthStrings not yet prepared',
+                   'Could not prepare SynthStrings for this patch: '+str(error),
+                   source)
             return dict(written=False,error=True,note=str(error),fallback=defaults)
-    finally:
-        render.unlink(missing_ok=True);baseline.unlink(missing_ok=True)
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('action',choices=['apply-native','remove','enable','disable']);p.add_argument('--game',type=Path,required=True);p.add_argument('--profile',type=Path,default=PROFILE);p.add_argument('--native',type=Path);p.add_argument('--owned',default='');p.add_argument('--result',type=Path,required=True);a=p.parse_args()

@@ -53,33 +53,33 @@ public:
     // harmless live, a wrong number is not.
     // A bar a developer build lets the environment move (SCMINER_*); a
     // release build takes the figure as written, and the name is not in it
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     static double bar(const char* name, double fallback) {
         const char* v = std::getenv(name);
         return v ? std::atof(v) : fallback;
     }
-#define BEDROCK_BAR(name, fallback) bar(name, fallback)
+#define SYNTHSCAN_BAR(name, fallback) bar(name, fallback)
 #else
-#define BEDROCK_BAR(name, fallback) (fallback)
+#define SYNTHSCAN_BAR(name, fallback) (fallback)
 #endif
-    inline static const double PIN_MIN_NCC = BEDROCK_BAR("SCMINER_PIN_MIN", 0.65);
+    inline static const double PIN_MIN_NCC = SYNTHSCAN_BAR("SCMINER_PIN_MIN", 0.65);
 
     // What the LOCATOR demands - the same bar. It only has room for a
     // handful of candidates, and a label that sneaks in takes the slot the
     // real marker needed.
-    inline static const double PIN_MIN_NCC_STRICT = BEDROCK_BAR("SCMINER_PIN_MIN", 0.65);
+    inline static const double PIN_MIN_NCC_STRICT = SYNTHSCAN_BAR("SCMINER_PIN_MIN", 0.65);
 
     // A row WITHOUT its thousands comma is only believed beside a pin that
     // leaves no doubt. Measured: 50 of the 51 correct live readings showed
     // the comma and 9 of the 13 wrong ones did not; the sun-blown captures
     // whose comma drowns in the glare carry pins of 88 % and up.
-    inline static const double PIN_MIN_NCC_LONE = BEDROCK_BAR("SCMINER_PIN_LONE", 0.85);
+    inline static const double PIN_MIN_NCC_LONE = SYNTHSCAN_BAR("SCMINER_PIN_LONE", 0.85);
 
     // The grid reconstructs a value out of the table and a plate, so it
     // must be surer of the plate than the cutter: on live footage it read
     // HUD words into table values seven times at pins of 51-70 %, against
     // one real marker at 83 %.
-    inline static const double GRID_MIN_PIN = BEDROCK_BAR("SCMINER_GRID_PIN", 0.75);
+    inline static const double GRID_MIN_PIN = SYNTHSCAN_BAR("SCMINER_GRID_PIN", 0.75);
 
     // Tesseract is only asked about a pinned row, and it may only CONFIRM
     // the value the cutter itself nearly read (see the call sites). Its own
@@ -87,7 +87,7 @@ public:
     // line 39,000 - at pins of 78-82 %, the same pin a real 8,480 carried
     // that the cutter had read at weakest 78 and Tesseract then confirmed.
     // Two readers agreeing is evidence; one reader guessing is not.
-    inline static const double OCR_MIN_PIN = BEDROCK_BAR("SCMINER_OCR_PIN", 0.65);
+    inline static const double OCR_MIN_PIN = SYNTHSCAN_BAR("SCMINER_OCR_PIN", 0.65);
 
     struct Glyph {
         cv::Mat bitmap;   // GLYPH_H x GLYPH_W, CV_32F, 0..1
@@ -139,16 +139,16 @@ public:
     // real canopy reading on file - 60,000 off a Prospector over an ice
     // planet - carries a lead of 1 and is right, so the canopy keeps its bar
     // at 0. The panel gets 2.
-    inline static const double CUT_MIN_LEAD = BEDROCK_BAR("SCMINER_CUT_LEAD", 0.0);
-    inline static const double CUT_MIN_LEAD_MFD = BEDROCK_BAR("SCMINER_CUT_LEAD_MFD", 2.0);
+    inline static const double CUT_MIN_LEAD = SYNTHSCAN_BAR("SCMINER_CUT_LEAD", 0.0);
+    inline static const double CUT_MIN_LEAD_MFD = SYNTHSCAN_BAR("SCMINER_CUT_LEAD_MFD", 2.0);
 
     // The pair discriminant (see scoreDigits): asked when two digits score
     // within PAIR_TIE of each other, trusted from PAIR_MIN_CONFIDENCE (a
     // class mean sits at 1), and the winner then leads by at least
     // PAIR_LEAD times that confidence. A pair is learnt from a set that
     // holds PAIR_MIN_TEMPLATES of each digit.
-    inline static const double PAIR_TIE = BEDROCK_BAR("SCMINER_PAIR_TIE", 0.06);
-    inline static const double PAIR_MIN_CONFIDENCE = BEDROCK_BAR("SCMINER_PAIR_CONF", 0.4);
+    inline static const double PAIR_TIE = SYNTHSCAN_BAR("SCMINER_PAIR_TIE", 0.06);
+    inline static const double PAIR_MIN_CONFIDENCE = SYNTHSCAN_BAR("SCMINER_PAIR_CONF", 0.4);
     static constexpr double PAIR_LEAD = 0.04;
     static constexpr int PAIR_MIN_TEMPLATES = 4;
     static constexpr double PAIR_VARIANCE_FLOOR = 0.02;
@@ -233,14 +233,14 @@ public:
     // scaled by that height. At 0.45 a night clip drops from 22 to 6
     // readings. So the gate is OFF (0) and only reports in the trace;
     // SCMINER_PIN_GATE sets a bar to try.
-    inline static const double PIN_GATE = BEDROCK_BAR("SCMINER_PIN_GATE", 0.0);
+    inline static const double PIN_GATE = SYNTHSCAN_BAR("SCMINER_PIN_GATE", 0.0);
     // How many candidate rows a frame gets probed with the full reader.
     // Rows are probed longest and tallest first, and a marker is usually a
     // long, tall row - but a small, distant "25,440" whose 2 had merged
     // into its pin was a FOUR-glyph row and ranked 28th of 40 behind every
     // six-glyph line of HUD text. Twenty lost it; thirty keeps it, at up to
     // ten more probes of about 2.5 ms on a frame that has that many rows.
-    inline static const int MAX_PROBES = static_cast<int>(BEDROCK_BAR("SCMINER_MAX_PROBES", 30));
+    inline static const int MAX_PROBES = static_cast<int>(SYNTHSCAN_BAR("SCMINER_MAX_PROBES", 30));
 
     // The pin templates, PIN_H x PIN_W, CV_32F. Public because the row
     // collector is a free function that is handed the set to judge with.

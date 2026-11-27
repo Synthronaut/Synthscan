@@ -35,7 +35,7 @@ struct Reading {
 
 // The report as the service takes it (server/refinery/README.md). The game's
 // version as Game.log's header gives it: 41002 is 4.10.2, 0 leaves it out.
-std::string body(const Reading& r, const std::string& bedrockVersion, int gameVersion, const std::string& channel);
+std::string body(const Reading& r, const std::string& synthscanVersion, int gameVersion, const std::string& channel);
 
 // A station's state as the service hands it back
 struct StationState {

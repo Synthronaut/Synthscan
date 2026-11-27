@@ -1,9 +1,26 @@
 """Read active port limits, following stock mounts without counting their sockets twice."""
 from collections import Counter
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 COMPONENTS={'Shield':'Shields','QuantumDrive':'Quantum drive','PowerPlant':'Power plants','Cooler':'Coolers',
             'WeaponMining':'Mining lasers','MiningLaser':'Mining lasers','SalvageHead':'Salvage heads'}
+
+
+def _find_patch_file(base_xml_path, patch_rel):
+    base_dir = Path(base_xml_path).parent
+    rel = Path(str(patch_rel).replace('\\', '/'))
+    candidates = [base_dir / rel, (base_dir / rel).with_suffix('.xml')]
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    target_dir = base_dir / rel.parent
+    want = (rel.stem + '.xml').casefold()
+    if target_dir.is_dir():
+        for child in target_dir.iterdir():
+            if child.name.casefold() == want and child.is_file():
+                return child
+    return None
 
 
 def vehicle_xml(path,modification=''):
@@ -14,13 +31,24 @@ def vehicle_xml(path,modification=''):
         matches=[m for m in root.findall('./Modifications/Modification') if m.get('name','').casefold()==modification.casefold()]
         if len(matches)!=1:raise ValueError('Vehicle variant patch not resolved')
         mod=matches[0]
-        if mod.get('patchfile'):raise ValueError('External vehicle patch not resolved')
+        if mod.get('patchfile'):
+            patch_path=_find_patch_file(path,mod.get('patchfile'))
+            if not patch_path:raise ValueError('External vehicle patch not resolved')
+            patch_root=ET.parse(patch_path).getroot()
+            for node in patch_root.iter():node.attrib={k.casefold():v for k,v in node.attrib.items()}
+            for section in list(patch_root):
+                if section.tag.casefold()=='parts':
+                    sid=section.get('id')
+                    existing=next((e for e in root.findall('./Parts') if sid and e.get('id')==sid),None)
+                    if existing is None:existing=root.find('./Parts')
+                    if existing is not None:root.remove(existing)
+                    root.append(section)
         ids={}
         for node in root.iter():
             if node.get('id'):ids.setdefault(node.get('id'),[]).append(node)
         for elem in mod.findall('./Elems/Elem'):
             targets=ids.get(elem.get('idref'),[])
-            if not targets and elem.get('name','').casefold() in ('minsize','maxsize','skippart','type','subtypes'):
+            if not targets and elem.get('name','').casefold() in ('minsize','maxsize','skippart','type','subtypes','damagemax'):
                 raise ValueError('Variant port patch target missing')
             for node in targets:node.set(elem.get('name').casefold(),elem.get('value',''))
     return root

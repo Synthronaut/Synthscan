@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Bedrock's refinery observations.
+"""SynthScan's refinery observations.
 
-Bedrock reads a refinery terminal while the player stands at it: the
+SynthScan reads a refinery terminal while the player stands at it: the
 station's workload ("Current capacity 106 %" and the line under it) and,
 when a work order is set up, the quote - method, materials, cost and
 processing time. The game sets cost and time by that workload, and only
-the terminal shows it. Players who agreed send what their Bedrock read
-here, and every Bedrock can ask how busy each refinery is and what it
+the terminal shows it. Players who agreed send what their SynthScan read
+here, and every SynthScan can ask how busy each refinery is and what it
 quoted.
 
 Nothing of the player is kept: no name, no account, no address. Senders
 are told apart by a token made of the address with a salt that lives in
 memory for a day; readings lose it after two days. The log has the
 request line and the answer only. Requests are counted by the hour and
-the day - what was asked for, the Bedrock version and platform the
+the day - what was asked for, the SynthScan version and platform the
 User-Agent names, and how many installs asked that day, told apart by the
 same token in memory - never by who.
 
@@ -21,7 +21,7 @@ Since anyone can send anything, nothing sent is taken on its word:
   - a reading has to look like what a terminal shows (validate)
   - and fit what the game does: a workload level only at the capacities
     other senders saw it at, a quote's yield, cost and time against
-    Bedrock's refining model (judge)
+    SynthScan's refining model (judge)
   - a station's state is its newest reading, confirmed once another sender
     saw the same in the last hours, and outvoted where two or more senders
     agree on something else (consensus)
@@ -52,16 +52,16 @@ from urllib.parse import parse_qs, urlsplit
 
 API_VERSION = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
-PREFIX = os.environ.get("BEDROCK_API_PREFIX", "/bedrock/api").rstrip("/")
-DB_PATH = os.environ.get("BEDROCK_API_DB", "/data/refinery.db")
-PORT = int(os.environ.get("BEDROCK_API_PORT", "8080"))
-POSTS_PER_HOUR = int(os.environ.get("BEDROCK_API_POSTS_PER_HOUR", "120"))          # from one address
-POSTS_PER_HOUR_ALL = int(os.environ.get("BEDROCK_API_POSTS_PER_HOUR_ALL", "20000"))  # from everyone
+PREFIX = os.environ.get("SYNTHSCAN_API_PREFIX", "/synthscan/api").rstrip("/")
+DB_PATH = os.environ.get("SYNTHSCAN_API_DB", "/data/refinery.db")
+PORT = int(os.environ.get("SYNTHSCAN_API_PORT", "8080"))
+POSTS_PER_HOUR = int(os.environ.get("SYNTHSCAN_API_POSTS_PER_HOUR", "120"))          # from one address
+POSTS_PER_HOUR_ALL = int(os.environ.get("SYNTHSCAN_API_POSTS_PER_HOUR_ALL", "20000"))  # from everyone
 MAX_BODY = 16 * 1024
 STATION_DAYS = 7              # /stations: how old a station's last reading may be
 QUOTE_DAYS_MAX = 60           # /quotes: the most days asked for at once
 QUOTES_MAX = 5000
-OBSERVED_PAST = 3 * 86400     # a reading sent this late is still taken (Bedrock was offline)
+OBSERVED_PAST = 3 * 86400     # a reading sent this late is still taken (SynthScan was offline)
 OBSERVED_FUTURE = 600         # ...and one this far ahead (a clock a little fast)
 
 # The readings that make a station's state now, each sender's newest: hours
@@ -90,9 +90,9 @@ ROUTE_NAMES = {
     ("GET", "/v1/health"): "health",
     ("POST", "/v1/refinery/observations"): "observations",
 }
-# Bedrock's own User-Agent: "Bedrock/2.6.6 (Windows)", "(Linux)" - the
+# SynthScan's own User-Agent: "SynthScan/2.6.6 (Windows)", "(Linux)" - the
 # version and the platform, which is all it says
-AGENT = re.compile(r"^Bedrock/(\d{1,3}(?:\.\d{1,4}){1,3}) \((Windows|Linux)\)")
+AGENT = re.compile(r"^SynthScan/(\d{1,3}(?:\.\d{1,4}){1,3}) \((Windows|Linux)\)")
 
 # The game's own four (refinery_ui_Capacity_Low/Medium/High/Extreme), in
 # order: light - no surcharge, moderate - small, heavy - moderate, extreme - large
@@ -117,7 +117,7 @@ def load_stations(path):
 
 
 def load_tables(path):
-    """Bedrock's refining model (make_tables.py); {} where it is not there,
+    """SynthScan's refining model (make_tables.py); {} where it is not there,
     and quotes are then judged by the rules that need no model"""
     try:
         with open(path, encoding="utf-8") as f:
@@ -126,8 +126,8 @@ def load_tables(path):
         return {}
 
 
-STATIONS = load_stations(os.environ.get("BEDROCK_API_STATIONS", os.path.join(HERE, "stations.txt")))
-TABLES = load_tables(os.environ.get("BEDROCK_API_TABLES", os.path.join(HERE, "tables.json")))
+STATIONS = load_stations(os.environ.get("SYNTHSCAN_API_STATIONS", os.path.join(HERE, "stations.txt")))
+TABLES = load_tables(os.environ.get("SYNTHSCAN_API_TABLES", os.path.join(HERE, "tables.json")))
 
 
 def utc_day(t):
@@ -165,7 +165,7 @@ def _text(value, pattern, what, optional=False):
 
 
 def validate(body, now):
-    """A report as Bedrock sends it (README.md), checked and put in order;
+    """A report as SynthScan sends it (README.md), checked and put in order;
     Invalid where anything in it is not what a terminal can show"""
     if not isinstance(body, dict):
         raise Invalid("report", "the report is not a JSON object")
@@ -178,7 +178,7 @@ def validate(body, now):
     if workload is not None and workload not in WORKLOADS:
         raise Invalid("workload", "unknown workload")
     out = {
-        "bedrock": _text(body.get("bedrock"), VERSION, "bedrock"),
+        "synthscan": _text(body.get("synthscan"), VERSION, "synthscan"),
         "game": _text(body.get("game"), VERSION, "game", optional=True),
         "channel": channel,
         "observed": _number(body.get("observed"), now - OBSERVED_PAST, now + OBSERVED_FUTURE, "observed"),
@@ -221,7 +221,7 @@ def judge(r, ranges, tables=None):
 
     A workload level is taken only at the capacities other senders saw it
     at (ranges, Store.ranges). A quote cannot yield more than was put in;
-    where Bedrock's model has the factors, its yield has to come out as the
+    where SynthScan's model has the factors, its yield has to come out as the
     model says - it did on every work order measured - and its cost and
     time within the bands the workload can move them."""
     tables = TABLES if tables is None else tables
@@ -307,7 +307,7 @@ CREATE TABLE IF NOT EXISTS observations (
     workload TEXT,
     game TEXT,
     channel TEXT,
-    bedrock TEXT,
+    synthscan TEXT,
     method TEXT,                      -- a quote's; NULL for a reading without one
     cost INTEGER,                     -- aUEC
     seconds INTEGER
@@ -427,11 +427,11 @@ class Store:
                 with db:
                     cur = db.execute(
                         "INSERT OR IGNORE INTO observations (digest, received, observed, station, known, source,"
-                        " plausible, reason, capacity, workload, game, channel, bedrock, method, cost, seconds)"
+                        " plausible, reason, capacity, workload, game, channel, synthscan, method, cost, seconds)"
                         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (digest, now, r["observed"], r["station"], int(r["station"] in STATIONS), source,
                          int(not reason), reason or None, r["capacity"], r["workload"], r["game"], r["channel"],
-                         r["bedrock"], q.get("method"), q.get("cost"), q.get("seconds")))
+                         r["synthscan"], q.get("method"), q.get("cost"), q.get("seconds")))
                     if cur.rowcount == 0:
                         return False
                     for i, item in enumerate(q.get("items", [])):
@@ -585,7 +585,7 @@ class Store:
         """The plausible quotes of known stations in the last `days`, the newest first"""
         db = self._db()
         try:
-            sql = ("SELECT id, station, observed, capacity, workload, method, cost, seconds, game, bedrock"
+            sql = ("SELECT id, station, observed, capacity, workload, method, cost, seconds, game, synthscan"
                    " FROM observations WHERE method IS NOT NULL AND known = 1 AND plausible = 1 AND observed >= ?")
             args = [now - days * 86400]
             if station is not None:
@@ -599,7 +599,7 @@ class Store:
             db.close()
         return [{"station": row["station"], "observed": row["observed"], "capacity": row["capacity"],
                  "workload": row["workload"], "method": row["method"], "cost": row["cost"],
-                 "seconds": row["seconds"], "game": row["game"], "bedrock": row["bedrock"],
+                 "seconds": row["seconds"], "game": row["game"], "synthscan": row["synthscan"],
                  "items": items[row["id"]]} for row in rows]
 
     @staticmethod
@@ -626,12 +626,12 @@ class Store:
             out = io.StringIO()
             w = csv.writer(out, lineterminator="\n")
             w.writerow(["observed", "station", "known", "plausible", "reason", "capacity", "workload", "method",
-                        "cost", "seconds", "items", "game", "channel", "bedrock"])
+                        "cost", "seconds", "items", "game", "channel", "synthscan"])
             for row in db.execute("SELECT * FROM observations ORDER BY observed, id"):
                 w.writerow([row["observed"], row["station"], row["known"], row["plausible"], row["reason"] or "",
                             row["capacity"], row["workload"], row["method"], row["cost"], row["seconds"],
                             json.dumps(items[row["id"]]) if row["id"] in items else "",
-                            row["game"], row["channel"], row["bedrock"]])
+                            row["game"], row["channel"], row["synthscan"]])
             return out.getvalue()
         finally:
             db.close()
@@ -709,7 +709,7 @@ class Limiter:
 # ---------------------------------------------------------------- the service
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "bedrock-api"
+    server_version = "synthscan-api"
     sys_version = ""
     store = None
     limiter = None
@@ -738,7 +738,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, {"ok": False, "error": why})
 
     def _count(self, now, route):
-        """The request, counted: what it asked for, the Bedrock version and
+        """The request, counted: what it asked for, the SynthScan version and
         platform its User-Agent names, and - for the stations - whether this
         install asked already today (by the senders' token, in memory only).
         Only what came through nginx (X-Real-IP): the container's own health
@@ -875,7 +875,7 @@ def parse_time(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Bedrock's refinery observations")
+    parser = argparse.ArgumentParser(description="SynthScan's refinery observations")
     parser.add_argument("--backup", metavar="FILE", help="write a consistent copy of the database to FILE and exit")
     parser.add_argument("--stats", action="store_true", help="what came in over the last 14 days, and exit")
     parser.add_argument("--purge", action="store_true",
@@ -904,7 +904,7 @@ def main(argv=None):
                                    else "would be taken out - again with --yes to do it"))
         return 0
     server = serve(store, Limiter(POSTS_PER_HOUR, POSTS_PER_HOUR_ALL))
-    print("bedrock-api: %s on port %d, %d stations known, %s" % (
+    print("synthscan-api: %s on port %d, %d stations known, %s" % (
         DB_PATH, PORT, len(STATIONS), "refining model loaded" if TABLES else "no refining model"), flush=True)
     try:
         server.serve_forever()

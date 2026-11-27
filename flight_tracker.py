@@ -358,11 +358,13 @@ class FlightTracker:
         # 6. Vehicle Destroyed (Ship Kills & Owned Ship Losses)
         if '<Vehicle Destroyed>' in line:
             m_vd = re.search(
-                r"<Vehicle Destroyed>\s+Vehicle\s+'([^']+)'\s+\[(\d+)\]\s+class\s+'([^']+)'\s+\(owner player\s+\[(\d+)\],\s+driver\s+\[(\d+)\]\)\s+destroyed:\s+reason\s+\[([^\]]+)\].*?killer\s+'([^']+)'\s+\[(\d+)\]",
+                r"<Vehicle Destroyed>\s+Vehicle\s+'([^']+)'\s+\[(\d+)\]\s+class\s+'([^']+)'\s+\(owner player\s+\[(\d+)\],\s+driver\s+\[(\d+)\]\)\s+destroyed:\s+reason\s+\[([^\]]+)\](?:.*?flags\s+\[(\d+)\])?.*?killer\s+'([^']+)'\s+\[(\d+)\]",
                 line,
             )
             if m_vd:
-                _veh_name, veh_id, ship_class, owner_id, _driver_id, reason, killer_name, killer_id = m_vd.groups()
+                _veh_name, veh_id, ship_class, owner_id, _driver_id, reason, flags, killer_name, killer_id = m_vd.groups()
+                flags = flags or ''
+                is_ordnance_blast = bool(reason == 'Combat' and flags == '2022')
                 is_player_killer = (
                     (self.player_id and killer_id == self.player_id)
                     or (self.player_handle and killer_name.lower() == self.player_handle.lower())
@@ -384,6 +386,8 @@ class FlightTracker:
                         'color': color,
                         'raw_class': ship_class,
                         'reason': reason,
+                        'flags': flags,
+                        'is_ordnance_blast': is_ordnance_blast,
                         'killer': killer_name,
                         'player_ship': self.active_sortie['ship_name'] if self.active_sortie else '',
                     }
@@ -402,6 +406,8 @@ class FlightTracker:
                         'color': color,
                         'raw_class': ship_class,
                         'reason': reason,
+                        'flags': flags,
+                        'is_ordnance_blast': is_ordnance_blast,
                         'killer': killer_name,
                         'killer_is_npc': killer_id == '0' or killer_name.startswith('AIModule_') or killer_name.startswith('PU_'),
                         'pilot_kia': False,

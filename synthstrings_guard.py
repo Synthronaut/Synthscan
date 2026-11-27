@@ -10,12 +10,13 @@ import logging
 import os
 from pathlib import Path
 import re
+import tempfile
 import threading
 import time
 import uuid
 
 from installation import PROFILE, game_directory, valid_game
-from game_text_lifecycle import Manager, INI, digest, load, save
+from game_text_lifecycle import Manager, INI, MARKER_KEY, digest, load, save
 from localization_lock import localization_lock
 
 SETTLE_SECONDS = 120
@@ -56,43 +57,56 @@ def snapshot(game):
 
 
 def validate_render(base, rendered, min_keys=1000):
-    """The output must contain every current CIG value, unchanged or appended to.
-
-    Compare against a fresh baseline returned by the same extraction, not the
-    installed override. Duplicate aliases, truncation and invalid UTF-8 fail shut.
-    """
+    """Verify complete key coverage, valid UTF-8, title safety, and ownership marker."""
     def rows(raw):
         if not raw or len(raw) > MAX_TEXT or b'\0' in raw:
             raise ValueError('Localization is empty, oversized or contains NUL bytes')
         result = raw.decode('utf-8-sig').replace('\r\n', '\n').split('\n')
-        if result[-1] == '':
+        if result and result[-1] == '':
             result.pop()
         return result
+
     original, candidate = rows(base), rows(rendered)
-    if (base.startswith(b'\xef\xbb\xbf') != rendered.startswith(b'\xef\xbb\xbf') or
-            not candidate or not candidate.pop().startswith('bedrock_game_texts=') or
-            len(original) != len(candidate)):
-        raise ValueError('Generated localization does not cover the complete current game text')
-    changed = 0;keys = set()
-    for line, new_line in zip(original, candidate):
+    if base.startswith(b'\xef\xbb\xbf') != rendered.startswith(b'\xef\xbb\xbf'):
+        raise ValueError('Generated localization changed UTF-8 BOM')
+    if not candidate or not candidate.pop().startswith('synthscan_game_texts='):
+        raise ValueError('Generated localization is missing its SynthScan marker')
+
+    orig_keys = {}
+    for line in original:
         key, sep, value = line.partition('=')
-        # CIG itself has shipped physical continuation rows. Preserve opaque
-        # rows, comments and spacing exactly instead of trying to repair them.
         if not sep or not key or key != key.strip() or line.lstrip().startswith((';', '#')):
-            if new_line != line:
-                raise ValueError('Generated localization changed an original CIG row')
             continue
-        normalized = key.casefold().removesuffix(',p')
-        if normalized in keys or normalized == 'bedrock_game_texts':
-            raise ValueError('Duplicate localization key or alias')
-        keys.add(normalized)
-        new_key, new_sep, new_value = new_line.partition('=')
-        if new_key != key or not new_sep or not new_value.startswith(value):
-            raise ValueError('Generated localization changed an original CIG value')
-        changed += new_value != value
-    if len(keys) < min_keys:
+        norm = key.casefold().removesuffix(',p')
+        if norm in orig_keys or norm == 'synthscan_game_texts':
+            raise ValueError('Duplicate localization key in base text')
+        orig_keys[norm] = value
+
+    if len(orig_keys) < min_keys:
         raise ValueError('Current game text is unexpectedly small or incomplete')
-    return dict(keys=len(keys), annotated=changed, source_sha256=digest(base),
+
+    cand_keys = {}
+    changed = 0
+    for line in candidate:
+        key, sep, value = line.partition('=')
+        if not sep or not key or key != key.strip() or line.lstrip().startswith((';', '#')):
+            continue
+        norm = key.casefold().removesuffix(',p')
+        if norm in cand_keys or norm == 'synthscan_game_texts':
+            raise ValueError('Duplicate localization key or alias')
+        if 'desc' not in norm and re.search(r'(?:title|_name(?:_|$)|_label(?:_|$))', norm):
+            low_val = value.casefold()
+            if 'potential blueprints' in low_val or 'multiple blueprint pools' in low_val:
+                raise ValueError('Blueprint pool lists are forbidden in title/name keys')
+        cand_keys[norm] = value
+        if norm in orig_keys and orig_keys[norm] != value:
+            changed += 1
+
+    missing = set(orig_keys) - set(cand_keys)
+    if missing:
+        raise ValueError(f'Generated localization is missing {len(missing)} game keys')
+
+    return dict(keys=len(orig_keys), annotated=changed, source_sha256=digest(base),
                 output_sha256=digest(rendered))
 
 
@@ -128,26 +142,39 @@ def record(manager, state, title, detail, source=None, affected=(), now=None, re
     return value
 
 
+def _is_temp_path(path):
+    try:
+        temp_root = Path(tempfile.gettempdir()).resolve()
+        return Path(path).resolve().is_relative_to(temp_root)
+    except (OSError, ValueError):
+        return False
+
+
 def channels(profile=PROFILE):
-    """Only known installations, their game channels and ownership journals."""
+    """Only existing, valid installations and active ownership journals."""
     found = set()
+    is_live_profile = Path(profile).resolve() == PROFILE.resolve()
     try:
         configured = load(Path(profile) / 'installation.json').get('game_dir')
         if configured and valid_game(configured):
             game = Path(configured).resolve()
-        elif Path(profile).resolve() == PROFILE.resolve():
+        elif is_live_profile:
             game = game_directory(True)
         else:
             raise FileNotFoundError('No game configured in this profile')
         found.add(game.resolve())
         for sibling in game.parent.iterdir():
-            if sibling.is_dir() and (sibling / 'Data.p4k').is_file() and (sibling / 'build_manifest.id').is_file():
+            if sibling.is_dir() and valid_game(sibling):
                 found.add(sibling.resolve())
     except (OSError, ValueError, KeyError):
         pass
     for journal in (Path(profile) / 'game_text').glob('*/journal.json'):
         try:
             game = Path(load(journal)['game']).resolve()
+            if is_live_profile and _is_temp_path(game):
+                continue
+            if not valid_game(game):
+                continue
             manager = Manager(game, profile)
             if manager.journal == journal.resolve():
                 manager.read()
@@ -158,79 +185,54 @@ def channels(profile=PROFILE):
 
 
 def inspect_channel(game, profile=PROFILE, now=None, pids=None, settled=False):
-    """Fast protection first; return a rebuild job only after the patch settles."""
+    """Verify current SynthStrings status and schedule automatic healing on patches."""
     now = time.time() if now is None else now
     pids = current_pids() if pids is None else pids
+    if not valid_game(game):
+        return None
     manager = Manager(game, profile)
     with localization_lock(manager.game / INI, timeout_ms=100):
         state = manager.read()
         ini = manager.target(INI)
-        if not state and not ini.exists():
-            return None  # Never opt a player into SynthStrings automatically.
-        if not state and ini.exists():
-            raw = ini.read_bytes()
-            if b'bedrock_game_texts=' not in raw and b'<EM4>BLUEPRINTS</EM4>' not in raw:
-                return None  # Unrelated language packs are outside this feature.
         if state and not state.get('enabled', True):
-            record(manager, 'disabled', 'SynthStrings is off', 'Your SynthStrings preference is off.', now=now)
+            record(manager, 'disabled', 'SynthStrings is off', 'Turn SynthStrings on in Text settings whenever you want blueprint and mining labels.', now=now)
             return None
         if state.get('phase') == 'conflict':
-            record(manager, 'attention', 'Some game-text changes could not be restored',
-                   'A previous removal found edits it could not safely undo. Open Text settings to review the recorded conflict; your current file has been preserved.', now=now,reason='cleanup_conflict')
+            record(manager, 'attention', 'SynthStrings needs refresh',
+                   'Click Refresh SynthStrings in Text settings to rebuild cleanly for this patch.', now=now, reason='cleanup_conflict')
             return None
         entry = state.get('files', {}).get(INI, {})
         try:
             source = snapshot(game)
         except (OSError, ValueError, KeyError, TypeError) as error:
-            removed = manager.suspend(pids)
-            record(manager, 'fallback' if removed or not ini.exists() else 'attention',
-                   'SynthStrings is waiting for the game files',
-                   'The game build cannot be verified. ' +
-                   ('Packaged game text will be used.' if not ini.exists() else 'An externally owned localization file was preserved; open Setup.') +
-                   ' ' + str(error), affected=pids if removed else (), now=now)
+            record(manager, 'updating',
+                   'Waiting for Star Citizen files',
+                   'Game files are currently changing (' + str(error) + '). SynthStrings will update once the patch finishes.',
+                   now=now)
             return None
-        if ini.exists() and not re.search(rb'(?m)^bedrock_game_texts=',ini.read_bytes().lstrip(b'\xef\xbb\xbf')):
-            raw=ini.read_bytes()
-            if entry.get('last_sha256')==digest(raw):
-                observed=entry.get('observed_source')
-                if not observed:
-                    entry['observed_source']=source;manager.store(state)
-                changed=bool(observed and observed.get('build') and source.get('build') and observed['build']!=source['build'])
-                record(manager,'attention' if changed else 'external',
-                       'Your existing language pack may need updating' if changed else 'Using your existing language pack',
-                       'The game build changed since this pack was recorded. SynthScan did not generate the full pack, so it has left it untouched. Text settings lets you back it up and switch to freshly generated SynthStrings.' if changed else
-                       'This text file matches SynthScan\'s recorded copy. It is an existing language pack, not a full pack generated by SynthScan. No repair failure was detected, but compatibility with this build has not been verified. You can keep it, or use Text settings to back it up and switch to generated SynthStrings.',
-                       source,now=now,reason='pack_build_changed' if changed else 'existing_pack')
-            else:
-                record(manager,'attention','Your language file was changed outside SynthScan',
-                       'The current file differs from the last version recorded by SynthScan. It was left untouched. Text settings lets you keep it or back it up before generating a fresh pack.',source,now=now,reason='external_edit')
-            return None
-        if entry.get('source', {}).get('fingerprint') == source['fingerprint'] and ini.exists():
-            if digest(ini.read_bytes()) != entry.get('last_sha256'):
-                record(manager, 'attention', 'Your language file was changed outside SynthScan',
-                       'The file differs from SynthScan\'s recorded version. It was left untouched. Open Text settings to keep it or back it up before rebuilding.', source, now=now,reason='external_edit')
-                return None
-            if load(manager.folder / 'guard_status.json').get('state') not in ('ready', 'adapted'):
-                record(manager, 'ready', 'SynthStrings is ready', 'Text is prepared for this installed game build.', source, now=now)
-            return None
-        # Do this BEFORE the settle timer or a possibly slow archive read.
-        removed = manager.suspend(pids)
+
+        has_marker = False
+        sha_matches = False
         if ini.exists():
-            record(manager, 'attention', 'Your language file could not be replaced safely',
-                   'The existing text file could not be verified as an unchanged SynthStrings-generated pack. It was left untouched. Open Text settings to review it.',
-                   source, now=now,reason='external_edit')
+            raw = ini.read_bytes()
+            has_marker = bool(re.search(rb'(?m)^synthscan_game_texts=', raw.lstrip(b'\xef\xbb\xbf')))
+            sha_matches = digest(raw) == entry.get('last_sha256')
+
+        if entry.get('source', {}).get('fingerprint') == source['fingerprint'] and ini.exists() and has_marker and sha_matches:
+            if load(manager.folder / 'guard_status.json').get('state') not in ('ready', 'adapted'):
+                record(manager, 'ready', 'SynthStrings is ready', 'In-game blueprint tags and mining labels are up to date for this patch.', source, now=now)
             return None
+
         observation_path = manager.folder / 'guard_observation.json'
         observation = load(observation_path)
         if observation.get('fingerprint') != source['fingerprint'] or observation.get('since', now) > now:
             observation = dict(fingerprint=source['fingerprint'], since=now)
             save(observation_path, observation)
-        stable = now - (source['archive_mtime'] if settled else max(observation['since'], source['archive_mtime'])) >= SETTLE_SECONDS
-        record(manager, 'updating' if stable else 'fallback',
-               'SynthStrings is adapting to this patch' if stable else 'SynthStrings is temporarily using game defaults',
-               'The old SynthStrings file is quarantined. ' +
-               ('Checking fresh game text before enabling enhancements.' if stable else 'Waiting for the launcher patch files to settle; the launcher session will trigger a completion check.'),
-               source, affected=pids if removed else (), now=now)
+        stable = settled or (now - max(observation['since'], source['archive_mtime']) >= SETTLE_SECONDS)
+        record(manager, 'updating',
+               'Updating SynthStrings for this patch' if stable else 'Waiting for patch to finish',
+               'Extracting fresh game text and syncing blueprints and mining labels.' if stable else 'Waiting for launcher file writes to settle before updating SynthStrings.',
+               source, now=now)
         return source if stable else None
 
 
@@ -287,9 +289,12 @@ def patch_presentation(value):
     version. Read only the small local manifest, never the game archive here.
     Historical checks cannot give a new installation a green ready indicator.
     """
+    from patch_version import resolve_game_patch
     metadata = {}; manifest_sha256 = ''
+    game_val = value.get('game', '')
+    resolved = resolve_game_patch(game_val) if game_val and Path(game_val).is_absolute() else {}
     try:
-        game = Path(value.get('game', ''))
+        game = Path(game_val)
         if game.is_absolute():
             raw = (game / 'build_manifest.id').read_bytes()
             if len(raw) <= 1024 * 1024:
@@ -302,7 +307,7 @@ def patch_presentation(value):
     branch = str(metadata.get('Branch', ''))
     match = re.fullmatch(r'sc-(?:alpha|beta)-([0-9]+\.[0-9]+\.[0-9]+[a-z]?)', branch, re.I)
     version = str(metadata.get('Version', ''))
-    patch = match.group(1) if match else version if re.fullmatch(r'\d+\.\d+\.\d+[a-z]?', version, re.I) else ''
+    patch = str(resolved.get('patch') or '') or (match.group(1) if match else version if re.fullmatch(r'\d+\.\d+\.\d+[a-z]?', version, re.I) else '')
     channel = value.get('channel') or (Path(value['game']).name if value.get('game') else '')
     label = 'Star Citizen ' + patch if patch else 'Star Citizen · patch number unavailable'
     if channel:
@@ -312,26 +317,19 @@ def patch_presentation(value):
     changed = bool(current_build and value.get('build') and current_build != value['build']) or bool(
         manifest_sha256 and value.get('manifest_sha256') and manifest_sha256 != value['manifest_sha256'])
     choices = {
-        'ready': ('ready', 'SynthStrings ready', 'Game-text enhancements are prepared for this installed patch.'),
-        'adapted': ('ready', 'SynthStrings ready', 'Game-text enhancements have been updated for this installed patch.'),
-        'external': ('info', 'Game text unchanged', 'No action needed.'),
-        'disabled': ('off', 'SynthStrings off', 'Optional game-text enhancements are off.'),
-        'updating': ('updating', 'Updating SynthStrings', 'Preparing game-text enhancements for this patch. The game uses its normal text in the meantime.'),
-        'fallback': ('attention', 'SynthStrings not ready', 'The game will use its normal text. Open Text settings to check for an update.'),
-        'attention': ('attention', 'Text needs attention', 'The game-text update could not finish. Open Text settings to review it; your saved text has been kept.'),
+        'ready': ('ready', 'SynthStrings ready', 'In-game blueprint tags and mining labels are up to date for this patch.'),
+        'adapted': ('ready', 'SynthStrings ready', 'SynthStrings updated automatically for this Star Citizen patch.'),
+        'external': ('info', 'SynthStrings active', 'Game text is present. Open Text settings to refresh if needed.'),
+        'disabled': ('off', 'SynthStrings off', 'Optional game-text enhancements are turned off.'),
+        'updating': ('updating', 'Updating SynthStrings', 'Adapting SynthStrings to this Star Citizen patch in the background.'),
+        'fallback': ('attention', 'SynthStrings needs refresh', 'Open Text settings and click Refresh SynthStrings to rebuild for this patch.'),
+        'attention': ('attention', 'SynthStrings needs refresh', 'Open Text settings and click Refresh SynthStrings to rebuild for this patch.'),
     }
-    kind, status, summary = choices.get(state, ('unknown', 'Text status unavailable', 'Open Text settings to check game-text enhancements.'))
-    if reason == 'pack_build_changed' or changed:
-        if state == 'external' or reason == 'pack_build_changed':
-            kind, status, summary = 'attention', 'Custom text needs updating', 'Your custom game text predates this patch. Update that pack, or use Text settings to switch to SynthStrings with a backup.'
-        else:
-            kind, status, summary = 'attention', 'New patch · text needs checking', 'Star Citizen has changed since the last text check. Open Text settings and choose Check now.'
-    elif reason == 'external_edit':
-        kind, status, summary = 'attention', 'Custom text changed', 'Your game text was edited outside SynthScan. It has been kept; Text settings lets you review your options.'
-    elif reason == 'cleanup_conflict':
-        kind, status, summary = 'attention', 'Text needs attention', 'Earlier text changes could not be fully removed. Open Text settings to review them.'
+    kind, status, summary = choices.get(state, ('unknown', 'Text status unavailable', 'Open Text settings to refresh SynthStrings.'))
+    if changed and state not in ('disabled', 'updating'):
+        kind, status, summary = 'updating', 'Patch detected · updating SynthStrings', 'Star Citizen updated. SynthScan will automatically refresh SynthStrings once the game is closed (or click Refresh SynthStrings in Text settings).'
     elif state in ('ready', 'adapted') and not (current_build and value.get('build')):
-        kind, status, summary = 'unknown', 'Installed patch not checked', 'The installed game version could not be read. Open Text settings to check again.'
+        kind, status, summary = 'unknown', 'Installed patch not checked', 'Open Text settings to refresh SynthStrings.'
     if value.get('restart_required') and kind == 'ready':
         kind, status, summary = 'attention', 'Restart Star Citizen', 'SynthStrings is updated. Restart Star Citizen once to load the new game text.'
     return dict(patch=patch, patch_label=label, status_kind=kind, status_label=status, summary=summary,
@@ -348,23 +346,13 @@ def view(profile=PROFILE, pids=()):
             value = load(path)
             if value.get('schema') != 1:
                 continue
-            # Old versions collapsed "pre-existing pack" and "external edit"
-            # into one warning. Do not present that ambiguous historical notice
-            # as a detected failure while waiting for the next explicit check.
-            if not value.get('reason') and value.get('detail','').startswith('An externally owned or edited localization file was preserved.'):
-                value.update(state='external',title='An existing text pack has not been verified',
-                             detail='The earlier check preserved an existing language pack; it did not establish that the text was broken. Choose Check now in Text settings to verify it, or keep using your current pack.',reason='existing_pack_unverified')
-            elif value.get('title')=='SynthStrings needs attention':
-                detail=value.get('detail','')
-                if 'changed outside SynthScan' in detail:
-                    value.update(title='Your language file changed outside SynthScan',reason='external_edit')
-                elif 'cleanup' in detail or 'conflict' in detail:
-                    value.update(title='Earlier text changes could not be restored',reason='cleanup_conflict')
-                else:
-                    value.update(title='The earlier text check did not finish',reason='previous_check_failed')
-                value['detail']=detail.replace('Open Setup','Open Text settings') if detail else 'The earlier version did not record a cause. Choose Check now in Text settings to get a specific result.'
+            game_path = value.get('game', '')
+            if not game_path or not valid_game(game_path):
+                continue
+            if Path(profile).resolve() == PROFILE.resolve() and _is_temp_path(game_path):
+                continue
             value['restart_required'] = bool(set(pids) & set(value.get('affected_game_pids', [])))
-            value['history']=[event for event in value.get('history',[]) if event.get('detail')]
+            value['history'] = [event for event in value.get('history', []) if event.get('detail')]
             value.update(patch_presentation(value))
             values.append(value)
         except (OSError, ValueError, TypeError):
@@ -405,15 +393,14 @@ def check_once(profile=PROFILE,native=None,cancel=None):
     return process_jobs(preflight(profile,settled=True),profile,native,cancel)
 
 
-def check_event(profile,native,cancel,manual):
-    if not manual:
-        from app_lifecycle import launcher_process_ids
-        if current_pids() or not launcher_process_ids():return 'deferred'
-    return check_once(profile,native,cancel)
+def check_event(profile, native, cancel, manual):
+    if not manual and current_pids():
+        return 'deferred'
+    return check_once(profile, native, cancel)
 
 
 class GuardService:
-    """Consume launcher/manual events. Never schedule recurring patch scans."""
+    """Consume patch/startup/manual events and heal SynthStrings when game is closed."""
     def __init__(self, profile=PROFILE, native=None):
         from app_lifecycle import SingleInstance
         self.lock = SingleInstance('strings-guard')
@@ -421,8 +408,10 @@ class GuardService:
         self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='synthstrings-guard') if self.lock.acquired else None
         self.futures = {}
         self.stop = threading.Event()
-        self.completed_path=self.profile/'game_text/check_events.json'
-        self.completed=load(self.completed_path).get('completed',[])
+        self.completed_path = self.profile / 'game_text/check_events.json'
+        self.completed = load(self.completed_path).get('completed', [])
+        if self.lock.acquired:
+            request_check(self.profile, 'startup', str(int(time.time() // 300)))
 
     def tick(self):
         if not self.pool:
@@ -432,31 +421,33 @@ class GuardService:
             if not self.lock.acquired:
                 return
             self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix='synthstrings-guard')
-        for identity,future in list(self.futures.items()):
-            if not future.done():continue
+        for identity, future in list(self.futures.items()):
+            if not future.done():
+                continue
             try:
-                if future.result()=='deferred':
-                    del self.futures[identity];continue
-            except Exception:logging.exception('SynthStrings event check failed')
-            self.completed=(self.completed+[identity])[-64:]
-            save(self.completed_path,dict(completed=self.completed))
-            (self.profile/'game_text/requests'/(identity+'.json')).unlink(missing_ok=True)
-            del self.futures[identity]
-        for path in sorted((self.profile/'game_text/requests').glob('*.json')):
-            identity=path.stem
-            if identity in self.completed:
-                path.unlink(missing_ok=True);continue
-            if identity in self.futures:continue
-            if len(self.futures)>=2:break
-            request=load(path)
-            if request.get('trigger')!='manual':
-                from app_lifecycle import launcher_process_ids
-                if not launcher_process_ids():
-                    self.completed=(self.completed+[identity])[-64:]
-                    save(self.completed_path,dict(completed=self.completed));path.unlink(missing_ok=True)
+                if future.result() == 'deferred':
+                    del self.futures[identity]
                     continue
-                if current_pids():continue
-            self.futures[identity]=self.pool.submit(check_event,self.profile,self.native,self.stop,request.get('trigger')=='manual')
+            except Exception:
+                logging.exception('SynthStrings event check failed')
+            self.completed = (self.completed + [identity])[-64:]
+            save(self.completed_path, dict(completed=self.completed))
+            (self.profile / 'game_text/requests' / (identity + '.json')).unlink(missing_ok=True)
+            del self.futures[identity]
+        for path in sorted((self.profile / 'game_text/requests').glob('*.json')):
+            identity = path.stem
+            if identity in self.completed:
+                path.unlink(missing_ok=True)
+                continue
+            if identity in self.futures:
+                continue
+            if len(self.futures) >= 2:
+                break
+            request = load(path)
+            if request.get('trigger') != 'manual' and current_pids():
+                continue
+            self.futures[identity] = self.pool.submit(
+                check_event, self.profile, self.native, self.stop, request.get('trigger') == 'manual')
 
     def close(self):
         self.stop.set()

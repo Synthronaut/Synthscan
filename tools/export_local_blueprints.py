@@ -1,7 +1,7 @@
 """Verify/enrich the recipe catalog with the installed game's StarBreaker export.
 
 Mission annotations and mining-location curation retain their separate
-Bedrock/SCMDB provenance. This exporter never claims they were re-derived.
+provenance. This exporter never claims they were re-derived.
 """
 import argparse
 import copy
@@ -22,6 +22,16 @@ def effects_for(slot, records, directions):
         prop = records.value(node['gameplayPropertyRecord'])
         stat = records.text(prop['propertyName'], prop['propertyName'])
         ranges = node.get('valueRanges', [])
+        if ranges and all(isinstance(r, dict) and r.get('_Type_') == 'CraftingGameplayPropertyModifierValueRange_LinearIntegerAdditive' for r in ranges):
+            segments = sorted([dict(quality_min=r['startQuality'], quality_max=r['endQuality'],
+                                    delta=r['additiveModifierAtStart'], delta_end=r['additiveModifierAtEnd'])
+                               for r in ranges], key=lambda r: r['quality_min'])
+            effects.append(dict(stat=stat, better=directions.get(stat, 'unknown'), additive=True,
+                                step_segments=segments, quality_min=segments[0]['quality_min'],
+                                quality_max=segments[-1]['quality_max'], at_min=segments[0]['delta'],
+                                at_max=segments[-1]['delta_end'],
+                                direction_source='Reference table' if stat in directions else 'Unknown'))
+            continue
         if not ranges or any(not isinstance(r, dict) or r.get('_Type_') != 'CraftingGameplayPropertyModifierValueRange_Linear' for r in ranges):
             effects.append(dict(stat=stat, better=directions.get(stat, 'unknown'), unreadable=True))
             continue
@@ -31,7 +41,7 @@ def effects_for(slot, records, directions):
         effects.append(dict(stat=stat, better=directions.get(stat, 'unknown'), segments=segments,
                             quality_min=segments[0]['quality_min'], quality_max=segments[-1]['quality_max'],
                             at_min=segments[0]['at_min'], at_max=segments[-1]['at_max'],
-                            direction_source='Bedrock interpretation' if stat in directions else 'Unknown'))
+                            direction_source='Reference table' if stat in directions else 'Unknown'))
     return effects
 
 
@@ -109,7 +119,7 @@ def export(records, base, manifest):
                     reference = next((e for e in prior['effects'] if e['stat'] == effect['stat']), None)
                     if reference:
                         fresh['effects'][index] = dict(copy.deepcopy(reference), local_decode_unknown=True,
-                                                       curve_source='Bedrock reference; local decoder returned an unreadable range')
+                                                       curve_source='Reference table; local decoder returned an unreadable range')
         bp.update(name=n['name'],native_id=n['guid'], native_tag=n['tag'], item_id=n['item']['guid'],
                   description=n['item']['description'], slots=n['slots'], seconds=n['seconds'],
                   recipe_source='Installed Game2.dcb via StarBreaker', native_verified=True)

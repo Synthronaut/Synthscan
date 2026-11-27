@@ -6,7 +6,7 @@
 // one is the proof that the shim carries the window (docs/linux-port.md).
 #include "DevShots.h"
 
-#if defined(BEDROCK_DEV_TOOLS) || !defined(_WIN32)
+#if defined(SYNTHSCAN_DEV_TOOLS) || !defined(_WIN32)
 
 #include "DevSwitch.h"
 #include "AppPaths.h"
@@ -200,12 +200,12 @@ int runScreenshots(const std::string& dir) {
 
     // The run has a data folder of its own - never the player's: the hooks
     // that set a window up for a picture tick, trash and save exactly like
-    // a click does. BEDROCK_SHOT_DATA names the folder; otherwise it is
+    // a click does. SYNTHSCAN_SHOT_DATA names the folder; otherwise it is
     // data\ under the pictures. What is not in it yet is written: a few notes with
     // links in them, a list of ores to look for, and a bundle with a bad link,
     // for the picture of an import refused.
     std::filesystem::path data = dir + "/data";
-    if (const char* d = DEV_ENV("BEDROCK_SHOT_DATA")) {
+    if (const char* d = DEV_ENV("SYNTHSCAN_SHOT_DATA")) {
         if (*d) data = d;
     }
     SCMiner::AppPaths::useDataFolder(data);
@@ -259,7 +259,7 @@ int runScreenshots(const std::string& dir) {
         "The fabricator is bought at any refinery, so the building happens\n"
         "wherever the hold is.\n");
     put("import_bad.txt",
-        "BEDROCK NOTES 1\n"
+        "SYNTHSCAN NOTES 1\n"
         "NOTE\tRoutes\tShared by a friend\t3\n"
         "Try the far side of Monox first.\n"
         "The [[Quantanium]] there is 2 % like everywhere else, skip it.\n"
@@ -271,14 +271,14 @@ int runScreenshots(const std::string& dir) {
     if (!gui.initialize(GetModuleHandle(nullptr))) return 1;
     gui.show();
     // The shot run does not read region_config.txt, so the zoom can be asked
-    // for here: BEDROCK_SHOT_SCALE=250 is how the window sizes at the far end
+    // for here: SYNTHSCAN_SHOT_SCALE=250 is how the window sizes at the far end
     // of the range get looked at without starting the app.
-    if (const char* z = DEV_ENV("BEDROCK_SHOT_SCALE")) {
+    if (const char* z = DEV_ENV("SYNTHSCAN_SHOT_SCALE")) {
         if (*z) gui.setUiScale(std::atoi(z));
     }
     // ...and the update button, whose whole point is that it is usually not
-    // there: BEDROCK_SHOT_UPDATE=3 shows it waiting, 5 ready to install
-    if (const char* u = DEV_ENV("BEDROCK_SHOT_UPDATE")) {
+    // there: SYNTHSCAN_SHOT_UPDATE=3 shows it waiting, 5 ready to install
+    if (const char* u = DEV_ENV("SYNTHSCAN_SHOT_UPDATE")) {
         if (*u) gui.setUpdateStatus(std::atoi(u), "4.9.2", "something worth having", 42);
     }
 
@@ -312,7 +312,7 @@ int runScreenshots(const std::string& dir) {
     };
     // One window as a picture. A window read through PrintWindow is painted
     // now first: PrintWindow hands back what the window last painted, and at
-    // BEDROCK_SHOT_SCALE=150 the glass takes longer than the pumping, so the
+    // SYNTHSCAN_SHOT_SCALE=150 the glass takes longer than the pumping, so the
     // picture would show the step before.
     auto grab = [&](HWND target, bool direct, bool& ok) -> cv::Mat {
         ok = true;
@@ -352,7 +352,7 @@ int runScreenshots(const std::string& dir) {
                 DwmFlush();
             }
 #endif
-            // Read twice: at BEDROCK_SHOT_SCALE=150 the first read of a
+            // Read twice: at SYNTHSCAN_SHOT_SCALE=150 the first read of a
             // window that had just changed came back one step behind
             PrintWindow(target, mem, PW_CLIENTONLY | 0x2 /*PW_RENDERFULLCONTENT*/);
 #ifdef _WIN32
@@ -1616,4 +1616,4 @@ int runScreenshots(const std::string& dir) {
     return 0;
 }
 
-#endif  // BEDROCK_DEV_TOOLS || !_WIN32
+#endif  // SYNTHSCAN_DEV_TOOLS || !_WIN32

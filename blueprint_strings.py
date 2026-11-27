@@ -217,6 +217,8 @@ class BlueprintTextSync:
         if not enabled(channel,self.directory):
             publish_json(self.directory/'blueprint_strings_status.json',dict(at=now,ok=True,enabled=False,changed=False));return
         ini = channel / 'Data/Localization/english/global.ini'
+        if not ini.is_file():
+            publish_json(self.directory/'blueprint_strings_status.json',dict(at=now,ok=True,enabled=True,changed=False,waiting_for_heal=True));return
         def stamp():
             syn_st = synced.stat() if (name in ('LIVE', 'HOTFIX') and synced.exists()) else None
             return (library.stat().st_mtime_ns, library.stat().st_size, ini.stat().st_mtime_ns, ini.stat().st_size,

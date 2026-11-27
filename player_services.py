@@ -63,13 +63,13 @@ def public_error(error):
 
 class PlayerClient:
     def __init__(self):
-        from game_account import OwnAccount
+        from game_account import OwnAccount, _cached_descriptors
         from installation import reference_paths
-        from google.protobuf.descriptor_pb2 import FileDescriptorSet
         self.account=OwnAccount()
         from installation import PROFILE
         self.diagnostic_directory=PROFILE
-        self.descriptors={d.name:d for d in FileDescriptorSet.FromString(reference_paths()['schemas'].read_bytes()).file}
+        cached_descs=getattr(self.account,'_descriptors',None)
+        self.descriptors=cached_descs if cached_descs is not None else _cached_descriptors(reference_paths()['schemas'])[0]
 
     def close(self):self.account.close()
 
@@ -124,7 +124,7 @@ class PlayerClient:
     def server_member_ids(self,context):
         self.scope(context);groups=[];cursor=''
         for _ in range(4):
-            request=self.message('social','ListGroupsRequest')();request.filters.types.append(2);request.pagination.first=5
+            request=self.message('social','ListGroupsRequest')();request.filters.types.append(2);request.pagination.first=20
             if cursor:request.pagination.after=cursor
             response=self.call('social','SocialService','ListGroups',request)
             pattern=r'(?<![a-z0-9_])'+re.escape(context['full_shard_id'].casefold())+r'(?![a-z0-9_])'
@@ -141,16 +141,26 @@ class PlayerClient:
             raise ValueError('Unrecognised shard member identities.')
         self.scope(context);return urns
 
+    def _fetch_name_batch(self,geids):
+        batch=set(geids)
+        request=self.message('identity','GetPlayersNamesRequest')()
+        request.player_geids.extend(sorted(batch))
+        result=self.call('identity','IdentityService','GetPlayersNames',request)
+        if any(n.geid not in batch for n in result.names):raise ValueError('Unexpected player-name response.')
+        return [(PLAYER_PREFIX+str(row.geid),row.name.strip()) for row in result.names if row.name.strip()]
+
     def roster(self,context,known=None):
         urns=self.server_member_ids(context);known=known or {}
         names={u:known[u] for u in urns if known.get(u)}
         missing=sorted(int(u[len(PLAYER_PREFIX):]) for u in urns if u not in names)
-        for start in range(0,len(missing),256):
-            batch=set(missing[start:start+256]);request=self.message('identity','GetPlayersNamesRequest')();request.player_geids.extend(sorted(batch))
-            result=self.call('identity','IdentityService','GetPlayersNames',request)
-            if any(n.geid not in batch for n in result.names):raise ValueError('Unexpected player-name response.')
-            for row in result.names:
-                if row.name.strip():names[PLAYER_PREFIX+str(row.geid)]=row.name.strip()
+        batches=[missing[start:start+256] for start in range(0,len(missing),256)]
+        if len(batches)>1:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=min(3,len(batches))) as pool:
+                for rows in pool.map(self._fetch_name_batch,batches):
+                    for uid,handle in rows:names[uid]=handle
+        elif batches:
+            for uid,handle in self._fetch_name_batch(batches[0]):names[uid]=handle
         self.scope(context)
         if len(names)!=len(urns):raise ValueError('Some player names are unavailable; previous list retained.')
         return dict(rows=[dict(id=u,handle=names[u],is_self=u==self.account.subject) for u in sorted(urns,key=lambda u:names[u].casefold())],

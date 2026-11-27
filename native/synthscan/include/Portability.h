@@ -70,7 +70,7 @@ inline int wcsncpy_s(wchar_t (&dst)[N], const wchar_t* src, size_t count) {
 // The callers keep the MSVC meaning; the format is rewritten to %ls and %lc
 // here before it goes to vswprintf. The source calls std::swprintf, so std
 // gets the name too, and the macro routes both spellings here.
-inline int bedrock_swprintf_fixed(wchar_t* buffer, size_t count, const wchar_t* format, ...) {
+inline int synthscan_swprintf_fixed(wchar_t* buffer, size_t count, const wchar_t* format, ...) {
     std::wstring fixed;
     for (const wchar_t* p = format; *p; ++p) {
         fixed.push_back(*p);
@@ -90,7 +90,7 @@ inline int bedrock_swprintf_fixed(wchar_t* buffer, size_t count, const wchar_t* 
     va_end(args);
     return n;
 }
-#define swprintf bedrock_swprintf_fixed
-namespace std { using ::bedrock_swprintf_fixed; }
+#define swprintf synthscan_swprintf_fixed
+namespace std { using ::synthscan_swprintf_fixed; }
 
 #endif  // !_WIN32

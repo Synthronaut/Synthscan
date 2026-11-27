@@ -19,5 +19,6 @@ void navigate(const std::string& name);
 bool navigateBack();
 bool navigateForward();
 std::string selectedPage();
+std::string activeMiningSubTab();
 int paintCheck(const std::filesystem::path& output);
 }

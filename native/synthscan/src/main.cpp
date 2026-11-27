@@ -89,7 +89,7 @@ void setupConsole(bool forceAlloc) {
 
 // Prints the exact matches for given values, in the same shape SCMDB's
 // signature identifier reports them - for cross-checking the table.
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
 int runAnalyze(const std::vector<std::string>& values) {
     SCMiner::SignatureAnalyzer analyzer;
     // What the app knows while it runs, so the same question can be asked
@@ -180,7 +180,7 @@ int runAnalyze(const std::vector<std::string>& values) {
 // so there is no crop to check it against - only whether the structure it
 // looks for is there and whether anything else in the frame fakes it.
 //
-//   Bedrock.exe --scanpanel shot.png [more.png ...]
+//   SynthScan.exe --scanpanel shot.png [more.png ...]
 //
 // Writes <name>_panel.png beside each input.
 // Grabs the game's own viewport and looks for the panel in it, so the search
@@ -255,7 +255,7 @@ int runScanPanelLive(const std::string& outDir) {
 
 // Harvests panel digits into a template set.
 //
-//   Bedrock.exe --panelglyphs <dir> <shot.png> <mass> <res> <inst> [more...]
+//   SynthScan.exe --panelglyphs <dir> <shot.png> <mass> <res> <inst> [more...]
 //
 // The figures are given because the picture cannot say what it shows: the
 // whole point is that the reader gets them wrong. What it writes is one PNG
@@ -1585,10 +1585,10 @@ void printStandings(std::vector<SCMiner::Standing> all);
 #ifdef _WIN32
 // --hidecheck: whether a window kept out of screen captures
 // (WDA_EXCLUDEFROMCAPTURE, as the overlay is) is left out of the picture
-// Bedrock takes of the screen - Desktop Duplication, or GDI where that is
+// SynthScan takes of the screen - Desktop Duplication, or GDI where that is
 // not to be had. A red square at the foot of the main screen for a moment:
 // as it is, kept out, and kept out while translucent like the overlay; and
-// as it is with Bedrock's own windows blacked out - on its own, under a
+// as it is with SynthScan's own windows blacked out - on its own, under a
 // green stand-in for the game's window (class CryENGINE), and over it.
 int runHideCheck() {
     WNDCLASSW wc{};
@@ -3596,7 +3596,7 @@ int runFollowOnFiles(const std::vector<std::string>& files) {
     return 0;
 }
 
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 // Reports how the screen is actually being read, and what it costs.
 //
 // This is the first thing to check when nothing is recognised on a machine
@@ -3686,7 +3686,7 @@ int runCaptureCheck() {
 // search-area frames off the app's own recording (debug/recording/scan_N.mkv):
 // the camera-motion bands, the lock's template match over the whole area and
 // over a window about the lock, and the locator over the whole area
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
 int runScanStages(const std::vector<std::string>& files) {
     SCMiner::ScreenCapture capture;
     cv::Mat previous;
@@ -3842,7 +3842,7 @@ int runMotionCheck(int seconds) {
     return 0;
 }
 
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 // Replays a Game.log through the state reader and prints every change of
 // system, ship or seat with the log's own time stamp: what the app would
 // have known, and when.
@@ -3934,7 +3934,7 @@ int runGameLog(const std::string& file) {
     return 0;
 }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
 // The screenshot run lives in DevShots.cpp, so the Linux build can take
 // the same pictures - see include/DevShots.h
 
@@ -4096,7 +4096,7 @@ int runCraftTest() {
     return (empties == 0 && noSlots == 0) ? 0 : 1;
 }
 
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
 // The self-test lives in SelfTest.cpp, so the Linux build runs the same
 // checks - see include/SelfTest.h
@@ -4242,7 +4242,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         if (arg == "--console" || arg == "-c") consoleMode = true;
         else if (arg == "--debug") debugConsole = true;
         else if (arg == "--selftest" || arg == "--test") selfTest = true;
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
         else if (arg == "--ocr") {
             // every following argument is an image file
             for (int j = i + 1; j < __argc; j++) {
@@ -4630,21 +4630,21 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             break;
         }
         else if (arg == "--glyphprune") glyphPrune = true;
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
         else if (arg == "--viewport") showViewport = true;
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
         else if (arg == "--screenshot" && i + 1 < __argc) { screenshotDir = __argv[i + 1]; i++; }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
         else if (arg == "--capture") checkCapture = true;
         else if (arg == "--snapshot") takeSnapshot = true;
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
         else if (arg == "--crafttest") craftTest = true;
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
         else if (arg == "--updatecheck") {
             updateCheckUrl = (i + 1 < __argc && __argv[i + 1][0] != '-') ? __argv[++i] : "";
             updateCheckAsked = true;
         }
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
         else if (arg == "--scanstages" && i + 1 < __argc) {
             setupConsole(true);
             std::vector<std::string> files;
@@ -4661,12 +4661,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             for (int j = i + 1; j < __argc; j++) followFiles.push_back(__argv[j]);
             break;
         }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
         else if (arg == "--gamelog" && i + 1 < __argc) {
             gameLogFile = __argv[i + 1];
             i++;
         }
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
         else if (arg == "--pipeline") {
             for (int j = i + 1; j < __argc; j++) {
                 pipelineFiles.push_back(__argv[j]);
@@ -4708,7 +4708,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             }
             break;
         }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
     }
 
     // The diagnostics below spread over every core unless told otherwise,
@@ -4728,9 +4728,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     if (updateCheckAsked) {
         setupConsole(true);
         SCMiner::Updater updater;
-        const std::string url = updateCheckUrl.empty() ? std::string(BEDROCK_UPDATE_URL)
+        const std::string url = updateCheckUrl.empty() ? std::string(SYNTHSCAN_UPDATE_URL)
                                                        : updateCheckUrl;
-        std::cout << "this build is " << BEDROCK_VERSION << "\n";
+        std::cout << "this build is " << SYNTHSCAN_VERSION << "\n";
         std::cout << "asking " << url << "\n";
         updater.configure(url, true);
         updater.checkInBackground();
@@ -4757,14 +4757,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         return 0;
     }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!panelGlyphArgs.empty()) {
         setupConsole(true);
         return runPanelGlyphs(panelGlyphArgs);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (scanPanelLive) {
         setupConsole(true);
         // into debug\: pictures beside the player's data go into every backup
@@ -4773,54 +4773,54 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         std::filesystem::create_directories(SCMiner::AppPaths::data() / "debug", ec);
         return runScanPanelLive((SCMiner::AppPaths::data() / "debug").string());
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!scanPanelFiles.empty()) {
         setupConsole(true);
         return runScanPanel(scanPanelFiles);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!panelBenchDir.empty()) {
         setupConsole(true);
         return runPanelBench(panelBenchDir, panelBenchOut, panelBenchShard, panelBenchShards);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!screenshotDir.empty()) {
         setupConsole(true);
         return runScreenshots(screenshotDir);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
     if (!gameLogFile.empty()) {
         setupConsole(true);
         return runGameLog(gameLogFile);
     }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!pipelineFiles.empty()) {
         setupConsole(true);
         return runPipelineOnFiles(pipelineFiles);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!followFiles.empty()) {
         setupConsole(true);
         return runFollowOnFiles(followFiles);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!glyphFiles.empty()) {
         setupConsole(true);
         return runGlyphOnFiles(glyphFiles);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
     // Reports the rectangle the search is pinned to. Worth having on hand:
     // when the scan finds nothing at all, the first question is whether it is
@@ -4830,12 +4830,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         return runCaptureCheck();
     }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (craftTest) {
         setupConsole(true);
         return runCraftTest();
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
     if (takeSnapshot) {
         setupConsole(true);
@@ -4845,12 +4845,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         return 0;
     }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (motionSeconds > 0) {
         setupConsole(true);
         return runMotionCheck(motionSeconds);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
     if (showViewport) {
         setupConsole(true);
@@ -4871,7 +4871,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         return 0;
     }
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (glyphPrune) {
         setupConsole(true);
         SCMiner::GlyphReader reader;
@@ -4880,16 +4880,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         std::cout << "Pruned " << removed << " of " << loaded << " templates." << std::endl;
         return 0;
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!harvestFiles.empty()) {
         setupConsole(true);
         return runHarvest(harvestValue, harvestFiles, harvestMfd ? "./glyphs_mfd" : "./glyphs");
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!harvestPinFiles.empty()) {
         setupConsole(true);
         int saved = 0;
@@ -4954,28 +4954,28 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         std::cout << "Harvested " << saved << " pin template(s)." << std::endl;
         return 0;
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!ocrFiles.empty()) {
         setupConsole(true);
         return runOcrOnFiles(ocrFiles);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!locateFiles.empty()) {
         setupConsole(true);
         return runLocateOnFiles(locateFiles);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
-#ifdef BEDROCK_DEV_TOOLS
+#ifdef SYNTHSCAN_DEV_TOOLS
     if (!analyzeValues.empty()) {
         setupConsole(true);
         return runAnalyze(analyzeValues);
     }
-#endif  // BEDROCK_DEV_TOOLS
+#endif  // SYNTHSCAN_DEV_TOOLS
 
     if (consoleMode || debugConsole) {
         setupConsole(true);

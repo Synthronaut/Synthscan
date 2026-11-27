@@ -6,8 +6,9 @@ import type {
   KnickShipEntry,
   PeopleSnapshot,
 } from './bridge';
+import { PeriodicTableController } from './periodic_table_view';
 
-export type KnickViewTab = 'spare' | 'account' | 'ships';
+export type KnickViewTab = 'spare' | 'materials' | 'account' | 'ships';
 
 export type KnickCategoryFilter =
   | 'all'
@@ -97,7 +98,7 @@ function rowExpandKey(item: KnickKnackItem): string {
 }
 
 export function matchesKnickCategory(item: KnickKnackItem, cat: KnickCategoryFilter): boolean {
-  if (cat === 'all') return true;
+  if (cat === 'all') return item.category !== 'mining_crafting';
   if (cat === 'crafted') return Boolean(item.is_crafted);
   if (cat === 'wikelo') return item.category === 'wikelo' || Boolean(item.is_wikelo);
   if (cat === 'mining_crafting') return item.category === 'mining_crafting' || Boolean(item.is_crafting);
@@ -265,6 +266,9 @@ export class KnickKnacksViewController {
   private excludedHintEl!: HTMLElement;
   private colHeaderRowEl!: HTMLTableRowElement;
   private tbodyEl!: HTMLTableSectionElement;
+  private tableCardEl!: HTMLElement;
+  private materialsPaneEl!: HTMLElement;
+  private periodicCtrl!: PeriodicTableController;
 
   constructor(
     private root: HTMLElement,
@@ -315,7 +319,9 @@ export class KnickKnacksViewController {
           <div id="kk-location-chips" class="ss-kk-loc-chips"></div>
         </div>
 
-        <div class="ss-card ss-kk-table-card">
+        <div id="kk-materials-pane" class="ss-pt-pane" hidden></div>
+
+        <div id="kk-table-card" class="ss-card ss-kk-table-card">
           <div class="ss-kk-table-header">
             <span id="kk-visible-count" class="ss-kk-visible-count">0 matching stacks</span>
             <span id="kk-excluded-hint" class="ss-kk-excluded-hint">Ship-mounted parts, worn loadout &amp; starter respawn gear excluded automatically</span>
@@ -355,6 +361,9 @@ export class KnickKnacksViewController {
     this.excludedHintEl = this.root.querySelector('#kk-excluded-hint')!;
     this.colHeaderRowEl = this.root.querySelector('#kk-col-header-row')!;
     this.tbodyEl = this.root.querySelector('#kk-tbody')!;
+    this.tableCardEl = this.root.querySelector('#kk-table-card')!;
+    this.materialsPaneEl = this.root.querySelector('#kk-materials-pane')!;
+    this.periodicCtrl = new PeriodicTableController(this.materialsPaneEl, this.bridge);
 
     this.tbodyEl.addEventListener('click', (ev) => {
       const tr = (ev.target as HTMLElement | null)?.closest<HTMLTableRowElement>('tr[data-expand-key]');
@@ -367,7 +376,11 @@ export class KnickKnacksViewController {
 
     this.searchEl.addEventListener('input', () => {
       this.query = this.searchEl.value;
-      this.renderTable();
+      if (this.activeTab === 'materials') {
+        this.periodicCtrl.setState(this.state, this.query);
+      } else {
+        this.renderTable();
+      }
     });
     this.locationSelectEl.addEventListener('change', () => {
       this.locationId = this.locationSelectEl.value || 'all';
@@ -397,6 +410,10 @@ export class KnickKnacksViewController {
         this.storageFilter = 'all';
         this.locationSelectEl.value = 'all';
         this.storageSelectEl.value = 'all';
+      } else if (this.activeTab === 'materials') {
+        this.periodicCtrl.setFilter('all');
+        this.periodicCtrl.setState(this.state, '');
+        return;
       } else if (this.activeTab === 'account') {
         this.accountCategory = 'all';
         this.accountSourceFilter = 'rsi_hangar';
@@ -411,6 +428,7 @@ export class KnickKnacksViewController {
     this.refreshBtn.addEventListener('click', () => {
       void this.triggerRefresh();
     });
+    this.renderViewTabs();
   }
 
   private async triggerRefresh(): Promise<void> {
@@ -440,11 +458,16 @@ export class KnickKnacksViewController {
 
   private renderViewTabs(): void {
     const st = this.state;
-    const spareCount = st?.unique_items ?? st?.items.length ?? 0;
+    const itemOnlyCount = st
+      ? (st.items ?? []).filter((x) => x.category !== 'mining_crafting').length
+      : 0;
+    const spareCount = st ? (st.items?.length ? itemOnlyCount : (st.unique_items ?? 0)) : 0;
+    const matCount = this.periodicCtrl.getMaterialCount();
     const rsiCount = st?.account_counts?.rsi_hangar ?? (st?.account_items ?? []).filter((x) => x.source_kind === 'rsi_hangar').length;
     const shipCount = st?.ship_counts?.all ?? st?.ships?.length ?? 0;
     const tabs: Array<{ key: KnickViewTab; label: string; count: number }> = [
-      { key: 'spare', label: 'Spare Storage', count: spareCount },
+      { key: 'spare', label: 'Spare Items', count: spareCount },
+      { key: 'materials', label: 'Materials · Periodic Table', count: matCount },
       { key: 'account', label: 'Account Hangar (RSI)', count: rsiCount },
       { key: 'ships', label: 'Ships & Fleet', count: shipCount },
     ];
@@ -462,11 +485,10 @@ export class KnickKnacksViewController {
 
   private renderAll(): void {
     const st = this.state;
-    if (!st) return;
-
     this.renderViewTabs();
+    if (!st && this.activeTab !== 'materials') return;
 
-    const syncing = Boolean(st.syncing);
+    const syncing = Boolean(st?.syncing);
     this.refreshBtn.disabled = syncing;
     this.refreshBtn.textContent = syncing ? 'Syncing…' : 'Refresh';
 
@@ -474,10 +496,10 @@ export class KnickKnacksViewController {
     if (syncing) {
       this.statusBadgeEl.classList.add('ss-pill-warn');
       this.statusBadgeEl.textContent = 'Syncing';
-    } else if (st.status === 'ok') {
+    } else if (st?.status === 'ok') {
       this.statusBadgeEl.classList.add('ss-pill-ok');
       this.statusBadgeEl.textContent = 'Live Sync';
-    } else if (st.status === 'offline' || st.status === 'idle') {
+    } else if (!st || st.status === 'offline' || st.status === 'idle') {
       this.statusBadgeEl.classList.add('ss-pill-warn');
       this.statusBadgeEl.textContent = 'Sign In Needed';
     } else {
@@ -485,18 +507,27 @@ export class KnickKnacksViewController {
       this.statusBadgeEl.textContent = 'Sync Issue';
     }
 
-    this.metaEl.textContent = formatAge(st.updated_at);
+    this.metaEl.textContent = formatAge(st?.updated_at);
 
     const isSpare = this.activeTab === 'spare';
+    const isMaterials = this.activeTab === 'materials';
     const isAccount = this.activeTab === 'account';
     this.locationSelectEl.hidden = !isSpare;
     this.storageSelectEl.hidden = !isSpare;
     this.accountSourceSelectEl.hidden = !isAccount;
+    this.sortSelectEl.hidden = isMaterials;
+    this.categoryBarEl.hidden = isMaterials;
+    this.locationChipsEl.hidden = isMaterials || this.activeTab === 'ships';
+    this.tableCardEl.hidden = isMaterials;
+    this.materialsPaneEl.hidden = !isMaterials;
+
     if (isSpare) {
-      this.searchEl.placeholder = 'Search spare components, ores, Wikelo turn-ins, Comp Boards, stations…';
-      this.excludedHintEl.textContent = 'Ship-mounted parts, worn loadout & starter respawn gear excluded automatically';
+      this.searchEl.placeholder = 'Search spare components, crafted weapons, Wikelo gear, Comp Boards, stations…';
+      this.excludedHintEl.textContent = 'Ship-mounted parts, worn loadout & starter gear excluded · Ores & harvestables live in Materials';
       this.colHeaderRowEl.innerHTML =
         '<th>Item</th><th>Category</th><th>Location</th><th>Container</th><th class="ss-kk-num-col">Qty</th>';
+    } else if (isMaterials) {
+      this.searchEl.placeholder = 'Search elements, symbols (Qn, Lr), ship/ROC/hand ores, harvestables, blueprints, locations…';
     } else if (isAccount) {
       this.searchEl.placeholder = 'Search RSI Hangar ships, liveries, flair, armor, weapons, LTP items…';
       this.excludedHintEl.textContent = 'Permanent RSI Hangar pledges, flair & Long-Term Persistence items bound to your account';
@@ -509,14 +540,31 @@ export class KnickKnacksViewController {
         '<th>Ship / Vehicle</th><th>Ownership</th><th>How to Earn / Dealer</th><th>Role</th><th class="ss-kk-num-col">aUEC / Qty</th>';
     }
 
+    if (isMaterials) {
+      const matItems = (st?.items ?? []).filter((x) => x.category === 'mining_crafting');
+      const totalMatUnits = matItems.reduce((acc, x) => acc + x.quantity, 0);
+      const ownedElCount = this.periodicCtrl.getOwnedCount(st);
+      this.statsEl.innerHTML = `
+        <div class="ss-kk-stat"><span>Periodic Elements</span><strong class="ss-mono">39 Ores &amp; Gems</strong></div>
+        <div class="ss-kk-stat"><span>Harvestables</span><strong class="ss-mono">32 Flora &amp; Fauna</strong></div>
+        <div class="ss-kk-stat"><span>Owned Types</span><strong class="ss-mono ss-text-ok">${ownedElCount.toLocaleString()}</strong></div>
+        <div class="ss-kk-stat"><span>Raw Units Stored</span><strong class="ss-mono">${totalMatUnits.toLocaleString()}</strong></div>
+      `;
+      this.periodicCtrl.setState(st, this.query);
+      return;
+    }
+
+    if (!st) return;
+
     if (isSpare) {
-      const unique = st.unique_items ?? st.items.length ?? 0;
-      const totalQty = st.total_quantity ?? 0;
+      const itemOnlyList = (st.items ?? []).filter((x) => x.category !== 'mining_crafting');
+      const unique = itemOnlyList.length || Math.max(0, (st.unique_items ?? 0) - (st.category_counts?.mining_crafting ? 1 : 0));
+      const totalQty = itemOnlyList.reduce((acc, x) => acc + x.quantity, 0);
       const locCount = st.locations?.length ?? 0;
       const excluded = st.mounted_excluded_count ?? 0;
       this.statsEl.innerHTML = `
-        <div class="ss-kk-stat"><span>Spare Stacks</span><strong class="ss-mono">${unique.toLocaleString()}</strong></div>
-        <div class="ss-kk-stat"><span>Total Spare Units</span><strong class="ss-mono">${totalQty.toLocaleString()}</strong></div>
+        <div class="ss-kk-stat"><span>Spare Item Stacks</span><strong class="ss-mono">${unique.toLocaleString()}</strong></div>
+        <div class="ss-kk-stat"><span>Total Item Units</span><strong class="ss-mono">${totalQty.toLocaleString()}</strong></div>
         <div class="ss-kk-stat"><span>Locations</span><strong class="ss-mono">${locCount.toLocaleString()}</strong></div>
         <div class="ss-kk-stat"><span>Ship / Worn Hidden</span><strong class="ss-mono ss-text-ok">${excluded.toLocaleString()}</strong></div>
       `;
@@ -570,13 +618,19 @@ export class KnickKnacksViewController {
 
   private renderCategories(): void {
     this.categoryBarEl.innerHTML = '';
+    if (this.activeTab === 'materials') {
+      return;
+    }
     if (this.activeTab === 'spare') {
+      const items = this.state?.items ?? [];
+      const nonMatItems = items.filter((i) => i.category !== 'mining_crafting');
+      const nonMatQty = nonMatItems.reduce((acc, i) => acc + i.quantity, 0);
       const counts = this.state?.category_counts ?? {};
-      const defs: Array<{ key: KnickCategoryFilter; label: string }> = [
-        { key: 'all', label: 'All Spare' },
+      const allItemCount = items.length > 0 ? nonMatQty : Math.max(0, (counts.all ?? 0) - (counts.mining_crafting ?? 0));
+      const defs: Array<{ key: KnickCategoryFilter; label: string; overrideCount?: number }> = [
+        { key: 'all', label: 'All Spare Items', overrideCount: allItemCount },
         { key: 'crafted', label: 'Crafted Gear & Lasers' },
         { key: 'ship_components', label: 'Ship Components' },
-        { key: 'mining_crafting', label: 'Mining & Crafting' },
         { key: 'wikelo', label: 'Wikelo Turn-Ins' },
         { key: 'comp_boards', label: 'Comp Boards & Keys' },
         { key: 'gear_weapons', label: 'FPS Gear & Paints' },
@@ -587,7 +641,7 @@ export class KnickKnacksViewController {
         btn.type = 'button';
         btn.className = `ss-kk-cat-btn${this.category === d.key ? ' is-active' : ''}`;
         btn.dataset.category = d.key;
-        const cnt = counts[d.key] ?? 0;
+        const cnt = d.overrideCount ?? counts[d.key] ?? 0;
         btn.innerHTML = `${esc(d.label)} <span class="ss-kk-cat-count ss-mono">${cnt.toLocaleString()}</span>`;
         btn.addEventListener('click', () => {
           this.category = d.key;
@@ -661,7 +715,7 @@ export class KnickKnacksViewController {
 
   private renderLocationChips(): void {
     this.locationChipsEl.innerHTML = '';
-    if (this.activeTab === 'ships') {
+    if (this.activeTab === 'ships' || this.activeTab === 'materials') {
       return;
     }
     if (this.activeTab === 'spare') {
@@ -710,6 +764,10 @@ export class KnickKnacksViewController {
   }
 
   private renderTable(): void {
+    if (this.activeTab === 'materials') {
+      this.periodicCtrl.setState(this.state, this.query);
+      return;
+    }
     if (this.activeTab === 'account') {
       this.renderAccountTable();
       return;

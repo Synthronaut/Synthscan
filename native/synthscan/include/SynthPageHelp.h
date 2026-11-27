@@ -73,12 +73,12 @@ inline const std::vector<PageHelp>& catalog() {
         {
             "planner",
             L"Mining Tools",
-            L"Find where to mine Ship, ROC, and Hand ores across Stanton, Pyro, and Nyx, check UEX ore prices, highlight target ores in-game, and keep your Mining Diary below.",
+            L"Switch between Ore Finder & Diary (locations, UEX ore prices, rock memories) and Refinery (station yield bonuses, work orders, collected stock).",
             {
-                L"Right-click any ore or material to mark it Cyan (target) or Red (avoid) in Star Citizen's in-game text (restart the game to apply).",
-                L"Left-click a moon or belt inside an ore's breakdown to flip the view and see everything mineable at that location, or click \"UEX market\" for player listings.",
-                L"Toggle the watch icon on an ore to add or remove it from your Mining HUD \"Looking for\" watchlist.",
-                L"Scroll down for Mining Diary: Ctrl-click two or more scan rows and press \"Merge scans\" to combine partial rock reads, or export a local-only PNG/text share card."
+                L"Use the Ore Finder & Diary / Refinery sub-tabs in the top header to switch views without leaving Mining Tools.",
+                L"In Ore Finder, right-click any ore or material to mark it Cyan (target) or Red (avoid) in Star Citizen's in-game text (restart the game to apply).",
+                L"Scroll down inside Ore Finder & Diary for Mining Diary: Ctrl-click two or more scan rows and press \"Merge scans\" or export a share card.",
+                L"In Refinery, click ores to simulate a hold, compare station bonuses/penalties, or switch to \"Work orders\" and \"Collected stock\"."
             }
         },
         {
@@ -140,6 +140,16 @@ inline const std::vector<PageHelp>& catalog() {
                 L"Toggle any category cards on or off to customize the wheel pool; your selections save automatically.",
                 L"Enable Earn Ship to roll unowned ships you can earn in-game (dealership aUEC, Wikelo Emporium, or PYAM Executive Hangar), Collection for quality-material hunts, or Unlock BP for missing blueprints. Use Shuffle anytime to draw a fresh pool.",
                 L"Click the locked Result Card or any entry in Spin History & Rolls to jump straight to that blueprint in the Blueprint Library, ship/item in the Item & Ship Finder, or ore in Mining Tools."
+            }
+        },
+        {
+            "telemetry",
+            L"Hardware Monitor",
+            L"Real-time PC hardware gauges, frame pacing, network latency, and plain-language Star Citizen crash diagnostics.",
+            {
+                L"CPU, RAM, GPU usage, VRAM, disk streaming, and Star Citizen crash log scanning run automatically without elevated permissions.",
+                L"Click \"Enable Auto FPS & Net RTT\" once to authorize automatic PresentMon frame-pacing (FPS & 1% lows) and passive UDP ping/pong across sessions.",
+                L"Toggle any hardware card or hide Player FPS / Net RTT from the top status HUD right inside Hardware Monitor."
             }
         },
         {

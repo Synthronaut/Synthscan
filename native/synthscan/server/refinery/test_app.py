@@ -55,7 +55,7 @@ class ServiceTest(unittest.TestCase):
     def reading(self, **changes):
         # each a little earlier than the last, so no two are the same reading
         self.tick += 1
-        r = {"v": 1, "bedrock": "2.6.7", "game": "4.10.2", "channel": "LIVE", "observed": self.now - 60 - self.tick,
+        r = {"v": 1, "synthscan": "2.6.7", "game": "4.10.2", "channel": "LIVE", "observed": self.now - 60 - self.tick,
              "station": "Checkmate", "capacity": 106, "workload": "moderate"}
         r.update(changes)
         return r
@@ -105,7 +105,7 @@ class ServiceTest(unittest.TestCase):
             self.reading(workload="busy"),
             self.reading(channel="DEV"),
             self.reading(v=2),
-            self.reading(bedrock="latest"),
+            self.reading(synthscan="latest"),
             self.reading(capacity=None, workload=None),
             self.reading(quote=self.quote(items=[])),
             self.reading(quote=self.quote(method="dinyx")),
@@ -330,7 +330,7 @@ class ServiceTest(unittest.TestCase):
             return e.code, json.loads(e.read().decode("utf-8"))
 
     def test_requests_are_counted_by_route_version_and_install(self):
-        windows, linux = "Bedrock/2.6.6 (Windows)", "Bedrock/2.6.5.2 (Linux)"
+        windows, linux = "SynthScan/2.6.6 (Windows)", "SynthScan/2.6.5.2 (Linux)"
         self.get("/v1/refinery/stations", "198.51.100.7", windows)
         self.get("/v1/refinery/stations", "198.51.100.7", windows)
         self.get("/v1/refinery/stations", "198.51.100.8", linux)

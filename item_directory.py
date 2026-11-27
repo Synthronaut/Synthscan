@@ -74,7 +74,7 @@ def vehicle_rows(payload,checked_at):
         if vehicle.get('is_concept'):detail+='Listed as a concept by UEX; inclusion here does not imply in-game availability.\n'
         detail+='\nVehicle directory: UEX Corp · checked '+date(checked_at)
         rows.append(dict(id=key,item_id=key,name=name,kind=kind,category='Ground vehicles' if kind=='Vehicle' else 'Ships',
-                         detail=detail,icon='',search=' '.join([name,str(vehicle.get('name') or ''),maker,kind]),uex_vehicle_id=identifier,game_vehicle_id=str(vehicle.get('uuid') or ''),ship_overview=overview))
+                         manufacturer=maker,detail=detail,icon='',search=' '.join([name,str(vehicle.get('name') or ''),maker,kind]),uex_vehicle_id=identifier,game_vehicle_id=str(vehicle.get('uuid') or ''),ship_overview=overview))
     return rows
 
 

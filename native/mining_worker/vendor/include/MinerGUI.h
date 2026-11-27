@@ -135,7 +135,7 @@ public:
         std::string note;            // what came of the last report or press
         long long noteAt = 0;
         std::string user;            // the name UEX answered with
-        bool hasToken = false;       // the build carries Bedrock's app token: without it nothing is reported
+        bool hasToken = false;       // the build carries SynthScan's app token: without it nothing is reported
         int keyChanges = 0;          // counts every key kept, so a card waiting for one sees it come
     };
     void setUexAccount(const UexAccount& account);
@@ -180,7 +180,7 @@ public:
     // read as fits named after their ship: one section per kind of ship,
     // and before that one ship's heads with no section at all.
     struct LoadoutFile {
-        const MiningShip* ship = nullptr;        // ship=: the chosen fit's kind, all an older Bedrock reads
+        const MiningShip* ship = nullptr;        // ship=: the chosen fit's kind, all an older SynthScan reads
         std::string fit;                         // fit=: the chosen fit, by its name
         const MiningGadget* gadget = nullptr;
         std::vector<ShipFit> fits;
@@ -351,7 +351,7 @@ public:
     }
     const std::string& placeOverride() const { return placeOverride_; }
 
-    // The box in the Blueprints window that puts Bedrock's marks into the
+    // The box in the Blueprints window that puts SynthScan's marks into the
     // game's own contract texts (GameTexts), and what the last write said
     using GameTextsCallback = std::function<void(bool on)>;
     void setGameTextsCallback(GameTextsCallback callback) { onGameTexts_ = std::move(callback); }
@@ -501,8 +501,8 @@ public:
     bool isOverlayMode() const { return overlayMode_; }
     // The overlay out of screen captures while live mode is on, in them otherwise
     void keepOutOfCaptures();
-    // ...and every click through it to the game while Bedrock is not the
-    // window in front; Alt-Tab to Bedrock, and it takes clicks again
+    // ...and every click through it to the game while SynthScan is not the
+    // window in front; Alt-Tab to SynthScan, and it takes clicks again
     void updateClickThrough();
     // A rock's ores in the overlay: one to a row (true, the overlay two rows
     // taller) or all on one line; kept in window.txt
@@ -700,7 +700,7 @@ private:
     bool liveModeActive_ = false;
     bool pulseOn_ = false;      // Blinking state of the LIVE indicator
     bool overlayMode_ = false;  // compact topmost overlay
-    bool appActive_ = true;     // one of Bedrock's windows is the one in front (WM_ACTIVATEAPP)
+    bool appActive_ = true;     // one of SynthScan's windows is the one in front (WM_ACTIVATEAPP)
     bool overlayOreRows_ = true;   // a rock's ores one to a row in the overlay
     // ...its size: what the unseen paint wanted, and since when it wants less
     static constexpr int FIT_SHRINK_MS = 2500;
@@ -828,7 +828,7 @@ private:
     // Only then is a hull the log names taught to it (see setShip).
     bool fitByHand_ = false;
     std::string hull_;                              // the hull the log names, "" when it has not
-    const MiningShip* hullKind_ = nullptr;          // ...and its kind, when it is one Bedrock knows
+    const MiningShip* hullKind_ = nullptr;          // ...and its kind, when it is one SynthScan knows
     void storeFit();                                // heads_ back into the chosen fit
     void pickFit(int index, bool byHand);
     // The fit of that kind flown last, or a new one when there is none
@@ -1568,7 +1568,7 @@ private:
     // what lives here is the window around it.
     HWND notes_ = nullptr;
     // ---- pictures kept with a note ------------------------------------
-    // A rail down the right of the open note, which folds away. Bedrock takes
+    // A rail down the right of the open note, which folds away. SynthScan takes
     // no picture itself: by the time the player opens the notebook the game is
     // behind them, and the Snipping Tool has already done it.
     bool notesMediaOpen_ = true;
@@ -1594,7 +1594,7 @@ private:
     bool pasteIntoOpenNote();
     bool addFilesToOpenNote(const std::vector<std::filesystem::path>& files);
     bool pickFilesForOpenNote();
-    // A picture, in a window of Bedrock's own rather than handed to whatever
+    // A picture, in a window of SynthScan's own rather than handed to whatever
     // Windows opens pictures with.
     HWND shot_ = nullptr;
     bool shotVisible_ = false;

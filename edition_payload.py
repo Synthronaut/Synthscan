@@ -1,7 +1,7 @@
 """Release edition checks shared by packaging and signed-update validation."""
 from pathlib import PurePosixPath
 EDITIONS={'standard','full'}
-CAPTURE_FILES={'main.py','detector.py','capture_privacy.py','window_telemetry_capture.py','displayinfo_reader.py','validated_displayinfo.py','screen_readers.py','textline_ocr.py','bedrock_textline.py','native_mining.py','telemetry_hud.py','blueprint_library_ui.py','probe_window_capture.py','SynthGameCapture.cpp','DxgiCapture.cpp','glyphs.bin','glyphs_mfd.bin','probe_displayinfo_pulse.py','test_displayinfo_keyboard.py'}
+CAPTURE_FILES={'main.py','detector.py','capture_privacy.py','window_telemetry_capture.py','displayinfo_reader.py','validated_displayinfo.py','screen_readers.py','textline_ocr.py','native_mining.py','telemetry_hud.py','blueprint_library_ui.py','probe_window_capture.py','SynthGameCapture.cpp','DxgiCapture.cpp','glyphs.bin','glyphs_mfd.bin','probe_displayinfo_pulse.py','test_displayinfo_keyboard.py'}
 CAPTURE_PACKAGES={'windows_capture','mss','rapidocr_onnxruntime','onnxruntime','PIL','pyautogui','pyscreeze'}
 
 def validate_edition(value):

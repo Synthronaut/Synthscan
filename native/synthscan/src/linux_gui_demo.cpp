@@ -8,7 +8,7 @@
 //
 // The figures are not invented either: the demo asks the real
 // SignatureAnalyzer what a reading stands for and draws what comes back, bars
-// and all. If the picture looks like Bedrock, the shim carries the real
+// and all. If the picture looks like SynthScan, the shim carries the real
 // drawing code.
 #include "GdiplusShim.h"
 #include "SignatureAnalyzer.h"

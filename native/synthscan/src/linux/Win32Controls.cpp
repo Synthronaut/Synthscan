@@ -1,4 +1,4 @@
-// The three native controls Bedrock uses, on Qt: the owner-drawn BUTTON, the
+// The three native controls SynthScan uses, on Qt: the owner-drawn BUTTON, the
 // EDIT that names a note, and the rich edit the note is written in.
 //
 // The button paints nothing itself - it asks its parent through WM_DRAWITEM,
@@ -23,7 +23,7 @@
 
 #include <algorithm>
 
-using namespace bedrock_shim;
+using namespace synthscan_shim;
 
 namespace {
 
@@ -351,7 +351,7 @@ int copyOut(const std::wstring& s, LPWSTR out, int max) {
 
 // The controls' handles live in the same lookup the windows use: the shim
 // asks handleOf() for any widget, so both tables answer
-namespace bedrock_shim {
+namespace synthscan_shim {
 
 HWND controlHandleOf(QWidget* w) {
     auto it = controlsByWidget().find(w);
@@ -585,4 +585,4 @@ void renderControl(HWND hwnd, QPainter* painter) {
     hwnd->w()->render(painter, QPoint(0, 0), QRegion(), QWidget::DrawChildren);
 }
 
-}  // namespace bedrock_shim
+}  // namespace synthscan_shim

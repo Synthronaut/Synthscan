@@ -318,7 +318,7 @@ The window also works without the activity HUD. Source links open SCMDB or
 SynthScan Releases for updates that need a reviewed application release.
 
 Public release/source checks run in the background every six hours, retrying
-failed checks after five minutes. Bedrock comparisons use a single upstream
+failed checks after five minutes. SynthScan comparisons use a single upstream
 commit and compare the mining, hardware, crafting, and refinery tables. A newer
 upstream application revision is reported separately from changed data tables.
 GitHub's public feeds require no account or API token. Download failures retain
@@ -359,7 +359,7 @@ account-service connection, local file permissions, optional integrations and
 shared game-installation limitations. Do not post raw profiles or game logs.
 
 SynthScan's native application is a modified GPL-3.0-or-later fork of
-[SC-Ravaxx/Bedrock](https://github.com/SC-Ravaxx/Bedrock), commit
+[SynthScan](https://github.com/Synthronaut/Synthscan), commit
 `8fd809d84ff614d466447dd8b370cee86a7822ce`. Its original copyright, component
 licenses and corresponding source are retained. StarBreaker provides local game
 file extraction under its MIT license. Game content belongs to Cloud Imperium

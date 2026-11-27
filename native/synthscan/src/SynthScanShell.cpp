@@ -27,6 +27,7 @@
 #include "SynthNavUI.h"
 #include "MiningAdvice.h"
 #include "MinerGUI.h"
+#include "UexReports.h"
 #include "HudHotkeys.h"
 #include "HudModules.h"
 #include "MissionHud.h"
@@ -54,6 +55,8 @@ namespace {
 SCMiner::MinerGUI* mining=nullptr;
 std::function<bool(const std::string&)> confirmOwned;
 HANDLE mutexHandle=nullptr,readyHandle=nullptr,showHandle=nullptr,bridgeProcess=nullptr,job=nullptr,controlProcess=nullptr;
+double bridgeRestartAt=0;
+int bridgeRestartAttempts=0;
 HWND host=nullptr,panel=nullptr,listing=nullptr,detail=nullptr,search=nullptr,kind=nullptr,category=nullptr,status=nullptr;
 HWND autoCheck=nullptr,scanCheck=nullptr,hudCheck=nullptr,sessionCheck=nullptr,hotkey=nullptr,editName=nullptr,editReminder=nullptr,editMinutes=nullptr;
 HFONT font=nullptr,titleFont=nullptr;
@@ -80,7 +83,18 @@ HIMAGELIST directoryIcons=nullptr;
 int directorySortColumn=-1;bool directorySortDescending=false;
 std::set<std::string> favorites;
 std::unique_ptr<Gdiplus::Bitmap> icon,hangarImage;
-std::string lastState,summary="Session service starting",note;
+std::string lastState,summary="Session service starting",note,settingsWebNote;
+std::string diaryPickedScreenshot,cachedPreviewPath,cachedPreviewUrl;
+struct DirTabState {
+    std::string query,kind="All",category="All categories",manufacturer="All manufacturers",selectedId;
+    int sortCol=-1;bool sortDesc=false;
+};
+std::string dirTab="items";
+DirTabState dirStates[2];
+bool dirExternalSync=false;
+DirTabState& activeDirState(const std::string& t){return dirStates[t=="vehicles"?1:0];}
+unsigned diaryPickedSeq=0;
+std::filesystem::file_time_type cachedPreviewMtime{};
 std::string controlCompleted="Startup registration updated.";
 std::string reputationNotice;
 std::set<std::string> stringsNotices;
@@ -223,6 +237,76 @@ void editBoard(int id){
     queueBoardEdit(command);
 }
 std::wstring lower(std::wstring value){for(auto& c:value)c=std::towlower(c);return value;}
+std::string normalizeManufacturer(const std::string& raw){
+    std::string clean=raw;
+    for(size_t p=0;(p=clean.find("&apos;",p))!=std::string::npos;)clean.replace(p,6,"'");
+    auto lw=lower(wide(clean));
+    if(lw.empty()||lw==L"unknown manufacturer"||lw==L"wikelo emporium exclusive")return "";
+    if(lw==L"aegis"||lw==L"aegis dynamics")return "Aegis Dynamics";
+    if(lw==L"anvil"||lw==L"anvil aerospace")return "Anvil Aerospace";
+    if(lw==L"aopoa")return "Aopoa";
+    if(lw==L"argo"||lw==L"argo astronautics")return "Argo Astronautics";
+    if(lw==L"banu"||lw==L"banu souli")return "Banu Souli";
+    if(lw==L"c.o."||lw==L"consolidated outland")return "Consolidated Outland";
+    if(lw==L"crusader"||lw==L"crusader industries")return "Crusader Industries";
+    if(lw==L"drake"||lw==L"drake interplanetary")return "Drake Interplanetary";
+    if(lw==L"esperia"||lw==L"esperia incorporation")return "Esperia";
+    if(lw==L"gatac"||lw==L"gatac manufacture")return "Gatac Manufacture";
+    if(lw==L"greycat"||lw==L"greycat industrial")return "Greycat Industrial";
+    if(lw==L"grey's market")return "Grey's Market";
+    if(lw==L"kruger"||lw==L"kruger intergalactic")return "Kruger Intergalactic";
+    if(lw==L"mirai")return "Mirai";
+    if(lw==L"misc"||lw==L"musashi industrial and starflight concern")return "MISC";
+    if(lw==L"origin"||lw==L"origin jumpworks")return "Origin Jumpworks";
+    if(lw==L"rsi"||lw==L"roberts space industries")return "Roberts Space Industries";
+    if(lw==L"tumbril"||lw==L"tumbril land systems")return "Tumbril Land Systems";
+    if(lw==L"vanduul")return "Vanduul";
+    return clean;
+}
+std::string vehicleManufacturer(const Json& row){
+    auto m=normalizeManufacturer(row.textOr("manufacturer"));
+    if(!m.empty())return m;
+    m=normalizeManufacturer(field(row,"ship_overview").textOr("manufacturer"));
+    if(!m.empty())return m;
+    const std::string detail=row.textOr("detail");
+    auto nl=detail.find('\n');
+    if(nl!=std::string::npos){
+        auto nl2=detail.find('\n',nl+1);
+        std::string line2=detail.substr(nl+1,nl2==std::string::npos?std::string::npos:nl2-(nl+1));
+        const std::string sep=" \xC2\xB7 ";
+        auto dot=line2.find(sep);
+        if(dot!=std::string::npos){
+            std::string lead=line2.substr(0,dot);
+            if(lead=="Ship"||lead=="Vehicle"){
+                m=normalizeManufacturer(line2.substr(dot+sep.size()));
+                if(!m.empty())return m;
+            }
+        }
+    }
+    const auto nlName=lower(wide(row.textOr("name")));
+    static constexpr std::pair<const wchar_t*,const char*> prefixMap[]={
+        {L"aegis","Aegis Dynamics"},{L"anvil","Anvil Aerospace"},{L"aopoa","Aopoa"},{L"argo","Argo Astronautics"},
+        {L"banu","Banu Souli"},{L"consolidated outland","Consolidated Outland"},{L"crusader","Crusader Industries"},
+        {L"drake","Drake Interplanetary"},{L"esperia","Esperia"},{L"gatac","Gatac Manufacture"},
+        {L"greycat","Greycat Industrial"},{L"kruger","Kruger Intergalactic"},{L"mirai","Mirai"},
+        {L"misc","MISC"},{L"origin","Origin Jumpworks"},{L"rsi","Roberts Space Industries"},
+        {L"roberts space","Roberts Space Industries"},{L"tumbril","Tumbril Land Systems"},
+    };
+    for(const auto& [tok,canon]:prefixMap){
+        if(nlName.find(tok)!=std::wstring::npos)return canon;
+    }
+    static constexpr std::pair<const wchar_t*,const char*> chassisMap[]={
+        {L"atls","Argo Astronautics"},{L"asgard","Anvil Aerospace"},{L"f8","Anvil Aerospace"},
+        {L"firebird","Aegis Dynamics"},{L"fortune","MISC"},{L"starlancer","MISC"},
+        {L"golem","Drake Interplanetary"},{L"clipper","Drake Interplanetary"},
+        {L"guardian","Mirai"},{L"scorpius","Roberts Space Industries"},
+        {L"ursa","Roberts Space Industries"},{L"wolf","Kruger Intergalactic"},
+    };
+    for(const auto& [tok,canon]:chassisMap){
+        if(nlName.find(tok)!=std::wstring::npos)return canon;
+    }
+    return "";
+}
 std::wstring text(HWND h){int n=GetWindowTextLengthW(h);std::wstring s(n+1,0);GetWindowTextW(h,s.data(),n+1);s.resize(n);return s;}
 std::wstring quoteArg(const std::wstring& s){std::wstring out=L"\"";size_t slash=0;for(auto c:s){if(c==L'\\'){slash++;continue;}if(c==L'"'){out.append(slash*2+1,L'\\');out+=c;}else{out.append(slash,L'\\');out+=c;}slash=0;}out.append(slash*2,L'\\');return out+L'"';}
 std::filesystem::path startupLink(){wchar_t appdata[32768];DWORD n=GetEnvironmentVariableW(L"APPDATA",appdata,32768);return n?std::filesystem::path(appdata)/L"Microsoft/Windows/Start Menu/Programs/Startup/SynthScan Game Watcher.lnk":std::filesystem::path();}
@@ -434,70 +518,105 @@ void homeAction(const std::string& value){
         if(testing)command(obj({{"action",str("strings_settings")}}));
         else spawnPython(L"strings_settings.py",{L"--native",(SCMiner::AppPaths::program()/L"SynthScan.exe").wstring(),L"--profile",data.wstring()});
     }else if(value=="privacy"){SynthPrivacy::show(SynthHome::pageHost(),data);
-    }else if(value=="roulette"){SynthRoulette::show(SynthHome::pageHost(),data,
-        [](int bp){return mining&&mining->isBlueprintOwned(bp);},
-        [](int bp){return mining&&mining->isBlueprintWanted(bp);},
-        [](const std::string& navKind, int bpIndex, const std::wstring& target){
-            if(navKind=="blueprint"&&bpIndex>=0&&mining){
-                SynthHome::navigate("blueprints");
-                mining->openBlueprintRecipe(bpIndex);
-            }else if(navKind=="ship_finder"){
-                openInDirectory(target, L"Ship");
-            }else if(navKind=="item_finder"){
-                openInDirectory(target, L"All");
-            }else if(navKind=="planner_ore"&&mining){
-                SynthHome::navigate("planner");
-                mining->openOreInPlanner(utf8(target));
-            }else if(!navKind.empty()){
-                SynthHome::navigate(navKind);
-            }
-        });
+    }else if(value=="roulette"){
+        if(SynthWebView::available()){
+            SynthCompanion::show(SynthHome::pageHost(),data,value);
+        }else{
+            SynthRoulette::show(SynthHome::pageHost(),data,
+                [](int bp){return mining&&mining->isBlueprintOwned(bp);},
+                [](int bp){return mining&&mining->isBlueprintWanted(bp);},
+                [](const std::string& navKind, int bpIndex, const std::wstring& target){
+                    if(navKind=="blueprint"&&bpIndex>=0&&mining){
+                        SynthHome::navigate("blueprints");
+                        mining->openBlueprintRecipe(bpIndex);
+                    }else if(navKind=="ship_finder"){
+                        openInDirectory(target, L"Ship");
+                    }else if(navKind=="item_finder"){
+                        openInDirectory(target, L"All");
+                    }else if(navKind=="planner_ore"&&mining){
+                        SynthHome::navigate("mining_tools");
+                        mining->openOreInPlanner(utf8(target));
+                    }else if(!navKind.empty()){
+                        SynthHome::navigate(navKind);
+                    }
+                });
+        }
     }else if(value=="executive_hangar"){
         updateBoardHud();hangarDesktop=read(data/L"hangar_desktop.json",32768);
-        SynthExecutiveHangar::update(boardHud,hangarDesktop,!boardPending.empty(),boardNote);
-        SynthExecutiveHangar::show(SynthHome::pageHost(),[](Json command){
-            auto action=command.textOr("action");
-            if(action=="open_hud"){SynthPages::release(mining->windowHandle());setMode(3);if(!mining->isOverlayMode())mining->toggleOverlayMode();setActivityExpanded(true);showHud(true);modeControls();return true;}
-            if(action=="refresh_timing"){return write(data/L"hangar_update_command.json",obj({{"id",str(std::to_string(GetTickCount64()))},{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())}}));}
-            return queueBoardEdit(command);
-        });
+        if(SynthWebView::available()){
+            SynthCompanion::show(SynthHome::pageHost(),data,value);
+        }else{
+            SynthExecutiveHangar::update(boardHud,hangarDesktop,!boardPending.empty(),boardNote);
+            SynthExecutiveHangar::show(SynthHome::pageHost(),[](Json command){
+                auto action=command.textOr("action");
+                if(action=="open_hud"){SynthPages::release(mining->windowHandle());setMode(3);if(!mining->isOverlayMode())mining->toggleOverlayMode();setActivityExpanded(true);showHud(true);modeControls();return true;}
+                if(action=="refresh_timing"){return write(data/L"hangar_update_command.json",obj({{"id",str(std::to_string(GetTickCount64()))},{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())}}));}
+                return queueBoardEdit(command);
+            });
+        }
     }else if(value=="mission_log"){
         if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,value);
         else SynthMissionLog::show(SynthHome::pageHost(),data);
-    }else if(value=="people"||value=="buyer_alerts"||value=="knick_knacks"){
+    }else if(value=="people"||value=="buyer_alerts"||value=="knick_knacks"||value=="telemetry"){
         SynthCompanion::show(SynthHome::pageHost(),data,value);
-    }else if(value=="directory"||value=="servers"||value=="settings"||value=="acceptance"){
-        workspace(value=="directory"?0:value=="servers"?2:value=="acceptance"?5:4);
-        SynthPages::mount(panel,px(100));
+    }else if(value=="servers"||value=="settings"||value=="acceptance"||value=="directory"){
+        if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,value);
+        else{workspace(value=="directory"?0:value=="servers"?2:value=="acceptance"?5:4);SynthPages::mount(panel,px(100));}
     }else if(value=="blueprints"){mining->openBlueprintLibrary();SynthPages::mount(mining->craftingHandle());}
-    else if(value=="refinery"){mining->openRefineryOrders();SynthPages::mount(mining->refineryHandle());}
-    else if(value=="planner"||value=="diary"||value=="mining_tools"){
-        mining->openMiningPlanner();
-        HWND plannerWin = mining->plannerHandle();
-        SynthScanDiary::open();
-        HWND diaryWin = SynthScanDiary::window();
-        if(diaryWin && plannerWin){
-            if(GetParent(diaryWin) != plannerWin){
-                SetWindowLongPtrW(diaryWin, GWL_STYLE, (GetWindowLongPtrW(diaryWin, GWL_STYLE) & ~(WS_POPUP|WS_CAPTION|WS_THICKFRAME|WS_SYSMENU|WS_MINIMIZEBOX|WS_MAXIMIZEBOX)) | WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS);
-                SetWindowLongPtrW(diaryWin, GWL_EXSTYLE, (GetWindowLongPtrW(diaryWin, GWL_EXSTYLE) & ~(WS_EX_APPWINDOW|WS_EX_TOOLWINDOW|WS_EX_TOPMOST|WS_EX_NOACTIVATE)) | WS_EX_CONTROLPARENT);
-                SetParent(diaryWin, plannerWin);
+    else if(value=="refinery"){mining->openRefineryOrders();HWND refWin=mining->refineryHandle();SynthPages::mount(refWin);if(refWin)InvalidateRect(refWin,nullptr,TRUE);}
+    else if(value=="diary"){
+        if(SynthWebView::available()){
+            SynthCompanion::show(SynthHome::pageHost(),data,"diary");
+        }else{
+            mining->setPlannerStandalone(false);
+            mining->openMiningPlanner();
+            HWND plannerWin=mining->plannerHandle();
+            SynthScanDiary::open();
+            HWND diaryWin=SynthScanDiary::window();
+            if(diaryWin&&plannerWin){
+                if(GetParent(diaryWin)!=plannerWin){
+                    SetWindowLongPtrW(diaryWin,GWL_STYLE,(GetWindowLongPtrW(diaryWin,GWL_STYLE)&~(WS_POPUP|WS_CAPTION|WS_THICKFRAME|WS_SYSMENU|WS_MINIMIZEBOX|WS_MAXIMIZEBOX))|WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS);
+                    SetWindowLongPtrW(diaryWin,GWL_EXSTYLE,(GetWindowLongPtrW(diaryWin,GWL_EXSTYLE)&~(WS_EX_APPWINDOW|WS_EX_TOOLWINDOW|WS_EX_TOPMOST|WS_EX_NOACTIVATE))|WS_EX_CONTROLPARENT);
+                    SetParent(diaryWin,plannerWin);
+                }
+                RECT rc{};GetClientRect(plannerWin,&rc);
+                float s=GetDpiForWindow(plannerWin)/96.0f;
+                SetWindowPos(diaryWin,nullptr,0,int((880+70)*s),rc.right,int(810*s),SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
+                ShowWindow(diaryWin,SW_SHOW);
             }
-            RECT rc{}; GetClientRect(plannerWin, &rc);
-            float s = GetDpiForWindow(plannerWin) / 96.0f;
-            int dy = int((880 + 70) * s);
-            int dh = int(810 * s);
-            SetWindowPos(diaryWin, nullptr, 0, dy, rc.right, dh, SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-            ShowWindow(diaryWin, SW_SHOW);
+            SynthPages::mount(plannerWin);
+            float s=GetDpiForWindow(plannerWin)/96.0f;
+            SynthPages::scrollTo(int((880+70)*s));
+        }
+    }else if(value=="planner"||value=="mining_tools"){
+        const bool web=SynthWebView::available();
+        mining->setPlannerStandalone(web);
+        mining->openMiningPlanner();
+        HWND plannerWin=mining->plannerHandle();
+        if(!web){
+            SynthScanDiary::open();
+            HWND diaryWin=SynthScanDiary::window();
+            if(diaryWin&&plannerWin){
+                if(GetParent(diaryWin)!=plannerWin){
+                    SetWindowLongPtrW(diaryWin,GWL_STYLE,(GetWindowLongPtrW(diaryWin,GWL_STYLE)&~(WS_POPUP|WS_CAPTION|WS_THICKFRAME|WS_SYSMENU|WS_MINIMIZEBOX|WS_MAXIMIZEBOX))|WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS);
+                    SetWindowLongPtrW(diaryWin,GWL_EXSTYLE,(GetWindowLongPtrW(diaryWin,GWL_EXSTYLE)&~(WS_EX_APPWINDOW|WS_EX_TOOLWINDOW|WS_EX_TOPMOST|WS_EX_NOACTIVATE))|WS_EX_CONTROLPARENT);
+                    SetParent(diaryWin,plannerWin);
+                }
+                RECT rc{};GetClientRect(plannerWin,&rc);
+                float s=GetDpiForWindow(plannerWin)/96.0f;
+                SetWindowPos(diaryWin,nullptr,0,int((880+70)*s),rc.right,int(810*s),SWP_NOZORDER|SWP_NOACTIVATE|SWP_SHOWWINDOW);
+                ShowWindow(diaryWin,SW_SHOW);
+            }
+        }else if(HWND diaryWin=SynthScanDiary::window()){
+            ShowWindow(diaryWin,SW_HIDE);
         }
         SynthPages::mount(plannerWin);
-        if(value=="diary"){
-            float s = GetDpiForWindow(plannerWin) / 96.0f;
-            SynthPages::scrollTo(int((880 + 70) * s));
-        } else {
-            SynthPages::scrollTo(0);
-        }
+        SynthPages::scrollTo(0);
     }
-    else if(value=="bookmarks"){SynthScanNav::open();SynthPages::mount(SynthScanNav::window());}
+    else if(value=="bookmarks"){
+        if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,"bookmarks");
+        else{SynthScanNav::open();SynthPages::mount(SynthScanNav::window());}
+    }
     else if(value=="daylight"){
         if(SynthWebView::available()){
             SynthCompanion::show(SynthHome::pageHost(),data,value);
@@ -515,6 +634,9 @@ void homeAction(const std::string& value){
         }
     }
     else if(value=="dismiss_refinery")command(obj({{"action",str("dismiss_refinery_notices")}}));
+    else if(value=="toggle_hide_negative_rep")command(obj({{"action",str("toggle_hide_negative_rep")}}));
+    else if(value=="clear_rep_filters")command(obj({{"action",str("clear_rep_filters")}}));
+    else if(value.rfind("mute_rep:",0)==0)command(obj({{"action",str("mute_rep_entry")},{"rep_key",str(value.substr(9))}}));
     else if(value.rfind("hud_",0)==0){
         SynthPages::release(mining->windowHandle());
         setMode(value=="hud_finder"?4:value=="hud_missions"?2:value=="hud_hangars"?3:0);
@@ -645,7 +767,30 @@ void selection(){
     auto path=row.textOr("icon");if(!path.empty())icon=std::make_unique<Gdiplus::Bitmap>(wide(path).c_str());
     InvalidateRect(panel,nullptr,FALSE);
 }
+void requestDirectoryShops(const Json& row){
+    if(row.textOr("kind")!="Blueprint"&&!row.textOr("item_id").empty()){
+        if(directoryRowId!=row.textOr("id")||directoryItemId!=row.textOr("item_id")){
+            directoryRowId=row.textOr("id");directoryItemId=row.textOr("item_id");directoryRequestId=std::to_string(GetTickCount64())+":"+directoryRowId;
+            directoryText="IN-GAME PURCHASE LOCATIONS — UEX Corp\nChecking shops in the background…";
+            directoryShops=obj({{"loading",boolean(true)}});
+            if(!testing)write(data/L"item_directory_request.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())},{"request_id",str(directoryRequestId)},{"row_id",str(directoryRowId)},{"item_id",field(row,"item_id")}}));
+        }
+    }else{directoryRowId.clear();directoryItemId.clear();directoryRequestId.clear();directoryText.clear();directoryShops=obj({});}
+}
 void openInDirectory(const std::wstring& queryText, const std::wstring& kindFilter){
+    if(SynthWebView::available()){
+        dirTab=(kindFilter==L"Ship"||kindFilter==L"Vehicle")?"vehicles":"items";
+        auto& st=activeDirState(dirTab);
+        st.query=utf8(queryText);
+        st.kind=kindFilter.empty()?"All":utf8(kindFilter);
+        st.category="All categories";
+        st.manufacturer="All manufacturers";
+        st.selectedId.clear();
+        dirExternalSync=true;
+        SynthHome::navigate("directory");
+        SynthCompanion::nudgeRefresh();
+        return;
+    }
     SynthHome::navigate("directory");
     if(!search||!listing)return;
     relatedItemId.clear();
@@ -754,12 +899,13 @@ void rebuild(int tab){
     if(tab==5){
         SetWindowTextW(status,L"Settings are saved immediately.");
         auto prefs=read(data/L"contract_share_preferences.json");
-        const wchar_t* labels[]={L"Automatically accept shared contracts",L"Automatically accept party invitations",L"Automatically accept friend requests",L"Hide global chat after joining (F12)"};
-        const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat"};
-        control(L"STATIC",L"Choose automatic request acceptance, on-join actions, and startup console settings.",SS_LEFT,28,118,770,26,0);
-        for(int i=0;i<4;++i){control(L"BUTTON",labels[i],BS_AUTOCHECKBOX|WS_TABSTOP,28,158+i*46,760,30,330+i);SendDlgItemMessageW(panel,330+i,BM_SETCHECK,flag(prefs,keys[i],false)?BST_CHECKED:BST_UNCHECKED,0);}
-        control(L"STATIC",L"Startup telemetry overlay (r_DisplayInfo in user.cfg — applied on game boot)",SS_LEFT,28,352,760,24,0);
-        auto di=control(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,28,380,480,200,336);
+        const wchar_t* labels[]={L"Automatically accept shared contracts",L"Automatically accept party invitations",L"Automatically accept friend requests",L"Hide global chat after joining (F12)",L"Hide alerts on the status HUD (remove ALERTS & popups)"};
+        const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat","hide_hud_alerts"};
+        const int ids[]={330,331,332,333,337};
+        control(L"STATIC",L"Choose automatic request acceptance, on-join actions, status HUD alerts, and startup console settings.",SS_LEFT,28,118,770,26,0);
+        for(int i=0;i<5;++i){control(L"BUTTON",labels[i],BS_AUTOCHECKBOX|WS_TABSTOP,28,158+i*42,760,30,ids[i]);SendDlgItemMessageW(panel,ids[i],BM_SETCHECK,flag(prefs,keys[i],false)?BST_CHECKED:BST_UNCHECKED,0);}
+        control(L"STATIC",L"Startup telemetry overlay (r_DisplayInfo in user.cfg — applied on game boot)",SS_LEFT,28,372,760,24,0);
+        auto di=control(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,28,400,480,200,336);
         const wchar_t* diLabels[]={
             L"Off (default — do not set r_DisplayInfo in user.cfg)",
             L"r_DisplayInfo 1 — Compact FPS & server summary",
@@ -769,7 +915,7 @@ void rebuild(int tab){
         for(auto label:diLabels)SendMessageW(di,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label));
         int diLevel=std::clamp(int(prefs.numberOr("displayinfo_level",0)),0,3);
         SendMessageW(di,CB_SETCURSEL,diLevel,0);
-        control(L"STATIC",L"Keep Star Citizen focused. Game menus can block the accept key; SynthScan retries while the request is still active.\r\nGlobal chat: presses F12 once after loading finishes, only with the game focused. Applies to future joins; keep the chat toggle bound to F12.\r\nStartup r_DisplayInfo writes r_DisplayInfo = 1, 2, or 3 to user.cfg (or removes it when Off) so Star Citizen loads it automatically on boot.",SS_LEFT,28,424,770,120,0);
+        control(L"STATIC",L"Keep Star Citizen focused. Game menus can block the accept key; SynthScan retries while the request is still active.\r\nGlobal chat: presses F12 once after loading finishes, only with the game focused. Applies to future joins; keep the chat toggle bound to F12.\r\nStatus HUD alerts: removes the ALERTS counter and sliding toast banners from the top game overlay.\r\nStartup r_DisplayInfo writes r_DisplayInfo = 1, 2, or 3 to user.cfg (or removes it when Off) so Star Citizen loads it automatically on boot.",SS_LEFT,28,444,770,126,0);
         return;
     }
     if(tab==6){
@@ -795,16 +941,31 @@ void rebuild(int tab){
         control(L"BUTTON",L"Feature modules",BS_PUSHBUTTON|WS_TABSTOP,344,y,300,34,342);
         y+=46;
         if(feature("server_hud")){
-            control(L"BUTTON",L"Enable player FPS · Windows permission",BS_PUSHBUTTON,28,y,390,30,309);
-            control(L"BUTTON",L"Start network timing · Windows permission",BS_PUSHBUTTON,432,y,396,30,310);y+=42;
+            control(L"BUTTON",L"Enable auto FPS & Net RTT (1-time setup)",BS_PUSHBUTTON,28,y,390,30,309);
+            control(L"BUTTON",L"Start telemetry helper · this session",BS_PUSHBUTTON,432,y,396,30,310);y+=42;
+        }
+        {
+            std::string existingKey=SCMiner::UexKey::load();
+            std::wstring uexStatus=L"UEX Corp Account (Server HUD alerts, market & refinery): ";
+            if(!existingKey.empty()&&existingKey.size()>=4){
+                uexStatus+=L"Connected (\u2026"+wide(existingKey.substr(existingKey.size()-4))+L")";
+            }else{
+                uexStatus+=L"Not connected";
+            }
+            control(L"STATIC",uexStatus.c_str(),SS_LEFT,28,y,790,22,360);y+=24;
+            HWND uexEdit=control(L"EDIT",L"",ES_AUTOHSCROLL|ES_PASSWORD|WS_TABSTOP,28,y,452,30,361);
+            SendMessageW(uexEdit,EM_SETCUEBANNER,TRUE,reinterpret_cast<LPARAM>(L"Paste 40-char UEX Secret Key (uexcorp.space/api/my-apps)"));
+            control(L"BUTTON",L"Connect UEX",BS_PUSHBUTTON|WS_TABSTOP,492,y,162,30,362);
+            control(L"BUTTON",L"Disconnect",BS_PUSHBUTTON|WS_TABSTOP,666,y,162,30,363);
+            y+=40;
         }
         auto watcher=read(data/L"watcher_status.json");
         std::wstring explanation=L"Startup changes apply when you save. ";
         if(activity)explanation+=L"HUD shortcuts can be customized above. ";
         explanation+=wide(watcher.textOr("error"));
-        if(feature("piracy"))explanation+=L"\r\nSnare Watch uses crime reports; unmonitored or friendly catches may be silent. Piracy uses game-log reports and a manual wait timer.";
+        if(feature("piracy"))explanation+=L"\r\nSnare Watch uses crime reports; unmonitored or friendly catches may be silent.";
         if(feature("server_hud"))explanation+=L"\r\nPlayer FPS and network timing use the permission buttons above. Timing helpers stop when SynthScan closes.";
-        control(L"STATIC",explanation.c_str(),SS_LEFT,28,y,790,112,0);
+        control(L"STATIC",explanation.c_str(),SS_LEFT,28,y,790,88,0);
         return;
     }
     search=control(L"EDIT",L"",ES_AUTOHSCROLL,20,112,tab==2?260:370,28,201);
@@ -870,6 +1031,29 @@ void saveOptions(){
 void handleAction(int id){
     if(!SynthEdition::screenReading&&id==214){note="Screen reading is not installed in Standard.";return;}
     if(currentTab==4&&id==342){if(testing)command(obj({{"action",str("modules")}}));else spawnPython(L"module_ui.py",{});return;}
+    if(currentTab==4&&(id==362||id==363)){
+        if(id==362){
+            std::string key=utf8(text(GetDlgItem(panel,361)));
+            key.erase(std::remove_if(key.begin(),key.end(),[](unsigned char c){return std::isspace(c)!=0;}),key.end());
+            if(!SCMiner::UexReports::keyLooksRight(key)){
+                SetWindowTextW(status,L"Enter a valid 40-character UEX Secret Key from uexcorp.space/api/my-apps.");
+                return;
+            }
+            if(mining)mining->triggerUexAccount(1,key);
+            else SCMiner::UexKey::save(key);
+            SetDlgItemTextW(panel,361,L"");
+            std::wstring lbl=L"UEX Corp Account (Server HUD alerts, market & refinery): Connected (\u2026"+wide(key.substr(key.size()-4))+L")";
+            SetDlgItemTextW(panel,360,lbl.c_str());
+            SetWindowTextW(status,L"UEX account connected and encrypted locally. Server HUD UEX alerts are now active.");
+        }else{
+            if(mining)mining->triggerUexAccount(2,"");
+            else SCMiner::UexKey::forget();
+            SetDlgItemTextW(panel,361,L"");
+            SetDlgItemTextW(panel,360,L"UEX Corp Account (Server HUD alerts, market & refinery): Not connected");
+            SetWindowTextW(status,L"UEX account disconnected.");
+        }
+        return;
+    }
     if(id==341){SynthPrivacy::show(SynthHome::pageHost(),data);return;}
     if(id==340){rebuild(7);return;}
     if(currentTab==7&&id==356){rebuild(4);return;}
@@ -881,11 +1065,12 @@ void handleAction(int id){
         hudKeys=candidate;keyError.clear();hudKeyGate=HudHotkeys::Gate{};hudKeyGate.suppressedUntil=GetTickCount64()+250;resetHotkeyRegistration();SetWindowTextW(status,hotkeyStatus().c_str());return;
     }
 
-    if(currentTab==5&&((id>=330&&id<=333)||id==336)){
+    if(currentTab==5&&((id>=330&&id<=333)||id==336||id==337)){
         auto prefs=read(data/L"contract_share_preferences.json");
-        const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat"};
+        const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat","hide_hud_alerts"};
+        const int ids[]={330,331,332,333,337};
         Json changed=obj({});
-        for(int i=0;i<4;++i)changed.members.push_back({keys[i],boolean(SendDlgItemMessageW(panel,330+i,BM_GETCHECK,0,0)==BST_CHECKED)});
+        for(int i=0;i<5;++i)changed.members.push_back({keys[i],boolean(SendDlgItemMessageW(panel,ids[i],BM_GETCHECK,0,0)==BST_CHECKED)});
         int diLevel=std::clamp(int(SendDlgItemMessageW(panel,336,CB_GETCURSEL,0,0)),0,3);
         if(id==336||prefs.find("displayinfo_level")!=nullptr||diLevel>0){
             changed.members.push_back({"displayinfo_level",num(diLevel)});
@@ -909,17 +1094,17 @@ void handleAction(int id){
     if(id==309){
         if(testing)return;
         if(controlProcess){SetWindowTextW(status,L"A helper action is already running.");return;}
-        controlCompleted="Windows timing helper requested. FPS appears after permission is granted.";
-        if(!spawnPython(L"native_control.py",{L"--timing",std::to_wstring(GetCurrentProcessId())},&controlProcess))note="Could not start the timing-permission helper.";
-        else note="Windows will ask for permission to read frame-timing events.";
+        controlCompleted="Automatic FPS & Network RTT setup requested.";
+        if(!spawnPython(L"native_control.py",{L"--setup-telemetry",std::to_wstring(GetCurrentProcessId())},&controlProcess))note="Could not start the automatic telemetry setup helper.";
+        else note="Windows will ask once to enable automatic FPS & Network RTT telemetry.";
         SetWindowTextW(status,wide(note).c_str());return;
     }
     if(id==310){
         if(testing)return;
         if(controlProcess){SetWindowTextW(status,L"A helper action is already running.");return;}
-        controlCompleted="Network/FPS helper requested. Ping appears after permission is granted and a shard is joined.";
-        if(!spawnPython(L"native_control.py",{L"--network",std::to_wstring(GetCurrentProcessId())},&controlProcess))note="Could not start the network-permission helper.";
-        else note="Windows will ask for permission to read network timing and frame events.";
+        controlCompleted="Telemetry helper requested. FPS & Net RTT appear when Star Citizen is active.";
+        if(!spawnPython(L"native_control.py",{L"--telemetry",std::to_wstring(GetCurrentProcessId())},&controlProcess))note="Could not start the telemetry helper.";
+        else note="Starting Windows FPS & Network RTT telemetry helper…";
         SetWindowTextW(status,wide(note).c_str());return;
     }
     if(id==210&&selected>=0){auto key=visible[selected].textOr("id");if(favorites.count(key))favorites.erase(key);else favorites.insert(key);Json list=arr();for(auto& key:favorites)list.items.push_back(str(key));write(data/L"workspace_favorites.json",list);selection();return;}
@@ -1054,6 +1239,7 @@ void pollItemDirectory(){
                 updateDirectoryCategories();
                 listRows();
             }
+            if(SynthWebView::active()&&SynthHome::selectedPage()=="directory")SynthCompanion::nudgeRefresh();
         }}catch(...){note="Item catalog refresh failed; keeping the previous catalog.";}
     }
     if(!revision.empty()&&revision!=libraryRevision&&!libraryJob.valid()){
@@ -1064,6 +1250,11 @@ void pollItemDirectory(){
         auto result=read(data/L"item_directory_detail.json",512*1024);
         if(result.numberOr("owner_pid")==GetCurrentProcessId()&&result.textOr("request_id")==directoryRequestId&&result.textOr("row_id")==visible[selected].textOr("id")&&result.textOr("item_id")==visible[selected].textOr("item_id")){
             auto next=result.textOr("text");if(!next.empty()&&(next!=directoryText||encode(result)!=encode(directoryShops))){directoryText=std::move(next);directoryShops=result;renderDirectoryDetail(visible[selected]);}
+        }
+    }else if(SynthWebView::active()&&SynthHome::selectedPage()=="directory"&&!directoryRowId.empty()){
+        auto result=read(data/L"item_directory_detail.json",512*1024);
+        if(result.numberOr("owner_pid")==GetCurrentProcessId()&&result.textOr("request_id")==directoryRequestId&&result.textOr("row_id")==directoryRowId&&result.textOr("item_id")==directoryItemId){
+            auto next=result.textOr("text");if(!next.empty()&&(next!=directoryText||encode(result)!=encode(directoryShops))){directoryText=std::move(next);directoryShops=result;SynthCompanion::nudgeRefresh();}
         }
     }
 }
@@ -1100,8 +1291,28 @@ void timer(){
     if(showHandle&&WaitForSingleObject(showHandle,0)==WAIT_OBJECT_0)desktop();
     auto next=read(data/L"session_state.json",8*1024*1024);
     double stamp=next.numberOr("written_at");
-    bool fresh=stamp>0&&epoch()-stamp>=0&&epoch()-stamp<4;
+    bool fresh=stamp>0&&epoch()-stamp>=0&&epoch()-stamp<12;
+    if(!testing){
+        if(bridgeProcess){
+            DWORD bridgeCode=STILL_ACTIVE;
+            if(GetExitCodeProcess(bridgeProcess,&bridgeCode)&&bridgeCode!=STILL_ACTIVE){
+                CloseHandle(bridgeProcess);bridgeProcess=nullptr;
+                bridgeRestartAttempts++;
+                double delay=bridgeRestartAttempts<=1?2.0:bridgeRestartAttempts==2?8.0:20.0;
+                bridgeRestartAt=epoch()+delay;
+            }
+        }
+        if(!bridgeProcess&&!std::filesystem::exists(data/L"bridge_stop.json")&&epoch()>=bridgeRestartAt){
+            if(spawnPython(L"native_bridge.py",{L"--data-dir",data.wstring(),L"--owner",std::to_wstring(GetCurrentProcessId()),L"--native",(SCMiner::AppPaths::program()/L"SynthScan.exe").wstring()},&bridgeProcess)){
+                bridgeRestartAt=epoch()+5.0;
+            }else{
+                bridgeRestartAttempts++;
+                bridgeRestartAt=epoch()+15.0;
+            }
+        }
+    }
     if(fresh){
+        bridgeRestartAttempts=0;
         SynthHome::update(field(next,"home"),next.textOr("identity"),!next.textOr("session_token").empty());
         const auto& strings=field(field(next,"home"),"synthstrings");
         const auto stringsState=strings.textOr("state");
@@ -1135,14 +1346,26 @@ void timer(){
         if(stamp!=lastStateAt){bool refineryChanged=field(next,"home").textOr("refinery_notice")!=field(state,"home").textOr("refinery_notice");state=std::move(next);lastStateAt=stamp;note=state.textOr("note");if(refineryChanged&&mining)mining->refreshActivityLayout();
             SynthScanDiary::update(field(state,"diary"),field(state,"diary_result"),note);
             SynthScanNav::update(field(state,"navigation"));
+            if(SynthWebView::active()){
+                const auto p=SynthHome::selectedPage();
+                const auto sub=p=="planner"?SynthHome::activeMiningSubTab():"";
+                if(p=="servers"||p=="settings"||p=="acceptance"||p=="directory"||p=="executive_hangar"||(p=="planner"&&(sub=="diary"||sub=="bookmarks")))SynthCompanion::nudgeRefresh();
+            }
             if(panel&&IsWindowVisible(panel)&&(currentTab==1||currentTab==2||currentTab==3)){
                 auto key=encode(field(state,currentTab==1?"plans":currentTab==2?"session_rows":"review_revision"));if(key!=lastState&&GetFocus()!=editReminder){lastState=key;listRows();}
                 if(currentTab!=2)SetWindowTextW(status,wide(note).c_str());else SetWindowTextW(status,L"");
             }
         }
         if(readyHandle&&state.numberOr("owner_pid")==GetCurrentProcessId())SetEvent(readyHandle);
-    }else if(summary!="Session service unavailable"){SynthHome::update(field(state,"home"),"",false);summary="Session service unavailable";SynthScanNav::update(obj({{"message",str("Session service unavailable; capture and navigation paused.")},{"guidance",obj({{"unavailable",str("No fresh service state")}})}}));if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);}
-    if(controlProcess){DWORD code=STILL_ACTIVE;GetExitCodeProcess(controlProcess,&code);if(code!=STILL_ACTIVE){CloseHandle(controlProcess);controlProcess=nullptr;note=code==0?controlCompleted:read(data/L"control_status.json").textOr("error","Helper action failed. See native_control.log in your data folder.");if(status)SetWindowTextW(status,wide(note).c_str());}}
+    }else if(summary!="Session service unavailable"||(field(state,"home").kind!=Json::Kind::Object&&field(next,"home").kind==Json::Kind::Object)){
+        const auto& fallbackHome=(field(state,"home").kind==Json::Kind::Object&&!field(field(state,"home"),"sessions").items.empty())
+            ?field(state,"home"):field(next,"home");
+        SynthHome::update(fallbackHome,fallbackHome.kind==Json::Kind::Object?next.textOr("identity"):"",false);
+        summary="Session service unavailable";
+        SynthScanNav::update(obj({{"message",str("Session service unavailable; capture and navigation paused.")},{"guidance",obj({{"unavailable",str("No fresh service state")}})}}));
+        if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
+    }
+    if(controlProcess){DWORD code=STILL_ACTIVE;GetExitCodeProcess(controlProcess,&code);if(code!=STILL_ACTIVE){CloseHandle(controlProcess);controlProcess=nullptr;auto cs=read(data/L"control_status.json");note=code==0?cs.textOr("message",controlCompleted):cs.textOr("error","Helper action failed. See native_control.log in your data folder.");settingsWebNote=note;if(status)SetWindowTextW(status,wide(note).c_str());if(SynthWebView::active()&&SynthHome::selectedPage()=="settings")SynthCompanion::nudgeRefresh();}}
     tickAfk();applyHotkey();
     publishNativeStatus();
 }
@@ -1153,7 +1376,7 @@ LRESULT CALLBACK hostProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     if(message==WM_TIMER){if(w==AFK_PULSE_TIMER)pulseAfk();else if(w==HUD_KEY_TIMER)pollHudKeys();else timer();return 0;}
     if(message==HOTKEY_REFRESH){applyHotkey();return 0;}
     if(message==WM_HOTKEY){handleHudHotkey(int(w),l);return 0;}
-    if(message==TRAY){if(l==WM_LBUTTONDBLCLK){desktop();return 0;}if(l==WM_RBUTTONUP){HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,1,L"Open SynthScan");AppendMenuW(menu,MF_STRING,2,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,3,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),5,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),6,L"HUD mode: Piracy / Flight");AppendMenuW(menu,MF_STRING|(quest?MF_CHECKED:0),8,L"HUD mode: Missions");AppendMenuW(menu,MF_STRING|(placementLocked?MF_CHECKED:0),7,L"Lock HUD position");AppendMenuW(menu,MF_STRING,20,L"Dock HUD top right");AppendMenuW(menu,MF_STRING|(finder?MF_CHECKED:0),19,L"HUD mode: Finder");AppendMenuW(menu,MF_STRING|(hangars?MF_CHECKED:0),9,L"HUD mode: Hangars");AppendMenuW(menu,MF_STRING,11,L"Day/Night Forecast");appendAfkMenu(menu,12);AppendMenuW(menu,MF_STRING,13,L"Automatic acceptance…");POINT at;GetCursorPos(&at);SetForegroundWindow(hwnd);appendProfileMenu(menu);pruneHudMenu(menu,true);AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING,4,L"Exit SynthScan");int choice=SynthMenus::track(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,at.x,at.y,0,hwnd,nullptr);DestroyMenu(menu);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==1)desktop();if(choice==2)showHud(!hudVisible);if(choice==3)workspace(4);if(choice==5||choice==6)setMode(choice==6);if(choice==8)setMode(2);if(choice==7)togglePlacement();if(choice==9){setMode(3);showHud(true);setActivityExpanded(true);}if(choice==11)spawnPython(L"daylight_planner.py",{});if(choice==12)toggleAfk();if(choice==13)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==4&&mining){markUserExit();PostMessageW(mining->windowHandle(),WM_CLOSE,0,0);}return 0;}}
+    if(message==TRAY){if(l==WM_LBUTTONDBLCLK){desktop();return 0;}if(l==WM_RBUTTONUP){HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,1,L"Open SynthScan");AppendMenuW(menu,MF_STRING,2,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,3,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),5,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),6,L"HUD mode: Piracy / Flight");AppendMenuW(menu,MF_STRING|(quest?MF_CHECKED:0),8,L"HUD mode: Missions");AppendMenuW(menu,MF_STRING|(placementLocked?MF_CHECKED:0),7,L"Lock HUD position");AppendMenuW(menu,MF_STRING,20,L"Dock HUD top right");AppendMenuW(menu,MF_STRING|(finder?MF_CHECKED:0),19,L"HUD mode: Finder");AppendMenuW(menu,MF_STRING|(hangars?MF_CHECKED:0),9,L"HUD mode: Hangars");AppendMenuW(menu,MF_STRING,11,L"Day/Night Forecast");appendAfkMenu(menu,12);AppendMenuW(menu,MF_STRING,13,L"Automatic acceptance…");POINT at;GetCursorPos(&at);SetForegroundWindow(hwnd);appendProfileMenu(menu);pruneHudMenu(menu,true);AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING,4,L"Exit SynthScan");int choice=SynthMenus::track(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,at.x,at.y,0,hwnd,nullptr);DestroyMenu(menu);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==1)desktop();if(choice==2)showHud(!hudVisible);if(choice==3){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==5||choice==6)setMode(choice==6);if(choice==8)setMode(2);if(choice==7)togglePlacement();if(choice==9){setMode(3);showHud(true);setActivityExpanded(true);}if(choice==11)spawnPython(L"daylight_planner.py",{});if(choice==12)toggleAfk();if(choice==13)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==4&&mining){markUserExit();PostMessageW(mining->windowHandle(),WM_CLOSE,0,0);}return 0;}}
     return DefWindowProcW(hwnd,message,w,l);
 }
 LRESULT CALLBACK mainSubclass(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR){
@@ -1192,7 +1415,7 @@ LRESULT CALLBACK mainSubclass(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,
         if(mining&&!mining->isOverlayMode()){SynthHome::selectPage("home");desktop();return 0;}
         if(mining&&mining->isOverlayMode()){
             HMENU mode=CreatePopupMenu();AppendMenuW(mode,MF_STRING|(activityMode()?0:MF_CHECKED),10,L"Mining HUD");AppendMenuW(mode,MF_STRING|(pirate?MF_CHECKED:0),11,L"Piracy / Flight HUD");AppendMenuW(mode,MF_STRING|(quest?MF_CHECKED:0),13,L"Missions HUD");AppendMenuW(mode,MF_STRING|(finder?MF_CHECKED:0),19,L"Finder HUD");AppendMenuW(mode,MF_STRING|(hangars?MF_CHECKED:0),15,L"Hangars HUD");AppendMenuW(mode,MF_STRING|(placementLocked?MF_CHECKED:0),12,L"Lock HUD position");AppendMenuW(mode,MF_STRING,20,L"Dock HUD top right");AppendMenuW(mode,MF_STRING,16,L"Day/Night Forecast");appendAfkMenu(mode,17);AppendMenuW(mode,MF_STRING,18,L"Automatic acceptance…");AppendMenuW(mode,MF_SEPARATOR,0,nullptr);AppendMenuW(mode,MF_STRING,4,L"Server log & interdiction history");AppendMenuW(mode,MF_STRING,6,L"Startup & HUD settings");AppendMenuW(mode,MF_STRING,14,L"Setup & reputation status");
-            POINT at;GetCursorPos(&at);appendProfileMenu(mode);pruneHudMenu(mode);int choice=SynthMenus::track(mode,TPM_RETURNCMD,at.x,at.y,0,hwnd,nullptr);DestroyMenu(mode);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==18)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==17)toggleAfk();if(choice==16)spawnPython(L"daylight_planner.py",{});if(choice==12)togglePlacement();if(choice==15)setMode(3);if(choice==13)setMode(2);if(choice==10||choice==11)setMode(choice==11);if(choice==4)workspace(2);if(choice==6)workspace(4);if(choice==14)spawnPython(L"app_launcher.py",{L"--status"});return 0;
+            POINT at;GetCursorPos(&at);appendProfileMenu(mode);pruneHudMenu(mode);int choice=SynthMenus::track(mode,TPM_RETURNCMD,at.x,at.y,0,hwnd,nullptr);DestroyMenu(mode);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==18)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==17)toggleAfk();if(choice==16)spawnPython(L"daylight_planner.py",{});if(choice==12)togglePlacement();if(choice==15)setMode(3);if(choice==13)setMode(2);if(choice==10||choice==11)setMode(choice==11);if(choice==4){if(SynthWebView::available()){desktop();SynthHome::navigate("servers");}else workspace(2);}if(choice==6){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==14)spawnPython(L"app_launcher.py",{L"--status"});return 0;
         }
         HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,2,L"Item directory");AppendMenuW(menu,MF_STRING,3,L"Material picker");AppendMenuW(menu,MF_STRING,4,L"Server log");AppendMenuW(menu,MF_STRING,5,L"Review imported records");AppendMenuW(menu,MF_STRING,6,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING,7,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,8,L"Mining tools & personal records");AppendMenuW(menu,MF_STRING,9,L"Rock bookmarks & return test");AppendMenuW(menu,MF_STRING,16,L"Day/Night Forecast");AppendMenuW(menu,MF_STRING,14,L"Setup & reputation status");
         appendAfkMenu(menu,17);AppendMenuW(menu,MF_STRING,18,L"Automatic acceptance…");AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),10,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),11,L"HUD mode: Piracy / Flight");
@@ -1202,7 +1425,7 @@ LRESULT CALLBACK mainSubclass(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,
         if(choice==16){spawnPython(L"daylight_planner.py",{});return 0;}
         if(choice==14){spawnPython(L"app_launcher.py",{L"--status"});return 0;}if(choice==12){togglePlacement();return 0;}
         if(choice==15){setMode(3);return 0;}if(choice==13){setMode(2);return 0;}if(choice==10||choice==11){setMode(choice==11);return 0;}
-        if(choice==1)return DefSubclassProc(hwnd,message,w,l);if(choice>=2&&choice<=6)workspace(choice-2);if(choice==7)showHud(!hudVisible);if(choice==8)SynthScanDiary::open();if(choice==9)SynthScanNav::open();return 0;
+        if(choice==1)return DefSubclassProc(hwnd,message,w,l);if(choice==2||choice==4||choice==6){if(SynthWebView::available()){desktop();SynthHome::navigate(choice==2?"directory":choice==4?"servers":"settings");}else workspace(choice-2);return 0;}if(choice>=2&&choice<=6)workspace(choice-2);if(choice==7)showHud(!hudVisible);if(choice==8){if(SynthWebView::available()){desktop();SynthHome::navigate("diary");}else SynthScanDiary::open();}if(choice==9){if(SynthWebView::available()){desktop();SynthHome::navigate("bookmarks");}else SynthScanNav::open();}return 0;
     }
     return DefSubclassProc(hwnd,message,w,l);
 }
@@ -1266,6 +1489,614 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
     }
     library=read(data/L"workspace_library.json",64*1024*1024);if(field(library,"rows").items.empty())library=read(SCMiner::AppPaths::program()/L"workspace_library.json");for(auto& value:read(data/L"workspace_favorites.json").items)favorites.insert(value.text);
     SynthHome::initialize(gui->windowHandle(),data,homeAction);
+    gui->setOpenSettingsCallback([](){SynthHome::navigate("settings");});
+    gui->setOpenOreCallback([](const std::string& mat){
+        SynthHome::navigate("mining_tools");
+        if(mining)mining->openOreInPlanner(mat);
+    });
+    SynthCompanion::setBlueprintNavCallback([](const std::string& action, const std::string& val){
+        if(!mining)return;
+        SynthHome::navigate("blueprints");
+        if(action=="open_blueprint")mining->openBlueprintByName(val);
+        else if(action=="open_blueprints_material")mining->openBlueprintsForMaterial(val);
+    });
+    auto encodePngDataUrl=[](const std::string& filePath)->std::string{
+        if(filePath.empty())return "";
+        std::error_code ec;auto p=std::filesystem::u8path(filePath);
+        if(!std::filesystem::is_regular_file(p,ec))return "";
+        auto mt=std::filesystem::last_write_time(p,ec);
+        if(!ec&&p==std::filesystem::u8path(cachedPreviewPath)&&mt==cachedPreviewMtime&&!cachedPreviewUrl.empty())return cachedPreviewUrl;
+        std::ifstream f(p,std::ios::binary);if(!f)return "";
+        std::vector<unsigned char> bytes((std::istreambuf_iterator<char>(f)),std::istreambuf_iterator<char>());
+        if(bytes.empty()||bytes.size()>6*1024*1024)return "";
+        static const char* b64="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        std::string out="data:image/png;base64,";out.reserve(out.size()+((bytes.size()+2)/3)*4);
+        for(size_t i=0;i<bytes.size();i+=3){
+            unsigned v=(unsigned(bytes[i])<<16)|((i+1<bytes.size()?unsigned(bytes[i+1]):0)<<8)|(i+2<bytes.size()?unsigned(bytes[i+2]):0);
+            out.push_back(b64[(v>>18)&63]);out.push_back(b64[(v>>12)&63]);
+            out.push_back(i+1<bytes.size()?b64[(v>>6)&63]:'=');out.push_back(i+2<bytes.size()?b64[v&63]:'=');
+        }
+        cachedPreviewPath=filePath;cachedPreviewMtime=mt;cachedPreviewUrl=out;return cachedPreviewUrl;
+    };
+    SynthCompanion::setWorkspaceStateProvider([encodePngDataUrl](const std::string& mode)->Json{
+        const Json& src=!state.members.empty()?state:read(data/L"session_state.json",8*1024*1024);
+        if(mode=="servers"){
+            return obj({
+                {"session_token",field(src,"session_token")},
+                {"full_shard_id",field(src,"full_shard_id")},
+                {"shard_name",field(src,"shard_name")},
+                {"game_shard_name",field(src,"game_shard_name")},
+                {"region",field(src,"region")},
+                {"location",field(src,"location")},
+                {"joined_at",field(src,"joined_at")},
+                {"hop",field(src,"hop")},
+                {"cooldowns",field(src,"cooldowns")},
+                {"shard_observation",field(src,"shard_observation")},
+                {"storage_warning",field(src,"storage_warning")},
+                {"note",str(note)},
+                {"session_log",field(src,"session_log")},
+                {"session_rows",field(src,"session_rows")}
+            });
+        }
+        if(mode=="diary"){
+            const auto& dres=field(src,"diary_result");
+            return obj({
+                {"diary",field(src,"diary")},
+                {"diary_result",dres},
+                {"auto_log",boolean(flag(read(data/L"diary_settings.json"),"auto_log",true))},
+                {"picked_screenshot",str(diaryPickedScreenshot)},
+                {"picked_screenshot_seq",num(diaryPickedSeq)},
+                {"preview_data_url",str(encodePngDataUrl(dres.textOr("preview")))},
+                {"note",str(note)}
+            });
+        }
+        if(mode=="settings"){
+            const auto& release=releaseConfig();
+            auto feature=[&](const char* n){return HudModules::installed(release,n,SynthEdition::screenReading);};
+            const bool activity=!availableHudModes().empty();
+            const auto watcher=read(data/L"watcher_status.json");
+            const auto privacyJson=read(data/L"capture_privacy.json",4096);
+            const auto policy=CapturePrivacy::policy();
+            const std::string existingKey=SCMiner::UexKey::load();
+            return obj({
+                {"general",obj({
+                    {"auto_start",boolean(std::filesystem::exists(startupLink()))},
+                    {"scan_on_launch",boolean(scanOnLaunch)},
+                    {"show_hud",boolean(hudVisible)},
+                    {"session_strip",boolean(showSession)},
+                    {"snare_alerts",boolean(snareAlerts)},
+                    {"screen_reading",boolean(SynthEdition::screenReading)},
+                    {"activity_available",boolean(activity)},
+                    {"server_hud_available",boolean(feature("server_hud"))},
+                    {"piracy_available",boolean(feature("piracy"))},
+                    {"strings_available",boolean(feature("synthstrings"))},
+                    {"watcher_error",str(watcher.textOr("error"))}
+                })},
+                {"hotkeys",obj({
+                    {"enabled",boolean(hudKeys.enabled)},
+                    {"game_only",boolean(hudKeys.gameOnly)},
+                    {"toggle",obj({{"key",num(hudKeys.toggle.key)},{"modifiers",num(hudKeys.toggle.modifiers)},{"label",str(utf8(HudHotkeys::label(hudKeys.toggle)))}})},
+                    {"cycle",obj({{"key",num(hudKeys.cycle.key)},{"modifiers",num(hudKeys.cycle.modifiers)},{"label",str(utf8(HudHotkeys::label(hudKeys.cycle)))}})},
+                    {"status_text",str(utf8(hotkeyStatus()))},
+                    {"hotkey_ok",boolean(hotkeyOK)},
+                    {"key_error",str(keyError)}
+                })},
+                {"privacy",obj({
+                    {"paused",boolean(policy.paused)},
+                    {"pause_unfocused",boolean(policy.pauseUnfocused)},
+                    {"account_access",boolean(flag(privacyJson,"account_access",false))},
+                    {"game_running",boolean(SCMiner::ScreenCapture::gameWindow()!=nullptr)}
+                })},
+                {"uex",obj({
+                    {"connected",boolean(!existingKey.empty())},
+                    {"suffix",str(existingKey.size()>=4?existingKey.substr(existingKey.size()-4):"")}
+                })},
+                {"status_message",str(settingsWebNote)}
+            });
+        }
+        if(mode=="acceptance"){
+            const auto prefs=read(data/L"contract_share_preferences.json");
+            const auto watcher=read(data/L"contract_share_status.json");
+            const double age=epoch()-watcher.numberOr("at");
+            const bool fresh=watcher.numberOr("owner_pid")==GetCurrentProcessId()&&age>=0&&age<4;
+            return obj({
+                {"prefs",obj({
+                    {"enabled",boolean(flag(prefs,"enabled",false))},
+                    {"party_enabled",boolean(flag(prefs,"party_enabled",false))},
+                    {"friend_enabled",boolean(flag(prefs,"friend_enabled",false))},
+                    {"hide_global_chat",boolean(flag(prefs,"hide_global_chat",false))},
+                    {"hide_hud_alerts",boolean(flag(prefs,"hide_hud_alerts",false))},
+                    {"displayinfo_level",num(std::clamp(int(prefs.numberOr("displayinfo_level",0)),0,3))}
+                })},
+                {"status",obj({
+                    {"fresh",boolean(fresh)},
+                    {"armed",boolean(flag(watcher,"armed",false))},
+                    {"queued",num(watcher.numberOr("queued",0))},
+                    {"attempts",num(watcher.numberOr("attempts",0))},
+                    {"confirmed",num(watcher.numberOr("confirmed",0))},
+                    {"global_chat_status",str(watcher.textOr("global_chat_status"))},
+                    {"paused_reason",str(watcher.textOr("paused_reason"))},
+                    {"error",str(watcher.textOr("error"))},
+                    {"decision",str(watcher.textOr("decision"))}
+                })},
+                {"status_message",str(settingsWebNote)}
+            });
+        }
+        if(mode=="bookmarks"){
+            const Json& nav=field(src,"navigation");
+            return nav.kind==Json::Kind::Object?nav:obj({{"message",str("Waiting for navigation service…")}});
+        }
+        if(mode=="directory"){
+            auto& dState=activeDirState(dirTab);
+            const bool isVehTab=(dirTab=="vehicles");
+            auto filterLib=[&](const std::string& tabStr,const DirTabState& st,std::vector<std::string>& catsOut,std::vector<std::string>& mfgsOut,std::vector<const Json*>& rowsOut,size_t& matchedOut,bool& favDefaultOut){
+                catsOut.clear();mfgsOut.clear();rowsOut.clear();matchedOut=0;
+                std::set<std::string> catSet,mfgSet;
+                std::wstring qLower=lower(wide(st.query));
+                const bool onlyVehicles=(tabStr=="vehicles");
+                favDefaultOut=qLower.empty()&&st.kind=="All"&&st.category=="All categories"&&(!onlyVehicles||st.manufacturer=="All manufacturers");
+                auto inTab=[&](const std::string& rk)->bool{
+                    const bool isVeh=(rk=="Ship"||rk=="Vehicle");
+                    return onlyVehicles?isVeh:!isVeh;
+                };
+                for(const auto& row:field(library,"rows").items){
+                    const std::string rk=row.textOr("kind");
+                    if(!inTab(rk))continue;
+                    if(st.kind!="All"&&st.kind!="Favorites"&&rk!=st.kind&&!(st.kind=="Item"&&rk=="Component"))continue;
+                    if(st.kind=="Favorites"&&!favorites.count(row.textOr("id")))continue;
+                    auto c=row.textOr("category");if(!c.empty())catSet.insert(c);
+                    if(onlyVehicles){auto m=vehicleManufacturer(row);if(!m.empty())mfgSet.insert(m);}
+                }
+                catsOut.assign(catSet.begin(),catSet.end());
+                mfgsOut.assign(mfgSet.begin(),mfgSet.end());
+                for(const auto& row:field(library,"rows").items){
+                    const std::string rk=row.textOr("kind");
+                    if(!inTab(rk))continue;
+                    auto name=wide(row.textOr("name"));
+                    if(name.empty()||std::all_of(name.begin(),name.end(),[](wchar_t c){return std::iswspace(c)!=0;}))continue;
+                    const std::string id=row.textOr("id");
+                    if(favDefaultOut&&!favorites.count(id))continue;
+                    const std::string mfg=onlyVehicles?vehicleManufacturer(row):"";
+                    if(!qLower.empty()){
+                        auto hay=lower(wide(row.textOr("search",row.textOr("name")+" "+row.textOr("detail"))+" "+mfg));
+                        std::wistringstream terms(qLower);std::wstring term;bool ok=true;
+                        while(terms>>term)if(hay.find(term)==std::wstring::npos){ok=false;break;}
+                        if(!ok)continue;
+                    }
+                    if(st.kind=="Favorites"&&!favorites.count(id))continue;
+                    if(st.kind!="All"&&st.kind!="Favorites"&&rk!=st.kind&&!(st.kind=="Item"&&rk=="Component"))continue;
+                    if(st.category!="All categories"&&row.textOr("category")!=st.category)continue;
+                    if(onlyVehicles&&st.manufacturer!="All manufacturers"&&mfg!=st.manufacturer)continue;
+                    ++matchedOut;rowsOut.push_back(&row);
+                }
+                if(st.sortCol>=0&&st.sortCol<=3){
+                    struct Entry{const Json* row;std::wstring key,name;};
+                    std::vector<Entry> ordered;ordered.reserve(rowsOut.size());
+                    for(auto r:rowsOut){
+                        std::string v=st.sortCol==0?r->textOr("name"):st.sortCol==1?r->textOr("kind"):st.sortCol==2?r->textOr("category"):vehicleManufacturer(*r);
+                        ordered.push_back({r,lower(wide(v)),lower(wide(r->textOr("name")))});
+                    }
+                    std::stable_sort(ordered.begin(),ordered.end(),[&](const Entry& a,const Entry& b){
+                        if(a.key!=b.key)return st.sortDesc?a.key>b.key:a.key<b.key;
+                        if(a.name!=b.name)return a.name<b.name;
+                        return a.row->textOr("id")<b.row->textOr("id");
+                    });
+                    rowsOut.clear();for(auto& e:ordered)rowsOut.push_back(e.row);
+                }
+            };
+            std::vector<std::string> cats,mfgs;std::vector<const Json*> cands;size_t matched=0;bool favDefault=false;
+            filterLib(dirTab,dState,cats,mfgs,cands,matched,favDefault);
+            if(dirExternalSync&&cands.empty()&&!dState.query.empty()){
+                dState.kind="All";dState.category="All categories";dState.manufacturer="All manufacturers";
+                for(const char* tag:{" (PYAM Exec)"," PYAM Exec"," Wikelo"," Teach's Special"}){
+                    auto pos=dState.query.find(tag);
+                    if(pos!=std::string::npos){dState.query=dState.query.substr(0,pos);break;}
+                }
+                filterLib(dirTab,dState,cats,mfgs,cands,matched,favDefault);
+            }
+            const bool extSync=dirExternalSync;dirExternalSync=false;
+            Json outRows=arr();const Json* chosen=nullptr;
+            const size_t cap=std::min(size_t(300),cands.size());
+            for(size_t i=0;i<cap;++i){
+                const auto* r=cands[i];
+                const auto id=r->textOr("id");
+                if(!dState.selectedId.empty()&&id==dState.selectedId)chosen=r;
+                Json itemRow=obj({
+                    {"id",str(id)},{"item_id",field(*r,"item_id")},{"name",field(*r,"name")},
+                    {"kind",field(*r,"kind")},{"category",field(*r,"category")},
+                    {"favorite",boolean(favorites.count(id)!=0)}
+                });
+                if(isVehTab){
+                    auto mfg=vehicleManufacturer(*r);
+                    if(!mfg.empty())itemRow.members.push_back({"manufacturer",str(mfg)});
+                }
+                outRows.items.push_back(std::move(itemRow));
+            }
+            if(!chosen&&!cands.empty()){chosen=cands.front();dState.selectedId=chosen->textOr("id");}
+            Json selObj=obj({});Json shopsOut=obj({});
+            if(chosen){
+                requestDirectoryShops(*chosen);
+                selObj=*chosen;
+                auto hInfo=FinderLayout::classifyShipHangar(*chosen);
+                selObj.members.push_back({"favorite",boolean(favorites.count(chosen->textOr("id"))!=0)});
+                if(isVehTab){
+                    auto mfg=vehicleManufacturer(*chosen);
+                    if(!mfg.empty()&&selObj.textOr("manufacturer").empty())selObj.members.push_back({"manufacturer",str(mfg)});
+                }
+                if(!hInfo.hangar.empty()||!hInfo.sizeLabel.empty()){
+                    selObj.members.push_back({"hangar_info",obj({{"hangar",str(hInfo.hangar)},{"size_label",str(hInfo.sizeLabel)}})});
+                }
+                const auto& rawShopRows=field(directoryShops,"rows").items;
+                double lowest=0,highest=0;
+                for(const auto& sr:rawShopRows){double v=sr.numberOr("price");if(std::isfinite(v)&&v>0){if(!lowest||v<lowest)lowest=v;highest=std::max(highest,v);}}
+                Json shopArr=arr();
+                for(const auto& sr:rawShopRows){
+                    Json copy=sr;double v=sr.numberOr("price");
+                    auto deal=FinderLayout::compare(v,lowest,highest);
+                    copy.members.push_back({"deal",str(deal==FinderLayout::Deal::Lowest?"lowest":deal==FinderLayout::Deal::Higher?"higher":"neutral")});
+                    if(deal==FinderLayout::Deal::Higher&&lowest>0)copy.members.push_back({"delta_vs_lowest",num(v-lowest)});
+                    shopArr.items.push_back(std::move(copy));
+                }
+                shopsOut=obj({
+                    {"loading",boolean(flag(directoryShops,"loading"))},
+                    {"error",boolean(flag(directoryShops,"error"))},
+                    {"stale",boolean(flag(directoryShops,"stale"))},
+                    {"checked_label",field(directoryShops,"checked_label")},
+                    {"rows",std::move(shopArr)}
+                });
+            }
+            std::string playerLoc=src.textOr("location");
+            if(playerLoc.empty())playerLoc=field(field(src,"home"),"spawn").textOr("spawn_label");
+            Json catsArr=arr();for(const auto& c:cats)catsArr.items.push_back(str(c));
+            Json mfgsArr=arr();for(const auto& m:mfgs)mfgsArr.items.push_back(str(m));
+            return obj({
+                {"tab",str(dirTab)},{"query",str(dState.query)},{"kind",str(dState.kind)},{"category",str(dState.category)},
+                {"categories",std::move(catsArr)},{"manufacturer",str(dState.manufacturer)},{"manufacturers",std::move(mfgsArr)},
+                {"sort_col",num(dState.sortCol)},{"sort_desc",boolean(dState.sortDesc)},
+                {"matched",num(double(matched))},{"favorites_only_default",boolean(favDefault)},
+                {"player_location",str(playerLoc)},{"external_sync",boolean(extSync)},
+                {"selected_id",str(dState.selectedId)},{"rows",std::move(outRows)},
+                {"selected_item",std::move(selObj)},{"shops",std::move(shopsOut)}
+            });
+        }
+        if(mode=="executive_hangar"){
+            updateBoardHud();
+            hangarDesktop=read(data/L"hangar_desktop.json",32768);
+            const double nowSec=epoch();
+            const double deskAt=hangarDesktop.numberOr("at");
+            const bool timingKnown=(hangarDesktop.numberOr("owner_pid")==GetCurrentProcessId()&&nowSec-deskAt>=0&&nowSec-deskAt<10.0);
+            const auto& view=field(hangarDesktop,"view");
+            const auto& verification=field(hangarDesktop,"verification");
+            const double elapsedMs=timingKnown?std::max(0.0,(nowSec-deskAt)*1000.0):0.0;
+            const double remMs=timingKnown?std::max(0.0,view.numberOr("remaining_ms")-elapsedMs):0.0;
+            const double lightRemMs=timingKnown?std::max(0.0,view.numberOr("light_remaining_ms")-elapsedMs):0.0;
+            Json lightsArr=arr();
+            if(timingKnown&&field(view,"lights").items.size()==5)lightsArr=field(view,"lights");
+            else for(int i=0;i<5;++i)lightsArr.items.push_back(str("empty"));
+            Json timingObj=obj({
+                {"known",boolean(timingKnown)},
+                {"phase",str(timingKnown?view.textOr("phase","waiting"):"waiting")},
+                {"lights",std::move(lightsArr)},
+                {"remaining_ms",num(remMs)},
+                {"light_remaining_ms",num(lightRemMs)},
+                {"event_ms",num(view.numberOr("event_ms"))},
+                {"next_open_ms",num(view.numberOr("next_open_ms"))},
+                {"closes_ms",num(view.numberOr("closes_ms"))},
+                {"green_ends_ms",num(view.numberOr("green_ends_ms"))},
+                {"source_modified",field(view,"source_modified")},
+                {"patch",field(view,"patch")},
+                {"fetching",boolean(flag(hangarDesktop,"checking"))},
+                {"community_synced",boolean(timingKnown&&flag(verification,"community_synced"))},
+                {"reason",str(verification.textOr("reason","Community schedule estimate"))}
+            });
+            Json countsArr=arr();
+            const bool bReady=boardReady();
+            const auto& rawCounts=field(boardHud,"counts").items;
+            for(size_t i=0;i<7;++i)countsArr.items.push_back(num(i<rawCounts.size()?rawCounts[i].number:0));
+            Json boardsObj=obj({
+                {"ready",boolean(bReady)},
+                {"unavailable",boolean(flag(boardHud,"unavailable"))},
+                {"auto_synced",boolean(flag(boardHud,"auto_synced"))},
+                {"counts",std::move(countsArr)},
+                {"complete_sets",num(boardHud.numberOr("complete_sets"))},
+                {"can_undo",boolean(flag(boardHud,"can_undo"))},
+                {"pending",boolean(!boardPending.empty())},
+                {"note",str(boardNote)}
+            });
+            struct DefaultExecShip { uint32_t crc; const char* name; const char* role; };
+            static const DefaultExecShip defaultShips[8]={
+                {2651921316u,"Anvil F7A Hornet Mk II (PYAM Exec)","Fighter"},
+                {981430424u,"Anvil F8C Lightning (PYAM Exec)","Fighter"},
+                {3494349459u,"Drake Corsair (PYAM Exec)","Exploration"},
+                {4155388182u,"Drake Cutlass Black (PYAM Exec)","Multi-Role"},
+                {1054717367u,"Gatac Syulen (PYAM Exec)","Starter / Cargo"},
+                {3428858608u,"Mirai Guardian MX Wikelo War Special","Combat"},
+                {2002062392u,"RSI Meteor PYAM Exec","Combat"},
+                {1109514387u,"RSI Scorpius Stealth (PYAM Exec)","Fighter"},
+            };
+            const auto& rawExec=field(boardHud,"exec_ships").items;
+            Json shipsOut=arr();
+            for(size_t i=0;i<8;++i){
+                const Json* matched=nullptr;
+                for(const auto& item:rawExec){
+                    if(uint32_t(std::llround(item.numberOr("crc",0.0)))==defaultShips[i].crc){matched=&item;break;}
+                }
+                if(!matched&&i<rawExec.size()&&rawExec[i].numberOr("crc",0.0)==0.0)matched=&rawExec[i];
+                shipsOut.items.push_back(obj({
+                    {"crc",num(double(defaultShips[i].crc))},
+                    {"name",str(matched&&!matched->textOr("name").empty()?matched->textOr("name"):defaultShips[i].name)},
+                    {"role",str(matched&&!matched->textOr("role").empty()?matched->textOr("role"):defaultShips[i].role)},
+                    {"owned",boolean(matched&&flag(*matched,"owned"))},
+                    {"quantity",num(matched?matched->numberOr("quantity",0):0)}
+                }));
+            }
+            return obj({
+                {"timing",std::move(timingObj)},
+                {"boards",std::move(boardsObj)},
+                {"exec_ships",std::move(shipsOut)}
+            });
+        }
+        if(mode=="roulette"){
+            return SynthRoulette::snapshotState(data,
+                [](int bp){return mining&&mining->isBlueprintOwned(bp);},
+                [](int bp){return mining&&mining->isBlueprintWanted(bp);});
+        }
+        return obj({});
+    });
+    SynthCompanion::setWorkspaceCommandHandler([](const Json& cmd, HWND dlgOwner)->bool{
+        const std::string act=cmd.textOr("action");
+        HWND parentWnd=dlgOwner?dlgOwner:(mining?mining->windowHandle():nullptr);
+        if(act=="session_view"||act=="session_note"){command(cmd);return true;}
+        if(act=="server_rename"){
+            command(obj({{"action",str("name")},{"name",str(cmd.textOr("name"))}}));return true;
+        }
+        if(act=="server_cooldown"){
+            command(obj({{"action",str("cooldown")},{"label",str(cmd.textOr("label"))},{"minutes",num(cmd.numberOr("minutes",60))}}));return true;
+        }
+        if(act=="session_export"){
+            if(testing)return true;
+            const bool csv=cmd.textOr("format")!="json";
+            wchar_t path[32768]{};wcscpy_s(path,csv?L"SynthScan server history.csv":L"SynthScan server history.json");
+            OPENFILENAMEW f{sizeof(f)};f.hwndOwner=parentWnd;f.lpstrFile=path;f.nMaxFile=32768;
+            f.lpstrDefExt=csv?L"csv":L"json";f.lpstrFilter=csv?L"CSV file\0*.csv\0":L"JSON file\0*.json\0";
+            f.Flags=OFN_OVERWRITEPROMPT|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST;
+            if(!GetSaveFileNameW(&f))return true;
+            Json out=cmd;out.members.push_back({"path",str(utf8(path))});command(out);return true;
+        }
+        if(act=="diary_view"||act=="diary_save"||act=="diary_delete"||act=="diary_merge"){command(cmd);return true;}
+        if(act=="diary_toggle_auto_log"){
+            write(data/L"diary_settings.json",obj({{"auto_log",boolean(flag(cmd,"enabled",true))}}));
+            note="Automatic scan logging setting saved.";SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="diary_pick_screenshot"){
+            if(testing)return true;
+            wchar_t path[32768]{};OPENFILENAMEW f{sizeof(f)};f.hwndOwner=parentWnd;f.lpstrFile=path;f.nMaxFile=32768;
+            f.lpstrFilter=L"Screenshot images\0*.png;*.jpg;*.jpeg;*.bmp\0";
+            f.Flags=OFN_NOCHANGEDIR|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST;
+            if(GetOpenFileNameW(&f)){diaryPickedScreenshot=utf8(path);++diaryPickedSeq;SynthCompanion::nudgeRefresh();}
+            return true;
+        }
+        if(act=="diary_share"){
+            const std::string kind=cmd.textOr("export_kind","preview");
+            Json out=obj({{"action",str("diary_share")},{"entry_id",field(cmd,"entry_id")},{"options",field(cmd,"options")}});
+            if(kind=="png"||kind=="txt"){
+                if(testing)return true;
+                const bool asTxt=kind=="txt";
+                wchar_t path[32768]{};wcscpy_s(path,asTxt?L"SynthScan mining memory.txt":L"SynthScan mining memory.png");
+                OPENFILENAMEW f{sizeof(f)};f.hwndOwner=parentWnd;f.lpstrFile=path;f.nMaxFile=32768;
+                f.lpstrDefExt=asTxt?L"txt":L"png";
+                f.lpstrFilter=asTxt?L"Text summary\0*.txt\0":L"PNG share card\0*.png\0";
+                f.Flags=OFN_OVERWRITEPROMPT|OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST;
+                if(!GetSaveFileNameW(&f))return true;
+                out.members.push_back({"destination",str(utf8(path))});
+            }
+            command(out);return true;
+        }
+        if(act=="settings_save_general"){
+            scanOnLaunch=flag(cmd,"scan_on_launch",scanOnLaunch);
+            showSession=flag(cmd,"session_strip",showSession);
+            snareAlerts=flag(cmd,"snare_alerts",snareAlerts);
+            bool wantHud=flag(cmd,"show_hud",hudVisible);
+            bool wantAuto=flag(cmd,"auto_start",std::filesystem::exists(startupLink()));
+            showHud(wantHud);applyHotkey();saveSettings();
+            const auto watcher=read(data/L"watcher_status.json");
+            const bool needsWatcher=wantAuto&&epoch()-watcher.numberOr("at")>10;
+            if((wantAuto!=std::filesystem::exists(startupLink())||needsWatcher)&&!testing){
+                if(controlProcess){settingsWebNote="A startup change is already running.";}
+                else if(!spawnPython(L"native_control.py",{wantAuto?L"--install":L"--uninstall"},&controlProcess)){settingsWebNote="Could not start the startup helper.";}
+                else{settingsWebNote="Applying startup registration…";controlCompleted="Startup registration updated.";}
+            }else{settingsWebNote="Startup & HUD settings saved.";}
+            if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="settings_save_hotkeys"){
+            HudHotkeys::Config candidate=hudKeys;
+            candidate.enabled=flag(cmd,"enabled",false);
+            candidate.gameOnly=flag(cmd,"game_only",true);
+            candidate.toggle={unsigned(std::max(0.0,cmd.numberOr("toggle_key",0))),unsigned(std::max(0.0,cmd.numberOr("toggle_modifiers",0)))};
+            candidate.cycle={unsigned(std::max(0.0,cmd.numberOr("cycle_key",0))),unsigned(std::max(0.0,cmd.numberOr("cycle_modifiers",0)))};
+            auto err=HudHotkeys::error(candidate);
+            if(!err.empty()){settingsWebNote=err;SynthCompanion::nudgeRefresh();return true;}
+            if(!write(data/L"hud_hotkeys.json",HudHotkeys::encodeConfig(candidate))){
+                settingsWebNote="Could not save shortcuts; previous settings retained.";
+            }else{
+                hudKeys=candidate;keyError.clear();hudKeyGate=HudHotkeys::Gate{};hudKeyGate.suppressedUntil=GetTickCount64()+250;
+                resetHotkeyRegistration();settingsWebNote=utf8(hotkeyStatus());
+            }
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="settings_save_privacy"){
+            auto policy=CapturePrivacy::policy();
+            policy.paused=flag(cmd,"paused",policy.paused);
+            policy.pauseUnfocused=flag(cmd,"pause_unfocused",policy.pauseUnfocused);
+            CapturePrivacy::set(policy);
+            auto p=read(data/L"capture_privacy.json",4096);
+            if(p.kind!=Json::Kind::Object)p=obj({{"schema",num(1)}});
+            bool allow=flag(cmd,"account_access",false),found=false;
+            for(auto& pair:p.members)if(pair.first=="account_access"){pair.second=boolean(allow);found=true;}
+            if(!found)p.members.push_back({"account_access",boolean(allow)});
+            write(data/L"capture_privacy.json",p);
+            settingsWebNote="Privacy & capture preferences updated.";
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="settings_save_uex"){
+            if(cmd.textOr("operation")=="disconnect"){
+                if(mining)mining->triggerUexAccount(2,"");else SCMiner::UexKey::forget();
+                settingsWebNote="UEX account disconnected.";
+            }else{
+                std::string key=cmd.textOr("text");
+                key.erase(std::remove_if(key.begin(),key.end(),[](unsigned char c){return std::isspace(c)!=0;}),key.end());
+                if(!SCMiner::UexReports::keyLooksRight(key)){
+                    settingsWebNote="Enter a valid 40-character UEX Secret Key from uexcorp.space/api/my-apps.";
+                }else{
+                    if(mining)mining->triggerUexAccount(1,key);else SCMiner::UexKey::save(key);
+                    settingsWebNote="UEX account connected and encrypted locally.";
+                }
+            }
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="settings_open_privacy_preview"){
+            SynthPrivacy::show(SynthHome::pageHost(),data);return true;
+        }
+        if(act=="settings_open_modules"){
+            if(testing)command(obj({{"action",str("modules")}}));
+            else spawnPython(L"module_ui.py",{});
+            return true;
+        }
+        if(act=="acceptance_save_prefs"){
+            auto prefs=read(data/L"contract_share_preferences.json");
+            Json changed=obj({
+                {"enabled",boolean(flag(cmd,"enabled",false))},
+                {"party_enabled",boolean(flag(cmd,"party_enabled",false))},
+                {"friend_enabled",boolean(flag(cmd,"friend_enabled",false))},
+                {"hide_global_chat",boolean(flag(cmd,"hide_global_chat",false))},
+                {"hide_hud_alerts",boolean(flag(cmd,"hide_hud_alerts",false))}
+            });
+            int diLevel=std::clamp(int(cmd.numberOr("displayinfo_level",0)),0,3);
+            bool diChanged=flag(cmd,"di_changed",false);
+            if(diChanged||prefs.find("displayinfo_level")!=nullptr||diLevel>0){
+                changed.members.push_back({"displayinfo_level",num(diLevel)});
+            }
+            if(!write(data/L"contract_share_preferences.json",changed)){
+                settingsWebNote="Could not save automations settings.";
+            }else if(diChanged&&diLevel>0){
+                settingsWebNote="Saved. r_DisplayInfo = "+std::to_string(diLevel)+" is applied to user.cfg for future game launches.";
+            }else if(diChanged){
+                settingsWebNote="Saved. Startup r_DisplayInfo removed from user.cfg.";
+            }else{
+                settingsWebNote="Saved. The background watcher applies this setting immediately.";
+            }
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="nav_arm"||act=="nav_select"||act=="nav_cancel"||act=="nav_delete"){
+            command(cmd);return true;
+        }
+        if(act=="nav_export"||act=="nav_import"){
+            if(testing)return true;
+            const bool save=act=="nav_export";
+            wchar_t path[32768]=L"SynthScan rock bookmark.json";
+            OPENFILENAMEW f{sizeof(f)};f.hwndOwner=parentWnd;f.lpstrFile=path;f.nMaxFile=32768;
+            f.lpstrDefExt=L"json";f.lpstrFilter=L"Rock bookmark\0*.json\0";
+            f.Flags=OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|(save?OFN_OVERWRITEPROMPT:OFN_FILEMUSTEXIST);
+            if(!(save?GetSaveFileNameW(&f):GetOpenFileNameW(&f)))return true;
+            Json out=cmd;out.members.push_back({"path",str(utf8(path))});
+            command(out);return true;
+        }
+        if(act=="directory_view"){
+            const std::string t=cmd.textOr("mode");
+            if(t=="items"||t=="vehicles")dirTab=t;
+            if(!flag(cmd,"switch_tab",false)){
+                auto& st=activeDirState(dirTab);
+                st.query=cmd.textOr("query");
+                const std::string kf=cmd.textOr("kind_filter","All");
+                st.kind=kf.empty()?"All":kf;
+                const std::string cat=cmd.textOr("category","All categories");
+                st.category=cat.empty()?"All categories":cat;
+                const std::string mfg=cmd.textOr("manufacturer","All manufacturers");
+                st.manufacturer=mfg.empty()?"All manufacturers":mfg;
+                st.sortCol=int(cmd.numberOr("sort_col",-1));
+                st.sortDesc=flag(cmd,"sort_desc",false);
+                st.selectedId=cmd.textOr("selected_id");
+            }else{
+                dirExternalSync=true;
+            }
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="directory_toggle_favorite"){
+            const std::string key=cmd.textOr("entry_id");
+            if(!key.empty()){
+                if(favorites.count(key))favorites.erase(key);else favorites.insert(key);
+                Json list=arr();for(const auto& k:favorites)list.items.push_back(str(k));
+                write(data/L"workspace_favorites.json",list);
+                SynthCompanion::nudgeRefresh();
+            }
+            return true;
+        }
+        if(act=="hangar_open_hud"){
+            SynthPages::release(mining->windowHandle());
+            setMode(3);
+            if(!mining->isOverlayMode())mining->toggleOverlayMode();
+            setActivityExpanded(true);showHud(true);modeControls();
+            return true;
+        }
+        if(act=="hangar_refresh_timing"){
+            write(data/L"hangar_update_command.json",obj({{"id",str(std::to_string(GetTickCount64()))},{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())}}));
+            SynthCompanion::nudgeRefresh();
+            return true;
+        }
+        if(act=="hangar_board_cmd"){
+            updateBoardHud();
+            const std::string op=cmd.textOr("board_op");
+            if(op=="adjust"||op=="add_set"||op=="use_set"||op=="undo_set"){
+                Json req=obj({{"action",str(op)}});
+                if(op=="adjust"){
+                    req.members.push_back({"index",num(cmd.numberOr("index",0))});
+                    req.members.push_back({"delta",num(cmd.numberOr("delta",0))});
+                }
+                queueBoardEdit(req);
+                SynthCompanion::nudgeRefresh();
+            }
+            return true;
+        }
+        if(act=="hangar_open_finder"){
+            auto name=cmd.textOr("ship_name");
+            if(!name.empty())openInDirectory(wide(name),L"Ship");
+            return true;
+        }
+        if(act=="roulette_save_prefs"){
+            const auto* prefs=cmd.find("category_prefs");
+            SynthRoulette::setCategoryPrefs(data,prefs?*prefs:obj({}));
+            SynthCompanion::nudgeRefresh();
+            return true;
+        }
+        if(act=="roulette_shuffle"){
+            SynthRoulette::reshufflePools(data,
+                [](int bp){return mining&&mining->isBlueprintOwned(bp);},
+                [](int bp){return mining&&mining->isBlueprintWanted(bp);});
+            SynthCompanion::nudgeRefresh();
+            return true;
+        }
+        if(act=="roulette_jump"){
+            const std::string navKind=cmd.textOr("nav_kind");
+            const int bpIndex=int(cmd.numberOr("blueprint_index",-1));
+            const std::wstring target=wide(cmd.textOr("target"));
+            if(navKind=="blueprint"&&bpIndex>=0&&mining){
+                SynthHome::navigate("blueprints");
+                mining->openBlueprintRecipe(bpIndex);
+            }else if(navKind=="ship_finder"){
+                openInDirectory(target,L"Ship");
+            }else if(navKind=="item_finder"){
+                openInDirectory(target,L"All");
+            }else if(navKind=="planner_ore"&&mining){
+                SynthHome::navigate("mining_tools");
+                mining->openOreInPlanner(utf8(target));
+            }else if(!navKind.empty()){
+                SynthHome::navigate(navKind);
+            }
+            return true;
+        }
+        return false;
+    });
     SynthFinder::initialize(gui->windowHandle(),data,std::move(ownership));SynthFinder::prepare(library);
     {
         std::error_code kkErr;
@@ -1916,7 +2747,8 @@ int uiTest(const std::string& directory){
         gui.processMessages();
         HWND page=SynthPages::current();
         wchar_t cls[64]{};GetClassNameW(page,cls,64);
-        bool mounted=std::wstring(cls)==L"SynthScanRoulette"&&(GetWindowLongPtrW(page,GWL_STYLE)&WS_VISIBLE)!=0;
+        const bool validHost=(std::wstring(cls)==L"SynthScanRoulette")||(SynthWebView::available()&&std::wstring(cls)==L"SynthScanCompanion");
+        bool mounted=validHost&&(GetWindowLongPtrW(page,GWL_STYLE)&WS_VISIBLE)!=0;
         auto capture=[&](const char* name){
             RECT rc{};GetClientRect(page,&rc);if(rc.right<=0||rc.bottom<=0)return false;
             HDC dc=GetDC(page),mem=CreateCompatibleDC(dc);HBITMAP bm=CreateCompatibleBitmap(dc,rc.right,rc.bottom);auto old=SelectObject(mem,bm);

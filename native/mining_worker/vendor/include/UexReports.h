@@ -5,7 +5,7 @@
 // (user_refineries_jobs_add) - read off the REFINEMENT CENTER by the terminal
 // reader, handed over as a UexRefineryJob.
 //
-// What is here: UEX's ids for what Bedrock knows by name, the request's body,
+// What is here: UEX's ids for what SynthScan knows by name, the request's body,
 // what UEX's answers mean, and where the player's key is kept.
 
 #include <string>
@@ -32,7 +32,7 @@ struct UexRefineryJob {
     std::string key() const;
 };
 
-// UEX's ids for the refineries, commodities and refining methods Bedrock
+// UEX's ids for the refineries, commodities and refining methods SynthScan
 // names, out of UEX's lists terminals, commodities and refineries_methods
 class UexDirectory {
 public:
@@ -78,7 +78,7 @@ bool keyTrouble(int httpStatus, const std::string& body);
 std::string accountTrouble(int httpStatus, const std::string& body);
 // A key as UEX hands them out: 40 characters, nothing but letters and digits
 bool keyLooksRight(const std::string& key);
-// Bedrock's app token out of uex_token.dat (CMakeLists.txt writes it): one
+// SynthScan's app token out of uex_token.dat (CMakeLists.txt writes it): one
 // line of decimal numbers, byte i mixed with (i * 37 + 91) % 256. "" for
 // anything that does not come out as one word of printable characters.
 std::string unmixAppToken(const std::string& line);

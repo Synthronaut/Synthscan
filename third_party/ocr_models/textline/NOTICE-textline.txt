@@ -8,7 +8,7 @@ Copyright (c) PaddlePaddle Authors, licensed under the Apache License,
 Version 2.0 - the full text of which is reproduced in the OpenCV
 section of the third-party notices. The model was taken in the ONNX form distributed with Guten OCR
 (@gutenye/ocr-models 1.4.2, https://github.com/gutenye/ocr, MIT licence)
-and changed by Bedrock in one respect: its input shape was fixed to
+and changed by SynthScan in one respect: its input shape was fixed to
 1 x 3 x 48 x 320 (tools/fix_onnx_shape.py) so that OpenCV can load it.
 
     Licensed under the Apache License, Version 2.0 (the "License");

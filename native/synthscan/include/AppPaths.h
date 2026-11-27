@@ -1,5 +1,5 @@
 #pragma once
-// Where the app keeps what belongs to the player: %LOCALAPPDATA%\Bedrock,
+// Where the app keeps what belongs to the player: %LOCALAPPDATA%\SynthScan,
 // not beside the exe. The program folder can then be replaced, moved or
 // deleted at will - an update unzipped into a fresh folder, or the old
 // folder deleted - without losing the player's library, kept log lines,
@@ -14,10 +14,10 @@
 namespace SCMiner {
 namespace AppPaths {
 
-// The folder Bedrock.exe itself sits in
+// The folder SynthScan.exe itself sits in
 const std::filesystem::path& program();
 
-// Where the player's things live: %LOCALAPPDATA%\Bedrock, or the program
+// Where the player's things live: %LOCALAPPDATA%\SynthScan, or the program
 // folder when portable.txt is beside the exe. Made if it is not there.
 const std::filesystem::path& data();
 

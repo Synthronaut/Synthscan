@@ -646,7 +646,7 @@ int runRefineryShare(const std::string& picture, const std::string& service) {
                   << ", workload " << r.workload << std::endl;
         return 1;
     }
-    const std::string body = SCMiner::RefineryShare::body(r, BEDROCK_VERSION, 41002, "LIVE");
+    const std::string body = SCMiner::RefineryShare::body(r, SYNTHSCAN_VERSION, 41002, "LIVE");
     std::cout << body << std::endl;
     SCMiner::HttpAnswer answer;
     SCMiner::httpsPost(service + "/v1/refinery/observations", {"Content-Type: application/json"}, body, answer);

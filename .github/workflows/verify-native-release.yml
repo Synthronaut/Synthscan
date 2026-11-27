@@ -31,7 +31,6 @@ jobs:
         shell: pwsh
         run: |
           $env:SYNTHSCAN_DATA_DIR = "$env:RUNNER_TEMP\SynthScan-selftest"
-          $env:BEDROCK_DATA_DIR = $env:SYNTHSCAN_DATA_DIR
           $process = Start-Process -FilePath (Resolve-Path artifacts/first/SynthScan.exe) -ArgumentList '--selftest' -WindowStyle Hidden -PassThru -Wait -RedirectStandardOutput artifacts/selftest.log
           if ($process.ExitCode -ne 0) { throw 'Native selftest failed' }
       - name: Install hash-pinned privacy-test dependencies
@@ -40,7 +39,6 @@ jobs:
         shell: pwsh
         run: |
           $env:SYNTHSCAN_DATA_DIR = "$env:RUNNER_TEMP\SynthScan-python-tests"
-          $env:BEDROCK_DATA_DIR = $env:SYNTHSCAN_DATA_DIR
           python -B -m unittest discover -s tests -p test_capture_privacy.py
           if ($LASTEXITCODE -ne 0) { throw 'Capture privacy checks failed' }
           python -B -m unittest discover -s tests -p test_window_capture.py

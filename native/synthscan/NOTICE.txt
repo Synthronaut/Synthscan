@@ -1,14 +1,14 @@
-Bedrock - Mining Companion for Star Citizen
+SynthScan - Mining Companion for Star Citizen
 Copyright (C) 2026 Ravaxx
 
-Bedrock is free software: you can redistribute it and/or modify it under the
+SynthScan is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 FOR A PARTICULAR PURPOSE. See LICENSE for the full text.
 
-Source code: https://github.com/SC-Ravaxx/Bedrock
+Source code: https://github.com/Synthronaut/Synthscan
 
 
 WHAT THE GPL DOES NOT COVER
@@ -32,19 +32,19 @@ their own licence. The GPL does not change their terms.
   glyph templates and the test pictures describe or show Star Citizen and
   belong to Cloud Imperium Games. They are not licensed here. Mining
   locations and refinery profiles are compiled from scmdb.net.
-- The libraries Bedrock is built on (OpenCV, zstd, Qt on Linux and others)
+- The libraries SynthScan is built on (OpenCV, zstd, Qt on Linux and others)
   are used under their own licences, reproduced in THIRD-PARTY-NOTICES.txt
   and THIRD-PARTY-NOTICES-LINUX.txt.
 
 
 STAR CITIZEN
 
-Bedrock is an unofficial tool. It is not made by, endorsed by, or affiliated
+SynthScan is an unofficial tool. It is not made by, endorsed by, or affiliated
 with Cloud Imperium Games or Roberts Space Industries. "Star Citizen",
 "Squadron 42", "Roberts Space Industries" and "Cloud Imperium" are trademarks
 of Cloud Imperium Rights LLC.
 
-Bedrock reads the game the way a person does: it looks at the screen and at
+SynthScan reads the game the way a person does: it looks at the screen and at
 the game's own Game.log. It does not read the game's memory, attach to its
 process or inject anything into it. One optional feature writes a language
 file into the game folder, the way language packs do.
@@ -52,6 +52,6 @@ file into the game folder, the way language packs do.
 
 THE NAME
 
-The GPL lets you change Bedrock and pass your version on. Please give a
+The GPL lets you change SynthScan and pass your version on. Please give a
 changed version another name, or say clearly that it is changed, so nobody
 mistakes it for the original.

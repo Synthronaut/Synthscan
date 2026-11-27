@@ -76,7 +76,7 @@ class GameTextLifecycleTests(unittest.TestCase):
             with self.assertRaises(OSError):self.manager.write(INI,b'written before crash')
         self.assertFalse(Manager(self.game,self.profile).restore()['conflicts']);self.assertFalse((self.game/INI).exists())
     def test_legacy_requires_explicit_archival_and_generic_backups_are_untouched(self):
-        raw=b'bedrock_game_texts=1\nName=Legacy\n';self.put(INI,raw);backup=self.put(INI+'.bak',b'unknown backup')
+        raw=b'synthscan_game_texts=1\nName=Legacy\n';self.put(INI,raw);backup=self.put(INI+'.bak',b'unknown backup')
         self.assertIn(INI,self.manager.restore()['legacy']);self.assertEqual((self.game/INI).read_bytes(),raw)
         self.manager.restore(archive_legacy=True);self.assertFalse((self.game/INI).exists());self.assertEqual(backup.read_bytes(),b'unknown backup')
         self.assertEqual(next(self.profile.rglob('*legacy-archive.bin')).read_bytes(),raw)

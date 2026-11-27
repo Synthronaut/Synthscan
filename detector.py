@@ -19,7 +19,7 @@ from config import get_monitor_by_id
 def read_signature_candidates(ocr_results):
     """Accept a whole numeric/RS row, never a number pulled out of other text.
 
-This is a guard for the existing OCR path, not Bedrock's marker locator. A
+This is a guard for the existing OCR path, not the native marker locator. A
 plausible arithmetic value alone cannot identify a scanner label on screen.
 """
     found = {}

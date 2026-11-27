@@ -69,7 +69,7 @@ public:
     const std::vector<Running>& running() const { return running_; }
     int runningChanges() const { return runningChanges_; }   // counts every taking and every end
 
-    // "Ship In Distress [300 Rep]*" and Bedrock's own marks, "Deep space hit
+    // "Ship In Distress [300 Rep]*" and SynthScan's own marks, "Deep space hit
     // <EM4>[BP]</EM4>", as the game's text spells the title
     static std::string bareTitle(std::string_view logTitle);
     // The payout of a bare title, when exactly one entry matches it

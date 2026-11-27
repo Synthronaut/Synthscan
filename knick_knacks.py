@@ -145,6 +145,19 @@ class KnickKnacksCatalog:
         self.non_item_crcs: set[int] = {int(c) for c in (cat.get('non_item_crcs') or ())}
         self.wikelo_ingredients: set[str] = {str(x).lower() for x in (cat.get('wikelo_ingredients') or ())}
         self.crafting_materials: set[str] = {str(x).lower() for x in (cat.get('crafting_materials') or ())}
+        if catalog_path is None:
+            ptpath = ROOT / 'data' / 'periodic_table.json'
+            if ptpath.exists():
+                try:
+                    pt = json.loads(ptpath.read_text(encoding='utf-8'))
+                    for el in pt.get('elements') or ():
+                        if el.get('name'):
+                            self.crafting_materials.add(str(el['name']).strip().lower())
+                        for al in el.get('aliases') or ():
+                            if str(al).strip():
+                                self.crafting_materials.add(str(al).strip().lower())
+                except (OSError, ValueError):
+                    pass
 
         self.items_by_crc: dict[int, dict] = {}
         self.name_by_guid_le: dict[bytes, str] = {}
@@ -272,7 +285,12 @@ class KnickKnacksCatalog:
             or 'vanduul' in low_n
             or 'asdreward' in low_r
         )
-        is_crafting = (
+        is_drink_or_processed_food = (
+            lib_type in {'Drink', 'Food'}
+            or 'water bottle' in low_n
+            or 'fruit juice' in low_n
+        )
+        is_crafting = (not is_drink_or_processed_food) and (
             low_n in self.crafting_materials
             or lib_cat in {'Materials & commodities', 'Raw resources'}
             or lib_type in _MINING_SALVAGE_TYPES
@@ -978,6 +996,91 @@ def aggregate_items(raw_items: list[dict]) -> list[dict]:
     return out
 
 
+def _synth_target_key(name: str) -> str:
+    txt = re.sub(r'\s*\((?:ore|raw)\)\s*$', '', str(name or '').strip(), flags=re.I)
+    txt = re.sub(r'^raw\s+', '', txt, flags=re.I)
+    low = txt.lower().replace('aluminium', 'aluminum').replace('quantanium', 'quantainium')
+    if low == 'pressurized ice':
+        low = 'ice'
+    return re.sub(r'[^a-z0-9]', '', low)
+
+
+def load_synth_targets_summary(directory: Path | str) -> dict[str, list[str]]:
+    path = Path(directory) / 'synthstrings_targets.json'
+    if not path.exists():
+        return {'cyan': [], 'red': []}
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'cyan': [], 'red': []}
+    if not isinstance(data, dict):
+        return {'cyan': [], 'red': []}
+    return {
+        'cyan': [str(x).strip() for x in (data.get('cyan') or ()) if str(x).strip()],
+        'red': [str(x).strip() for x in (data.get('red') or ()) if str(x).strip()],
+    }
+
+
+def set_synth_target(
+    directory: Path | str,
+    material: str,
+    target: str | None,
+    *,
+    apply_labels: bool = True,
+) -> dict[str, list[str]]:
+    data_dir = Path(directory)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    mat = str(material or '').strip()
+    if not mat:
+        return load_synth_targets_summary(data_dir)
+    mat_key = _synth_target_key(mat)
+
+    path = data_dir / 'synthstrings_targets.json'
+    try:
+        raw = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+    except (OSError, ValueError):
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+
+    cyan = [str(x).strip() for x in (raw.get('cyan') or ()) if str(x).strip() and _synth_target_key(str(x)) != mat_key]
+    red = [str(x).strip() for x in (raw.get('red') or ()) if str(x).strip() and _synth_target_key(str(x)) != mat_key]
+    raw_amounts = raw.get('amounts') if isinstance(raw.get('amounts'), dict) else {}
+    amounts = {
+        str(k): str(v)
+        for k, v in raw_amounts.items()
+        if str(k).strip() and str(v).strip() and (_synth_target_key(str(k)) != mat_key or target == 'cyan')
+    }
+    blueprint = raw.get('blueprint')
+
+    if target == 'cyan':
+        cyan.append(mat)
+    elif target == 'red':
+        red.append(mat)
+    if not cyan:
+        blueprint = None
+
+    payload = {
+        'cyan': cyan,
+        'red': red,
+        'amounts': amounts,
+        'blueprint': blueprint,
+    }
+    from telemetry_ipc import publish_json
+    publish_json(path, payload)
+
+    if apply_labels:
+        def _bg_apply() -> None:
+            try:
+                import mining_labels
+                mining_labels.apply_targets_to_global_ini(targets=payload, profile=data_dir)
+            except Exception:
+                pass
+        threading.Thread(target=_bg_apply, name='SynthTargetLabelsApply', daemon=True).start()
+
+    return {'cyan': cyan, 'red': red}
+
+
 class KnickKnacksService:
     """Fetches and caches read-only live inventory snapshots for the signed-in account."""
 
@@ -996,6 +1099,7 @@ class KnickKnacksService:
             try:
                 data = json.loads(self.state_path.read_text(encoding='utf-8'))
                 if isinstance(data, dict) and isinstance(data.get('items'), list):
+                    data['synth_targets'] = load_synth_targets_summary(self.directory)
                     return data
             except (OSError, ValueError):
                 pass
@@ -1018,6 +1122,7 @@ class KnickKnacksService:
             'account_items': [],
             'ship_counts': {},
             'ships': [],
+            'synth_targets': load_synth_targets_summary(self.directory),
         }
 
     def publish(self, state: dict | None = None) -> None:
@@ -1025,6 +1130,7 @@ class KnickKnacksService:
         with self._lock:
             payload = dict(state if state is not None else self.state)
             payload['syncing'] = self._syncing
+            payload['synth_targets'] = load_synth_targets_summary(self.directory)
             self.state = payload
         publish_json(self.state_path, payload)
 
@@ -1172,6 +1278,7 @@ class KnickKnacksService:
             'account_items': account_items,
             'ship_counts': ship_counts,
             'ships': ships,
+            'synth_targets': load_synth_targets_summary(self.directory),
         }
 
 
@@ -1191,25 +1298,46 @@ class KnickKnacksRunner:
         if not self.commands_dir.exists():
             return False
         requested = False
+        targets_changed = False
         for path in sorted(self.commands_dir.glob('*.json')):
             try:
                 cmd = json.loads(path.read_text(encoding='utf-8'))
-                if isinstance(cmd, dict) and cmd.get('action') == 'knick_knacks_refresh':
-                    requested = True
+                if isinstance(cmd, dict):
+                    act = str(cmd.get('action') or '')
+                    if act == 'knick_knacks_refresh':
+                        requested = True
+                    elif act == 'knick_knacks_set_target':
+                        mat = str(cmd.get('material') or '').strip()
+                        raw_t = str(cmd.get('target') or '').strip().lower()
+                        color = raw_t if raw_t in ('cyan', 'red') else None
+                        if mat:
+                            set_synth_target(self.directory, mat, color, apply_labels=True)
+                            targets_changed = True
             except (OSError, ValueError):
                 pass
             path.unlink(missing_ok=True)
+        if targets_changed and not requested:
+            self.service.publish()
         return requested
 
     def _run_refresh(self) -> None:
         try:
             next_state = self.service.refresh_sync()
         except Exception as exc:
+            sync_kind = 'offline' if 'expired' in str(exc).lower() or 'unavailable' in str(exc).lower() else 'error'
+            sync_msg = f'Waiting for active Star Citizen session ({exc})'
             with self.service._lock:
                 self.service._syncing = False
                 prev = dict(self.service.state)
-                prev['status'] = 'offline' if 'expired' in str(exc).lower() or 'unavailable' in str(exc).lower() else 'error'
-                prev['message'] = f'Waiting for active Star Citizen session ({exc})'
+                has_cached = bool(prev.get('ships') or prev.get('items') or prev.get('account_items'))
+                prev['sync_status'] = sync_kind
+                prev['sync_message'] = sync_msg
+                if has_cached:
+                    # Keep the last synced fleet & inventory visible on Home while offline or between logins.
+                    prev['status'] = 'ok'
+                else:
+                    prev['status'] = sync_kind
+                    prev['message'] = sync_msg
                 prev['syncing'] = False
             self.service.publish(prev)
             return

@@ -82,7 +82,7 @@ bool fetch(const std::string& url, std::string& body, std::string& why,
 
     // "SynthScan/2.0.3 (Windows)": the version and the platform, and that is
     // all the User-Agent says - the Linux build says (Linux)
-    HINTERNET session = WinHttpOpen(L"SynthScan/" BEDROCK_VERSION_W L" (Windows)",
+    HINTERNET session = WinHttpOpen(L"SynthScan/" SYNTHSCAN_VERSION_W L" (Windows)",
                                     WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) {
@@ -170,7 +170,7 @@ bool exchange(const std::string& url, const std::vector<std::string>& headers, c
         answer.why = "that is not a url the system can read";
         return false;
     }
-    HINTERNET session = WinHttpOpen(L"SynthScan/" BEDROCK_VERSION_W L" (Windows)", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET session = WinHttpOpen(L"SynthScan/" SYNTHSCAN_VERSION_W L" (Windows)", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) {
         answer.why = "no network session";
@@ -254,7 +254,7 @@ bool fetch(const std::string& url, std::string& body, std::string& why,
     QNetworkAccessManager manager;
     manager.setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkRequest request{QUrl(QString::fromStdString(url))};
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("SynthScan/" BEDROCK_VERSION " (Linux)"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("SynthScan/" SYNTHSCAN_VERSION " (Linux)"));
     for (const std::string& header : headers) {
         const size_t colon = header.find(':');
         if (colon == std::string::npos) continue;
@@ -305,7 +305,7 @@ bool exchange(const std::string& url, const std::vector<std::string>& headers, c
     QNetworkAccessManager manager;
     manager.setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkRequest request{QUrl(QString::fromStdString(url))};
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("SynthScan/" BEDROCK_VERSION " (Linux)"));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("SynthScan/" SYNTHSCAN_VERSION " (Linux)"));
     for (const std::string& header : headers) {
         const size_t colon = header.find(':');
         if (colon == std::string::npos) continue;
@@ -456,7 +456,7 @@ void Updater::checkInBackground() {
             std::lock_guard<std::mutex> lock(mutex_);
             latest_ = found;
         }
-        state_ = isNewer(found.version, BEDROCK_VERSION) ? State::Available : State::UpToDate;
+        state_ = isNewer(found.version, SYNTHSCAN_VERSION) ? State::Available : State::UpToDate;
     });
 }
 
@@ -523,7 +523,7 @@ void Updater::downloadInBackground() {
 // Windows' own tools by their full path. A tasklist, find, ping, xcopy or
 // powershell that comes earlier on the PATH is another program - Git's Unix
 // tools put a find there that never finds the pid, and the copying would
-// begin while Bedrock is still running. Only the builtins of cmd itself
+// begin while SynthScan is still running. Only the builtins of cmd itself
 // (set, if, for, mkdir, rmdir, del, start) go by name.
 std::string Updater::applyScript(const std::string& program, const std::string& zip,
                                  const std::string& staging, unsigned long pid) {

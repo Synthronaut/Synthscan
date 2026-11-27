@@ -83,3 +83,32 @@ class VerifiedFriendTransportTests(unittest.TestCase):
     def test_missing_receipt_is_not_success(self):
         c=self.client();c.call.return_value.invitation.id=''
         with self.assertRaisesRegex(ValueError,'receipt'):c.send('party',self.person,fixtures.CONTEXT,True,allow_friend=True)
+
+    def test_restart_same_session_retains_roster_and_seeds_known_handles(self):
+        from test_companion_features import ImmediatePool
+        with tempfile.TemporaryDirectory() as d:
+            data_dir=Path(d)
+            people=[dict(id=PLAYER_PREFIX+'10',handle='Alpha'),dict(id=PLAYER_PREFIX+'20',handle='Bravo')]
+            first_social=Mock(return_value=dict(rows=people,observed_at=1000))
+            svc=CompanionService(data_dir,42,social=first_social,market=Mock(),pool=ImmediatePool())
+            svc.tick(fixtures.CONTEXT,True,1000)
+            svc.tick(fixtures.CONTEXT,True,1000.5)
+            svc.close()
+
+            calls=[]
+            def restart_social(kind,ctx,**opts):
+                calls.append((kind,dict(opts)))
+                return dict(rows=people,observed_at=1005)
+            restarted=CompanionService(data_dir,43,social=restart_social,market=Mock(),pool=ImmediatePool())
+            try:
+                # Cold bridge tick before session_ribbon arrives must not wipe cached roster
+                restarted.tick({},True,1001)
+                cached=json.loads((data_dir/'companion_state.json').read_text())
+                self.assertEqual([r['handle'] for r in cached['rows']],['Alpha','Bravo'])
+                # Same-session attach keeps rows visible immediately & passes known handles to roster RPC
+                restarted.tick(fixtures.CONTEXT,True,1002)
+                roster_calls=[opts for kind,opts in calls if kind=='roster']
+                self.assertTrue(roster_calls)
+                self.assertEqual(roster_calls[0]['known'],{PLAYER_PREFIX+'10':'Alpha',PLAYER_PREFIX+'20':'Bravo'})
+            finally:
+                restarted.close()

@@ -1,9 +1,11 @@
 """Buyer watches, player tags and bounded background social operations."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import logging
 import math
 from pathlib import Path
 import random
+import re
 from threading import Event
 import time
 import uuid
@@ -13,8 +15,10 @@ from party_invites import InviteHistory,PartyInviteQueue,validate_batch_size,MAX
 
 MARKET_INTERVAL=1800
 ROSTER_INTERVAL=30
+UEX_NOTIFY_INTERVAL=60
 PARTY_SHARE_MIN_INTERVAL=570.0  # 9m 30s
 PARTY_SHARE_MAX_INTERVAL=630.0  # 10m 30s
+HANDLE_TAG_PREFIX='handle:'
 TAG_PRESETS=('Org','Enemy Org','Friend','Friendly','Aggressive','Trader','Org Affiliate','Crew','Buyer','Avoid')
 
 
@@ -92,10 +96,203 @@ class PresenceChanges:
         return arrivals
 
 
+def _is_npc_actor(name):
+    s=str(name or '').strip()
+    if not s or s.lower()=='none':return True
+    if s.startswith(('PU_','AI_','NPC_','AIModule_','Kopion_','QuasiGrazer_','Marok_')):return True
+    return '_AI_' in s or '_PU_AI' in s or 'NineTails' in s or 'Xenothreat' in s
+
+
+def _clean_actor_label(name):
+    s=str(name or '').strip()
+    if not s or s.lower()=='none':return 'Unknown'
+    if not _is_npc_actor(s):return s
+    cleaned=re.sub(r'_\d{6,}$','',s)
+    for pref in ('PU_Human-','PU_Pilots-','PU_','AIModule_','NPC_','AI_'):
+        if cleaned.startswith(pref):cleaned=cleaned[len(pref):]
+    cleaned=cleaned.replace('_',' ').replace('-',' · ').strip()
+    return f"{cleaned} (NPC)" if cleaned else "NPC"
+
+
+def _clean_weapon_label(weapon):
+    s=str(weapon or '').strip()
+    if not s or s.lower() in ('none','unknown'):return ''
+    s=re.sub(r'_\d{6,}$','',s)
+    return s.replace('_',' ').strip()
+
+
+def _is_ordnance_flag(reason,flags):
+    if str(reason or '')!='Combat':return False
+    f=str(flags or '').strip()
+    if f=='2022':return True
+    if f.isdigit():
+        val=int(f)
+        return (val & 0x4)!=0 and (val & 0x800)==0
+    return False
+
+
+def _is_bomb_weapon(weapon,weapon_class='',damage_type=''):
+    combined=f"{weapon or ''} {weapon_class or ''}".lower()
+    dtype=str(damage_type or '').lower()
+    if re.search(r'\b(bmbl|bomb|moab|colossus|thunderball)\b',combined) or any(k in combined for k in ('bmbl_','_bomb_','colossus','thunderball','moab')):
+        return True
+    if dtype in ('explosion','splash') and any(k in combined for k in ('bomb','torpedo','missile','ordnance','grenade','launcher','railgun','s10','s9','s5','s3')):
+        return True
+    return False
+
+
+class CombatLogWatch:
+    """Watches Star Citizen Game.log for <Vehicle Destroyed> (including flags [2022] bomb/ordnance kills) and CActor::Kill events."""
+    RE_LOGIN=re.compile(r"<AccountLoginCharacterStatus_Character>.*?geid\s+(\d+)\s+-\s+accountId\s+\d+\s+-\s+name\s+([^\s-]+)")
+    RE_CARRIAGE=re.compile(r"Player\s+([A-Za-z0-9_-]{2,64})\[(\d{6,24})\]")
+    RE_CHILD=re.compile(r"child id = (\d{6,24}) name = ([A-Za-z0-9_-]{2,64})")
+    RE_VEHICLE_DESTROYED=re.compile(
+        r"^(?:<([^>]+)>\s+)?.*?<Vehicle Destroyed>\s+Vehicle\s+'([^']+)'\s+\[(\d+)\]\s+class\s+'([^']+)'\s+\(owner player\s+\[(\d+)\],\s+driver\s+\[(\d+)\]\)\s+destroyed:\s+reason\s+\[([^\]]+)\](?:.*?flags\s+\[(\d+)\])?.*?killer\s+'([^']+)'\s+\[(\d+)\]"
+    )
+    RE_ACTOR_KILL=re.compile(
+        r"^(?:<([^>]+)>\s+)?.*?(?:<Actor Death>\s+)?CActor::Kill:\s+'([^']+)'\s+\[(\d+)\](?:\s+in zone\s+'([^']+)')?\s+killed by\s+'([^']+)'\s+\[(\d+)\](?:\s+using\s+'([^']+)'(?:\s+\[Class\s+([^\]]+)\])?)?(?:\s+with damage type\s+'([^']+)')?"
+    )
+
+    def __init__(self,log_path=None,auto_discover=False):
+        self.log_path=Path(log_path) if log_path else None
+        self.auto_discover=bool(auto_discover)
+        self.attached_path=None
+        self.inode=None
+        self.offset=0
+        self.player_id=''
+        self.player_handle=''
+        self.handles_by_geid={}
+        self.seen_events=set()
+
+    def sync_self(self,player_id='',player_handle=''):
+        pid=str(player_id or '').strip()
+        if pid.startswith('urn:sc:global:player:geid:'):
+            pid=pid[len('urn:sc:global:player:geid:'):]
+        handle=str(player_handle or '').strip()
+        if pid and pid!='0':self.player_id=pid
+        if handle:self.player_handle=handle
+        if self.player_id and self.player_handle:
+            self.handles_by_geid[self.player_id]=self.player_handle
+
+    def resolve_log_path(self,override_path=None):
+        if override_path:return Path(override_path)
+        if self.log_path:return self.log_path
+        if self.auto_discover:
+            try:
+                from flight_tracker import find_default_log_path
+                return find_default_log_path()
+            except ImportError:
+                pass
+            try:
+                from installation import game_directory
+                gdir=game_directory(True)
+                if gdir:return Path(gdir)/'Game.log'
+            except Exception:
+                return None
+        return None
+
+    def poll(self,override_path=None):
+        target=self.resolve_log_path(override_path)
+        if not target or not target.exists():return []
+        try:
+            st=target.stat()
+        except OSError:
+            return []
+        inode=(st.st_ino,st.st_dev)
+        is_initial=(self.attached_path!=target or self.inode!=inode or st.st_size<self.offset)
+        if is_initial:
+            self.attached_path=target
+            self.inode=inode
+            self.offset=0
+        if st.st_size==self.offset:
+            return []
+        try:
+            with open(target,'r',encoding='utf-8',errors='ignore') as f:
+                f.seek(self.offset)
+                lines=f.readlines()
+                self.offset=f.tell()
+        except OSError:
+            return []
+        return self.parse_lines(lines,emit=not is_initial)
+
+    def parse_lines(self,lines,emit=True):
+        events=[]
+        for raw in lines or ():
+            line=str(raw or '').strip()
+            if not line:continue
+            if '<AccountLoginCharacterStatus_Character>' in line:
+                m=self.RE_LOGIN.search(line)
+                if m:
+                    self.player_id=m.group(1)
+                    self.player_handle=m.group(2)
+                    self.handles_by_geid[self.player_id]=self.player_handle
+                continue
+            if 'Player ' in line and '[' in line:
+                m=self.RE_CARRIAGE.search(line)
+                if m and not _is_npc_actor(m.group(1)):
+                    self.handles_by_geid[m.group(2)]=m.group(1)
+            if 'child id = ' in line:
+                m=self.RE_CHILD.search(line)
+                if m and not _is_npc_actor(m.group(2)):
+                    self.handles_by_geid[m.group(1)]=m.group(2)
+            if '<Vehicle Destroyed>' in line:
+                m=self.RE_VEHICLE_DESTROYED.search(line)
+                if m:
+                    ts_raw,veh_name,veh_id,ship_class,owner_id,driver_id,reason,flags,killer_name,killer_id=m.groups()
+                    flags=flags or ''
+                    if killer_id!='0' and not _is_npc_actor(killer_name):
+                        self.handles_by_geid[killer_id]=killer_name
+                    dedupe=f"vd:{ts_raw or ''}:{veh_id}:{reason}:{killer_id}"
+                    if dedupe in self.seen_events:continue
+                    self.seen_events.add(dedupe)
+                    if emit:
+                        events.append(dict(
+                            type='vehicle_destroyed',
+                            ts=ts_raw or '',
+                            veh_name=veh_name,
+                            veh_id=veh_id,
+                            ship_class=ship_class,
+                            owner_id=owner_id,
+                            driver_id=driver_id,
+                            reason=reason,
+                            flags=flags,
+                            killer_name=killer_name,
+                            killer_id=killer_id,
+                        ))
+                continue
+            if 'CActor::Kill:' in line:
+                m=self.RE_ACTOR_KILL.search(line)
+                if m:
+                    ts_raw,victim_name,victim_id,zone,killer_name,killer_id,weapon,weapon_class,damage_type=m.groups()
+                    if victim_id!='0' and not _is_npc_actor(victim_name):
+                        self.handles_by_geid[victim_id]=victim_name
+                    if killer_id!='0' and not _is_npc_actor(killer_name):
+                        self.handles_by_geid[killer_id]=killer_name
+                    dedupe=f"ak:{ts_raw or ''}:{victim_id}:{killer_id}:{weapon or ''}"
+                    if dedupe in self.seen_events:continue
+                    self.seen_events.add(dedupe)
+                    if emit:
+                        events.append(dict(
+                            type='actor_kill',
+                            ts=ts_raw or '',
+                            victim_name=victim_name,
+                            victim_id=victim_id,
+                            zone=zone or '',
+                            killer_name=killer_name,
+                            killer_id=killer_id,
+                            weapon=weapon or '',
+                            weapon_class=weapon_class or '',
+                            damage_type=damage_type or '',
+                        ))
+        if len(self.seen_events)>4000:
+            self.seen_events=set(list(self.seen_events)[-2000:])
+        return events
+
+
 class CompanionStore:
     def __init__(self,directory):
         self.path=Path(directory)/'companion_private.json';self.read_only=False
-        self.data=dict(schema=1,watches=[],tags={},notifications=[],commands=[],actions=[],org_rosters={},org_handles={},action_log=[])
+        self.data=dict(schema=1,watches=[],tags={},notifications=[],commands=[],actions=[],org_rosters={},org_handles={},action_log=[],uex_state=dict(initialized=False,seen_notifications=[],negotiations={}))
         try:
             value=load(self.path,None)
             if value is not None:
@@ -109,6 +306,7 @@ class CompanionStore:
                 value.setdefault('org_rosters',{})
                 value.setdefault('org_handles',{})
                 if not isinstance(value.get('action_log'),list):value['action_log']=[]
+                if not isinstance(value.get('uex_state'),dict):value['uex_state']=dict(initialized=False,seen_notifications=[],negotiations={})
                 self.data=value
         except (OSError,ValueError,TypeError):self.read_only=True
     def save(self):
@@ -146,10 +344,177 @@ class CompanionStore:
                     if row['id'] in seen or row['id'] in notified:continue
                     notified.add(row['id'])
                     quality='Q'+str(int(row['quality'])) if row['quality'] is not None else 'quality unspecified'
-                    self.notice('buyer_match','BUY REQUEST · '+watch['name'],quality+' · '+f"{row['price']:,.0f} UEC / {row['unit']}"+' · Details in Buyer alerts',row['url'],now=now)
+                    self.notice('buyer_match','BUY REQUEST · '+watch['name'],quality+' · '+f"{row['price']:,.0f} UEC / {row['unit']}"+' · Details in Buyer alerts',row['url'],now=now,category='uex')
             watch.update(initialized=True,seen=list(dict.fromkeys(watch['seen']+[r['id'] for r in rows]))[-5000:],
                          checked_at=now,due_at=now+MARKET_INTERVAL,matches=eligible[:100],error='',limited=limited)
         self.save()
+    def uex_activity_result(self,payload,now):
+        if not isinstance(payload,dict):return False
+        uex_state=self.data.setdefault('uex_state',dict(initialized=False,seen_notifications=[],negotiations={}))
+        seen_ids=list(uex_state.get('seen_notifications') or [])
+        seen_set=set(seen_ids)
+        neg_map=dict(uex_state.get('negotiations') or {})
+        initialized=bool(uex_state.get('initialized'))
+        notified=False
+        covered_hashes=set()
+        for item in (payload.get('notifications') or []):
+            if not isinstance(item,dict):continue
+            nid=str(item.get('id') or '').strip()
+            if not nid or nid in seen_set:continue
+            seen_set.add(nid);seen_ids.append(nid)
+            nhash=str(item.get('hash') or '').strip()
+            if nhash:covered_hashes.add(nhash)
+            if initialized or (not item.get('is_read') and item.get('date_added',0) and 0<=now-float(item.get('date_added',0))<=900):
+                title=str(item.get('title') or 'UEX Notification').strip()
+                detail=str(item.get('detail') or 'New notification on UEX Marketplace').strip()
+                url=str(item.get('url') or 'https://uexcorp.space/marketplace/').strip()
+                self.notice('uex_notice',title,detail,url=url,now=now,category='uex')
+                notified=True
+        for neg in (payload.get('negotiations') or []):
+            if not isinstance(neg,dict):continue
+            nhash=str(neg.get('hash') or '').strip()
+            if not nhash:continue
+            mod=int(float(neg.get('date_modified') or 0))
+            prev_mod=int(float(neg_map.get(nhash,0) or 0))
+            neg_map[nhash]=max(mod,prev_mod)
+            if initialized and (prev_mod==0 or mod>prev_mod) and nhash not in covered_hashes:
+                title=str(neg.get('title') or 'UEX Message').strip()
+                detail=str(neg.get('detail') or 'New activity on your UEX marketplace negotiation').strip()
+                url=str(neg.get('url') or f'https://uexcorp.space/marketplace/negotiate/{nhash}/').strip()
+                self.notice('uex_message',title,detail,url=url,now=now,category='uex')
+                notified=True
+        uex_state['initialized']=True
+        uex_state['seen_notifications']=seen_ids[-1000:]
+        uex_state['negotiations']=neg_map
+        if not self.read_only:self.save()
+        return notified
+
+
+def load_uex_key(directory):
+    import os
+    path=Path(directory)/'uex_key.dat'
+    if not path.exists():return ''
+    try:raw=path.read_bytes()
+    except OSError:return ''
+    if not raw:return ''
+    if len(raw)==40 and all(chr(b).isalnum() for b in raw):
+        return raw.decode('ascii')
+    if os.name=='nt':
+        try:
+            import ctypes
+            from ctypes import wintypes as w
+            class DATA_BLOB(ctypes.Structure):
+                _fields_=[('cbData',w.DWORD),('pbData',ctypes.POINTER(ctypes.c_char))]
+            buf=ctypes.create_string_buffer(raw,len(raw))
+            in_blob=DATA_BLOB(len(raw),ctypes.cast(buf,ctypes.POINTER(ctypes.c_char)))
+            out_blob=DATA_BLOB()
+            crypt32=ctypes.windll.crypt32
+            if crypt32.CryptUnprotectData(ctypes.byref(in_blob),None,None,None,None,1,ctypes.byref(out_blob)):
+                try:
+                    val=ctypes.string_at(out_blob.pbData,out_blob.cbData).decode('utf-8',errors='ignore').strip()
+                    if len(val)==40 and val.isalnum():return val
+                finally:
+                    ctypes.windll.kernel32.LocalFree(out_blob.pbData)
+        except Exception:
+            pass
+    try:
+        txt=raw.decode('utf-8',errors='ignore').strip()
+        if len(txt)==40 and txt.isalnum():return txt
+    except Exception:
+        pass
+    return ''
+
+
+def save_uex_key(directory,key):
+    import os
+    path=Path(directory)/'uex_key.dat'
+    key=str(key or '').strip()
+    if not key:
+        path.unlink(missing_ok=True)
+        return ''
+    if len(key)!=40 or not key.isalnum():
+        raise ValueError('Enter a valid 40-character UEX secret key from uexcorp.space/api/my-apps.')
+    raw=key.encode('ascii')
+    sealed=raw
+    if os.name=='nt':
+        try:
+            import ctypes
+            from ctypes import wintypes as w
+            class DATA_BLOB(ctypes.Structure):
+                _fields_=[('cbData',w.DWORD),('pbData',ctypes.POINTER(ctypes.c_char))]
+            buf=ctypes.create_string_buffer(raw,len(raw))
+            in_blob=DATA_BLOB(len(raw),ctypes.cast(buf,ctypes.POINTER(ctypes.c_char)))
+            out_blob=DATA_BLOB()
+            if ctypes.windll.crypt32.CryptProtectData(ctypes.byref(in_blob),'SynthScan UEX key',None,None,None,1,ctypes.byref(out_blob)):
+                try:sealed=ctypes.string_at(out_blob.pbData,out_blob.cbData)
+                finally:ctypes.windll.kernel32.LocalFree(out_blob.pbData)
+        except Exception:
+            sealed=raw
+    tmp=path.with_suffix('.dat.new')
+    tmp.write_bytes(sealed)
+    tmp.replace(path)
+    return key
+
+
+def fetch_uex_user_activity(key):
+    import urllib.request
+    import re
+    key=str(key or '').strip()
+    if len(key)!=40 or not key.isalnum():return dict(notifications=[],negotiations=[])
+    def _ask(endpoint):
+        req=urllib.request.Request(
+            'https://api.uexcorp.uk/2.0/'+endpoint,
+            headers={'User-Agent':'SynthScan-Companion/1.0','Accept':'application/json','secret-key':key}
+        )
+        with urllib.request.urlopen(req,timeout=12) as resp:
+            if not resp.geturl().startswith('https://api.uexcorp.uk/'):
+                raise ValueError('Unexpected UEX redirect')
+            raw=resp.read(2*1024*1024+1)
+        if len(raw)>2*1024*1024:raise ValueError('UEX response exceeds limit')
+        data=json.loads(raw)
+        if not isinstance(data,dict) or data.get('status')!='ok':return []
+        rows=data.get('data')
+        return rows if isinstance(rows,list) else []
+    raw_notifs=[]
+    raw_negs=[]
+    try:raw_notifs=_ask('user_notifications')
+    except Exception:raw_notifs=[]
+    try:raw_negs=_ask('marketplace_negotiations')
+    except Exception:raw_negs=[]
+    path_by_hash={}
+    notifications=[]
+    for row in raw_notifs:
+        if not isinstance(row,dict):continue
+        redir=str(row.get('redir') or row.get('url') or '').strip()
+        msg=str(row.get('message') or row.get('title') or row.get('text') or row.get('notification') or '').strip()
+        sender=str(row.get('sender_username') or row.get('user_username') or row.get('username') or '').strip()
+        added=int(float(row.get('date_added') or row.get('date_created') or 0))
+        read_at=int(float(row.get('date_read') or row.get('is_read') or 0))
+        nid=str(row.get('id') or row.get('id_notification') or f'{redir}|{msg}|{added}').strip()
+        if not nid:continue
+        url=('https://uexcorp.space'+(redir if redir.startswith('/') else '/'+redir)) if redir and not redir.startswith('http') else (redir or 'https://uexcorp.space/marketplace/')
+        nhash=''
+        m=re.search(r'/([A-Za-z0-9_-]{6,64})/?$',redir)
+        if m:
+            nhash=m.group(1)
+            path_by_hash[nhash]=url
+        title=f'UEX · {sender}' if sender else 'UEX Notification'
+        detail=msg or ('New notification on UEX' + (f' from {sender}' if sender else ''))
+        notifications.append(dict(id=nid,title=title,detail=detail,url=url,hash=nhash,date_added=added,is_read=bool(read_at>0)))
+    negotiations=[]
+    for row in raw_negs:
+        if not isinstance(row,dict):continue
+        nhash=str(row.get('hash') or row.get('id') or '').strip()
+        if not nhash:continue
+        mod=int(float(row.get('date_modified') or row.get('date_added') or 0))
+        item_name=str(row.get('listing_title') or row.get('item_name') or row.get('commodity_name') or row.get('title') or f"Listing #{row.get('id_listing') or ''}").strip()
+        peer=str(row.get('client_username') or row.get('advertiser_username') or row.get('user_username') or '').strip()
+        last_msg=str(row.get('last_message') or row.get('message') or '').strip()
+        url=path_by_hash.get(nhash) or f'https://uexcorp.space/marketplace/negotiate/{nhash}/'
+        title=f'UEX Message · {item_name}' if item_name else 'UEX Marketplace Message'
+        detail_parts=[p for p in (f'From {peer}' if peer else '',last_msg or 'New message or offer on UEX Marketplace') if p]
+        negotiations.append(dict(hash=nhash,date_modified=mod,title=title,detail=' · '.join(detail_parts),url=url))
+    return dict(notifications=notifications,negotiations=negotiations)
 
 
 def fetch_buyers(identifier):
@@ -159,12 +524,14 @@ def fetch_buyers(identifier):
 
 
 class CompanionService:
-    def __init__(self,directory,owner,social=None,market=fetch_buyers,pool=None):
+    def __init__(self,directory,owner,social=None,market=fetch_buyers,pool=None,uex_notify=fetch_uex_user_activity,combat_log_path=None,auto_combat_log=False):
         from player_services import social_job
         self.directory=Path(directory);self.directory.mkdir(parents=True,exist_ok=True)
-        self.owner=owner;self.store=CompanionStore(directory);self.social=social or social_job;self.market=market
-        self.pool=pool or ThreadPoolExecutor(max_workers=2,thread_name_prefix='companion')
+        self.owner=owner;self.store=CompanionStore(directory);self.social=social or social_job;self.market=market;self.uex_notify=uex_notify
+        self.combat_watch=CombatLogWatch(combat_log_path,auto_discover=auto_combat_log)
+        self.pool=pool or ThreadPoolExecutor(max_workers=4,thread_name_prefix='companion')
         self.context={};self.session=None;self.roster=[];self.search=[];self.roster_at=0;self.roster_due=0
+        self.known_handles={};self._warm_resume=None;self._cold_wait=0;self._load_startup_cache()
         self.roster_error='';self.action_status='Select a player to tag, add as a friend, or invite.'
         if len(self.store.data['actions'])>MAX_BATCH_REQUESTS and not self.store.read_only:
             self.store.data['actions']=self.store.data['actions'][:MAX_BATCH_REQUESTS];self.store.save()
@@ -180,6 +547,7 @@ class CompanionService:
         self.friend_history=InviteHistory(directory,'friend_request_attempts.json');self.friend_requested=set()
         self.cancel_batch=Event()
         self.started_at=time.time();self.revision=0;self.notice_revision=0;self.market_last_request=0
+        self.uex_notify_due=0;self.uex_notify_error=''
         from chat_codec import ChatTranslator
         self.translator=ChatTranslator(self.directory/'chat_translations_cache.json')
         self.chat_active=False;self.chat_auto_translate=True
@@ -190,7 +558,204 @@ class CompanionService:
         self.party_auto_share=False;self.party_auto_share_due=0.0
         self.party_auto_share_last_at=0.0;self.party_auto_share_status=''
         self.command_dir=self.directory/'companion_commands';self.command_dir.mkdir(exist_ok=True)
+    def _load_startup_cache(self):
+        prev=load(self.directory/'companion_state.json',None)
+        if not isinstance(prev,dict):return
+        for key in ('rows','friend_people','party_people','search'):
+            for row in (prev.get(key) or ()):
+                if isinstance(row,dict) and row.get('id') and row.get('handle'):
+                    self.known_handles[str(row['id'])]=str(row['handle'])
+        tok=prev.get('session_token');rows=prev.get('rows')
+        if tok and isinstance(rows,list) and rows:
+            valid=[dict(r) for r in rows if isinstance(r,dict) and r.get('id') and r.get('handle')]
+            if valid:
+                self._warm_resume=(tok,float(prev.get('roster_at') or 0),valid)
     def changed(self):self.revision+=1;self.next_publish=0
+    def _sync_combat_identity(self):
+        self_id=str(self.relationships.get('self_id','') or '')
+        self_handle=''
+        for p in self.roster:
+            if p.get('is_self') or (self_id and p.get('id')==self_id):
+                if not self_id:self_id=str(p.get('id') or '')
+                self_handle=str(p.get('handle') or '')
+                break
+        if self_id or self_handle:
+            self.combat_watch.sync_self(self_id,self_handle)
+    def _resolve_combat_handle(self,geid,fallback=''):
+        g=str(geid or '').strip()
+        if g.startswith('urn:sc:global:player:geid:'):
+            g=g[len('urn:sc:global:player:geid:'):]
+        if not g or g=='0':return fallback
+        pref=f'urn:sc:global:player:geid:{g}'
+        avail=self.available_people()
+        for k in (pref,g):
+            row=avail.get(k) or self.store.data['tags'].get(k)
+            if row and row.get('handle'):return str(row['handle'])
+        if g in self.combat_watch.handles_by_geid:
+            return self.combat_watch.handles_by_geid[g]
+        return fallback
+    def _combat_tag_suffix(self,geid,handle,now):
+        g=str(geid or '').strip()
+        if g.startswith('urn:sc:global:player:geid:'):
+            g=g[len('urn:sc:global:player:geid:'):]
+        pref=f'urn:sc:global:player:geid:{g}' if g and g!='0' else ''
+        h_cf=str(handle or '').strip().casefold()
+        tags=self.store.data['tags']
+        tag_entry=None
+        if pref and pref in tags:tag_entry=tags[pref]
+        elif g and g in tags:tag_entry=tags[g]
+        elif h_cf:
+            tag_entry=tags.get(f'{HANDLE_TAG_PREFIX}{h_cf}') or next((v for v in tags.values() if str(v.get('handle','')).strip().casefold()==h_cf),None)
+        labels=tag_labels(tag_entry.get('label','')) if tag_entry else []
+        friends=self.friend_ids(now)
+        if ((pref and pref in friends) or (g and g in friends)) and 'Friend' not in labels:
+            labels.append('Friend')
+        org_entry=self.store.data.get('org_handles',{}).get(h_cf) if h_cf else None
+        if org_entry and org_entry.get('tag') and org_entry['tag'] not in labels:
+            labels.append(org_entry['tag'])
+        return f" · [{', '.join(labels)}]" if labels else ''
+    def observe_combat_logs(self,lines,now=None,emit=True):
+        now=time.time() if now is None else now
+        self._sync_combat_identity()
+        raw_events=self.combat_watch.parse_lines(lines,emit=emit)
+        if not emit or not raw_events:return []
+        return self._emit_combat_notices(raw_events,now)
+    def _poll_combat_logs(self,now,override_path=None):
+        self._sync_combat_identity()
+        raw_events=self.combat_watch.poll(override_path=override_path)
+        if not raw_events:return []
+        return self._emit_combat_notices(raw_events,now)
+    def _emit_combat_notices(self,raw_events,now):
+        from flight_tracker import resolve_ship_identity
+        own_id=self.combat_watch.player_id
+        own_handle=self.combat_watch.player_handle
+        emitted=[]
+        blast_totals={}
+        for ev in raw_events:
+            if ev.get('type')=='vehicle_destroyed':
+                bkey=(ev['killer_id'],ev['killer_name'].lower(),ev['ts'][:19] if ev.get('ts') else 'batch')
+                blast_totals[bkey]=blast_totals.get(bkey,0)+1
+        own_losses_by_blast={}
+        own_kills_by_blast={}
+        for ev in raw_events:
+            if ev.get('type')=='vehicle_destroyed':
+                is_own_veh=bool(own_id and (ev['owner_id']==own_id or ev['driver_id']==own_id))
+                killer_is_self=bool((own_id and ev['killer_id']==own_id) or (own_handle and ev['killer_name'].lower()==own_handle.lower()))
+                killer_is_other=bool(ev['killer_name'].lower()!='none' and not killer_is_self)
+                bkey=(ev['killer_id'],ev['killer_name'].lower(),ev['ts'][:19] if ev.get('ts') else 'batch')
+                if is_own_veh and killer_is_other:
+                    own_losses_by_blast.setdefault(bkey,[]).append(ev)
+                elif killer_is_self and not is_own_veh:
+                    is_bomb=_is_ordnance_flag(ev['reason'],ev['flags'])
+                    v_geid=ev['driver_id'] if ev['driver_id']!='0' else ev['owner_id']
+                    is_ai=(v_geid=='0') or ('_PU_AI' in ev['ship_class']) or ('_AI_' in ev['ship_class'])
+                    if not is_ai or is_bomb:
+                        own_kills_by_blast.setdefault(bkey,[]).append(ev)
+        for bkey,group in own_losses_by_blast.items():
+            first=group[0]
+            is_bomb=any(_is_ordnance_flag(e['reason'],e['flags']) for e in group)
+            ships=[]
+            for e in group:
+                sname,_,_=resolve_ship_identity(e['ship_class'])
+                ships.append(sname)
+            ship_summary=', '.join(ships[:2])+(f' +{len(ships)-2} more' if len(ships)>2 else '')
+            killer_display=_clean_actor_label(self._resolve_combat_handle(first['killer_id'],first['killer_name']))
+            tag_suffix=self._combat_tag_suffix(first['killer_id'],killer_display,now)
+            total_in_blast=blast_totals.get(bkey,len(group))
+            other_in_blast=max(0,total_in_blast-len(group))
+            flags_val=first.get('flags') or ''
+            if is_bomb:
+                title=f'BOMBED / BLASTED BY: {killer_display}'
+                extra_blast=f" (+{other_in_blast} other vehicle{'s' if other_in_blast!=1 else ''} in blast)" if other_in_blast>0 else ''
+                detail=f"Destroyed your {ship_summary} · Explosive / Ordnance flag [{flags_val or '2022'}]{extra_blast}{tag_suffix}"
+                emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
+            elif first['reason']=='SelfDestruct':
+                title=f'KILLED BY: {killer_display}'
+                flag_part=f" · Flag [{flags_val}]" if flags_val else ''
+                detail=f"Self-destructed your {ship_summary}{flag_part}{tag_suffix}"
+                emitted.append(self.store.notice('combat_death',title,detail,session_token=self.session,now=now,category='killed_by'))
+            else:
+                title=f'KILLED BY: {killer_display}'
+                flag_part=f" [flag {flags_val}]" if flags_val else ''
+                detail=f"Destroyed your {ship_summary} · {first['reason']}{flag_part}{tag_suffix}"
+                emitted.append(self.store.notice('combat_death',title,detail,session_token=self.session,now=now,category='killed_by'))
+        for bkey,group in own_kills_by_blast.items():
+            is_bomb=any(_is_ordnance_flag(e['reason'],e['flags']) for e in group)
+            enriched=[]
+            for e in group:
+                sname,_,_=resolve_ship_identity(e['ship_class'])
+                v_geid=e['driver_id'] if e['driver_id']!='0' else e['owner_id']
+                v_handle=self._resolve_combat_handle(v_geid,'') if v_geid!='0' else ''
+                if v_handle:
+                    t_label=f"{v_handle} ({sname})"
+                    t_tag=self._combat_tag_suffix(v_geid,v_handle,now)
+                elif v_geid!='0':
+                    t_label=f"Player {sname} [{v_geid[-4:]}]"
+                    t_tag=self._combat_tag_suffix(v_geid,'',now)
+                else:
+                    t_label=sname
+                    t_tag=''
+                enriched.append(dict(ev=e,ship_name=sname,victim_handle=v_handle,target_label=t_label,target_tag=t_tag))
+            if len(enriched)>1 and is_bomb:
+                count=len(enriched)
+                summary=', '.join(g['target_label'] for g in enriched[:2])+(f' +{count-2} more' if count>2 else '')
+                flags_val=enriched[0]['ev'].get('flags') or '2022'
+                title=f'BOMB MULTI-KILL (×{count}): {summary}'
+                detail=f"Destroyed {count} targets in ordnance blast · Flag [{flags_val}]"
+                emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
+            else:
+                for g in enriched:
+                    e=g['ev']
+                    flags_val=e.get('flags') or ''
+                    if _is_ordnance_flag(e['reason'],flags_val):
+                        title=f"BOMB / ORDNANCE KILL: {g['target_label']}"
+                        detail=f"Destroyed {g['target_label']} · Explosive / Ordnance flag [{flags_val or '2022'}]{g['target_tag']}"
+                        emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
+                    else:
+                        title=f"YOU KILLED: {g['target_label']}"
+                        flag_part=f" [flag {flags_val}]" if flags_val else ''
+                        detail=f"Destroyed {g['target_label']} · {e['reason']}{flag_part}{g['target_tag']}"
+                        emitted.append(self.store.notice('combat_kill',title,detail,session_token=self.session,now=now,category='you_killed'))
+        for ev in raw_events:
+            if ev.get('type')!='actor_kill':continue
+            victim_is_self=bool((own_id and ev['victim_id']==own_id) or (own_handle and ev['victim_name'].lower()==own_handle.lower()))
+            killer_is_self=bool((own_id and ev['killer_id']==own_id) or (own_handle and ev['killer_name'].lower()==own_handle.lower()))
+            is_bomb=_is_bomb_weapon(ev['weapon'],ev['weapon_class'],ev['damage_type'])
+            weapon_display=_clean_weapon_label(ev['weapon_class'] or ev['weapon'])
+            if victim_is_self and not killer_is_self and ev['killer_name'].lower()!='none':
+                killer_display=_clean_actor_label(self._resolve_combat_handle(ev['killer_id'],ev['killer_name']))
+                tag_suffix=self._combat_tag_suffix(ev['killer_id'],killer_display,now)
+                w_part=f" with {weapon_display}" if weapon_display else (' with explosive ordnance' if is_bomb else '')
+                d_part=f" ({ev['damage_type']})" if ev['damage_type'] else ''
+                if is_bomb:
+                    title=f'BOMBED / BLASTED BY: {killer_display}'
+                    detail=f"Killed you{w_part}{d_part}{tag_suffix}"
+                    emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
+                else:
+                    title=f'KILLED BY: {killer_display}'
+                    detail=f"Killed you{w_part}{d_part}{tag_suffix}"
+                    emitted.append(self.store.notice('combat_death',title,detail,session_token=self.session,now=now,category='killed_by'))
+            elif killer_is_self and not victim_is_self:
+                is_npc=_is_npc_actor(ev['victim_name'])
+                if is_npc and not is_bomb:continue
+                victim_display=_clean_actor_label(self._resolve_combat_handle(ev['victim_id'],ev['victim_name']))
+                tag_suffix=self._combat_tag_suffix(ev['victim_id'],victim_display,now)
+                w_part=f" with {weapon_display}" if weapon_display else (' with explosive ordnance' if is_bomb else '')
+                d_part=f" ({ev['damage_type']})" if ev['damage_type'] else ''
+                if is_bomb:
+                    title=f'BOMB / ORDNANCE KILL: {victim_display}'
+                    detail=f"Eliminated {victim_display}{w_part}{d_part}{tag_suffix}"
+                    emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
+                else:
+                    title=f'YOU KILLED: {victim_display}'
+                    detail=f"Eliminated {victim_display}{w_part}{d_part}{tag_suffix}"
+                    emitted.append(self.store.notice('combat_kill',title,detail,session_token=self.session,now=now,category='you_killed'))
+        if emitted:
+            if not self.store.read_only:
+                try:self.store.save()
+                except (OSError,ValueError):pass
+            self.changed()
+        return emitted
     def fetch_org_members(self,symbol,tag_label,alert):
         res=fetch_rsi_org_members(symbol)
         res['tag_label']=tag_label
@@ -222,6 +787,57 @@ class CompanionService:
     def party_ids(self,now):
         stamp=self.relationships.get('party_at',0)
         return set(self.relationships.get('party',[])) if stamp and 0<=now-stamp<120 else set()
+    def _resolve_tag_target(self,player_id,handle):
+        tags=self.store.data['tags']
+        available=self.available_people()
+        pid=str(player_id or '').strip()
+        h_clean=str(handle or '').strip()
+        if pid and pid in available and not available[pid].get('is_self'):
+            return pid,h_clean or available[pid]['handle']
+        if pid and pid in tags:
+            return pid,h_clean or tags[pid]['handle']
+        if not h_clean:
+            raise ValueError('Enter a valid Star Citizen handle (2–64 characters: letters, numbers, _ or -).')
+        if not re.fullmatch(r'[A-Za-z0-9_-]{2,64}',h_clean):
+            raise ValueError('Enter a valid Star Citizen handle (2–64 characters: letters, numbers, _ or -).')
+        h_lower=h_clean.casefold()
+        for p in self.roster+self.relationships.get('party_rows',[])+self.relationships.get('friend_rows',[])+self.search:
+            if not p.get('is_self') and str(p.get('handle','')).strip().casefold()==h_lower:
+                return p['id'],p['handle']
+        for key,entry in tags.items():
+            if not key.startswith(HANDLE_TAG_PREFIX) and str(entry.get('handle','')).strip().casefold()==h_lower:
+                return key,entry.get('handle') or h_clean
+        h_key=f'{HANDLE_TAG_PREFIX}{h_lower}'
+        if h_key in tags:
+            return h_key,h_clean
+        return h_key,h_clean
+    def _reconcile_handle_tags(self,people_list,now):
+        tags=self.store.data['tags']
+        changed=False
+        for p in people_list or ():
+            pid=str(p.get('id') or '').strip()
+            handle=str(p.get('handle') or '').strip()
+            if not pid or not handle or p.get('is_self') or pid.startswith(HANDLE_TAG_PREFIX):
+                continue
+            h_key=f'{HANDLE_TAG_PREFIX}{handle.casefold()}'
+            pending=tags.pop(h_key,None)
+            if pending:
+                existing=tags.get(pid,{})
+                merged=tag_labels(existing.get('label','')+', '+pending.get('label',''))
+                if merged:
+                    tags[pid]=dict(
+                        handle=handle,
+                        label=', '.join(merged),
+                        labels=merged,
+                        alert=bool(existing.get('alert',False) or pending.get('alert',False)),
+                        updated_at=max(float(existing.get('updated_at') or 0),float(pending.get('updated_at') or now)),
+                        **({'org':existing.get('org') or pending.get('org')} if (existing.get('org') or pending.get('org')) else {}),
+                    )
+                changed=True
+            elif pid in tags and tags[pid].get('handle')!=handle:
+                tags[pid]['handle']=handle
+                changed=True
+        return changed
     def available_people(self):
         saved=[dict(id=key,handle=value['handle']) for key,value in self.store.data['tags'].items()]
         chat_senders=[dict(id=m['sender_id'],handle=m['sender_handle'],is_self=m.get('is_self',False)) for m in getattr(self,'chat_messages',[]) if m.get('sender_id') and m.get('sender_handle')]
@@ -436,7 +1052,25 @@ class CompanionService:
         elif action=='refresh_market':
             if now-self.market_last_request<10:raise ValueError('Please wait a few seconds before refreshing again.')
             for watch in self.store.data['watches']:watch['due_at']=0
+            self.uex_notify_due=0
             self.market_last_request=now
+        elif action=='set_uex_key':
+            key=str(command.get('key') or '').strip()
+            saved_key=save_uex_key(self.directory,key)
+            self.uex_notify_due=0
+            self.uex_notify_error=''
+            if not saved_key:
+                self.store.data['uex_state']=dict(initialized=False,seen_notifications=[],negotiations={})
+                self.action_status='UEX secret key removed.'
+            else:
+                self.action_status=f'UEX account connected (…{saved_key[-4:]}) · live message & notification alerts active.'
+        elif action=='test_hud_notice':
+            title=str(command.get('title') or 'UEX Message · Ouratite (Q960)').strip()
+            detail=str(command.get('detail') or 'Preview: 25,000,000 aUEC / SCU · 10s Server HUD scroll-down notification active').strip()
+            cat=str(command.get('category') or 'uex').strip()
+            kind=str(command.get('kind') or 'uex_message').strip()
+            self.store.notice(kind,title,detail,url='https://uexcorp.space/marketplace/',session_token=self.session,now=now,category=cat)
+            self.action_status='Sent preview alert to in-game Server HUD.'
         elif action=='import_org':
             symbol=str(command.get('symbol','')).strip().upper()
             tag_label=str(command.get('tag_label','Org')).strip() or 'Org'
@@ -445,18 +1079,182 @@ class CompanionService:
             if 'import_org' in self.jobs:raise ValueError('An org import is already running.')
             self.action_status=f'Importing {symbol} members from RSI…'
             self.jobs['import_org']=(self.pool.submit(self.fetch_org_members,symbol,tag_label,alert),dict(symbol=symbol,tag_label=tag_label,alert=alert))
+        elif action=='save_manual_tag':
+            key,canonical_handle=self._resolve_tag_target(command.get('player_id'),command.get('handle'))
+            raw_lbl=command.get('label') if command.get('label') is not None else command.get('tag_label','')
+            labels=tag_labels(raw_lbl)
+            if 'Friend' in labels:raise ValueError('Friend is automatic from your game friends list; use Friendly for a custom tag.')
+            old=self.store.data['tags'].get(key,{})
+            mode=str(command.get('mode') or 'replace')
+            if mode=='merge' and old.get('label'):
+                labels=tag_labels(old.get('label','')+', '+', '.join(labels))
+            alert_val=command.get('alert') if isinstance(command.get('alert'),bool) else bool(old.get('alert',False))
+            if labels or alert_val:
+                entry=dict(handle=canonical_handle,label=', '.join(labels),labels=labels,alert=alert_val,updated_at=now)
+                if old.get('org'):entry['org']=old['org']
+                self.store.data['tags'][key]=entry
+                detail='Tagged: '+', '.join(labels) if labels else 'Join alert enabled'
+                self.store.record_action('tag',canonical_handle,detail,player_id=key,outcome='Tagged',session_token=self.session,now=now)
+                self.action_status=f"Saved tags for {canonical_handle}."
+            else:
+                self.store.data['tags'].pop(key,None)
+                self.store.record_action('tag',canonical_handle,'Tags cleared',player_id=key,outcome='Cleared',session_token=self.session,now=now)
+                self.action_status=f"Removed tags for {canonical_handle}."
+        elif action=='remove_manual_tag':
+            tags_map=self.store.data['tags']
+            org_handles=self.store.data.get('org_handles',{})
+            ids=command.get('player_ids')
+            if not isinstance(ids,list):
+                pid=command.get('player_id')
+                if pid:ids=[pid]
+                elif command.get('handle'):
+                    key,_=self._resolve_tag_target('',command.get('handle'))
+                    ids=[key]
+                else:ids=[]
+            ids=[str(k) for k in ids if isinstance(k,str) and k]
+            fallback_handle=str(command.get('handle') or '').strip()
+            if not ids and not fallback_handle:raise ValueError('Select one or more tagged citizens first.')
+            drop_label=str(command.get('tag_label') or command.get('label') or '').strip()
+            def resolve_existing_tag_key(raw_key,hint_handle=''):
+                if raw_key in tags_map:return raw_key
+                geid_prefix='urn:sc:global:player:geid:'
+                if raw_key.startswith(geid_prefix):
+                    bare=raw_key[len(geid_prefix):]
+                    if bare in tags_map:return bare
+                elif raw_key and not raw_key.startswith(HANDLE_TAG_PREFIX):
+                    pref=geid_prefix+raw_key
+                    if pref in tags_map:return pref
+                if hint_handle:
+                    hkey=f'{HANDLE_TAG_PREFIX}{hint_handle.casefold()}'
+                    if hkey in tags_map:return hkey
+                    h_cf=hint_handle.casefold()
+                    for k,v in tags_map.items():
+                        if isinstance(v,dict) and str(v.get('handle','')).strip().casefold()==h_cf:
+                            return k
+                return None
+            removed_count=0
+            target_keys=[]
+            for raw_k in ids:
+                rk=resolve_existing_tag_key(raw_k,fallback_handle if len(ids)==1 else '')
+                if rk and rk not in target_keys:target_keys.append(rk)
+            if not target_keys and fallback_handle:
+                rk=resolve_existing_tag_key('',fallback_handle)
+                if rk:target_keys.append(rk)
+            for key in target_keys:
+                old=tags_map.get(key)
+                if not old:continue
+                handle=old.get('handle') or fallback_handle or key
+                h_cf=str(handle).strip().casefold()
+                raw_old_label=old.get('label','')
+                if not raw_old_label and isinstance(old.get('labels'),list):
+                    raw_old_label=', '.join(str(x) for x in old['labels'] if x)
+                old_labels=tag_labels(raw_old_label)
+                if drop_label:
+                    kept=[lbl for lbl in old_labels if lbl.casefold()!=drop_label.casefold()]
+                    if h_cf in org_handles and str(org_handles[h_cf].get('tag','')).casefold()==drop_label.casefold():
+                        org_handles.pop(h_cf,None)
+                    if kept:
+                        old['labels']=kept;old['label']=', '.join(kept);old['updated_at']=now
+                        self.store.record_action('tag',handle,f'Removed tag: {drop_label}',player_id=key,outcome='Updated',session_token=self.session,now=now)
+                    else:
+                        tags_map.pop(key,None)
+                        self.store.record_action('tag',handle,'Tags cleared',player_id=key,outcome='Cleared',session_token=self.session,now=now)
+                else:
+                    if h_cf in org_handles:org_handles.pop(h_cf,None)
+                    tags_map.pop(key,None)
+                    self.store.record_action('tag',handle,'Tags cleared',player_id=key,outcome='Cleared',session_token=self.session,now=now)
+                removed_count+=1
+            self.action_status=f"Updated tags for {removed_count} citizen(s)." if removed_count else 'No matching tagged citizens found.'
+        elif action=='toggle_tag_alert':
+            key,canonical_handle=self._resolve_tag_target(command.get('player_id'),command.get('handle'))
+            old=self.store.data['tags'].get(key)
+            if not old:raise ValueError('Tag this citizen first before toggling join alerts.')
+            next_alert=bool(command['alert']) if isinstance(command.get('alert'),bool) else not bool(old.get('alert',False))
+            old['alert']=next_alert;old['updated_at']=now
+            self.store.record_action('tag',canonical_handle,'Join alert '+('enabled' if next_alert else 'disabled'),player_id=key,outcome='Alert',session_token=self.session,now=now)
+            self.action_status=f"Join alerts {'enabled' if next_alert else 'disabled'} for {canonical_handle}."
+        elif action=='bulk_tag_manage':
+            op=str(command.get('operation') or '').strip()
+            tags_dict=self.store.data['tags']
+            if op in ('rename_tag','delete_label'):
+                old_lbl=str(command.get('label') or command.get('tag_label') or '').strip()
+                if not old_lbl:raise ValueError('Choose a tag label first.')
+                new_lbls=tag_labels(str(command.get('new_label') or '')) if op=='rename_tag' else []
+                if op=='rename_tag' and (len(new_lbls)!=1 or new_lbls[0]=='Friend'):
+                    raise ValueError('Enter one valid replacement tag name.')
+                touched=0
+                for key in list(tags_dict.keys()):
+                    entry=tags_dict[key]
+                    cur=tag_labels(entry.get('label',''))
+                    if not any(l.casefold()==old_lbl.casefold() for l in cur):continue
+                    updated=[]
+                    for l in cur:
+                        if l.casefold()==old_lbl.casefold():
+                            if op=='rename_tag':updated.append(new_lbls[0])
+                        else:
+                            updated.append(l)
+                    dedup=tag_labels(', '.join(updated))
+                    if dedup:
+                        entry['labels']=dedup;entry['label']=', '.join(dedup);entry['updated_at']=now
+                    else:
+                        tags_dict.pop(key,None)
+                    touched+=1
+                if op=='rename_tag':
+                    self.action_status=f"Renamed '{old_lbl}' to '{new_lbls[0]}' across {touched} citizen(s)."
+                else:
+                    self.action_status=f"Removed '{old_lbl}' from {touched} citizen(s)."
+            elif op in ('add_tag','remove_tag','clear_all','clear_tags','alerts_on','alerts_off'):
+                ids=command.get('player_ids') or []
+                if not isinstance(ids,list) or not ids:raise ValueError('Select one or more tagged citizens first.')
+                extra_labels=tag_labels(str(command.get('label') or command.get('tag_label') or '')) if op in ('add_tag','remove_tag') else []
+                if op in ('add_tag','remove_tag') and not extra_labels:raise ValueError('Enter or select a tag label first.')
+                if op=='add_tag' and 'Friend' in extra_labels:raise ValueError('Friend is automatic from your game friends list.')
+                touched=0
+                for key in ids:
+                    entry=tags_dict.get(str(key))
+                    if not entry:continue
+                    handle=entry.get('handle',str(key))
+                    if op in ('clear_all','clear_tags'):
+                        tags_dict.pop(str(key),None)
+                        self.store.record_action('tag',handle,'Tags cleared',player_id=str(key),outcome='Cleared',session_token=self.session,now=now)
+                    elif op in ('alerts_on','alerts_off'):
+                        entry['alert']=(op=='alerts_on');entry['updated_at']=now
+                    elif op=='add_tag':
+                        merged=tag_labels(entry.get('label','')+', '+', '.join(extra_labels))
+                        entry['labels']=merged;entry['label']=', '.join(merged);entry['updated_at']=now
+                        self.store.record_action('tag',handle,'Tagged: '+entry['label'],player_id=str(key),outcome='Tagged',session_token=self.session,now=now)
+                    elif op=='remove_tag':
+                        drop_cf={l.casefold() for l in extra_labels}
+                        kept=[l for l in tag_labels(entry.get('label','')) if l.casefold() not in drop_cf]
+                        if kept:
+                            entry['labels']=kept;entry['label']=', '.join(kept);entry['updated_at']=now
+                        else:
+                            tags_dict.pop(str(key),None)
+                    touched+=1
+                self.action_status=f"Updated {touched} tagged citizen(s)."
+            else:
+                raise ValueError('Unknown tag management operation.')
         elif action=='dismiss_notices':self.store.data['notifications']=[]
         elif action=='clear_action_log':self.store.data['action_log']=[];self.action_status='Actions log cleared.'
         else:raise ValueError('Unknown companion action')
         if identifier not in self.store.data['commands']:self.store.data['commands']=(self.store.data['commands']+[identifier])[-1000:]
         self.store.save();self.changed()
-    def tick(self,context,people_visible=False,now=None):
+    def tick(self,context,people_visible=False,now=None,in_game_alerts=False):
         now=time.time() if now is None else now
         self.context=dict(context);token=context.get('session_token')
         if token!=self.session:
+            was_none=self.session is None
             self.cancel_batch.set()
             if self.invite_queue:self.invite_queue.cancel()
-            self.session=token;self.roster=[];self.search=[];self.roster_at=0;self.roster_due=0;self.gate.reset();self.roster_error='';self.relationships={};self.relationships_due=0;self.invited=self.invite_history.ids(token);self.friend_requested=self.friend_history.ids(token);self.batch_results=[];self.invite_queue=None
+            warm=self._warm_resume if (was_none and token and self._warm_resume and self._warm_resume[0]==token) else None
+            if token or context.get('connection_status') in ('main_menu','game_closed'):
+                self._warm_resume=None
+            self.session=token
+            if warm:
+                self.roster=[dict(r) for r in warm[2]];self.roster_at=warm[1];self.gate.observe(self.roster,now)
+            else:
+                self.roster=[];self.roster_at=0;self.gate.reset()
+            self.search=[];self.roster_due=0;self.roster_error='';self.relationships={};self.relationships_due=0;self.invited=self.invite_history.ids(token);self.friend_requested=self.friend_history.ids(token);self.batch_results=[];self.invite_queue=None
             self.known_friends=None;self.known_party=None;self.pending_friend_out=set();self.pending_party_out=set();self.pending_friend_known=False;self.pending_party_known=False;self.awaiting_friend_response=set();self.awaiting_party_response=set()
             self.chat_channels=[];self.chat_messages=[];self.chat_at=0;self.chat_due=0;self.chat_error=''
             self.changed()
@@ -476,6 +1274,9 @@ class CompanionService:
                 result=job.result()
                 if kind.startswith('market:'):
                     identifier=int(kind.split(':')[1]);self.store.market_result(identifier,result[0],now,limited=result[1])
+                elif kind=='uex_notify':
+                    self.uex_notify_error=''
+                    self.store.uex_activity_result(result,now)
                 elif kind=='import_org':
                     symbol=scope['symbol'];tag_label=scope['tag_label'];alert=scope['alert']
                     if result.get('error'):
@@ -499,51 +1300,73 @@ class CompanionService:
                     continue
                 elif kind=='roster':
                     self.roster=result['rows'];self.roster_at=result['observed_at'];self.roster_error=''
+                    for p in self.roster:
+                        if p.get('id') and p.get('handle'):self.known_handles[str(p['id'])]=str(p['handle'])
                     active={p['id'] for p in self.roster};old=len(self.store.data['actions'])
                     self.store.data['actions']=[p for p in self.store.data['actions'] if p['id'] in active or p.get('friend_scope')]
                     if old!=len(self.store.data['actions']):self.store.save()
                     arrivals=self.gate.observe(self.roster,now)
-                    notified=False
-                    friends=self.friend_ids(now)
+                    notified=self._reconcile_handle_tags(self.roster,now)
+                    friends=self.friend_ids(now)|(self.known_friends or set())
                     org_handles=self.store.data.get('org_handles',{})
+                    tags_map=self.store.data.get('tags',{})
+                    tags_by_handle={str(v.get('handle','')).strip().casefold():v for v in tags_map.values() if isinstance(v,dict) and v.get('handle')}
                     for person in self.roster:
-                        h_lower=person['handle'].casefold()
+                        if person.get('is_self'):continue
+                        h_lower=str(person.get('handle','')).casefold()
                         if h_lower in org_handles:
                             org_info=org_handles[h_lower]
-                            old_tag=self.store.data['tags'].get(person['id'],{})
+                            old_tag=tags_map.get(person['id'],{})
                             if org_info['tag'] not in tag_labels(old_tag.get('label','')):
                                 merged=tag_labels(old_tag.get('label','')+ ', ' + org_info['tag'])
-                                self.store.data['tags'][person['id']]=dict(handle=person['handle'],label=', '.join(merged),labels=merged,alert=old_tag.get('alert',org_info['alert']),org=org_info['org'])
+                                tags_map[person['id']]=dict(handle=person['handle'],label=', '.join(merged),labels=merged,alert=old_tag.get('alert',org_info['alert']),org=org_info['org'])
+                                tags_by_handle[h_lower]=tags_map[person['id']]
                                 notified=True
 
-                        tag=self.store.data['tags'].get(person['id'])
-                        labels=tag.get('labels',[]) if tag else []
-                        is_friend=person['id'] in friends or 'Friend' in labels
-                        is_enemy='Enemy Org' in labels
-                        is_org_member='Org' in labels
+                        pid=str(person.get('id',''))
+                        bare_id=pid[len('urn:sc:global:player:geid:'):] if pid.startswith('urn:sc:global:player:geid:') else pid
+                        pref_id=pid if pid.startswith('urn:sc:global:player:geid:') else (f'urn:sc:global:player:geid:{pid}' if pid else '')
+                        tag=tags_map.get(pid) or (tags_map.get(bare_id) if bare_id else None) or (tags_map.get(pref_id) if pref_id else None) or (tags_by_handle.get(h_lower) if h_lower else None)
+                        labels=tag_labels(tag.get('label','')) if tag else []
+                        if not labels and tag and isinstance(tag.get('labels'),list):
+                            labels=[str(l) for l in tag['labels'] if l]
+                        is_friend=pid in friends or bare_id in friends or (pref_id in friends if pref_id else False) or 'Friend' in labels
+                        is_enemy_org='Enemy Org' in labels
+                        is_hostile_tag=any(l.casefold() in ('aggressive','avoid','enemy','pirate','hostile') for l in labels)
+                        is_org_member='Org' in labels or 'Org Affiliate' in labels
 
-                        if person['id'] in arrivals:
-                            if is_enemy:
-                                self.store.notice('player_join','Enemy Org joined: '+person['handle'],'Enemy Org member joined your shard · '+(tag.get('org') or 'Enemy Org'),category='enemy_org',session_token=self.session,now=now)
+                        if pid in arrivals:
+                            if is_enemy_org:
+                                self.store.notice('player_join','Enemy Org joined: '+person['handle'],'Enemy Org member joined your shard · '+((tag.get('org') if tag else '') or 'Enemy Org'),category='enemy_org',session_token=self.session,now=now)
+                                notified=True
+                            elif is_hostile_tag:
+                                label_str=', '.join(labels)
+                                self.store.notice('player_join',label_str+' joined: '+person['handle'],'Tagged player joined your shard · '+label_str,category='enemy_org',session_token=self.session,now=now)
                                 notified=True
                             elif is_friend:
-                                self.store.notice('player_join','Friend joined: '+person['handle'],'Friend joined your shard',category='friend',session_token=self.session,now=now)
+                                extra=', '.join(l for l in labels if l!='Friend')
+                                detail='Friend joined your shard'+(f' · {extra}' if extra else '')
+                                self.store.notice('player_join','Friend joined: '+person['handle'],detail,category='friend',session_token=self.session,now=now)
                                 notified=True
                             elif is_org_member:
-                                self.store.notice('player_join','Org member joined: '+person['handle'],'Org member joined your shard · '+(tag.get('org') or 'Org'),category='org',session_token=self.session,now=now)
+                                self.store.notice('player_join','Org member joined: '+person['handle'],'Org member joined your shard · '+((tag.get('org') if tag else '') or ', '.join(labels) or 'Org'),category='org',session_token=self.session,now=now)
                                 notified=True
-                            elif tag and tag.get('alert'):
-                                self.store.notice('player_join',tag['label']+' joined: '+person['handle'],'Tagged player joined your shard · '+tag['label'],category='tagged',session_token=self.session,now=now)
+                            elif labels or (tag and (tag.get('alert') or tag.get('label'))):
+                                label_str=', '.join(labels) if labels else ((tag.get('label') if tag else '') or 'Tagged')
+                                self.store.notice('player_join',label_str+' joined: '+person['handle'],'Tagged player joined your shard · '+label_str,category='tagged',session_token=self.session,now=now)
                                 notified=True
                     if notified:self.store.save()
-                elif kind=='search':self.search=result['rows'];self.search_limited=result['limited'];self.action_status=f"{len(self.search)} search result(s). Select the exact handle."
+                elif kind=='search':
+                    self.search=result['rows'];self.search_limited=result['limited']
+                    if self._reconcile_handle_tags(self.search,now) and not self.store.read_only:self.store.save()
+                    self.action_status=f"{len(self.search)} search result(s). Select the exact handle."
                 elif kind=='relationships':
                     # A failed read invalidates that highlight independently.
                     self.relationships=result
+                    log_changed=self._reconcile_handle_tags(result.get('friend_rows',[])+result.get('party_rows',[]),now)
                     avail=self.available_people()
                     def handle_for(uid):
                         return (avail.get(uid) or {}).get('handle') or (uid[len('urn:sc:global:player:geid:'):] if uid.startswith('urn:sc:global:player:geid:') else uid)
-                    log_changed=False
                     if result.get('friends_at'):
                         new_friends=set(result.get('friends',[]))
                         allowed={p['id'] for p in self.roster}|new_friends
@@ -608,6 +1431,7 @@ class CompanionService:
                 if kind=='roster':self.roster_error=message;self.gate.reset()
                 elif kind=='relationships':self.relationships={}
                 elif kind=='chat':self.chat_error=message
+                elif kind=='uex_notify':self.uex_notify_error=message
                 elif kind=='party_share':
                     self.action_status=message
                     self.party_auto_share_status=message
@@ -619,12 +1443,16 @@ class CompanionService:
                     self.action_status=message
                     if kind=='action' and self.invite_queue:self.invite_queue.finish(error=message)
             self.changed()
-        want_people=people_visible or any(t.get('alert') for t in self.store.data['tags'].values())
-        if self.session and (people_visible or self.party_auto_share) and 'relationships' not in self.jobs and now>=self.relationships_due:
+        has_any_tags=any(bool(tag_labels(t.get('label',''))) or t.get('alert') for t in self.store.data['tags'].values()) or bool(self.store.data.get('org_handles'))
+        want_people=people_visible or in_game_alerts or has_any_tags
+        roster_pending_initial=bool(self.session and want_people and self.roster_at==0)
+        if self.session and (people_visible or in_game_alerts or self.party_auto_share) and 'relationships' not in self.jobs and now>=self.relationships_due:
             rel_interval=15 if (self.awaiting_friend_response or self.awaiting_party_response) else 60
             self.jobs['relationships']=(self.pool.submit(self.social,'relationships',dict(self.context)),dict(self.context));self.relationships_due=now+rel_interval
         if self.session and want_people and 'roster' not in self.jobs and now>=self.roster_due:
-            known={p['id']:p['handle'] for p in self.roster}
+            known=dict(self.known_handles)
+            for p in self.roster:
+                if p.get('id') and p.get('handle'):known[p['id']]=p['handle']
             self.jobs['roster']=(self.pool.submit(self.social,'roster',dict(self.context),known=known),dict(self.context));self.roster_due=now+ROSTER_INTERVAL
         if self.session and people_visible and self.chat_active and 'chat' not in self.jobs and now>=self.chat_due:
             known={p['id']:p['handle'] for p in self.available_people().values() if p.get('id') and p.get('handle')}
@@ -636,7 +1464,7 @@ class CompanionService:
             if has_mates:
                 self.jobs['party_share']=(self.pool.submit(self.social,'share_party_contracts',dict(self.context),confirmed=True),dict(self.context))
                 self.party_auto_share_status='Auto-sharing active contracts with party…'
-        if not self.store.read_only and not any(k.startswith('market:') for k in self.jobs):
+        if not roster_pending_initial and not self.store.read_only and not any(k.startswith('market:') for k in self.jobs):
             for watch in self.store.data['watches']:
                 if watch['enabled'] and now>=watch.get('due_at',0):
                     catalog=load(self.directory/'finder_market_index.json',{}) or {}
@@ -644,6 +1472,19 @@ class CompanionService:
                     if item is not None and item.get('identity')!=watch['identity']:
                         watch.update(error='UEX item identity changed; recreate this watch.',due_at=now+MARKET_INTERVAL);self.store.save();self.changed();continue
                     self.jobs['market:'+str(watch['item_id'])]=(self.pool.submit(self.market,watch['item_id']),{});break
+        if not roster_pending_initial and not self.store.read_only and 'uex_notify' not in self.jobs and now>=self.uex_notify_due:
+            uex_key=load_uex_key(self.directory)
+            if uex_key:
+                self.jobs['uex_notify']=(self.pool.submit(self.uex_notify,uex_key),{});self.uex_notify_due=now+UEX_NOTIFY_INTERVAL
+            else:
+                self.uex_notify_due=now+15
+        try:
+            self._poll_combat_logs(now,override_path=context.get('log_path'))
+        except Exception:
+            logging.exception('Combat log poll failed')
+        if self.session is None and self._warm_resume and context.get('connection_status') not in ('main_menu','game_closed') and self._cold_wait<5:
+            self._cold_wait+=1
+            return
         if now>=self.next_publish:
             self.publish(now);self.next_publish=now+(1 if self.invite_queue and self.invite_queue.snapshot()['active'] else 5)
     def publish(self,now):
@@ -682,12 +1523,14 @@ class CompanionService:
         friends_known=bool(relations.get('friends_at')) and 0<=now-relations['friends_at']<120
         party_known=bool(relations.get('party_at')) and 0<=now-relations['party_at']<120
         friends=set(relations.get('friends',[])) if friends_known else set();eligible=active|friends;party=set(relations.get('party',[])) if party_known else set()
+        tags_by_handle={str(v.get('handle','')).strip().casefold():v for v in tags.values() if v.get('handle')}
         def decorate(p):
             is_friend=p['id'] in friends;in_party=p['id'] in party
             relationship='You' if p.get('is_self') else 'Party + Friend' if in_party and is_friend else 'Party' if in_party else 'Friend' if is_friend else '—' if friends_known and party_known else 'Unknown'
-            manual=', '.join(label for label in tag_labels(tags.get(p['id'],{}).get('label','')) if label!='Friend')
+            tag_entry=tags.get(p['id']) or tags_by_handle.get(str(p.get('handle','')).strip().casefold(),{})
+            manual=', '.join(label for label in tag_labels(tag_entry.get('label','')) if label!='Friend')
             labels=([manual] if manual else [])+(['Friend'] if is_friend else [])
-            return dict(p,tag=', '.join(labels),manual_tag=manual,requests=request_status(p['id']),alert=tags.get(p['id'],{}).get('alert',False),is_org=is_org(tags.get(p['id'],{})),is_friend=is_friend,in_party=in_party,relationship=relationship,invited_before=p['id'] in self.invited,friend_requested_before=p['id'] in self.friend_requested,on_shard=p['id'] in active)
+            return dict(p,tag=', '.join(labels),manual_tag=manual,requests=request_status(p['id']),alert=tag_entry.get('alert',False),is_org=is_org(tag_entry),is_friend=is_friend,in_party=in_party,relationship=relationship,invited_before=p['id'] in self.invited,friend_requested_before=p['id'] in self.friend_requested,on_shard=p['id'] in active)
         rows=[decorate(p) for p in self.roster];search=[decorate(p) for p in self.search]
         party_group_id=str(relations.get('party_group_id','') or '') if party_known else ''
         party_leader_id=str(relations.get('party_leader_id','') or '') if party_known else ''
@@ -723,13 +1566,15 @@ class CompanionService:
                 in_party=in_party,
                 is_org=is_org(tag_entry) if tag_entry else False,
             ))
-        tagged={key:dict(tag,is_friend=key in friends,in_party=key in party,on_shard=key in active,relationship='Party + Friend' if key in party and key in friends else 'Party' if key in party else 'Friend' if key in friends else '—' if friends_known and party_known else 'Unknown') for key,tag in tags.items()}
+        tagged={key:dict(tag,labels=tag_labels(tag.get('label','')),pending_match=key.startswith(HANDLE_TAG_PREFIX),is_friend=key in friends,in_party=key in party,on_shard=key in active,relationship='Party + Friend' if key in party and key in friends else 'Party' if key in party else 'Friend' if key in friends else 'Pending shard match' if key.startswith(HANDLE_TAG_PREFIX) else '—' if friends_known and party_known else 'Unknown') for key,tag in tags.items()}
         notices=self.store.data['notifications']
         watches=[{key:value for key,value in watch.items() if key not in ('seen','identity')} for watch in self.store.data['watches']]
+        uex_key=load_uex_key(self.directory)
         view=dict(owner_pid=self.owner,written_at=now,revision=self.revision,session_token=self.session,rows=rows,search=search,action_limit=MAX_BATCH_REQUESTS,
             search_query=self.search_query,search_limited=self.search_limited,roster_at=self.roster_at,roster_error=self.roster_error,
             roster_loading='roster' in self.jobs,status=self.action_status,read_only=self.store.read_only,
             watches=watches,tags=tagged,notifications=list(reversed(notices[-40:])),market_interval=MARKET_INTERVAL,
+            uex_connected=bool(uex_key),uex_key_tail=(uex_key[-4:] if len(uex_key)>=4 else ''),uex_notify_error=self.uex_notify_error,
             org_rosters=self.store.data.get('org_rosters',{}),
             friends_known=friends_known,party_known=party_known,friend_people=[decorate(p) for p in sorted(available.values(),key=lambda p:p['handle'].casefold()) if p['id'] in friends],friend_names_error=relations.get('friend_names_error',''),
             party_people=party_people,party_group_id=party_group_id,party_leader_id=party_leader_id,is_party_leader=is_party_leader,
@@ -753,11 +1598,10 @@ class CompanionService:
 class CompanionRunner:
     """Adapter to the existing independent Finder worker; no additional poll thread."""
     def __init__(self,directory,owner):
-        self.service=CompanionService(directory,owner);self.directory=Path(directory);self.owner=owner;self.due=0;self.context={}
+        self.service=CompanionService(directory,owner,auto_combat_log=True);self.directory=Path(directory);self.owner=owner;self.due=0;self.context={}
     def tick(self,current_patch=''):
         now=time.time()
         if now<self.due:return
-        self.due=now+1
         from player_session import require_current_session
         published=load(self.directory/'session_ribbon.json',None)
         context=self.context if published is None else published
@@ -770,5 +1614,6 @@ class CompanionRunner:
         self.context=dict(context)
         desktop=load(self.directory/'home_status.json',{}) or {}
         visible=desktop.get('owner_pid')==self.owner and desktop.get('visible') and desktop.get('active_page')=='people'
-        self.service.tick(context,visible,now)
+        self.service.tick(context,visible,now,in_game_alerts=bool(context.get('session_token')))
+        self.due=now+(0.2 if self.service.jobs else 1.0)
     def close(self):self.service.close()

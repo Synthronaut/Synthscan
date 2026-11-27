@@ -17,6 +17,15 @@ import { DaylightViewController } from './daylight_view';
 import { PiracyViewController } from './piracy_view';
 import { MissionViewController } from './mission_view';
 import { KnickKnacksViewController } from './knick_knacks_view';
+import { TelemetryViewController } from './telemetry_view';
+import { ServersViewController } from './servers_view';
+import { DiaryViewController } from './diary_view';
+import { SettingsViewController } from './settings_view';
+import { AcceptanceViewController } from './acceptance_view';
+import { BookmarksViewController } from './bookmarks_view';
+import { DirectoryViewController } from './directory_view';
+import { ExecutiveHangarViewController } from './executive_hangar_view';
+import { RouletteViewController } from './roulette_view';
 
 export const ROW_HEIGHT_PX = 40;
 
@@ -33,7 +42,7 @@ export class DesktopAppController {
   private unsubscribe: (() => void) | null = null;
 
   private snapshot: PeopleSnapshot | null = null;
-  private activeMode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks' = 'people';
+  private activeMode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks' | 'telemetry' | 'servers' | 'diary' | 'acceptance' | 'bookmarks' | 'directory' | 'executive_hangar' | 'roulette' = 'people';
   private sourceIndex = 0; // 0: Shard, 1: Search, 2: Tagged, 3: Friends
   private taggedOnly = false;
   private searchQuery = '';
@@ -58,14 +67,22 @@ export class DesktopAppController {
   private actionPeople: Player[] = [];
   private partyPeople: Player[] = [];
 
-  // Citizens sub-mode ('roster' vs 'chat') and Live Chat state
-  private peopleSubMode: 'roster' | 'party' | 'chat' | 'log' = 'roster';
+  // Citizens sub-mode ('roster' vs 'party' vs 'tags' vs 'chat' vs 'log') and Live Chat state
+  private peopleSubMode: 'roster' | 'party' | 'tags' | 'chat' | 'log' = 'roster';
   private selectedChatChannelId = 'all';
   private selectedSendChannelId = '';
   private chatShowRawCodes = false;
   private chatLiveTranslate = true;
   private lastChatSignature = '';
   private lastPartySignature = '';
+
+  // Tag Manager state
+  private tagManagerSearch = '';
+  private tagManagerStatusFilter: 'all' | 'shard' | 'off_shard' | 'pending' | 'alerts' = 'all';
+  private tagManagerActiveLabel = '';
+  private tagManagerSelectedIds = new Set<string>();
+  private tagManagerEditingKey = '';
+  private lastTagsSignature = '';
 
   // Buyer alerts state
   private marketSearch = '';
@@ -138,6 +155,23 @@ export class DesktopAppController {
   private missionController: MissionViewController | null = null;
   private knickKnacksSectionEl!: HTMLElement;
   private knickKnacksController: KnickKnacksViewController | null = null;
+  private telemetrySectionEl!: HTMLElement;
+  private telemetryController: TelemetryViewController | null = null;
+  private serversSectionEl!: HTMLElement;
+  private serversController: ServersViewController | null = null;
+  private diarySectionEl!: HTMLElement;
+  private diaryController: DiaryViewController | null = null;
+  private settingsController: SettingsViewController | null = null;
+  private acceptanceSectionEl!: HTMLElement;
+  private acceptanceController: AcceptanceViewController | null = null;
+  private bookmarksSectionEl!: HTMLElement;
+  private bookmarksController: BookmarksViewController | null = null;
+  private directorySectionEl!: HTMLElement;
+  private directoryController: DirectoryViewController | null = null;
+  private executiveHangarSectionEl!: HTMLElement;
+  private executiveHangarController: ExecutiveHangarViewController | null = null;
+  private rouletteSectionEl!: HTMLElement;
+  private rouletteController: RouletteViewController | null = null;
   private modalBackdropEl!: HTMLElement;
   private modalTitleEl!: HTMLElement;
   private modalSummaryEl!: HTMLElement;
@@ -172,12 +206,31 @@ export class DesktopAppController {
   // Citizens sub-mode, Party box & Live Chat DOM elements
   private peopleModeRosterBtn!: HTMLButtonElement;
   private peopleModePartyBtn!: HTMLButtonElement;
+  private peopleModeTagsBtn!: HTMLButtonElement;
   private peopleModeChatBtn!: HTMLButtonElement;
   private peopleModeLogBtn!: HTMLButtonElement;
   private peopleRosterWorkspaceEl!: HTMLElement;
   private peoplePartyWorkspaceEl!: HTMLElement;
+  private peopleTagsWorkspaceEl!: HTMLElement;
   private peopleChatWorkspaceEl!: HTMLElement;
   private peopleLogWorkspaceEl!: HTMLElement;
+  private tagsKpiRowEl!: HTMLElement;
+  private tagsDistGridEl!: HTMLElement;
+  private tagsActiveFilterBarEl!: HTMLElement;
+  private tagsHandleInputEl!: HTMLInputElement;
+  private tagsLabelsInputEl!: HTMLInputElement;
+  private tagsPresetRowEl!: HTMLElement;
+  private tagsAlertCheckboxEl!: HTMLInputElement;
+  private tagsSaveBtn!: HTMLButtonElement;
+  private tagsResetBtn!: HTMLButtonElement;
+  private tagsDeleteBtn!: HTMLButtonElement;
+  private tagsEditorStatusEl!: HTMLElement;
+  private tagsSearchInputEl!: HTMLInputElement;
+  private tagsStatusFilterEl!: HTMLSelectElement;
+  private tagsBulkBarEl!: HTMLElement;
+  private tagsSelectAllEl!: HTMLInputElement;
+  private tagsTbodyEl!: HTMLTableSectionElement;
+  private tagsCountLabelEl!: HTMLElement;
   private partyHeaderEl!: HTMLElement;
   private partyListEl!: HTMLElement;
   private leavePartyBtn!: HTMLButtonElement;
@@ -227,6 +280,18 @@ export class DesktopAppController {
     if (this.knickKnacksController) {
       this.knickKnacksController.destroy();
       this.knickKnacksController = null;
+    }
+    if (this.telemetryController) {
+      this.telemetryController.destroy();
+      this.telemetryController = null;
+    }
+    if (this.executiveHangarController) {
+      this.executiveHangarController.destroy();
+      this.executiveHangarController = null;
+    }
+    if (this.rouletteController) {
+      this.rouletteController.destroy();
+      this.rouletteController = null;
     }
   }
 
@@ -291,6 +356,7 @@ export class DesktopAppController {
             <div class="ss-mode-tabs" role="tablist" aria-label="Citizens workspace view">
               <button id="people-mode-roster-btn" type="button" class="ss-tab is-active" role="tab" aria-selected="true">Citizens</button>
               <button id="people-mode-party-btn" type="button" class="ss-tab" role="tab" aria-selected="false">Party</button>
+              <button id="people-mode-tags-btn" type="button" class="ss-tab" role="tab" aria-selected="false">Tag Manager</button>
               <button id="people-mode-chat-btn" type="button" class="ss-tab" role="tab" aria-selected="false">Live Chat &amp; Translator</button>
               <button id="people-mode-log-btn" type="button" class="ss-tab" role="tab" aria-selected="false">Actions Log</button>
             </div>
@@ -426,6 +492,82 @@ export class DesktopAppController {
             <div id="people-party-list" class="ss-party-list ss-party-list-full" role="region" aria-label="Current party members"></div>
           </div>
 
+          <!-- Tag Manager Workspace (Tab 3: Offline-capable manual tagging & tag analytics) -->
+          <div id="people-tags-workspace" class="ss-tags-workspace" hidden style="display: none !important;">
+            <div class="ss-card ss-tags-analytics-card">
+              <div class="ss-tags-analytics-head">
+                <div>
+                  <span class="ss-status-line">Tag Overview &amp; Analytics</span>
+                  <span class="ss-hint-line">Manage player tags anytime — even off-shard or while Star Citizen is closed. Handles auto-link on shard join.</span>
+                </div>
+                <div id="tags-kpi-row" class="ss-tags-kpi-row"></div>
+              </div>
+              <div id="tags-dist-grid" class="ss-tag-dist-grid" role="region" aria-label="Tag breakdown"></div>
+              <div id="tags-active-filter-bar" class="ss-tags-active-bar" hidden></div>
+            </div>
+
+            <div class="ss-tags-main-grid">
+              <div class="ss-card ss-tags-editor-pane">
+                <div class="ss-pane-meta">
+                  <span class="ss-status-line">Add or Edit Citizen Tag</span>
+                  <span class="ss-hint-line">Works offline</span>
+                </div>
+                <label class="ss-field-label" for="tags-handle-input">Citizen handle</label>
+                <input id="tags-handle-input" class="ss-input" type="text" maxlength="64" placeholder="Enter handle (e.g. AcePilot)" autocomplete="off" />
+
+                <label class="ss-field-label" for="tags-labels-input" style="margin-top:8px;">Tags (comma-separated, up to 8)</label>
+                <input id="tags-labels-input" class="ss-input" type="text" maxlength="240" placeholder="e.g. Aggressive, Avoid, Enemy Org" autocomplete="off" />
+
+                <div class="ss-field-label" style="margin-top:8px;">Quick-toggle presets</div>
+                <div id="tags-preset-row" class="ss-tags-preset-row"></div>
+
+                <div class="ss-toolbar-row" style="justify-content:space-between; margin-top:10px;">
+                  <label class="ss-checkbox-label" title="Notify when this citizen joins your shard">
+                    <input id="tags-alert-checkbox" type="checkbox" />
+                    <span>Join alerts</span>
+                  </label>
+                  <div class="ss-toolbar-row">
+                    <button id="tags-reset-btn" type="button" class="ss-btn ss-btn-xs">Clear</button>
+                    <button id="tags-delete-btn" type="button" class="ss-btn ss-btn-xs" disabled>Remove all</button>
+                    <button id="tags-save-btn" type="button" class="ss-btn ss-btn-accent">Save tags</button>
+                  </div>
+                </div>
+                <div id="tags-editor-status" class="ss-hint-line" style="margin-top:8px;">Enter any handle and tags — they will automatically associate when you share a shard.</div>
+              </div>
+
+              <div class="ss-card ss-tags-list-pane">
+                <div class="ss-toolbar-row">
+                  <input id="tags-search-input" class="ss-input ss-grow" type="text" placeholder="Filter saved citizens by handle, tag, or org…" autocomplete="off" />
+                  <select id="tags-status-filter" class="ss-select" aria-label="Filter tagged citizens by status">
+                    <option value="all">All saved</option>
+                    <option value="shard">On current shard</option>
+                    <option value="off_shard">Off-shard</option>
+                    <option value="pending">Pending shard match</option>
+                    <option value="alerts">Join alerts on</option>
+                  </select>
+                </div>
+                <div class="ss-pane-meta" style="margin-top:6px;">
+                  <span id="tags-count-label" class="ss-status-line">0 tagged citizens</span>
+                  <div id="tags-bulk-bar" class="ss-toolbar-row"></div>
+                </div>
+                <div id="tags-table-scroll" class="ss-table-scroll ss-tags-table-scroll" tabindex="0" role="region" aria-label="Saved citizen tags">
+                  <table class="ss-table" id="tags-manager-table">
+                    <thead>
+                      <tr>
+                        <th class="col-tag-check"><input id="tags-select-all" type="checkbox" aria-label="Select all visible tagged citizens" /></th>
+                        <th class="col-tag-player">CITIZEN</th>
+                        <th class="col-tag-chips">TAGS (click × to remove)</th>
+                        <th class="col-tag-alert">ALERT</th>
+                        <th class="col-tag-actions">ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tags-manager-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Live Chat & Translator Workspace -->
           <div id="people-chat-workspace" class="ss-card ss-chat-workspace" hidden style="display: none !important;">
             <div class="ss-toolbar-row ss-toolbar-sub">
@@ -501,6 +643,18 @@ export class DesktopAppController {
         <!-- Buyer Alerts View -->
         <section id="ss-view-market" class="ss-view" hidden>
           <div class="ss-card ss-market-card">
+            <div class="ss-toolbar-row ss-space-between" style="padding:10px 12px;background:rgba(15,18,26,0.75);border:1px solid rgba(56,189,248,0.22);border-radius:10px;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div style="font-weight:700;font-size:13px;color:#eef2f7;">UEX Live Message &amp; Server HUD Notifications</div>
+                <div id="market-uex-status" class="ss-hint-line">Connect your 40-char UEX Secret Key (uexcorp.space/api/my-apps) to receive live UEX negotiation messages &amp; notifications on the in-game Server HUD.</div>
+              </div>
+              <div class="ss-toolbar-row" style="gap:8px;">
+                <input id="market-uex-key-input" class="ss-input ss-input-md" type="password" maxlength="40" placeholder="40-char UEX Secret Key" autocomplete="off" />
+                <button id="market-save-uex-key-btn" type="button" class="ss-btn ss-btn-accent">Connect UEX Key</button>
+                <button id="market-clear-uex-key-btn" type="button" class="ss-btn">Disconnect</button>
+                <button id="market-test-hud-btn" type="button" class="ss-btn" title="Trigger a 10-second scroll-down notification preview on the in-game Top Server HUD">Test HUD Alert (10s)</button>
+              </div>
+            </div>
             <div class="ss-toolbar-row">
               <input id="market-search-input" class="ss-input ss-grow" type="text" placeholder="Search UEX materials or items" autocomplete="off" />
               <button id="market-find-btn" type="button" class="ss-btn">Find material</button>
@@ -604,36 +758,21 @@ export class DesktopAppController {
           </div>
         </section>
 
-        <!-- Settings & Modules Quick View -->
-        <section id="ss-view-settings" class="ss-view" hidden>
-          <div class="ss-card">
-            <h2 class="ss-section-heading">DESKTOP &amp; MODULE CONTROLS</h2>
-            <p class="ss-muted-text">Manage native HUDs, privacy settings, and optional feature modules. Your player records stay on this PC.</p>
-            <div class="ss-settings-grid">
-              <button type="button" class="ss-tile-btn" data-nav="settings">
-                <strong>Startup &amp; HUD Settings</strong>
-                <span>Configure RSI Launcher auto-start, HUD modes, and F23/F24 shortcuts</span>
-              </button>
-              <button type="button" class="ss-tile-btn" data-nav="privacy">
-                <strong>Privacy &amp; Capture</strong>
-                <span>Inspect game-only capture policy and local account access controls</span>
-              </button>
-              <button type="button" class="ss-tile-btn" data-nav="modules">
-                <strong>Feature Modules…</strong>
-                <span>Add or remove optional feature packages with signed verification</span>
-              </button>
-              <button type="button" class="ss-tile-btn" data-nav="strings_settings">
-                <strong>SynthStrings Text Settings</strong>
-                <span>Review game localization status — Game text unchanged means no action needed</span>
-              </button>
-            </div>
-          </div>
-        </section>
+        <!-- Settings View -->
+        <section id="ss-view-settings" class="ss-view" hidden></section>
 
         <section id="ss-view-daylight" class="ss-view" hidden></section>
         <section id="ss-view-piracy" class="ss-view" hidden></section>
         <section id="ss-view-mission" class="ss-view" hidden></section>
         <section id="ss-view-knick-knacks" class="ss-view" hidden></section>
+        <section id="ss-view-telemetry" class="ss-view" hidden></section>
+        <section id="ss-view-servers" class="ss-view" hidden></section>
+        <section id="ss-view-diary" class="ss-view" hidden></section>
+        <section id="ss-view-acceptance" class="ss-view" hidden></section>
+        <section id="ss-view-bookmarks" class="ss-view" hidden></section>
+        <section id="ss-view-directory" class="ss-view" hidden></section>
+        <section id="ss-view-executive-hangar" class="ss-view" hidden></section>
+        <section id="ss-view-roulette" class="ss-view" hidden></section>
 
         <footer class="ss-footer">
           <div id="companion-footer-status" class="ss-footer-text">Ready</div>
@@ -738,6 +877,59 @@ export class DesktopAppController {
         if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
       },
     });
+    this.telemetrySectionEl = this.root.querySelector('#ss-view-telemetry')!;
+    this.telemetryController = new TelemetryViewController(this.telemetrySectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.serversSectionEl = this.root.querySelector('#ss-view-servers')!;
+    this.serversController = new ServersViewController(this.serversSectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.diarySectionEl = this.root.querySelector('#ss-view-diary')!;
+    this.diaryController = new DiaryViewController(this.diarySectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.settingsController = new SettingsViewController(this.settingsSectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.acceptanceSectionEl = this.root.querySelector('#ss-view-acceptance')!;
+    this.acceptanceController = new AcceptanceViewController(this.acceptanceSectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.bookmarksSectionEl = this.root.querySelector('#ss-view-bookmarks')!;
+    this.bookmarksController = new BookmarksViewController(this.bookmarksSectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.directorySectionEl = this.root.querySelector('#ss-view-directory')!;
+    this.directoryController = new DirectoryViewController(this.directorySectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.executiveHangarSectionEl = this.root.querySelector('#ss-view-executive-hangar')!;
+    this.executiveHangarController = new ExecutiveHangarViewController(this.executiveHangarSectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
+    this.rouletteSectionEl = this.root.querySelector('#ss-view-roulette')!;
+    this.rouletteController = new RouletteViewController(this.rouletteSectionEl, this.bridge, {
+      onNotice: (msg) => {
+        if (this.footerStatusEl) this.footerStatusEl.textContent = msg;
+      },
+    });
 
     this.modalBackdropEl = this.root.querySelector('#ss-modal-backdrop')!;
     this.modalTitleEl = this.root.querySelector('#ss-modal-title')!;
@@ -762,12 +954,31 @@ export class DesktopAppController {
 
     this.peopleModeRosterBtn = this.root.querySelector('#people-mode-roster-btn')!;
     this.peopleModePartyBtn = this.root.querySelector('#people-mode-party-btn')!;
+    this.peopleModeTagsBtn = this.root.querySelector('#people-mode-tags-btn')!;
     this.peopleModeChatBtn = this.root.querySelector('#people-mode-chat-btn')!;
     this.peopleModeLogBtn = this.root.querySelector('#people-mode-log-btn')!;
     this.peopleRosterWorkspaceEl = this.root.querySelector('#people-roster-workspace')!;
     this.peoplePartyWorkspaceEl = this.root.querySelector('#people-party-workspace')!;
+    this.peopleTagsWorkspaceEl = this.root.querySelector('#people-tags-workspace')!;
     this.peopleChatWorkspaceEl = this.root.querySelector('#people-chat-workspace')!;
     this.peopleLogWorkspaceEl = this.root.querySelector('#people-log-workspace')!;
+    this.tagsKpiRowEl = this.root.querySelector('#tags-kpi-row')!;
+    this.tagsDistGridEl = this.root.querySelector('#tags-dist-grid')!;
+    this.tagsActiveFilterBarEl = this.root.querySelector('#tags-active-filter-bar')!;
+    this.tagsHandleInputEl = this.root.querySelector('#tags-handle-input')!;
+    this.tagsLabelsInputEl = this.root.querySelector('#tags-labels-input')!;
+    this.tagsPresetRowEl = this.root.querySelector('#tags-preset-row')!;
+    this.tagsAlertCheckboxEl = this.root.querySelector('#tags-alert-checkbox')!;
+    this.tagsSaveBtn = this.root.querySelector('#tags-save-btn')!;
+    this.tagsResetBtn = this.root.querySelector('#tags-reset-btn')!;
+    this.tagsDeleteBtn = this.root.querySelector('#tags-delete-btn')!;
+    this.tagsEditorStatusEl = this.root.querySelector('#tags-editor-status')!;
+    this.tagsSearchInputEl = this.root.querySelector('#tags-search-input')!;
+    this.tagsStatusFilterEl = this.root.querySelector('#tags-status-filter')!;
+    this.tagsBulkBarEl = this.root.querySelector('#tags-bulk-bar')!;
+    this.tagsSelectAllEl = this.root.querySelector('#tags-select-all')!;
+    this.tagsTbodyEl = this.root.querySelector('#tags-manager-tbody')!;
+    this.tagsCountLabelEl = this.root.querySelector('#tags-count-label')!;
     this.partyHeaderEl = this.root.querySelector('#people-party-header')!;
     this.partyListEl = this.root.querySelector('#people-party-list')!;
     this.leavePartyBtn = this.root.querySelector('#leave-party-btn')!;
@@ -1147,6 +1358,24 @@ export class DesktopAppController {
     this.root.querySelector('#market-dismiss-notices-btn')!.addEventListener('click', () => {
       void this.bridge.sendCommand({ action: 'dismiss_notices' });
     });
+    this.root.querySelector('#market-save-uex-key-btn')?.addEventListener('click', () => {
+      const input = this.root.querySelector('#market-uex-key-input') as HTMLInputElement | null;
+      const key = (input?.value ?? '').trim();
+      if (!key) return;
+      void this.bridge.sendCommand({ action: 'set_uex_key', key });
+      if (input) input.value = '';
+    });
+    this.root.querySelector('#market-clear-uex-key-btn')?.addEventListener('click', () => {
+      void this.bridge.sendCommand({ action: 'set_uex_key', key: '' });
+    });
+    this.root.querySelector('#market-test-hud-btn')?.addEventListener('click', () => {
+      void this.bridge.sendCommand({
+        action: 'test_hud_notice',
+        title: 'UEX Message · Ouratite (Q960)',
+        detail: 'Preview: 25,000,000 aUEC / SCU · 10s Server HUD scroll-down notification active',
+        category: 'uex',
+      });
+    });
 
     // Home session toggle
     this.root.querySelector('#home-session-current')!.addEventListener('click', () => {
@@ -1166,12 +1395,15 @@ export class DesktopAppController {
       });
     });
 
-    // Citizens top mode switch (Citizens vs Party vs Live Chat & Translator vs Actions Log)
+    // Citizens top mode switch (Citizens vs Party vs Tag Manager vs Live Chat & Translator vs Actions Log)
     this.peopleModeRosterBtn.addEventListener('click', () => {
       this.setPeopleSubMode('roster');
     });
     this.peopleModePartyBtn.addEventListener('click', () => {
       this.setPeopleSubMode('party');
+    });
+    this.peopleModeTagsBtn.addEventListener('click', () => {
+      this.setPeopleSubMode('tags');
     });
     this.peopleModeChatBtn.addEventListener('click', () => {
       this.setPeopleSubMode('chat');
@@ -1179,6 +1411,8 @@ export class DesktopAppController {
     this.peopleModeLogBtn.addEventListener('click', () => {
       this.setPeopleSubMode('log');
     });
+
+    this.bindTagManagerEvents();
 
     // Party list interactions (right-click or Actions button)
     this.partyListEl.addEventListener('contextmenu', (ev) => {
@@ -1383,10 +1617,11 @@ export class DesktopAppController {
     });
   }
 
-  public setPeopleSubMode(subMode: 'roster' | 'party' | 'chat' | 'log'): void {
+  public setPeopleSubMode(subMode: 'roster' | 'party' | 'tags' | 'chat' | 'log'): void {
     this.peopleSubMode = subMode;
     const isRoster = subMode === 'roster';
     const isParty = subMode === 'party';
+    const isTags = subMode === 'tags';
     const isChat = subMode === 'chat';
     const isLog = subMode === 'log';
 
@@ -1394,6 +1629,8 @@ export class DesktopAppController {
     this.peopleModeRosterBtn.setAttribute('aria-selected', isRoster ? 'true' : 'false');
     this.peopleModePartyBtn.classList.toggle('is-active', isParty);
     this.peopleModePartyBtn.setAttribute('aria-selected', isParty ? 'true' : 'false');
+    this.peopleModeTagsBtn.classList.toggle('is-active', isTags);
+    this.peopleModeTagsBtn.setAttribute('aria-selected', isTags ? 'true' : 'false');
     this.peopleModeChatBtn.classList.toggle('is-active', isChat);
     this.peopleModeChatBtn.setAttribute('aria-selected', isChat ? 'true' : 'false');
     this.peopleModeLogBtn.classList.toggle('is-active', isLog);
@@ -1401,11 +1638,13 @@ export class DesktopAppController {
 
     this.peopleRosterWorkspaceEl.hidden = !isRoster;
     this.peoplePartyWorkspaceEl.hidden = !isParty;
+    this.peopleTagsWorkspaceEl.hidden = !isTags;
     this.peopleChatWorkspaceEl.hidden = !isChat;
     this.peopleLogWorkspaceEl.hidden = !isLog;
 
     this.peopleRosterWorkspaceEl.style.setProperty('display', isRoster ? 'grid' : 'none', 'important');
     this.peoplePartyWorkspaceEl.style.setProperty('display', isParty ? 'flex' : 'none', 'important');
+    this.peopleTagsWorkspaceEl.style.setProperty('display', isTags ? 'flex' : 'none', 'important');
     this.peopleChatWorkspaceEl.style.setProperty('display', isChat ? 'flex' : 'none', 'important');
     this.peopleLogWorkspaceEl.style.setProperty('display', isLog ? 'flex' : 'none', 'important');
 
@@ -1418,6 +1657,9 @@ export class DesktopAppController {
       this.renderChat();
     } else if (isParty) {
       this.renderParty();
+    } else if (isTags) {
+      this.lastTagsSignature = '';
+      this.renderTagManager();
     } else if (isLog) {
       this.renderActionLog();
     }
@@ -1669,7 +1911,7 @@ export class DesktopAppController {
     menu.style.top = `${posY}px`;
   }
 
-  public setMode(mode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks'): void {
+  public setMode(mode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks' | 'telemetry' | 'servers' | 'diary' | 'acceptance' | 'bookmarks' | 'directory' | 'executive_hangar' | 'roulette'): void {
     this.activeMode = mode;
     this.peopleSectionEl.hidden = mode !== 'people';
     this.marketSectionEl.hidden = mode !== 'buyer_alerts';
@@ -1679,6 +1921,14 @@ export class DesktopAppController {
     this.piracySectionEl.hidden = mode !== 'hud_piracy';
     this.missionSectionEl.hidden = mode !== 'mission_log';
     this.knickKnacksSectionEl.hidden = mode !== 'knick_knacks';
+    this.telemetrySectionEl.hidden = mode !== 'telemetry';
+    this.serversSectionEl.hidden = mode !== 'servers';
+    this.diarySectionEl.hidden = mode !== 'diary';
+    this.acceptanceSectionEl.hidden = mode !== 'acceptance';
+    this.bookmarksSectionEl.hidden = mode !== 'bookmarks';
+    this.directorySectionEl.hidden = mode !== 'directory';
+    this.executiveHangarSectionEl.hidden = mode !== 'executive_hangar';
+    this.rouletteSectionEl.hidden = mode !== 'roulette';
     if (mode === 'mission_log') {
       this.missionController?.activate();
     }
@@ -1708,12 +1958,36 @@ export class DesktopAppController {
       } else if (mode === 'knick_knacks') {
         titleEl.textContent = 'Knick-Knacks';
         subEl.textContent = 'Spare ship components, crafting materials, Wikelo items, and Comp Boards across your Verse storage.';
+      } else if (mode === 'telemetry') {
+        titleEl.textContent = 'Hardware Monitor';
+        subEl.textContent = 'Live hardware gauges, frame pacing, Star Citizen crash diagnostics, and sector performance.';
+      } else if (mode === 'servers') {
+        titleEl.textContent = 'Server History';
+        subEl.textContent = 'Recorded Star Citizen shard visits, locations, cooldowns, and session notes.';
+      } else if (mode === 'diary') {
+        titleEl.textContent = 'Mining Diary';
+        subEl.textContent = 'Your discoveries, journeys, confirmed hauls, and local share cards.';
+      } else if (mode === 'acceptance') {
+        titleEl.textContent = 'Automations';
+        subEl.textContent = 'Automatic acceptance, join chat toggle, status HUD alerts, and startup r_DisplayInfo.';
+      } else if (mode === 'bookmarks') {
+        titleEl.textContent = 'Rock Bookmarks';
+        subEl.textContent = 'Experimental player-operated rock return tests and /showlocation fixes.';
+      } else if (mode === 'directory') {
+        titleEl.textContent = 'Item & Ship Finder';
+        subEl.textContent = 'Search ships, components, weapons, blueprints, Wikelo barters, and live UEX shop prices.';
+      } else if (mode === 'executive_hangar') {
+        titleEl.textContent = 'Executive Hangar';
+        subEl.textContent = 'PYAM-EXHANG-0-1 schedule, bulkhead lights, Comp-Board sets, and reward ships checklist.';
+      } else if (mode === 'roulette') {
+        titleEl.textContent = 'Fate Roulette';
+        subEl.textContent = 'Let fate decide your next Discord night stunt, blueprint grind, or Pyro expedition.';
       } else if (mode === 'home') {
         titleEl.textContent = 'Home';
         subEl.textContent = "Find your next upgrade. See what you've accomplished.";
       } else {
-        titleEl.textContent = 'Settings & Modules';
-        subEl.textContent = 'Customize HUD behavior, shortcuts, privacy, and installed modules.';
+        titleEl.textContent = 'Settings';
+        subEl.textContent = 'Configure startup, activity HUD overlays, shortcuts, privacy, and UEX connections.';
       }
     }
   }
@@ -1738,6 +2012,33 @@ export class DesktopAppController {
     }
     if (this.knickKnacksController) {
       this.knickKnacksController.updateFromSnapshot(snap);
+    }
+    if (this.telemetryController) {
+      this.telemetryController.updateFromTelemetryState(snap.telemetry);
+    }
+    if (this.serversController) {
+      this.serversController.update(snap.workspace?.servers);
+    }
+    if (this.diaryController) {
+      this.diaryController.update(snap.workspace?.diary);
+    }
+    if (this.settingsController) {
+      this.settingsController.update(snap.workspace?.settings);
+    }
+    if (this.acceptanceController) {
+      this.acceptanceController.update(snap.workspace?.acceptance);
+    }
+    if (this.bookmarksController) {
+      this.bookmarksController.update(snap.workspace?.bookmarks);
+    }
+    if (this.directoryController) {
+      this.directoryController.update(snap.workspace?.directory);
+    }
+    if (this.executiveHangarController) {
+      this.executiveHangarController.update(snap.workspace?.executive_hangar);
+    }
+    if (this.rouletteController) {
+      this.rouletteController.update(snap.workspace?.roulette);
     }
     if (this.modalOpen && this.modalMode === 'queue_report') {
       this.renderQueueReportRows();
@@ -1895,6 +2196,7 @@ export class DesktopAppController {
 
     this.updateTagSelectOptions(snap.tag_options ?? ['Org', 'Friendly', 'Aggressive', 'Trader', 'Friend']);
     this.renderParty();
+    this.renderTagManager();
     this.renderChat();
     this.renderActionLog();
     if (snap.last_dictated_text && this.chatSendInputEl) {
@@ -2563,6 +2865,688 @@ export class DesktopAppController {
       .join('');
   }
 
+  private getEditableTagPresets(): string[] {
+    const raw = this.snapshot?.tag_options ?? [
+      'Org',
+      'Enemy Org',
+      'Friendly',
+      'Aggressive',
+      'Trader',
+      'Org Affiliate',
+      'Crew',
+      'Buyer',
+      'Avoid',
+    ];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const label of raw) {
+      const clean = label.trim();
+      if (!clean || clean === 'Friend') continue;
+      const lower = clean.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        out.push(clean);
+      }
+    }
+    return out;
+  }
+
+  private collectSavedTagEntries(): Array<{
+    key: string;
+    handle: string;
+    labels: string[];
+    tag: string;
+    alert: boolean;
+    org: string;
+    pendingMatch: boolean;
+    onShard: boolean;
+    updatedAt: number;
+    relationship: string;
+  }> {
+    const snap = this.snapshot;
+    const rawTags = snap?.tags ?? {};
+    const playerById = new Map<string, Player>();
+    const playerByHandle = new Map<string, Player>();
+    for (const p of snap?.players ?? []) {
+      if (p.id) playerById.set(p.id, p);
+      if (p.handle) playerByHandle.set(p.handle.toLowerCase(), p);
+    }
+
+    const entries: Array<{
+      key: string;
+      handle: string;
+      labels: string[];
+      tag: string;
+      alert: boolean;
+      org: string;
+      pendingMatch: boolean;
+      onShard: boolean;
+      updatedAt: number;
+      relationship: string;
+    }> = [];
+
+    for (const [key, rec] of Object.entries(rawTags)) {
+      if (!rec) continue;
+      const pendingMatch = Boolean(rec.pending_match) || key.startsWith('handle:');
+      const fallbackHandle = key.startsWith('handle:') ? key.slice('handle:'.length) : key;
+      const shardPlayer =
+        playerById.get(key) ??
+        (rec.handle ? playerByHandle.get(rec.handle.toLowerCase()) : undefined);
+      const handle = (rec.handle && rec.handle.trim()) || shardPlayer?.handle || fallbackHandle;
+      const labels =
+        Array.isArray(rec.labels) && rec.labels.length > 0
+          ? rec.labels.filter((l) => Boolean(l && l.trim()))
+          : splitTags(rec.label ?? '');
+      const alert = Boolean(rec.alert);
+      if (labels.length === 0 && !alert) continue;
+
+      entries.push({
+        key,
+        handle,
+        labels,
+        tag: labels.join(', '),
+        alert,
+        org: (rec.org && rec.org.trim()) || '',
+        pendingMatch,
+        onShard: !pendingMatch && Boolean(shardPlayer && shardPlayer.on_shard !== false),
+        updatedAt: Number(rec.updated_at ?? 0) || 0,
+        relationship: rec.relationship ?? shardPlayer?.relationship ?? '',
+      });
+    }
+
+    entries.sort((a, b) => {
+      if (a.onShard !== b.onShard) return a.onShard ? -1 : 1;
+      if (a.updatedAt !== b.updatedAt) return b.updatedAt - a.updatedAt;
+      return a.handle.localeCompare(b.handle, undefined, { sensitivity: 'base' });
+    });
+    return entries;
+  }
+
+  private filterSavedTagEntries<
+    T extends {
+      handle: string;
+      labels: string[];
+      alert: boolean;
+      org: string;
+      pendingMatch: boolean;
+      onShard: boolean;
+    },
+  >(entries: T[]): T[] {
+    const query = this.tagManagerSearch.trim().toLowerCase();
+    const activeLabelLower = this.tagManagerActiveLabel.trim().toLowerCase();
+    return entries.filter((entry) => {
+      if (this.tagManagerStatusFilter === 'shard' && !entry.onShard) return false;
+      if (this.tagManagerStatusFilter === 'off_shard' && (entry.onShard || entry.pendingMatch)) return false;
+      if (this.tagManagerStatusFilter === 'pending' && !entry.pendingMatch) return false;
+      if (this.tagManagerStatusFilter === 'alerts' && !entry.alert) return false;
+      if (
+        activeLabelLower &&
+        !entry.labels.some((lbl) => lbl.toLowerCase() === activeLabelLower)
+      ) {
+        return false;
+      }
+      if (query) {
+        const haystack = `${entry.handle} ${entry.labels.join(' ')} ${entry.org}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+  }
+
+  private resetTagEditor(): void {
+    this.tagManagerEditingKey = '';
+    this.tagsHandleInputEl.value = '';
+    this.tagsLabelsInputEl.value = '';
+    this.tagsAlertCheckboxEl.checked = false;
+    this.tagsDeleteBtn.disabled = true;
+    this.tagsEditorStatusEl.textContent =
+      'Enter any handle and tags — they will automatically associate when you share a shard.';
+    this.updateTagPresetHighlights();
+  }
+
+  private updateTagPresetHighlights(): void {
+    const presets = this.getEditableTagPresets();
+    const current = new Set(splitTags(this.tagsLabelsInputEl.value).map((t) => t.toLowerCase()));
+    this.tagsPresetRowEl.innerHTML = presets
+      .map((preset) => {
+        const c = tagColor(preset);
+        const active = current.has(preset.toLowerCase());
+        const style = active
+          ? `color:${c.css};border-color:rgba(${c.r},${c.g},${c.b},0.72);background:rgba(${c.r},${c.g},${c.b},0.18);`
+          : '';
+        return `<button type="button" class="ss-chip ss-preset-pill${active ? ' is-active' : ''}" data-preset-tag="${this.escapeHtml(preset)}" style="${style}">${this.escapeHtml(preset)}</button>`;
+      })
+      .join('');
+  }
+
+  private bindTagManagerEvents(): void {
+    const submitTagEditor = (): void => {
+      const handle = this.tagsHandleInputEl.value.trim();
+      if (!handle) {
+        this.tagsEditorStatusEl.textContent = 'Enter a Citizen handle first.';
+        this.tagsHandleInputEl.focus();
+        return;
+      }
+      const labels = splitTags(this.tagsLabelsInputEl.value).slice(0, 8);
+      const alert = this.tagsAlertCheckboxEl.checked;
+      if (labels.length === 0 && !alert) {
+        if (this.tagManagerEditingKey) {
+          void this.bridge.sendCommand({
+            action: 'remove_manual_tag',
+            player_id: this.tagManagerEditingKey,
+            handle,
+          });
+          this.resetTagEditor();
+          this.tagsEditorStatusEl.textContent = `Removed saved tags for ${handle}.`;
+        } else {
+          this.tagsEditorStatusEl.textContent = 'Add at least one tag or enable Join alerts.';
+        }
+        return;
+      }
+
+      const existing = this.collectSavedTagEntries().find(
+        (e) =>
+          (this.tagManagerEditingKey && e.key === this.tagManagerEditingKey) ||
+          e.handle.toLowerCase() === handle.toLowerCase(),
+      );
+      const targetId =
+        existing && existing.handle.toLowerCase() === handle.toLowerCase()
+          ? existing.key
+          : undefined;
+
+      void this.bridge.sendCommand({
+        action: 'save_manual_tag',
+        player_id: targetId,
+        handle,
+        tag_label: labels.join(', '),
+        alert,
+      });
+      this.tagManagerEditingKey = targetId ?? `handle:${handle.toLowerCase()}`;
+      this.tagsDeleteBtn.disabled = false;
+      this.tagsEditorStatusEl.textContent = `Saved ${labels.length} tag(s) for ${handle}${targetId && !targetId.startsWith('handle:') ? '' : ' (auto-links on shard join)'}.`;
+    };
+
+    this.tagsSaveBtn.addEventListener('click', submitTagEditor);
+    this.tagsHandleInputEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        submitTagEditor();
+      }
+    });
+    this.tagsLabelsInputEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        submitTagEditor();
+      }
+    });
+    this.tagsLabelsInputEl.addEventListener('input', () => {
+      this.updateTagPresetHighlights();
+    });
+    this.tagsResetBtn.addEventListener('click', () => {
+      this.resetTagEditor();
+    });
+    this.tagsDeleteBtn.addEventListener('click', () => {
+      const handle = this.tagsHandleInputEl.value.trim();
+      const key = this.tagManagerEditingKey;
+      if (!key && !handle) return;
+      void this.bridge.sendCommand({
+        action: 'remove_manual_tag',
+        player_id: key || undefined,
+        handle: handle || undefined,
+      });
+      this.resetTagEditor();
+      this.tagsEditorStatusEl.textContent = `Removed saved tags for ${handle || 'citizen'}.`;
+    });
+
+    this.tagsPresetRowEl.addEventListener('click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-preset-tag]');
+      if (!btn) return;
+      const preset = btn.dataset.presetTag ?? '';
+      if (!preset) return;
+      const labels = splitTags(this.tagsLabelsInputEl.value);
+      const idx = labels.findIndex((t) => t.toLowerCase() === preset.toLowerCase());
+      if (idx >= 0) {
+        labels.splice(idx, 1);
+      } else if (labels.length < 8) {
+        labels.push(preset);
+      }
+      this.tagsLabelsInputEl.value = labels.join(', ');
+      this.updateTagPresetHighlights();
+    });
+
+    this.tagsSearchInputEl.addEventListener('input', () => {
+      this.tagManagerSearch = this.tagsSearchInputEl.value;
+      this.lastTagsSignature = '';
+      this.renderTagManager();
+    });
+    this.tagsStatusFilterEl.addEventListener('change', () => {
+      const val = this.tagsStatusFilterEl.value;
+      this.tagManagerStatusFilter =
+        val === 'shard' || val === 'off_shard' || val === 'pending' || val === 'alerts'
+          ? val
+          : 'all';
+      this.lastTagsSignature = '';
+      this.renderTagManager();
+    });
+
+    this.tagsKpiRowEl.addEventListener('click', (ev) => {
+      const card = (ev.target as HTMLElement).closest<HTMLElement>('[data-tags-kpi-filter]');
+      if (!card) return;
+      const next = card.dataset.tagsKpiFilter as
+        | 'all'
+        | 'shard'
+        | 'off_shard'
+        | 'pending'
+        | 'alerts'
+        | undefined;
+      if (!next) return;
+      this.tagManagerStatusFilter = this.tagManagerStatusFilter === next && next !== 'all' ? 'all' : next;
+      this.tagsStatusFilterEl.value = this.tagManagerStatusFilter;
+      this.lastTagsSignature = '';
+      this.renderTagManager();
+    });
+
+    this.tagsDistGridEl.addEventListener('click', (ev) => {
+      const chip = (ev.target as HTMLElement).closest<HTMLElement>('[data-dist-tag]');
+      if (!chip) return;
+      const tag = chip.dataset.distTag ?? '';
+      if (!tag) return;
+      this.tagManagerActiveLabel =
+        this.tagManagerActiveLabel.toLowerCase() === tag.toLowerCase() ? '' : tag;
+      this.lastTagsSignature = '';
+      this.renderTagManager();
+    });
+
+    this.tagsActiveFilterBarEl.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement;
+      if (target.closest('[data-tags-clear-filter]')) {
+        this.tagManagerActiveLabel = '';
+        this.lastTagsSignature = '';
+        this.renderTagManager();
+        return;
+      }
+      if (target.closest('[data-tags-rename-btn]')) {
+        const input = this.tagsActiveFilterBarEl.querySelector<HTMLInputElement>('#tags-rename-input');
+        const newLabel = (input?.value ?? '').trim();
+        if (!newLabel || newLabel === this.tagManagerActiveLabel) return;
+        const oldLabel = this.tagManagerActiveLabel;
+        void this.bridge.sendCommand({
+          action: 'bulk_tag_manage',
+          operation: 'rename_tag',
+          tag_label: oldLabel,
+          new_label: newLabel,
+        });
+        this.tagManagerActiveLabel = newLabel;
+        this.tagsEditorStatusEl.textContent = `Renamed tag "${oldLabel}" to "${newLabel}".`;
+        this.lastTagsSignature = '';
+        this.renderTagManager();
+        return;
+      }
+      if (target.closest('[data-tags-delete-label-btn]')) {
+        const oldLabel = this.tagManagerActiveLabel;
+        if (!oldLabel) return;
+        void this.bridge.sendCommand({
+          action: 'bulk_tag_manage',
+          operation: 'delete_label',
+          tag_label: oldLabel,
+        });
+        this.tagManagerActiveLabel = '';
+        this.tagsEditorStatusEl.textContent = `Removed "${oldLabel}" from all citizens.`;
+        this.lastTagsSignature = '';
+        this.renderTagManager();
+      }
+    });
+
+    this.tagsSelectAllEl.addEventListener('change', () => {
+      const visible = this.filterSavedTagEntries(this.collectSavedTagEntries());
+      if (this.tagsSelectAllEl.checked) {
+        for (const item of visible) {
+          this.tagManagerSelectedIds.add(item.key);
+        }
+      } else {
+        for (const item of visible) {
+          this.tagManagerSelectedIds.delete(item.key);
+        }
+      }
+      this.lastTagsSignature = '';
+      this.renderTagManager();
+    });
+
+    this.tagsBulkBarEl.addEventListener('click', (ev) => {
+      const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-tags-bulk-op]');
+      if (!btn) return;
+      const op = btn.dataset.tagsBulkOp ?? '';
+      if (op === 'clear_selection') {
+        this.tagManagerSelectedIds.clear();
+        this.lastTagsSignature = '';
+        this.renderTagManager();
+        return;
+      }
+      const playerIds = Array.from(this.tagManagerSelectedIds);
+      if (playerIds.length === 0) return;
+      void this.bridge.sendCommand({
+        action: 'bulk_tag_manage',
+        operation: op,
+        player_ids: playerIds,
+      });
+      if (op === 'clear_tags') {
+        this.tagManagerSelectedIds.clear();
+      }
+      this.tagsEditorStatusEl.textContent =
+        op === 'alerts_on'
+          ? `Enabled join alerts for ${playerIds.length} citizen(s).`
+          : op === 'alerts_off'
+            ? `Muted join alerts for ${playerIds.length} citizen(s).`
+            : `Removed all tags from ${playerIds.length} citizen(s).`;
+    });
+
+    this.tagsTbodyEl.addEventListener('change', (ev) => {
+      const cb = (ev.target as HTMLElement).closest<HTMLInputElement>('[data-tag-select-key]');
+      if (!cb) return;
+      const key = cb.dataset.tagSelectKey ?? '';
+      if (!key) return;
+      if (cb.checked) {
+        this.tagManagerSelectedIds.add(key);
+      } else {
+        this.tagManagerSelectedIds.delete(key);
+      }
+      const filtered = this.filterSavedTagEntries(this.collectSavedTagEntries());
+      this.renderTagManagerBulkAndSelectAll(filtered);
+    });
+
+    this.tagsTbodyEl.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement;
+      const rmBtn = target.closest<HTMLElement>('[data-remove-tag-key]');
+      if (rmBtn) {
+        ev.stopPropagation();
+        const key = rmBtn.dataset.removeTagKey ?? '';
+        const label = rmBtn.dataset.removeTagLabel ?? '';
+        const handle = rmBtn.dataset.removeTagHandle ?? '';
+        if ((key || handle) && label) {
+          this.tagsEditorStatusEl.textContent = `Removing "${label}" from ${handle || key}…`;
+          void this.bridge
+            .sendCommand({
+              action: 'remove_manual_tag',
+              player_id: key || undefined,
+              handle: handle || undefined,
+              tag_label: label,
+            })
+            .catch((err: unknown) => {
+              this.tagsEditorStatusEl.textContent = `Could not remove tag: ${String(err)}`;
+            });
+        }
+        return;
+      }
+
+      const alertBtn = target.closest<HTMLElement>('[data-toggle-alert-key]');
+      if (alertBtn) {
+        ev.stopPropagation();
+        const key = alertBtn.dataset.toggleAlertKey ?? '';
+        const handle = alertBtn.dataset.toggleAlertHandle ?? '';
+        const nextAlert = alertBtn.dataset.nextAlert === '1';
+        if (key || handle) {
+          void this.bridge
+            .sendCommand({
+              action: 'toggle_tag_alert',
+              player_id: key || undefined,
+              handle: handle || undefined,
+              alert: nextAlert,
+            })
+            .catch((err: unknown) => {
+              this.tagsEditorStatusEl.textContent = `Could not update alert: ${String(err)}`;
+            });
+        }
+        return;
+      }
+
+      const editBtn = target.closest<HTMLElement>('[data-edit-tag-key]');
+      if (editBtn) {
+        const key = editBtn.dataset.editTagKey ?? '';
+        const entry = this.collectSavedTagEntries().find((e) => e.key === key);
+        if (!entry) return;
+        this.tagManagerEditingKey = entry.key;
+        this.tagsHandleInputEl.value = entry.handle;
+        this.tagsLabelsInputEl.value = entry.labels.join(', ');
+        this.tagsAlertCheckboxEl.checked = entry.alert;
+        this.tagsDeleteBtn.disabled = false;
+        this.tagsEditorStatusEl.textContent = `Editing ${entry.handle}${entry.pendingMatch ? ' (pending shard auto-link)' : ''}.`;
+        this.updateTagPresetHighlights();
+        this.tagsLabelsInputEl.focus();
+        return;
+      }
+
+      const delBtn = target.closest<HTMLElement>('[data-delete-tag-key]');
+      if (delBtn) {
+        ev.stopPropagation();
+        const key = delBtn.dataset.deleteTagKey ?? '';
+        const handle = delBtn.dataset.deleteTagHandle ?? '';
+        if (!key && !handle) return;
+        if (this.tagManagerEditingKey === key) {
+          this.resetTagEditor();
+        }
+        this.tagsEditorStatusEl.textContent = `Removing saved tags for ${handle || key}…`;
+        void this.bridge
+          .sendCommand({
+            action: 'remove_manual_tag',
+            player_id: key || undefined,
+            handle: handle || undefined,
+          })
+          .catch((err: unknown) => {
+            this.tagsEditorStatusEl.textContent = `Could not remove citizen tags: ${String(err)}`;
+          });
+      }
+    });
+  }
+
+  private renderTagManagerBulkAndSelectAll(
+    visibleEntries: Array<{ key: string }>,
+  ): void {
+    const selectedCount = this.tagManagerSelectedIds.size;
+    const allVisibleSelected =
+      visibleEntries.length > 0 &&
+      visibleEntries.every((e) => this.tagManagerSelectedIds.has(e.key));
+    this.tagsSelectAllEl.checked = allVisibleSelected;
+
+    if (selectedCount === 0) {
+      this.tagsBulkBarEl.innerHTML = '';
+      return;
+    }
+    this.tagsBulkBarEl.innerHTML = `
+      <span class="ss-hint-line">${selectedCount} selected</span>
+      <button type="button" class="ss-btn ss-btn-xs" data-tags-bulk-op="alerts_on">Alerts On</button>
+      <button type="button" class="ss-btn ss-btn-xs" data-tags-bulk-op="alerts_off">Alerts Off</button>
+      <button type="button" class="ss-btn ss-btn-xs" data-tags-bulk-op="clear_tags">Remove All Tags</button>
+      <button type="button" class="ss-btn ss-btn-xs" data-tags-bulk-op="clear_selection">Deselect</button>
+    `;
+  }
+
+  private renderTagManager(): void {
+    if (!this.peopleTagsWorkspaceEl) return;
+    this.updateTagPresetHighlights();
+
+    const allEntries = this.collectSavedTagEntries();
+    const allKeys = new Set(allEntries.map((e) => e.key));
+    for (const key of Array.from(this.tagManagerSelectedIds)) {
+      if (!allKeys.has(key)) {
+        this.tagManagerSelectedIds.delete(key);
+      }
+    }
+
+    // Tag distribution analysis across all saved citizens
+    const distMap = new Map<string, { label: string; count: number; alerts: number; onShard: number }>();
+    let onShardCount = 0;
+    let pendingCount = 0;
+    let alertsOnCount = 0;
+
+    for (const entry of allEntries) {
+      if (entry.onShard) onShardCount += 1;
+      if (entry.pendingMatch) pendingCount += 1;
+      if (entry.alert) alertsOnCount += 1;
+      for (const lbl of entry.labels) {
+        const low = lbl.toLowerCase();
+        const cur = distMap.get(low);
+        if (cur) {
+          cur.count += 1;
+          if (entry.alert) cur.alerts += 1;
+          if (entry.onShard) cur.onShard += 1;
+        } else {
+          distMap.set(low, {
+            label: lbl,
+            count: 1,
+            alerts: entry.alert ? 1 : 0,
+            onShard: entry.onShard ? 1 : 0,
+          });
+        }
+      }
+    }
+
+    const distList = Array.from(distMap.values()).sort((a, b) => {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
+    });
+
+    if (
+      this.tagManagerActiveLabel &&
+      !distMap.has(this.tagManagerActiveLabel.toLowerCase())
+    ) {
+      this.tagManagerActiveLabel = '';
+    }
+
+    const filtered = this.filterSavedTagEntries(allEntries);
+    const sig = JSON.stringify({
+      all: allEntries.map((e) => [e.key, e.handle, e.tag, e.alert, e.onShard, e.pendingMatch, e.org]),
+      q: this.tagManagerSearch,
+      st: this.tagManagerStatusFilter,
+      lbl: this.tagManagerActiveLabel,
+      sel: Array.from(this.tagManagerSelectedIds),
+    });
+    if (sig === this.lastTagsSignature) {
+      return;
+    }
+    this.lastTagsSignature = sig;
+
+    const kpis: Array<{ filter: 'all' | 'shard' | 'pending' | 'alerts'; label: string; value: number }> = [
+      { filter: 'all', label: 'Tagged Citizens', value: allEntries.length },
+      { filter: 'shard', label: 'On Current Shard', value: onShardCount },
+      { filter: 'pending', label: 'Pending Match', value: pendingCount },
+      { filter: 'alerts', label: 'Alerts On', value: alertsOnCount },
+    ];
+    this.tagsKpiRowEl.innerHTML =
+      kpis
+        .map((k) => {
+          const active = this.tagManagerStatusFilter === k.filter && (k.filter !== 'all' || this.tagManagerStatusFilter === 'all');
+          return `<button type="button" class="ss-tags-kpi-pill${active ? ' is-active' : ''}" data-tags-kpi-filter="${k.filter}"><strong>${k.value}</strong><span>${this.escapeHtml(k.label)}</span></button>`;
+        })
+        .join('') +
+      `<div class="ss-tags-kpi-pill is-static"><strong>${distList.length}</strong><span>Unique Tags</span></div>`;
+
+    const maxCount = Math.max(1, distList[0]?.count ?? 1);
+    if (distList.length === 0) {
+      this.tagsDistGridEl.innerHTML =
+        '<span class="ss-hint-line">No saved tags yet — add any Citizen handle below to get started.</span>';
+    } else {
+      this.tagsDistGridEl.innerHTML = distList
+        .map((d) => {
+          const c = tagColor(d.label);
+          const isActive =
+            this.tagManagerActiveLabel.toLowerCase() === d.label.toLowerCase();
+          const pct = Math.max(8, Math.round((d.count / maxCount) * 100));
+          return `
+            <button type="button" class="ss-tag-dist-chip${isActive ? ' is-active' : ''}" data-dist-tag="${this.escapeHtml(d.label)}" title="Filter by ${this.escapeHtml(d.label)} (${d.onShard} on shard · ${d.alerts} alerts)">
+              <span class="ss-tag-dist-top">
+                <span class="ss-tag-dist-name" style="color:${c.css};">${this.escapeHtml(d.label)}</span>
+                <span class="ss-tag-dist-count">${d.count}</span>
+              </span>
+              <span class="ss-tag-dist-bar"><span style="width:${pct}%;background:${c.css};"></span></span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    if (this.tagManagerActiveLabel) {
+      const info = distMap.get(this.tagManagerActiveLabel.toLowerCase());
+      this.tagsActiveFilterBarEl.hidden = false;
+      this.tagsActiveFilterBarEl.innerHTML = `
+        <span class="ss-status-line">Filtering by "${this.escapeHtml(this.tagManagerActiveLabel)}" (${info?.count ?? 0} citizen${(info?.count ?? 0) === 1 ? '' : 's'})</span>
+        <div class="ss-toolbar-row">
+          <input id="tags-rename-input" class="ss-input ss-input-xs" type="text" maxlength="40" value="${this.escapeHtml(this.tagManagerActiveLabel)}" aria-label="Rename tag label" />
+          <button type="button" class="ss-btn ss-btn-xs" data-tags-rename-btn="1">Rename across all</button>
+          <button type="button" class="ss-btn ss-btn-xs ss-btn-danger" data-tags-delete-label-btn="1">Remove from all</button>
+          <button type="button" class="ss-btn ss-btn-xs" data-tags-clear-filter="1">Show all</button>
+        </div>
+      `;
+    } else {
+      this.tagsActiveFilterBarEl.hidden = true;
+      this.tagsActiveFilterBarEl.innerHTML = '';
+    }
+
+    this.tagsCountLabelEl.textContent =
+      filtered.length === allEntries.length
+        ? `${allEntries.length} tagged citizen${allEntries.length === 1 ? '' : 's'}`
+        : `${filtered.length} of ${allEntries.length} tagged citizens`;
+
+    this.renderTagManagerBulkAndSelectAll(filtered);
+
+    if (filtered.length === 0) {
+      const msg =
+        allEntries.length === 0
+          ? 'No saved citizen tags yet. Add a handle on the left to tag someone offline or off-shard.'
+          : 'No saved citizens match the current search or filter.';
+      this.tagsTbodyEl.innerHTML = `<tr><td colspan="5" class="ss-activity-log-empty">${this.escapeHtml(msg)}</td></tr>`;
+      return;
+    }
+
+    this.tagsTbodyEl.innerHTML = filtered
+      .map((entry) => {
+        const checked = this.tagManagerSelectedIds.has(entry.key) ? ' checked' : '';
+        const statusPill = entry.onShard
+          ? '<span class="ss-status-pill-mini is-shard">On shard</span>'
+          : entry.pendingMatch
+            ? '<span class="ss-status-pill-mini is-pending" title="Will automatically link when you share a shard">Pending match</span>'
+            : '<span class="ss-status-pill-mini is-off">Off-shard</span>';
+        const orgHtml = entry.org
+          ? `<span class="ss-status-pill-mini is-org">${this.escapeHtml(entry.org)}</span>`
+          : '';
+        const chipsHtml =
+          entry.labels.length > 0
+            ? entry.labels
+                .map((lbl) => {
+                  const c = tagColor(lbl);
+                  const bgR = Math.trunc((14 * 4 + c.r) / 5);
+                  const bgG = Math.trunc((18 * 4 + c.g) / 5);
+                  const bgB = Math.trunc((25 * 4 + c.b) / 5);
+                  return `
+                    <span class="ss-tag-chip ss-tag-chip-editable" style="color:${c.css};background:rgb(${bgR},${bgG},${bgB});border-color:rgba(${c.r},${c.g},${c.b},0.49);">
+                      <span>${this.escapeHtml(lbl)}</span>
+                      <button type="button" class="ss-tag-chip-rm" data-remove-tag-key="${this.escapeHtml(entry.key)}" data-remove-tag-handle="${this.escapeHtml(entry.handle)}" data-remove-tag-label="${this.escapeHtml(lbl)}" title="Remove ${this.escapeHtml(lbl)}" aria-label="Remove ${this.escapeHtml(lbl)}">×</button>
+                    </span>
+                  `;
+                })
+                .join('')
+            : '<span class="ss-hint-line">Alert only</span>';
+        const alertBtn = `<button type="button" class="ss-alert-toggle-btn${entry.alert ? ' is-on' : ''}" data-toggle-alert-key="${this.escapeHtml(entry.key)}" data-toggle-alert-handle="${this.escapeHtml(entry.handle)}" data-next-alert="${entry.alert ? '0' : '1'}">${entry.alert ? 'On' : 'Off'}</button>`;
+        return `
+          <tr data-saved-tag-key="${this.escapeHtml(entry.key)}">
+            <td class="col-tag-check"><input type="checkbox" data-tag-select-key="${this.escapeHtml(entry.key)}"${checked} aria-label="Select ${this.escapeHtml(entry.handle)}" /></td>
+            <td class="col-tag-player">
+              <div class="ss-tags-citizen-cell">
+                <span class="ss-tags-citizen-handle">${this.escapeHtml(entry.handle)}</span>
+                <span class="ss-tags-citizen-badges">${statusPill}${orgHtml}</span>
+              </div>
+            </td>
+            <td class="col-tag-chips"><div class="ss-tags-chip-list">${chipsHtml}</div></td>
+            <td class="col-tag-alert">${alertBtn}</td>
+            <td class="col-tag-actions">
+              <button type="button" class="ss-btn ss-btn-xs" data-edit-tag-key="${this.escapeHtml(entry.key)}">Edit</button>
+              <button type="button" class="ss-btn ss-btn-xs" data-delete-tag-key="${this.escapeHtml(entry.key)}" data-delete-tag-handle="${this.escapeHtml(entry.handle)}">Remove</button>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
   private formatQueueSummary(q?: InviteQueueState): string {
     if (!q || !q.id) {
       return 'Party invitations: idle · 0.09–0.99s paced gap';
@@ -2685,6 +3669,18 @@ export class DesktopAppController {
   private renderMarket(): void {
     const snap = this.snapshot;
     if (!snap) return;
+    const uexStatusEl = this.root.querySelector('#market-uex-status') as HTMLElement | null;
+    if (uexStatusEl) {
+      if (snap.uex_connected) {
+        const tail = snap.uex_key_tail ? ` (…${snap.uex_key_tail})` : '';
+        const err = snap.uex_notify_error ? ` · ${snap.uex_notify_error}` : '';
+        uexStatusEl.textContent = `Connected to UEX${tail} · polling live marketplace negotiations & notifications every 60s${err}`;
+        uexStatusEl.style.color = '#34d399';
+      } else {
+        uexStatusEl.textContent = 'Connect your 40-char UEX Secret Key (uexcorp.space/api/my-apps) to receive live UEX negotiation messages & notifications on the in-game Server HUD.';
+        uexStatusEl.style.color = '';
+      }
+    }
     const watches: BuyerWatch[] = snap.watches ?? [];
     if (!this.selectedWatchId && watches.length > 0) {
       this.selectedWatchId = watches[0].id;
@@ -2916,16 +3912,18 @@ export class DesktopAppController {
 
     const patchEl = this.root.querySelector('#home-patch-banner') as HTMLElement | null;
     if (patchEl) {
-      if (strings?.title && strings.status_kind === 'attention') {
+      const welcomeMsg = home?.player_welcome?.active ? (home.player_welcome.message ?? '').trim() : '';
+      if ((strings?.title && strings.status_kind === 'attention') || welcomeMsg) {
         patchEl.style.display = 'flex';
-        const summaryText = strings.summary ? ` · ${strings.summary}` : '';
+        const summaryText = strings?.summary ? ` · ${strings.summary}` : '';
         patchEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;">
             <div>
-              <strong>${this.escapeHtml(strings.patch_label ?? 'Star Citizen')}</strong>
+              <strong>${this.escapeHtml(strings?.patch_label ?? 'Star Citizen')}</strong>
               <div style="font-size:11.5px;color:var(--ss-muted);margin-top:2px;">
-                ${this.escapeHtml(strings.status_label ?? 'Game text unchanged')} ${this.escapeHtml(summaryText)}
+                ${this.escapeHtml(strings?.status_label ?? 'Game text unchanged')} ${this.escapeHtml(summaryText)}
               </div>
+              ${welcomeMsg ? `<div style="font-size:11.5px;color:var(--ss-accent);margin-top:4px;font-weight:600;">${this.escapeHtml(welcomeMsg)}</div>` : ''}
             </div>
             <div style="display:flex;gap:8px;flex-shrink:0;">
               <button type="button" class="ss-btn ss-btn-accent" id="home-strings-settings-btn">Text settings</button>

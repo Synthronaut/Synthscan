@@ -12,7 +12,7 @@ from unittest.mock import patch
 import zipfile
 
 from app_updates import activate,active_token,write,load,stage
-from feature_modules import FEATURES,DEFAULTS,resolve,installed
+from feature_modules import FEATURES,DEFAULTS,NON_OCR_DEFAULTS,resolve,installed
 from module_distribution import catalog,prepare,inspect_package,activation_payload
 from update_signing import canonical,envelope,generate_key
 
@@ -24,14 +24,12 @@ class ModuleMatrixTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             write(Path(temporary)/'release.json',dict(module_schema=1,modules=['notes','people']))
             self.assertEqual(installed(temporary),{'people'})
-    def test_release_matrix_covers_each_feature_alone_and_removed(self):
+    def test_release_matrix_covers_two_install_options(self):
         from tools.verify_modules import selection_matrix
         cases=[set(row) for row in selection_matrix()]
-        self.assertEqual(len(cases),len({tuple(sorted(row)) for row in cases}))
-        self.assertIn(set(),cases);self.assertIn(set(FEATURES),cases)
-        for name in FEATURES:
-            self.assertIn(set(resolve([name])),cases)
-            self.assertTrue(any(name not in row and len(row)>=len(FEATURES)-2 for row in cases),name)
+        self.assertEqual(len(cases),2)
+        self.assertIn(set(NON_OCR_DEFAULTS),cases)
+        self.assertIn(set(FEATURES),cases)
         for row in cases:self.assertEqual(row,set(resolve(row)))
 
 
@@ -57,7 +55,7 @@ class ModuleTests(unittest.TestCase):
         for name in ('core',*FEATURES):
             files=core if name=='core' else {'features/'+name+'.json':canonical(dict(id=name))}
             if name=='mining_recognition':files=dict(files,**{'runtime/Lib/site-packages/onnxruntime/example.dll':b'optional OCR','dist/native/SynthScan.exe':b'full engine','dist/native/build_manifest.json':b'{}'})
-            if name=='mining_tools':files=dict(files,**{'mining_diary.py':b'optional provider'})
+            if name=='core':files=dict(files,**{'mining_diary.py':b'all non-ocr features in core'})
             self.package(name,files)
         self.value=dict(schema=1,kind='modules',platform='windows-x64',version=self.version,sequence=1,minimum_manager=1,
             issued_at=self.now-1,expires_at=self.now+86400,packages=self.items)
@@ -83,21 +81,23 @@ class ModuleTests(unittest.TestCase):
     def test_defaults_and_dependency(self):
         self.assertEqual(set(DEFAULTS),set(FEATURES));self.assertEqual(resolve(['mining_recognition']),['mining_recognition','mining_tools'])
         with self.assertRaises(ValueError):resolve(['unknown'])
-    def test_core_only_has_no_optional_provider_or_ocr(self):
-        self.prepare([]);self.apply();root=self.active()
-        self.assertEqual(installed(root),set());self.assertFalse((root/'mining_diary.py').exists())
+    def test_no_ocr_option_has_all_tools_without_ocr_or_capture(self):
+        self.prepare(list(NON_OCR_DEFAULTS));self.apply();root=self.active()
+        self.assertEqual(installed(root),set(NON_OCR_DEFAULTS));self.assertTrue((root/'mining_diary.py').exists())
+        self.assertNotIn('mining_recognition',installed(root))
         self.assertFalse((root/'runtime/Lib/site-packages/onnxruntime').exists())
+        self.assertEqual((root/'dist/native/SynthScan.exe').read_bytes(),b'standard engine')
         self.assertEqual((self.profile/'inventory.json').read_bytes(),b'private record')
-    def test_add_recognition_resolves_dependency_and_switches_engine(self):
-        self.prepare(['mining_recognition']);self.apply();root=self.active()
-        self.assertEqual(installed(root),{'mining_recognition','mining_tools'})
+    def test_complete_option_switches_to_full_ocr_engine(self):
+        self.prepare(list(DEFAULTS));self.apply();root=self.active()
+        self.assertEqual(installed(root),set(FEATURES))
         self.assertEqual((root/'dist/native/SynthScan.exe').read_bytes(),b'full engine')
         self.assertEqual(load(root/'release.json')['edition'],'full')
-    def test_removal_builds_a_fresh_screen_free_tree_and_keeps_data(self):
-        self.prepare(['mining_recognition']);self.apply();old=self.active()
-        prepare(old,self.profile,[],self.trust,self.opener,now=self.now);self.apply(old);root=self.active()
-        self.assertEqual(installed(root),set());self.assertEqual((root/'dist/native/SynthScan.exe').read_bytes(),b'standard engine')
-        self.assertFalse((root/'mining_diary.py').exists());self.assertFalse((root/'runtime/Lib/site-packages/onnxruntime').exists())
+    def test_switching_back_to_no_ocr_builds_screen_free_tree_and_keeps_data(self):
+        self.prepare(list(DEFAULTS));self.apply();old=self.active()
+        prepare(old,self.profile,list(NON_OCR_DEFAULTS),self.trust,self.opener,now=self.now);self.apply(old);root=self.active()
+        self.assertEqual(installed(root),set(NON_OCR_DEFAULTS));self.assertEqual((root/'dist/native/SynthScan.exe').read_bytes(),b'standard engine')
+        self.assertTrue((root/'mining_diary.py').exists());self.assertFalse((root/'runtime/Lib/site-packages/onnxruntime').exists())
         self.assertEqual((self.profile/'inventory.json').read_bytes(),b'private record')
     def test_signature_tampering_unknown_keys_and_expiry_fail_closed(self):
         raw=json.loads(self.signed());raw['signature']=base64.b64encode(bytes(64)).decode()

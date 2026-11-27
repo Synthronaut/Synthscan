@@ -127,7 +127,7 @@ struct HWND__ {
     bool alive() const { return !destroyed && !widget.isNull(); }
 };
 
-namespace bedrock_shim {
+namespace synthscan_shim {
 
 // The frame the window manager puts round a window of this style: what
 // AdjustWindowRectEx adds and what every window rect includes. Nominal -
@@ -170,4 +170,4 @@ HWND makeButton(HWND parent, const std::wstring& text, DWORD style, int id, cons
 HWND makeEdit(HWND parent, const std::wstring& text, DWORD style, int id, const QRect& at);
 HWND makeRichEdit(HWND parent, DWORD style, int id, const QRect& at);
 
-}  // namespace bedrock_shim
+}  // namespace synthscan_shim

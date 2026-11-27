@@ -11,12 +11,12 @@ namespace SCMiner {
 // The notebook can already travel on its own (NoteBook::writeBundle), but
 // the shopping list, the ores being watched for, the blueprint library and
 // the few hundred log lines it was read from are just as hard to make again
-// - and they all live under %LOCALAPPDATA%\Bedrock, which is the right
+// - and they all live under %LOCALAPPDATA%\SynthScan, which is the right
 // place to keep them and the wrong place to ask anybody to go.
 //
 // The format, for the same reasons the note bundle has its own:
 //
-//   BEDROCK BACKUP 1
+//   SYNTHSCAN BACKUP 1
 //   FILE<tab>notes/Routes/Monox run.txt<tab>412
 //   ...412 bytes, exactly as they lie on disk...
 //   FILE<tab>craft_list.txt<tab>193
@@ -28,13 +28,13 @@ namespace SCMiner {
 // mid-line comes back byte for byte. The path is always written with
 // forward slashes, so a backup made on one machine reads on another.
 //
-// The file ends in .bedrock, not .txt: it holds a note's pictures byte for
+// The file ends in .synthbackup, not .txt: it holds a note's pictures byte for
 // byte, and a .txt opens in an editor on a double click, where saving it
 // once breaks them. The ending is not checked, so a backup named .txt
 // restores too.
 namespace DataBackup {
 
-inline constexpr const char* MAGIC = "BEDROCK BACKUP 1";
+inline constexpr const char* MAGIC = "SYNTHSCAN BACKUP 1";
 
 // Where the current data goes when a backup is restored over it. Nothing is
 // ever erased: a restore of the wrong file would otherwise cost somebody
@@ -49,7 +49,7 @@ struct Entry {
 // Whether a file belongs in a backup, by its path in the data folder.
 // Not `debug` (snapshots and logs - pictures of a moment, and megabytes of
 // them), `update` (the staging the updater uses) or `previous` (what
-// earlier restores put aside); and at the top, not Bedrock's copy of the
+// earlier restores put aside); and at the top, not SynthScan's copy of the
 // game's texts (game_text_*, read again from Data.p4k whenever it is
 // wanted) or a loose picture - a note's pictures live in its folder, and
 // one lying at the top is a developer tool's output. Those three turn half

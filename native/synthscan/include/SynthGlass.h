@@ -47,6 +47,7 @@ inline void icon(Graphics& g,const std::string& name,RectF box,Color color=Accen
     else if(name=="settings"){g.DrawEllipse(&p,8.f,8.f,8.f,8.f);for(int i=0;i<8;++i){auto t=g.Save();g.TranslateTransform(12.f,12.f);g.RotateTransform(float(i*45));line(0,-9,0,-7);g.Restore(t);}}
     else if(name=="refinery"){line(9,3,15,3);line(10,3,10,10);line(14,3,14,10);line(10,10,4,21);line(4,21,20,21);line(20,21,14,10);line(7,16,17,16);}
     else if(name=="roulette"||name=="fate_roulette"){g.DrawEllipse(&p,3.f,3.f,18.f,18.f);line(12,3,12,21);line(3,12,21,12);line(5.6f,5.6f,18.4f,18.4f);line(5.6f,18.4f,18.4f,5.6f);g.DrawEllipse(&p,9.f,9.f,6.f,6.f);}
+    else if(name=="telemetry"){GraphicsPath r;shape(r,{2,4,20,16},3);g.DrawPath(&p,&r);line(4,13,8,13);line(8,13,10.5f,7.5f);line(10.5f,7.5f,13.5f,16.5f);line(13.5f,16.5f,16,12);line(16,12,20,12);}
     else {GraphicsPath r;shape(r,{5,3,14,18},3);g.DrawPath(&p,&r);line(9,8,15,8);line(9,12,15,12);line(9,16,13,16);}
     g.Restore(saved);
 }

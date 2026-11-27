@@ -6,7 +6,7 @@
 #include <termios.h>
 #include <unistd.h>
 
-namespace bedrock_conio {
+namespace synthscan_conio {
 struct RawMode {
     termios saved{};
     bool on = false;
@@ -22,10 +22,10 @@ struct RawMode {
         if (on) tcsetattr(STDIN_FILENO, TCSANOW, &saved);
     }
 };
-}  // namespace bedrock_conio
+}  // namespace synthscan_conio
 
 inline int _kbhit() {
-    bedrock_conio::RawMode raw;
+    synthscan_conio::RawMode raw;
     fd_set set;
     FD_ZERO(&set);
     FD_SET(STDIN_FILENO, &set);
@@ -34,7 +34,7 @@ inline int _kbhit() {
 }
 
 inline int _getch() {
-    bedrock_conio::RawMode raw;
+    synthscan_conio::RawMode raw;
     unsigned char c = 0;
     if (read(STDIN_FILENO, &c, 1) != 1) return -1;
     return c;

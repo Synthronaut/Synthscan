@@ -101,9 +101,9 @@ class MemoryRecoveryButton:
         api.SetWindowLongPtrW(self.hwnd, -4, ctypes.cast(mouse_proc, ctypes.c_void_p).value)
 
     def get_memory_info(self):
-        """Read process memory with 1s cache throttle."""
+        """Read process memory with 5s cache throttle to keep the ribbon calm."""
         now = time.time()
-        if now - self._last_mem_read >= 1.0 or self._cached_mem is None:
+        if now - self._last_mem_read >= 5.0 or self._cached_mem is None:
             self._cached_mem = read_game_memory()
             self._last_mem_read = now
         return self._cached_mem
@@ -111,9 +111,14 @@ class MemoryRecoveryButton:
     def cache_state(self):
         now = time.time()
         mem = self.get_memory_info()
-        commit_round = round(mem['commit_gb'], 1) if mem else None
+        if mem:
+            commit_val = mem['commit_gb']
+            tier = 2 if commit_val >= 36.0 else (1 if commit_val >= 28.0 else 0)
+            commit_disp = (int(round(commit_val)), tier)
+        else:
+            commit_disp = None
         confirm_rem = max(0, int(self.confirm_until - now)) if self.confirm_until > now else 0
-        return (commit_round, confirm_rem, self.status_text)
+        return (commit_disp, confirm_rem, self.status_text)
 
     def press(self, event):
         self.pressed = True

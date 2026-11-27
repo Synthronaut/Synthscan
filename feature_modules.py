@@ -39,7 +39,8 @@ FEATURES = {
         'Pre-load upcoming PTU patch builds, stage Release Candidates to LIVE, and preserve keybinds and character appearance.'),
 }
 RETIRED = {'notes'}  # Accept old saved selections without reinstalling retired features.
-DEFAULTS = tuple(FEATURES)  # One installer, everything checked; the player opts out.
+DEFAULTS = tuple(FEATURES)  # Complete mode: everything checked including OCR.
+NON_OCR_DEFAULTS = tuple(k for k in FEATURES if k != 'mining_recognition')  # No-OCR mode: everything except screen reading/OCR.
 NOTICES = {
     'screen_reading': 'SCREEN READING · Captures the game window for local recognition. Screen frames are not uploaded. This is optional and adds capture/OCR components.',
     'account': 'ACCOUNT ACCESS · Uses your locally signed-in game session for supported account requests. Never asks you to share a password or token.',

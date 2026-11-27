@@ -25,6 +25,11 @@ def read_client_fps(now, path=LIVE_FRAMES, current_pids=None):
             return None
         if not 0 < fps <= 2000 or sample['frames_in_window'] < 3:
             return None
-        return {'client_fps': fps, 'observed_at': stamp, 'source': data['source']}
+        out = {'client_fps': fps, 'observed_at': stamp, 'source': data['source']}
+        for opt in ('fps_1pct_low', 'frametime_avg_ms', 'frametime_p99_ms', 'gpu_busy_ms'):
+            val = sample.get(opt)
+            if isinstance(val, (int, float)) and math.isfinite(val):
+                out[opt] = float(val)
+        return out
     except (OSError, ValueError, KeyError, TypeError):
         return None

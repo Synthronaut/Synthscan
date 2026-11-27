@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bedrock's refining model, out of its headers, for the service to check
+"""SynthScan's refining model, out of its headers, for the service to check
 quotes against: python make_tables.py (from this folder) writes tables.json.
 Run again whenever gen_refining.py has made the headers anew.
 

@@ -537,7 +537,7 @@ bool RefineryOrderBook::save(const std::filesystem::path& file) const {
     auto temporary=file;temporary+=".tmp";
     std::ofstream out(temporary, std::ios::trunc);
     if (!out) return false;
-    out << "bedrock refinery orders 1\n";
+    out << "synthscan refinery orders 1\n";
     std::vector<RefineryOrder> saved=orders_;saved.insert(saved.end(),collections_.begin(),collections_.end());
     for (const RefineryOrder& o : saved) {
         char cost[32];

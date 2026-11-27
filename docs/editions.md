@@ -1,11 +1,10 @@
-# One installer, two internal engines
+# One installer, two options: Complete or No-OCR
 
-New users download **SynthScan-Setup-Windows-x64.exe**. All feature checkboxes start selected. Uncheck **Live Mining Recognition [SCREEN READING]** to install the screen-free engine. Server HUD, hangars, reputation, blueprints and piracy do not need OCR.
+New users download **SynthScan-Setup-Windows-x64.exe** and choose between two simple setup cards:
 
-Standard and Full are internal build identities. Standard does not compile Windows Graphics Capture or desktop duplication providers and installs no OCR models, ONNX runtime, capture packages or mining OCR worker. The recognition pack supplies the Full engine and reader dependencies together; editing a preference cannot add missing files.
+1. **Complete SynthScan (Recommended)** — Installs everything in SynthScan, including local Live Mining Recognition (`OCR`).
+2. **Everything Without OCR (Screen-Free)** — Installs everything in SynthScan *except* Live Mining OCR, Windows Graphics Capture / desktop duplication providers, OCR models, and OCR capture packages.
 
-Shared native presentation, game-data infrastructure and drawing utilities remain in Core. Small native-only packs are capability declarations, not separate DLLs. Optional Python providers and resources are separately packaged. This is not an OS sandbox or a claim that every shared algorithm disappears when a checkbox is cleared.
+Standard (`standard`) and Complete (`full`) are the two internal native build identities enforced by [app_edition.py](../app_edition.py). In Standard / No-OCR mode, all non-OCR features—Server HUD, Citizens, SynthStrings & Reputation, Blueprints, Crafting, Missions & Wallet, Hangars, Mining Planner & Diary, Piracy, Daylight, Automatic Acceptance helper, and Patch Preparation—remain included and functional with zero OCR or capture files present.
 
-Existing Standard and Full update channels preserve their screen-reading choices when migrating to the modular product. The unified installer upgrades the former Full installation identity. Legacy Standard has a separate install directory and registration; uninstall it before a fresh unified installation. Player records stay in AppData. Do not run two installations at once.
-
-Build both engines from the same source with `tools/build_native_app.py`. Split matched verified packages with `tools/package_modules.py` and compile the unified installer with `tools/build_modular_installer.py`. See [module guide](modules.md).
+Existing installations upgrade smoothly without touching saved records in `AppData`. Both options keep the same verified signed release verification flow (`tools/build_native_app.py`, `tools/package_modules.py`, and `tools/build_modular_installer.py`), while keeping all non-OCR runtime code cleanly unified in `core`.

@@ -5,10 +5,10 @@
 #include <functional>
 #include <memory>
 #include <opencv2/opencv.hpp>
-// Only a developer build links Tesseract (BEDROCK_TESSERACT, CMakeLists.txt);
+// Only a developer build links Tesseract (SYNTHSCAN_TESSERACT, CMakeLists.txt);
 // in a release, which carries no tessdata, the engine is there but never
 // starts
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
 #include <tesseract/baseapi.h>
 #endif
 #include "MiningData.h"
@@ -69,7 +69,7 @@ public:
     void setYield(std::function<void()> f) { yield_ = std::move(f); }
 
 private:
-#ifdef BEDROCK_TESSERACT
+#ifdef SYNTHSCAN_TESSERACT
     std::unique_ptr<tesseract::TessBaseAPI> tessApi_;
 #endif
     bool initialized_ = false;

@@ -288,6 +288,10 @@ export async function runKnickKnacksRegressionSuite(
           quantity: 0,
         },
       ],
+      synth_targets: {
+        cyan: ['Quantainium'],
+        red: ['Hadanite'],
+      },
     },
   });
 
@@ -302,17 +306,160 @@ export async function runKnickKnacksRegressionSuite(
 
   const tbody = root.querySelector('#kk-tbody')!;
   const initialRows = Array.from(tbody.querySelectorAll('tr'));
-  checks.renders_all_items = initialRows.length === 5;
+  // Raw materials (Carinite) are separated into Materials · Periodic Table; Spare Items shows only items
+  checks.spare_tab_excludes_raw_materials =
+    initialRows.length === 4 && !tbody.textContent?.includes('Carinite');
   checks.escapes_html_in_item_names = !tbody.innerHTML.includes('<script>');
 
-  // Clicking expandable material row toggles inline quality breakdown dropdown
-  const cariniteRow = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr[data-expand-key]'))
-    .find((tr) => tr.textContent?.includes('Carinite'));
-  cariniteRow?.click();
+  // Clicking expandable crafted item toggles inline ingredient quality dropdown
+  const cq7Row = Array.from(tbody.querySelectorAll<HTMLTableRowElement>('tr[data-expand-key]'))
+    .find((tr) => tr.textContent?.includes('CQ7 Rifle'));
+  cq7Row?.click();
   const detailRow = tbody.querySelector('tr.ss-kk-detail-row');
-  checks.clicking_material_expands_quality_dropdown = Boolean(
-    detailRow && detailRow.textContent?.includes('Q959') && detailRow.textContent?.includes('Q647'),
+  checks.clicking_item_expands_quality_dropdown = Boolean(
+    detailRow && detailRow.textContent?.includes('Q896') && detailRow.textContent?.includes('Q907'),
   );
+  // Collapse row again so later row-count checks reflect unexpanded rows cleanly
+  cq7Row?.click();
+
+  // Switch to Materials · Periodic Table tab
+  const materialsTabBtn = Array.from(
+    root.querySelector('#kk-view-tabs')!.querySelectorAll<HTMLButtonElement>('button'),
+  ).find((b) => b.dataset.tab === 'materials');
+  materialsTabBtn?.click();
+  const materialsPane = root.querySelector('#kk-materials-pane') as HTMLElement | null;
+  const shipGrid = root.querySelector('#ss-pt-ship-grid');
+  const gemGrid = root.querySelector('#ss-pt-gem-grid');
+  const harvestGrid = root.querySelector('#ss-pt-harvest-grid');
+  const icTile = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Ic"]');
+  const qnTile = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Qn"]');
+  const cnTile = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Cn"]');
+  checks.materials_tab_renders_periodic_and_harvestables = Boolean(
+    materialsPane &&
+      !materialsPane.hidden &&
+      shipGrid &&
+      gemGrid &&
+      harvestGrid &&
+      icTile &&
+      qnTile &&
+      icTile.getAttribute('style')?.includes('56, 189, 248') &&
+      qnTile.getAttribute('style')?.includes('239, 68, 68'),
+  );
+  checks.materials_tab_matches_live_owned_carinite = Boolean(
+    cnTile && cnTile.textContent?.includes('38×') && cnTile.textContent?.includes('Q959'),
+  );
+
+  qnTile?.click();
+  const qnDossier = root.querySelector('#ss-pt-dossier');
+  checks.selecting_quantainium_shows_mole_and_volatile = Boolean(
+    qnDossier &&
+      qnDossier.textContent?.includes('Quantainium') &&
+      qnDossier.textContent?.includes('MOLE S2') &&
+      qnDossier.textContent?.includes('VOLATILE'),
+  );
+
+  const laraniteTile = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Lr"]');
+  laraniteTile?.click();
+  checks.selecting_laranite_warns_s1_prospector = Boolean(
+    root.querySelector('#ss-pt-dossier')?.textContent?.includes('MOLE S2 Recommended') &&
+      root.querySelector('#ss-pt-dossier')?.textContent?.includes('Arbor MH1'),
+  );
+
+  const cuTile = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Cu"]');
+  cuTile?.click();
+  checks.selecting_copper_recommends_s1_precision = Boolean(
+    root.querySelector('#ss-pt-dossier')?.textContent?.includes('Prospector / Golem S1 Precision') &&
+      root.querySelector('#ss-pt-dossier')?.textContent?.includes('Helix II'),
+  );
+
+  const harvestFilterBtn = root.querySelector<HTMLButtonElement>('[data-pt-filter="harvestable"]');
+  harvestFilterBtn?.click();
+  checks.harvestable_filter_isolates_strip = Boolean(
+    !root.querySelector('#ss-pt-ship-grid') && root.querySelector('#ss-pt-harvest-grid'),
+  );
+  const vpTile = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Vp"]');
+  vpTile?.click();
+  checks.harvestable_dossier_shows_wikelo_and_gather = Boolean(
+    root.querySelector('#ss-pt-dossier')?.textContent?.includes('Valakkar Pearl') &&
+      root.querySelector('#ss-pt-dossier')?.textContent?.includes('Hand Gather'),
+  );
+
+  // Mining Tools targets (Quantainium -> cyan, Hadanite -> red) sync into Periodic Table,
+  // and right-clicking an unmarked tile (Laranite) cycles Cyan -> Red -> Clear via bridge commands
+  const allFilterBtn = root.querySelector<HTMLButtonElement>('[data-pt-filter="all"]');
+  allFilterBtn?.click();
+  const syncedQuant = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Qn"]');
+  const syncedHadanite = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Hd"]');
+  checks.mining_tools_targets_sync_to_periodic_table = Boolean(
+    syncedQuant?.dataset.ptTarget === 'cyan' &&
+      syncedHadanite?.dataset.ptTarget === 'red',
+  );
+
+  root
+    .querySelector<HTMLButtonElement>('[data-pt-symbol="Lr"]')
+    ?.dispatchEvent(new Event('contextmenu', { bubbles: true, cancelable: true }));
+  const cyanMarked = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Lr"]');
+  const isCyan = cyanMarked?.dataset.ptTarget === 'cyan' && cyanMarked.classList.contains('is-target-cyan');
+
+  cyanMarked?.dispatchEvent(new Event('contextmenu', { bubbles: true, cancelable: true }));
+  const redMarked = root.querySelector<HTMLButtonElement>('[data-pt-symbol="Lr"]');
+  const isRed = redMarked?.dataset.ptTarget === 'red' && redMarked.classList.contains('is-target-red');
+
+  const targetedBtn = root.querySelector<HTMLButtonElement>('[data-pt-filter="targeted"]');
+  targetedBtn?.click();
+  const targetedShowsThree = Boolean(
+    root.querySelector('[data-pt-symbol="Lr"]') &&
+      root.querySelector('[data-pt-symbol="Qn"]') &&
+      root.querySelector('[data-pt-symbol="Hd"]') &&
+      root.querySelector('[data-pt-filter="targeted"]')?.textContent?.includes('3'),
+  );
+
+  root
+    .querySelector<HTMLButtonElement>('[data-pt-symbol="Lr"]')
+    ?.dispatchEvent(new Event('contextmenu', { bubbles: true, cancelable: true }));
+  const clearedAfterThirdRightClick =
+    !root.querySelector<HTMLButtonElement>('[data-pt-symbol="Lr"]')?.dataset.ptTarget;
+  const sentTargetCmd = bridge.commands.some(
+    (c) => c.action === 'knick_knacks_set_target' && c.material === 'Laranite' && c.target === 'cyan',
+  );
+  allFilterBtn?.click();
+
+  checks.right_click_targets_cyan_red_and_clears = Boolean(
+    isCyan && isRed && targetedShowsThree && clearedAfterThirdRightClick && sentTargetCmd,
+  );
+
+  // Clicking a Crafting Blueprint pill or "Open all ... in Blueprints" button dispatches blueprint navigation
+  let blueprintNavTriggered = false;
+  let materialNavTriggered = false;
+  const ptSymbols = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pt-symbol]')).map(
+    (b) => b.dataset.ptSymbol || '',
+  );
+  for (const sym of ptSymbols) {
+    root.querySelector<HTMLButtonElement>(`[data-pt-symbol="${sym}"]`)?.click();
+    const bpBtn = root.querySelector<HTMLButtonElement>('[data-pt-open-blueprint]');
+    const matBtn = root.querySelector<HTMLButtonElement>('[data-pt-open-material]');
+    if (bpBtn && matBtn) {
+      const expectedBp = bpBtn.dataset.ptOpenBlueprint;
+      const expectedMat = matBtn.dataset.ptOpenMaterial;
+      bpBtn.click();
+      matBtn.click();
+      blueprintNavTriggered = bridge.commands.some(
+        (c) => c.action === 'open_blueprint' && c.blueprint === expectedBp,
+      );
+      materialNavTriggered = bridge.commands.some(
+        (c) => c.action === 'open_blueprints_material' && c.material === expectedMat,
+      );
+      break;
+    }
+  }
+  checks.periodic_table_blueprint_links_dispatch_commands =
+    blueprintNavTriggered && materialNavTriggered;
+
+  // Switch back to Spare Items tab for category/search tests
+  const spareTabBtn = Array.from(
+    root.querySelector('#kk-view-tabs')!.querySelectorAll<HTMLButtonElement>('button'),
+  ).find((b) => b.dataset.tab === 'spare');
+  spareTabBtn?.click();
 
   // Clicking Crafted category filters strictly crafted items
   const craftedBtn = Array.from(

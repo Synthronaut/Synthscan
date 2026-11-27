@@ -33,7 +33,7 @@
 #include <thread>
 #include <unordered_map>
 
-using namespace bedrock_shim;
+using namespace synthscan_shim;
 
 // The known folders the shared data dialogs ask for. The values are Windows' own, so
 // a comparison against them says which folder was meant.
@@ -149,7 +149,7 @@ protected:
         h_->paintDC.ownsPainter = false;
         h_->paintTarget = &h_->paintDC;
         // Windows asks the window to clear itself first and clears for it
-        // if it says no; every one of Bedrock's windows says yes
+        // if it says no; every one of SynthScan's windows says yes
         if (!callProc(h_, WM_ERASEBKGND, (WPARAM)&h_->paintDC, 0)) {
             if (h_->background) p.fillRect(rect(), asBrush(h_->background)->colour);
         }
@@ -177,7 +177,7 @@ protected:
         }
     }
     void closeEvent(QCloseEvent* e) override {
-        // The procedure decides: Bedrock's windows hide or destroy
+        // The procedure decides: SynthScan's windows hide or destroy
         // themselves in WM_CLOSE, so Qt is never the one to close them
         e->ignore();
         if (h_->alive()) callProc(h_, WM_CLOSE, 0, 0);
@@ -246,7 +246,7 @@ private:
         if (!h_->alive()) return;
         const QPoint global = e->globalPosition().toPoint();
         if (e->button() == Qt::LeftButton) {
-            // The window says what the point is. In Bedrock's overlay mode
+            // The window says what the point is. In SynthScan's overlay mode
             // the whole client area answers "caption", which is how a
             // frameless window gets dragged.
             const LRESULT hit = callProc(h_, WM_NCHITTEST, 0, MAKELPARAM(global.x(), global.y()));
@@ -317,7 +317,7 @@ void placeWindow(HWND h, int x, int y, int w, int hgt, bool move, bool size) {
         const Frame f = frameOf(h->style, currentDpi());
         if (size) {
             // Windows asks the window for its limits before every resize;
-            // Bedrock's answer changes with the mode (the overlay is allowed
+            // SynthScan's answer changes with the mode (the overlay is allowed
             // to be small), so the limits are asked for again here
             sendMinMax(h);
             const int cw = std::max(1, w - f.left - f.right);
@@ -364,7 +364,7 @@ std::vector<HWND> childrenOf(HWND h) {
 }  // namespace
 
 // ---------------------------------------------------------------------------
-namespace bedrock_shim {
+namespace synthscan_shim {
 
 Frame frameOf(DWORD style, UINT dpi) {
     Frame f;
@@ -567,7 +567,7 @@ int registerFonts() {
     return loaded;
 }
 
-}  // namespace bedrock_shim
+}  // namespace synthscan_shim
 
 // ---------------------------------------------------------------------------
 // Window classes and windows
@@ -1205,7 +1205,7 @@ LRESULT DispatchMessageW(const MSG* msg) {
 }
 
 BOOL IsDialogMessageW(HWND, MSG*) {
-    // Tab order and mnemonics are Windows' dialog manager; Bedrock's windows
+    // Tab order and mnemonics are Windows' dialog manager; SynthScan's windows
     // have no tab order worth the name, and the keys it would eat (Tab on a
     // plain window) reach the procedure as keys instead
     return FALSE;
@@ -1601,7 +1601,7 @@ BOOL KillTimer(HWND hwnd, UINT_PTR id) {
 BOOL RegisterHotKey(HWND hwnd, int id, UINT modifiers, UINT vk) {
     // System-wide where X11 allows it (X11Hotkeys.cpp), and as a shortcut
     // inside the app's own windows everywhere - so a key pressed over
-    // Bedrock itself works on Wayland too, where only the portal reaches
+    // SynthScan itself works on Wayland too, where only the portal reaches
     // further (docs/linux-port.md).
     const bool grabbed = grabGlobalHotkey(id, modifiers, vk);
     QWidget* owner = hwnd && hwnd->alive() ? hwnd->w() : QApplication::activeWindow();
@@ -1740,11 +1740,11 @@ BOOL EnumDisplayMonitors(HDC, const RECT*, MONITORENUMPROC proc, LPARAM lParam) 
 }
 
 UINT GetDpiForSystem() {
-    // 96 unless the environment says otherwise: Bedrock zooms itself by the
+    // 96 unless the environment says otherwise: SynthScan zooms itself by the
     // screen's height when the system reports 96 (MinerGUI::initialize),
-    // and Qt's own scaling already sizes the pixels. BEDROCK_DPI overrides,
+    // and Qt's own scaling already sizes the pixels. SYNTHSCAN_DPI overrides,
     // for a picture taken at another machine's setting.
-    if (const char* env = std::getenv("BEDROCK_DPI")) {
+    if (const char* env = std::getenv("SYNTHSCAN_DPI")) {
         const int v = std::atoi(env);
         if (v >= 48 && v <= 480) return (UINT)v;
     }

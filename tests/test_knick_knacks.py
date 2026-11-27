@@ -402,6 +402,83 @@ class KnickKnacksTests(unittest.TestCase):
         self.assertEqual(ship_names, ['Crusader C1 Spirit'])
         self.assertEqual(counts['ships'], 1)
 
+    def test_periodic_table_catalog_and_harvestable_classification(self):
+        pt_path = Path(__file__).resolve().parent.parent / 'data' / 'periodic_table.json'
+        self.assertTrue(pt_path.exists())
+        pt = json.loads(pt_path.read_text(encoding='utf-8'))
+        elements = {el['name']: el for el in pt['elements']}
+
+        self.assertEqual(pt['counts']['ship_ore'], 27)
+        self.assertGreaterEqual(pt['counts']['roc_ore'], 4)
+        self.assertGreaterEqual(pt['counts']['fps_ore'], 8)
+        self.assertGreaterEqual(pt['counts']['harvestable'], 30)
+
+        # Unique symbols across entire Periodic Table + Harvestables
+        syms = [el['symbol'] for el in pt['elements']]
+        self.assertEqual(len(syms), len(set(syms)))
+
+        # Rig advisor distinguishes heavy resistant ores (MOLE S2) vs low-res fragile ores (Prospector S1)
+        laranite = elements['Laranite']
+        copper = elements['Copper']
+        quant = elements['Quantainium']
+        self.assertEqual(laranite['rig_advisor']['verdict_badge'], 'MOLE S2 Recommended')
+        self.assertEqual(copper['rig_advisor']['verdict_badge'], 'Prospector / Golem S1 Precision')
+        self.assertEqual(quant['rig_advisor']['verdict_badge'], 'MOLE S2 / Multi-Crew Priority')
+        self.assertTrue(quant['volatile'])
+
+        # Harvestables classify into mining_crafting so Spare Items stay separated from raw materials,
+        # while processed drinks stay in 'other'
+        cat = KnickKnacksCatalog()
+        medmon_crc = next(c for c, m in cat.items_by_crc.items() if m['name'] == 'Golden Medmon')
+        kopion_crc = next(c for c, m in cat.items_by_crc.items() if m['name'] == 'Kopion Horn')
+        bottle_crc = next(c for c, m in cat.items_by_crc.items() if m['name'] == '"Quantainium" Water Bottle')
+        self.assertEqual(cat.classify_item(medmon_crc)['category'], 'mining_crafting')
+        self.assertEqual(cat.classify_item(kopion_crc)['category'], 'mining_crafting')
+        self.assertEqual(cat.classify_item(bottle_crc)['category'], 'other')
+
+    def test_synth_targets_bidirectional_sync_in_knick_knacks(self):
+        from knick_knacks import KnickKnacksRunner, load_synth_targets_summary, set_synth_target
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            # Pre-existing Mining Tools targets on disk
+            (tdir / 'synthstrings_targets.json').write_text(json.dumps({
+                'cyan': ['Stileron', 'Pressurized Ice'],
+                'red': ['Hadanite'],
+                'amounts': {'Stileron': '2 SCU'},
+                'blueprint': 'ADP Core',
+            }), encoding='utf-8')
+
+            summary = load_synth_targets_summary(tdir)
+            self.assertEqual(summary['cyan'], ['Stileron', 'Pressurized Ice'])
+            self.assertEqual(summary['red'], ['Hadanite'])
+
+            # Switching Ice -> red clears previous Pressurized Ice alias from cyan & sets Ice red
+            after_ice = set_synth_target(tdir, 'Ice', 'red', apply_labels=False)
+            self.assertEqual(after_ice['cyan'], ['Stileron'])
+            self.assertEqual(after_ice['red'], ['Hadanite', 'Ice'])
+
+            # Command file processed by KnickKnacksRunner publishes updated synth_targets to state
+            cmd_dir = tdir / 'knick_knacks_commands'
+            cmd_dir.mkdir(parents=True, exist_ok=True)
+            (cmd_dir / '001.json').write_text(json.dumps({
+                'action': 'knick_knacks_set_target',
+                'material': 'Gold',
+                'target': 'cyan',
+            }), encoding='utf-8')
+            runner = KnickKnacksRunner(tdir)
+            orig_set = set_synth_target
+            with patch(
+                'knick_knacks.set_synth_target',
+                side_effect=lambda d, m, t, apply_labels=True: orig_set(d, m, t, apply_labels=False),
+            ):
+                runner.due = float('inf')
+                runner.tick()
+            state = json.loads((tdir / 'knick_knacks_state.json').read_text(encoding='utf-8'))
+            self.assertIn('Gold', state['synth_targets']['cyan'])
+            saved = json.loads((tdir / 'synthstrings_targets.json').read_text(encoding='utf-8'))
+            self.assertEqual(saved['amounts'].get('Stileron'), '2 SCU')
+            self.assertEqual(saved.get('blueprint'), 'ADP Core')
+
 
 if __name__ == '__main__':
     unittest.main()

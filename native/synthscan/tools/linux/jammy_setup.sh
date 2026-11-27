@@ -13,7 +13,7 @@
 #   tools/linux/jammy_run.sh <command...>      runs a command inside it
 #
 # Everything inside is Ubuntu's own packages except OpenCV, which is built
-# from source as static libraries with only what Bedrock uses (see
+# from source as static libraries with only what SynthScan uses (see
 # opencv_static.sh) - Ubuntu's OpenCV drags GDAL, HDF5 and half a desktop
 # into the package, and a version too old to run the second reader's model.
 set -e

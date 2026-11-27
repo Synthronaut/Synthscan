@@ -93,6 +93,14 @@ class SetupWindow:
             self.title.config(text='Choose your setup')
             self.detail.config(text='Keep SynthStrings checked for in-game labels, or uncheck it for a HUD-only installation. Then choose Set up SynthScan.')
             self.retry.config(text='Set up SynthScan');self.retry.pack(side='left',before=self.browse,padx=(0,8))
+            if not status_only and not ISOLATED_TEST and '--repair' not in sys.argv:
+                try:
+                    game_directory(True)
+                    self.title.config(text='Setting up SynthScan automatically…')
+                    self.detail.config(text='Detected Star Citizen automatically. Preparing local catalogs and SynthStrings now; SynthScan will open when ready.')
+                    window.after(150,self.start)
+                except (OSError,ValueError):
+                    pass
 
     def remove_strings(self):
         if self.busy:return

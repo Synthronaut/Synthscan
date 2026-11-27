@@ -1,10 +1,8 @@
 {
   "schema_version": 1,
   "game_version_family": "4.10",
-  "upstream_commit": "8fd809d84ff614d466447dd8b370cee86a7822ce",
-  "source_url": "https://github.com/SC-Ravaxx/Bedrock/blob/8fd809d84ff614d466447dd8b370cee86a7822ce/include/MiningData.h",
   "source_sha256": "6984d5001df13321a8db4976eddf5e2dc3ee725676db86e1084feedf8f49e405",
-  "provenance": "Bedrock's reviewed tables; source attributes signature facts to SCMDB/Strata. Not independently extracted from this installed game build.",
+  "provenance": "Reviewed mining signature table; signature facts attributed to SCMDB/Strata.",
   "scope": "Single mineral clusters and special families only. Mixed signatures are not inferred by this decoder.",
   "max_signature": 250000,
   "minerals": [

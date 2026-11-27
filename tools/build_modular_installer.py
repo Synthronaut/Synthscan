@@ -31,7 +31,7 @@ def artwork():
     draw.text((210,425),'SynthScan',anchor='mm',font=font(45,True),fill='#e5f5ff')
     draw.text((210,479),'YOUR VERSE, CONNECTED',anchor='mm',font=font(17),fill='#70cbf4')
     draw.line((100,537,320,537),fill='#395b74',width=1)
-    for y,line in [(584,'One app.'),(620,'Your choice of features.'),(700,'COMMUNITY ALPHA')]:draw.text((210,y),line,anchor='mm',font=font(19 if y<700 else 13),fill='#b3c8dc' if y<700 else '#70a7c4')
+    for y,line in [(584,'One app.'),(620,'With or without OCR.'),(700,'COMMUNITY ALPHA')]:draw.text((210,y),line,anchor='mm',font=font(19 if y<700 else 13),fill='#b3c8dc' if y<700 else '#70a7c4')
     image.save(folder/'welcome.bmp')
     small=Image.new('RGB',(80,80),'#10151d');logo=mark.resize((72,72),Image.Resampling.LANCZOS);small.paste(logo,(4,4),logo);small.save(folder/'mark.bmp')
 

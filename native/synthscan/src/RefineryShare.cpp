@@ -12,10 +12,10 @@
 namespace SCMiner {
 namespace RefineryShare {
 
-std::string body(const Reading& r, const std::string& bedrockVersion, int gameVersion, const std::string& channel) {
+std::string body(const Reading& r, const std::string& synthscanVersion, int gameVersion, const std::string& channel) {
     using UexReports::jsonText;
     std::ostringstream out;
-    out << "{\"v\":1,\"bedrock\":" << jsonText(bedrockVersion);
+    out << "{\"v\":1,\"synthscan\":" << jsonText(synthscanVersion);
     if (gameVersion > 0) {
         char game[32];
         std::snprintf(game, sizeof(game), "%d.%d.%d", gameVersion / 10000, gameVersion / 100 % 100, gameVersion % 100);

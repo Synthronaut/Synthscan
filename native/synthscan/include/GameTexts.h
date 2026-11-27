@@ -7,7 +7,7 @@
 
 namespace SCMiner {
 
-// Bedrock's marks in the game's own contract texts, when the player asks for
+// SynthScan's marks in the game's own contract texts, when the player asks for
 // them (the box in the Blueprints window): a mission that pays out blueprints
 // gets [BP] in its title and the list of them in its description - what is
 // still missing in blue, what is owned plain; the title's [BP] is blue while
@@ -20,11 +20,11 @@ namespace SCMiner {
 // How: the game reads data\Localization\english\global.ini beside Data.p4k in
 // place of its own when user.cfg says g_language = english. The file written
 // there is the game's own text, byte for byte, taken out of Data.p4k (and
-// kept in Bedrock's data folder until the game's files change), with the
+// kept in SynthScan's data folder until the game's files change), with the
 // marks of GameTextMarks.h added at the end of their values and one line of
-// Bedrock's own at the very end. Nothing else is changed.
+// SynthScan's own at the very end. Nothing else is changed.
 //
-// Whose file it is decides everything: one Bedrock wrote (that last line, or
+// Whose file it is decides everything: one SynthScan wrote (that last line, or
 // the list heading an older hand-made one carried) is rewritten and, when the
 // box is unticked, taken away again. Anyone else's - a translation, a
 // community pack - is left exactly as it is, and the window says so. A game
@@ -33,11 +33,11 @@ namespace SCMiner {
 // Spelling: the game asks Windows for its files, and Windows - and Wine, which
 // runs the game under Linux - finds them in any case: data\Localization and
 // Data\localization are one folder to the game. Under Linux they are two to
-// Bedrock, so a pack in Data\Localization would go unseen and Bedrock's file
+// SynthScan, so a pack in Data\Localization would go unseen and SynthScan's file
 // would stand beside it, and a USER.cfg set to German would go unread and a
 // user.cfg saying English be put beside it. Every name here is looked up as
 // Wine looks it up for the game - as spelt, else the first entry that differs
-// from it only in case - and a pack in any spelling keeps Bedrock out.
+// from it only in case - and a pack in any spelling keeps SynthScan out.
 //
 // The marks' tokens, filled in here (gen_game_texts.py writes them):
 //     {S}                   a space, unless the game's value ends with one
@@ -69,9 +69,9 @@ public:
     // False with the reason in note.
     static bool build(const std::filesystem::path& channel, const std::vector<bool>& owned,
                       std::string& text, int& marked, std::string& note, std::string* freshBaseline = nullptr);
-    // Takes Bedrock's file away again, and only Bedrock's
+    // Takes SynthScan's file away again, and only SynthScan's
     static Outcome remove(const std::filesystem::path& channel);
-    // Bedrock's file in this channel stands on an older build of the game:
+    // SynthScan's file in this channel stands on an older build of the game:
     // the channel's Data.p4k was written after it - a patch - and has stood
     // still for `settled` since, so the patch is over. The game reads that
     // file in place of its own text, so until it is written anew it hides
@@ -87,7 +87,7 @@ public:
     static std::string render(const char* text, const std::string& value, const OwnedFn& owned);
     // The game's text with the marks; returns how many of its values got one
     static int compose(const std::string& base, const OwnedFn& owned, std::string& out);
-    // Bedrock's file, by its last line - or the list heading of a hand-made one
+    // SynthScan's file, by its last line - or the list heading of a hand-made one
     static bool isOurs(const std::string& text);
     // user.cfg as the game needs it for this: g_language english, added when
     // missing. False, with the language in `language`, when another one is set.
@@ -99,12 +99,12 @@ public:
                                                         const std::vector<std::string>& steps);
     // The one the game opens, found as Wine finds it: each step as spelt when
     // that is there, else the first entry that differs only in case - and,
-    // where nothing is there yet, where Bedrock puts it (the spelling given).
+    // where nothing is there yet, where SynthScan puts it (the spelling given).
     static std::filesystem::path placeFor(const std::filesystem::path& base, const std::vector<std::string>& steps);
 
     // <channel>\data\Localization\english\global.ini, in the spelling there is
     static std::filesystem::path target(const std::filesystem::path& channel);
-    static constexpr const char* MARKER_KEY = "bedrock_game_texts";
+    static constexpr const char* MARKER_KEY = "synthscan_game_texts";
 };
 
 }  // namespace SCMiner

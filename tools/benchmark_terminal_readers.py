@@ -50,8 +50,8 @@ def main():
         assert {v['name'] for v in inbox.pending.values()} == {'FR-76','XL-1','ADP Arms Black'}
         # Real game images from upstream, containing mining instrumentation,
         # must not create fabricator ownership candidates or refinery orders.
-        negatives = [root / 'research/bedrock_upstream/tests/scanpanel/scan_fullscreen_1080.png',
-                     root / 'research/bedrock_upstream/tests/scanpanel/panel_mole_cockpit_1440.png']
+        negatives = [root / 'research/mining_fixtures/tests/scanpanel/scan_fullscreen_1080.png',
+                     root / 'research/mining_fixtures/tests/scanpanel/panel_mole_cockpit_1440.png']
         for path in negatives:
             start = time.perf_counter()
             boxes = read_image(str(path))

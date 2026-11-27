@@ -1,9 +1,9 @@
 """SynthScan PP-OCRv4 line recognition with a fixed-shape model.
 
-Preprocessing/CTC adapted from SC-Ravaxx/Bedrock src/TextLineReader.cpp,
-Copyright (C) 2026 Ravaxx, GPL-3.0-or-later. See third_party/bedrock/LICENSE.
+Preprocessing/CTC adapted for SynthScan, Copyright (C) 2026 Ravaxx, GPL-3.0-or-later.
+See third_party/ocr_models/LICENSE.
 Model and alphabet: PaddleOCR / Guten OCR, separate Apache-2.0 / MIT notices
-in third_party/bedrock/textline/NOTICE-textline.txt.
+in third_party/ocr_models/textline/NOTICE-textline.txt.
 """
 from pathlib import Path
 
@@ -14,7 +14,7 @@ import onnxruntime as ort
 
 class TextLineRecognizer:
     def __init__(self):
-        directory = Path(__file__).parent / 'third_party/bedrock/textline'
+        directory = Path(__file__).parent / 'third_party/ocr_models/textline'
         options = ort.SessionOptions()
         options.intra_op_num_threads = 1
         options.inter_op_num_threads = 1

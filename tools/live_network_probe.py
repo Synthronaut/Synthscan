@@ -87,9 +87,32 @@ def run(seconds, owner=0):
                     if owner:
                         from native_bridge import owner_alive
                         if not owner_alive(owner):break
+                    elif seconds == 0 and now - started > 15:
+                        from native_control import native_running
+                        if not native_running() and not game_process_ids():
+                            break
                     games = game_process_ids()
                     if len(games) != 1:
-                        break
+                        if not owner and seconds > 0:
+                            break
+                        if frames:
+                            frames.stop()
+                            frames = None
+                        if source:
+                            try:
+                                source.ioctl(socket.SIO_RCVALL, socket.RCVALL_OFF)
+                            except OSError:
+                                pass
+                            source.close()
+                            source = None
+                        endpoint = None
+                        tracker, latest = PingTracker(calibrate_clock=True), None
+                        state.update(status='waiting_for_game', game_pid=None, full_shard_id='', joined_at=None,
+                                     endpoint=[], written_at=now, sample=None, counters=dict(counts))
+                        publish_json(LIVE, state)
+                        refresh = now + 1
+                        time.sleep(0.25)
+                        continue
                     pid = next(iter(games))
                     if frames is None or frames.pid != pid:
                         if frames:

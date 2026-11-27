@@ -91,9 +91,24 @@ def timeline(sessions,now,filters=None,history=None,interdictions=None):
         if query and not all(term in searchable for term in query.split()):continue
         rows.append(dict(id=session['id'],name=name,kind=raw_region.upper(),category=joined_label,detail=details,notes=session.get('notes',''),
                          joined_local=joined_label,left_local=left_label,full_shard_id=full,shard_id=session.get('shard_id','?'),
-                         duration=duration_label,status=status,visit=visit_label,region=raw_region.upper(),joined_utc=session.get('joined_at'),left_utc=session.get('left_at'),
+                         shard_short=(str(session.get('shard_id','?')).lstrip('0') or str(session.get('shard_id','?'))),
+                         duration=duration_label,duration_sec=int(duration),is_active=bool(active),status=status,visit=visit_label,
+                         region=raw_region.upper(),region_display=session.get('region_display',raw_region.upper()),
+                         joined_utc=session.get('joined_at'),left_utc=session.get('left_at'),
                          join_source=time_source(session,'joined'),leave_source=time_source(session,'left') if left is not None else 'Unknown',
-                         last_confirmed_utc=session.get('last_confirmed_at'),end_reason=session.get('end_reason','')))
+                         last_confirmed_utc=session.get('last_confirmed_at'),
+                         last_confirmed_local=local_time(session.get('last_confirmed_at')) if confirmed is not None else None,
+                         exit_upper_bound_local=local_time(utc_iso(following)) if (left is None and not active and following is not None) else None,
+                         end_reason=session.get('end_reason',''),
+                         locations=[dict(name=str(loc.get('name','')) if isinstance(loc,dict) else str(loc),
+                                         observed_at=loc.get('observed_at') if isinstance(loc,dict) else None,
+                                         observed_local=local_time(loc.get('observed_at')) if isinstance(loc,dict) else '')
+                                    for loc in session.get('locations',[])],
+                         encounters=[dict(target=e.get('target',''),observed_utc=e.get('observed_utc'),observed_local=local_time(e.get('observed_utc')))
+                                     for e in encounters],
+                         reminders=[dict(label=str(r.get('label',''))) for r in reminders],
+                         observation=dict(first_recorded_local=observation['first_recorded_local'],visits=observation['visits'],explanation=observation['explanation']) if observation else None,
+                         prior_visit=dict(joined_local=local_time(prior.get('joined_at')),left_local=local_time(prior.get('left_at'))) if prior else None))
         rows[-1]['interdiction_reports']=len(encounters);rows[-1]['interdicted_handles']='; '.join(e['target'] for e in encounters)
         rows[-1]['shard_first_recorded_utc']=observation.get('first_recorded_at')
         rows[-1]['shard_recorded_visits']=observation.get('visits',0)

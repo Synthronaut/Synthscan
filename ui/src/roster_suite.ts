@@ -4,6 +4,7 @@ import { DesktopAppController, ROW_HEIGHT_PX } from './people_controller';
 
 export interface RosterSuiteResult {
   passed: boolean;
+  tag_manager_ok?: boolean;
   roster_size: number;
   initial_created_rows: number;
   heartbeat_recreated_rows: number;
@@ -534,12 +535,96 @@ export async function runPeopleRosterRegressionSuite(
       clearLogCmds.length === 1,
   );
 
+  // Tag Manager sub-tab checks (offline manual tagging, analytics, filter, rename, single-tag removal, alert toggle)
+  container.querySelector<HTMLButtonElement>('#people-mode-tags-btn')!.click();
+  const tagsWorkspace = container.querySelector<HTMLElement>('#people-tags-workspace')!;
+  const tagsHandleInput = container.querySelector<HTMLInputElement>('#tags-handle-input')!;
+  const tagsLabelsInput = container.querySelector<HTMLInputElement>('#tags-labels-input')!;
+  const tagsAlertCheckbox = container.querySelector<HTMLInputElement>('#tags-alert-checkbox')!;
+  const tagsSaveBtn = container.querySelector<HTMLButtonElement>('#tags-save-btn')!;
+
+  tagsHandleInput.value = 'OfflineAce';
+  tagsLabelsInput.value = 'Aggressive, Avoid';
+  tagsAlertCheckbox.checked = true;
+  tagsSaveBtn.click();
+  const saveManualCmd = bridge.commands.find(
+    (c) => c.action === 'save_manual_tag' && c.handle === 'OfflineAce' && c.tag_label === 'Aggressive, Avoid' && c.alert === true,
+  );
+
+  bridge.publish({
+    session: '',
+    players: [],
+    tags: {
+      'handle:offlineace': {
+        handle: 'OfflineAce',
+        label: 'Aggressive, Avoid',
+        labels: ['Aggressive', 'Avoid'],
+        alert: true,
+        pending_match: true,
+      },
+      'urn:sc:global:player:geid:702': {
+        handle: 'ShardBuddy',
+        label: 'Friendly',
+        labels: ['Friendly'],
+        alert: false,
+        org: 'NOVA',
+      },
+    },
+  });
+
+  const tagsKpiText = container.querySelector('#tags-kpi-row')?.textContent ?? '';
+  const tagsDistHtml = container.querySelector('#tags-dist-grid')?.innerHTML ?? '';
+  const tagsTbodyHtml = container.querySelector('#tags-manager-tbody')?.innerHTML ?? '';
+  const distChip = container.querySelector<HTMLButtonElement>('[data-dist-tag="Aggressive"]');
+  distChip?.click();
+  const activeFilterBar = container.querySelector<HTMLElement>('#tags-active-filter-bar')!;
+  const activeFilterBarShown = !activeFilterBar.hidden;
+  const filteredRowsHtml = container.querySelector('#tags-manager-tbody')?.innerHTML ?? '';
+  const renameInput = activeFilterBar.querySelector<HTMLInputElement>('#tags-rename-input');
+  if (renameInput) renameInput.value = 'Hostile';
+  activeFilterBar.querySelector<HTMLButtonElement>('[data-tags-rename-btn]')?.click();
+  const renameCmd = bridge.commands.find(
+    (c) => c.action === 'bulk_tag_manage' && c.operation === 'rename_tag' && c.tag_label === 'Aggressive' && c.new_label === 'Hostile',
+  );
+  activeFilterBar.querySelector<HTMLButtonElement>('[data-tags-clear-filter]')?.click();
+  Array.from(container.querySelectorAll<HTMLButtonElement>('[data-remove-tag-key]'))
+    .find((b) => b.dataset.removeTagKey === 'handle:offlineace' && b.dataset.removeTagLabel === 'Avoid')
+    ?.click();
+  const removeSingleCmd = bridge.commands.find(
+    (c) => c.action === 'remove_manual_tag' && c.player_id === 'handle:offlineace' && c.tag_label === 'Avoid',
+  );
+  container.querySelector<HTMLButtonElement>('[data-toggle-alert-key="urn:sc:global:player:geid:702"]')?.click();
+  const toggleAlertCmd = bridge.commands.find(
+    (c) => c.action === 'toggle_tag_alert' && c.player_id === 'urn:sc:global:player:geid:702' && c.alert === true,
+  );
+  container.querySelector<HTMLButtonElement>('[data-delete-tag-key="handle:offlineace"]')?.click();
+  const removeAllCmd = bridge.commands.find(
+    (c) => c.action === 'remove_manual_tag' && c.player_id === 'handle:offlineace' && !c.tag_label,
+  );
+
+  const tagManagerOk =
+    check('tag_manager_tab_visible', !tagsWorkspace.hidden) &&
+    check('tag_manager_saves_offline_handle', Boolean(saveManualCmd)) &&
+    check('tag_manager_renders_kpis_and_dist', tagsKpiText.includes('2') && tagsDistHtml.includes('Aggressive')) &&
+    check(
+      'tag_manager_renders_saved_rows',
+      tagsTbodyHtml.includes('OfflineAce') && tagsTbodyHtml.includes('Pending match'),
+    ) &&
+    check('tag_manager_filter_bar_shown', activeFilterBarShown) &&
+    check('tag_manager_filter_keeps_match', filteredRowsHtml.includes('OfflineAce')) &&
+    check('tag_manager_filter_hides_nonmatch', !filteredRowsHtml.includes('ShardBuddy')) &&
+    check('tag_manager_renames_tag', Boolean(renameCmd)) &&
+    check('tag_manager_removes_single_tag', Boolean(removeSingleCmd)) &&
+    check('tag_manager_toggles_alert', Boolean(toggleAlertCmd)) &&
+    check('tag_manager_removes_all_tags', Boolean(removeAllCmd));
+
   controller.destroy();
 
   return {
     passed: failures.length === 0,
     shard_context_menu_ok: shardContextMenuOk,
     action_log_ok: actionLogOk,
+    tag_manager_ok: tagManagerOk,
     roster_size: 500,
     initial_created_rows: initialCreatedRows,
     heartbeat_recreated_rows: heartbeatRecreated,

@@ -29,9 +29,9 @@ std::filesystem::path exeFolder() {
 }
 
 // The player's folder, by the convention of the system it runs on:
-// %LOCALAPPDATA%\Bedrock on Windows, and on Linux what the XDG base
-// directory spec asks for - $XDG_DATA_HOME/bedrock, falling back to
-// ~/.local/share/bedrock when the variable is unset, which is what the spec
+// %LOCALAPPDATA%\SynthScan on Windows, and on Linux what the XDG base
+// directory spec asks for - $XDG_DATA_HOME/synthscan, falling back to
+// ~/.local/share/synthscan when the variable is unset, which is what the spec
 // itself prescribes.
 std::filesystem::path defaultDataFolder() {
 #ifdef _WIN32
@@ -40,11 +40,11 @@ std::filesystem::path defaultDataFolder() {
     return std::filesystem::path(local) / "SynthScan" / "native";
 #else
     if (const char* xdg = std::getenv("XDG_DATA_HOME"); xdg && *xdg) {
-        return std::filesystem::path(xdg) / "bedrock";
+        return std::filesystem::path(xdg) / "synthscan";
     }
     const char* home = std::getenv("HOME");
     if (!home || !*home) return {};
-    return std::filesystem::path(home) / ".local" / "share" / "bedrock";
+    return std::filesystem::path(home) / ".local" / "share" / "synthscan";
 #endif
 }
 

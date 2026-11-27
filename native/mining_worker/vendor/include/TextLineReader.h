@@ -16,7 +16,7 @@ namespace SCMiner {
 //
 // The model is the recognition half of PaddleOCR - PP-OCRv4, 10.8 MB,
 // Apache-2.0 - run through OpenCV's dnn module, so nothing is added beside
-// the OpenCV Bedrock already carries. It reads one line of text, whatever
+// the OpenCV SynthScan already carries. It reads one line of text, whatever
 // the font, the glow or the colour of the plate; it does not find lines.
 // Finding is what the glyph reader's locator and pin check do well, so the
 // two are put together that way round: the glyph reader says WHERE the

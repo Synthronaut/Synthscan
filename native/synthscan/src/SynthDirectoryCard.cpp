@@ -63,12 +63,13 @@ void paint(HWND window){
                     if(ports.textOr("status")=="partial"){text(g,"Some mount limits are unavailable; only resolved slots are shown.",pad,y,width-32,28,10,MUTED);y+=32;}
                 }
                 text(g,"BASIC STOCK SPECS",pad,y,width-32,18,10,MUTED,true);y+=24;
-                const char* labels[]={"BODY HP","STOCK SHIELDS","CARGO","CREW","LENGTH","HANGAR"};
+                const char* labels[]={"HULL HP","STOCK SHIELDS","CARGO","CREW","LENGTH","HANGAR"};
                 std::string lenStr=statValue(overview,"length");
                 if(lenStr!="—")lenStr+=" m";
-                std::string values[]={statValue(ship,"body_hp"),statValue(ship,"shield_hp"),statValue(overview,"scu"),overview.textOr("crew","—"),lenStr,hangarInfo.hangar.empty()?"—":hangarInfo.hangar};
+                std::string hullVal=ship.find("hull_hp")?statValue(ship,"hull_hp"):statValue(ship,"body_hp");
+                std::string values[]={hullVal,statValue(ship,"shield_hp"),statValue(overview,"scu"),overview.textOr("crew","—"),lenStr,hangarInfo.hangar.empty()?"—":hangarInfo.hangar};
                 std::string hangarUnit=hangarInfo.sizeLabel.empty()?"landing bay":hangarInfo.sizeLabel;
-                const char* units[]={"main body part","generator capacity","SCU · UEX","listed · UEX","hull length",hangarUnit.c_str()};
+                const char* units[]={"total hull HP","generator capacity","SCU · UEX","listed · UEX","hull length",hangarUnit.c_str()};
                 int columns=width>=860?6:width>=560?3:2;float tile=(width-32-(columns-1)*10)/columns;
                 for(int i=0;i<6;++i){
                     float x=pad+(i%columns)*(tile+10),top=y+(i/columns)*86;
@@ -78,7 +79,10 @@ void paint(HWND window){
                     text(g,units[i],x+10,top+55,tile-20,16,10,MUTED);
                 }
                 y+=((6+columns-1)/columns)*86;
-                text(g,"Armor damage taken: physical ×"+statValue(ship,"armor_physical")+" · energy ×"+statValue(ship,"armor_energy"),pad,y,width-32,22,12,INK);y+=26;
+                std::string defLine="Armor taken: physical ×"+statValue(ship,"armor_physical")+" · energy ×"+statValue(ship,"armor_energy");
+                if(ship.find("armor_deflection_physical")||ship.find("armor_deflection_energy"))defLine+=" · Deflect: Ballistic "+statValue(ship,"armor_deflection_physical")+" / Laser "+statValue(ship,"armor_deflection_energy");
+                if(ship.find("quantum_fuel_scu"))defLine+=" · QT Tank: "+statValue(ship,"quantum_fuel_scu")+" SCU";
+                text(g,defLine,pad,y,width-32,22,12,INK);y+=26;
                 std::string dimLine="Hangar: "+hangarInfo.hangar+" ("+(hangarInfo.sizeLabel.empty()?"Size —":hangarInfo.sizeLabel)+") · Dimensions: "+statValue(overview,"length")+"m (L) × "+statValue(overview,"width")+"m (W) × "+statValue(overview,"height")+"m (H)";
                 text(g,dimLine,pad,y,width-32,22,12,GOLD);y+=26;
                 text(g,"Defense: "+ship.textOr("patch","not available for this exact ship")+" · body HP is not total survival HP",pad,y,width-32,32,10,MUTED);y+=36;

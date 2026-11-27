@@ -44,7 +44,7 @@ jobs:
           import os, subprocess, tempfile
           from pathlib import Path
           with tempfile.TemporaryDirectory(prefix='SynthScan-native-selftest-') as profile:
-              env = dict(os.environ, SYNTHSCAN_DATA_DIR=profile, BEDROCK_DATA_DIR=profile)
+              env = dict(os.environ, SYNTHSCAN_DATA_DIR=profile)
               result = subprocess.run(['dist/native/SynthScan.exe', '--selftest'], env=env, capture_output=True, text=True, timeout=180)
               output = result.stdout + result.stderr
               Path('native-selftest.log').write_text(output, encoding='utf-8')

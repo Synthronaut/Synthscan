@@ -35,7 +35,7 @@ public:
     bool read(const std::string& pricesJson, const std::string& terminalsJson, long long now, std::string& why);
 
     // The terminals that pay most for one SCU of an ore once refined, best
-    // first, OFFERS_KEPT at most - by Bedrock's name of the ore; empty where
+    // first, OFFERS_KEPT at most - by SynthScan's name of the ore; empty where
     // UEX knows no buyer
     const std::vector<UexOffer>& offersFor(const std::string& ore) const;
     // ...the best of them, 0 where there is none
@@ -50,7 +50,7 @@ public:
     std::string mostValuable(const std::vector<std::string>& ores) const;
     bool empty() const { return byCommodity_.empty(); }
 
-    // UEX's name of an ore's refined form: Bedrock's, but Aluminium is
+    // UEX's name of an ore's refined form: SynthScan's, but Aluminium is
     // "Aluminum" there
     static std::string commodityOf(const std::string& ore);
 

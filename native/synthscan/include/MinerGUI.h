@@ -58,6 +58,14 @@ struct FrostCache {
     }
 };
 
+struct CraftInventoryLot {
+    std::string station;
+    std::string system;
+    int quality = 0;
+    long long uscu = 0;
+    int units = 0;
+};
+
 // Forward declaration
 class MinerGUI;
 bool blueprintOwnershipChecklistSelfTest();
@@ -159,7 +167,7 @@ public:
         std::string note;            // what came of the last report or press
         long long noteAt = 0;
         std::string user;            // the name UEX answered with
-        bool hasToken = false;       // the build carries Bedrock's app token: without it nothing is reported
+        bool hasToken = false;       // the build carries SynthScan's app token: without it nothing is reported
         int keyChanges = 0;          // counts every key kept, so a card waiting for one sees it come
     };
     void setUexAccount(const UexAccount& account);
@@ -168,6 +176,9 @@ public:
     // first start's offer made (whatever came of it)
     using UexAccountCallback = std::function<void(int action, const std::string& text)>;
     void setUexAccountCallback(UexAccountCallback callback) { onUexAccount_ = std::move(callback); }
+    void triggerUexAccount(int action, const std::string& text = "") { if (onUexAccount_) onUexAccount_(action, text); }
+    const UexAccount& uexAccount() const { return uexAccount_; }
+    void setOpenSettingsCallback(std::function<void()> callback) { onOpenSettings_ = std::move(callback); }
     // At the first start, UEX offered over the main window, once it is free -
     // no other card, no news window (the application calls tickUexOffer each
     // tick)
@@ -207,7 +218,7 @@ public:
     // read as fits named after their ship: one section per kind of ship,
     // and before that one ship's heads with no section at all.
     struct LoadoutFile {
-        const MiningShip* ship = nullptr;        // ship=: the chosen fit's kind, all an older Bedrock reads
+        const MiningShip* ship = nullptr;        // ship=: the chosen fit's kind, all an older SynthScan reads
         std::string fit;                         // fit=: the chosen fit, by its name
         const MiningGadget* gadget = nullptr;
         std::vector<ShipFit> fits;
@@ -379,7 +390,7 @@ public:
     }
     const std::string& placeOverride() const { return placeOverride_; }
 
-    // The box in the Blueprints window that puts Bedrock's marks into the
+    // The box in the Blueprints window that puts SynthScan's marks into the
     // game's own contract texts (GameTexts), and what the last write said
     using GameTextsCallback = std::function<void(bool on)>;
     void setGameTextsCallback(GameTextsCallback callback) { onGameTexts_ = std::move(callback); }
@@ -540,9 +551,14 @@ public:
     bool isBlueprintWanted(int blueprint) const { return isWanted(blueprint); }
     void openBlueprintLibrary(){if(!craftingVisible_)toggleCrafting();if(crafting_&&!(GetWindowLongPtrW(crafting_,GWL_STYLE)&WS_CHILD))SetForegroundWindow(crafting_);}
     void openBlueprintRecipe(int index){openBlueprintLibrary();cartOpen_=false;openBlueprint(index);}
+    bool openBlueprintByName(const std::string& name);
+    bool openBlueprintsForMaterial(const std::string& matName);
     void openRefineryOrders(){if(!refineryVisible_)toggleRefinery();if(refinery_&&!(GetWindowLongPtrW(refinery_,GWL_STYLE)&WS_CHILD))SetForegroundWindow(refinery_);}
     void openMiningPlanner(){if(!plannerVisible_)togglePlanner();if(planner_&&!(GetWindowLongPtrW(planner_,GWL_STYLE)&WS_CHILD))SetForegroundWindow(planner_);}
-    void openOreInPlanner(const std::string& material){openMiningPlanner();showOreFinderFor(material);}
+    void setPlannerStandalone(bool standalone);
+    void openOreInPlanner(const std::string& material){openMiningPlanner();selectOreInPlanner(material);}
+    using OpenOreCallback = std::function<void(const std::string&)>;
+    void setOpenOreCallback(OpenOreCallback cb) { openOreCallback_ = std::move(cb); }
     void setCaptureFailed(bool failed);
     // The overlay out of screen captures while live mode is on, in them otherwise
     void keepOutOfCaptures();
@@ -694,7 +710,7 @@ private:
     bool liveModeActive_ = false;
     bool pulseOn_ = false;      // Blinking state of the LIVE indicator
     bool overlayMode_ = false;  // compact topmost overlay
-    bool appActive_ = true;     // one of Bedrock's windows is the one in front (WM_ACTIVATEAPP)
+    bool appActive_ = true;     // one of SynthScan's windows is the one in front (WM_ACTIVATEAPP)
     bool overlayOreRows_ = true;   // a rock's ores one to a row in the overlay
     // ...its size: what the unseen paint wanted, and since when it wants less
     static constexpr int FIT_SHRINK_MS = 2500;
@@ -824,7 +840,7 @@ private:
     // Only then is a hull the log names taught to it (see setShip).
     bool fitByHand_ = false;
     std::string hull_;                              // the hull the log names, "" when it has not
-    const MiningShip* hullKind_ = nullptr;          // ...and its kind, when it is one Bedrock knows
+    const MiningShip* hullKind_ = nullptr;          // ...and its kind, when it is one SynthScan knows
     void storeFit();                                // heads_ back into the chosen fit
     void pickFit(int index, bool byHand);
     // The fit of that kind flown last, or a new one when there is none
@@ -1165,6 +1181,7 @@ private:
     std::vector<std::wstring> rockValueLines() const;
     std::wstring laserRangeLine() const;
     bool planPulse_ = false;          // the blink's beat
+    bool plannerStandalone_ = false;
     // The Ore Finder's UEX tab: what players on the UEX marketplace buy and
     // sell the picked ore for, and at what quality; for the ground's two
     // families, the gem picked in it
@@ -1193,6 +1210,7 @@ private:
     // is on; Decline, and it is off, the account kept. 0 is shut.
     UexAccount uexAccount_;
     UexAccountCallback onUexAccount_;
+    std::function<void()> onOpenSettings_;
     struct CardHit { Gdiplus::RectF rect; int action; };
     struct UexCardView {
         int step = 0;
@@ -1438,6 +1456,80 @@ private:
     // player does not own is worth knowing about only when there is a way
     // to earn it; one switch, since "any" is it being off.
     int craftContract_ = 0;
+    int craftReady_ = 0;             // 0 any stock, 1 craftable now, 2 haul + craftable
+    struct CraftSlotAvail {
+        int quality = 0;
+        bool blended = false;
+        long long shortfall = 0;
+        std::string note;
+    };
+    struct CraftAvailEntry {
+        std::string status;          // "craft_now", "haul_to_craft", "partial"
+        std::string station;
+        std::string breakpointNote;
+        int quality = 0;
+        bool blended = false;
+        bool mustBlend = false;
+        std::vector<CraftSlotAvail> slots;
+    };
+    std::map<std::string, CraftAvailEntry> craftAvail_;
+    std::map<std::string, std::vector<CraftInventoryLot>> craftMatLots_;
+    std::filesystem::file_time_type craftAvailMtime_{};
+    bool craftAvailSynced_ = false;
+    int craftAvailNowCount_ = 0;
+    int craftAvailHaulCount_ = 0;
+    void refreshCraftAvailability() const;
+
+    struct CraftAttachment {
+        std::string name;
+        std::string slotKind;   // "barrel", "underbarrel", "optic"
+        std::string subtype;
+        std::string summary;
+        int size = 0;
+        double dmgMult = 1.0, rpmMult = 1.0, speedMult = 1.0, soundMult = 1.0;
+        double recoilMult = 1.0, visRecoilMult = 1.0, spreadMult = 1.0, adsMult = 1.0;
+        double zoom = 1.0, zoom2 = 1.0;
+    };
+    struct CraftPipRange {
+        int qMin = 0, qMax = 0, delta = 0;
+    };
+    struct CraftPipSlot {
+        int slotIndex = -1;
+        std::string slotName;
+        std::vector<CraftPipRange> ranges;
+    };
+    struct CraftItemStats {
+        std::string category;
+        double alpha = 0, physical = 0, energy = 0, rpm = 0, speed = 0, headMult = 1.5;
+        double adsSec = 0.30, baseZoom = 1.2, spreadMin = 0.0, spreadAtk = 0.0;
+        double baseDr = 0, damageCap = 0, maxHp = 0, regen = 0, downDelay = 0, coolRate = 0, qdSpeed = 0, cooldown = 0, health = 0;
+        int pellets = 1, mag = 0, barrelSize = 0, underbarrelSize = 0, opticSize = 0, basePips = 0;
+        std::vector<CraftPipSlot> pipSlots;
+    };
+    std::vector<CraftAttachment> craftAttachments_;
+    std::map<std::string, CraftItemStats> craftStats_;
+    std::filesystem::file_time_type craftStatsMtime_{};
+    bool craftStatsLoaded_ = false;
+    int craftAttachment_ = -1;
+    int craftUnderbarrel_ = -1;
+    int craftOptic_ = -1;
+    int craftAttTab_ = 0;            // 0 barrel, 1 underbarrel, 2 optic
+    int craftDetailTab_ = 0;         // 0 Crafting & Stats, 1 Blueprint Acquisition
+    bool craftSourceOpenOnly_ = false;
+    std::string craftSourceFaction_;
+    std::vector<std::string> sourceFactionHits_;
+    int craftLotPickOpen_ = -1;      // slot index whose stock inventory dropdown is open, -1 = none
+    Gdiplus::RectF craftLotPickAnchor_;
+    int craftAttDropOpen_ = -1;      // 0 barrel, 1 underbarrel, 2 optic dropdown open, -1 = none
+    Gdiplus::RectF craftAttDropAnchor_;
+    std::wstring craftBpToast_;
+    Gdiplus::RectF craftDetailViewport_;
+    int craftDetailScroll_ = 0;
+    mutable int craftDetailMaxScroll_ = 0;
+    void refreshCraftingStats() const;
+    void applyCraftingBreakpoint(int bpIdx, int mode);
+    void paintSlotLotDropdown(Gdiplus::Graphics& g, int cw, int ch);
+    void paintAttDropdown(Gdiplus::Graphics& g, int cw, int ch);
     OwnedToggleCallback ownedToggleCallback_;
     WantedToggleCallback wantedToggleCallback_;
     DataRestoredCallback dataRestoredCallback_;
@@ -1537,8 +1629,10 @@ private:
     std::vector<std::string> synthRed_;
     std::map<std::string, std::string> synthAmounts_;
     std::string synthBlueprint_;
+    std::filesystem::file_time_type synthTargetsMtime_{};
     void loadSynthTargets();
     void saveSynthTargets();
+    void syncSynthTargetsFromDisk();
     bool isSynthCyan(const std::string& name) const;
     bool isSynthRed(const std::string& name) const;
     void toggleSynthCyan(const std::string& name);
@@ -1599,7 +1693,9 @@ private:
 
     int craftGroup_ = -1;            // index into typeGroups(), -1 = every group
     void openBlueprint(int index);   // switches the window to one recipe
+    bool selectOreInPlanner(const std::string& material);
     void showOreFinderFor(const std::string& material);
+    OpenOreCallback openOreCallback_;
     void paintCraftingList(Gdiplus::Graphics& g, int cw, int ch);
     // kind 6 = the material/component switch, 7 = a component filter
     void paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch);

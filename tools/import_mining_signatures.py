@@ -1,6 +1,6 @@
 """Import reviewed signature facts from the local upstream checkout.
 
-Never downloads or changes game/player data. Bedrock's NOTICE identifies these
+Never downloads or changes game/player data. SynthScan's NOTICE identifies these
 tables as Star Citizen game data, separate from its GPL code.
 """
 import hashlib
@@ -10,7 +10,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / "research/bedrock_upstream"
+UPSTREAM = ROOT / "research/mining_fixtures"
 
 
 def main():
@@ -36,9 +36,9 @@ def main():
         raise ValueError("Upstream table shape changed; review it before importing")
     revision = subprocess.check_output(["git", "-C", str(UPSTREAM), "rev-parse", "HEAD"], text=True).strip()
     result = {"schema_version": 1, "game_version_family": "4.10", "upstream_commit": revision,
-              "source_url": f"https://github.com/SC-Ravaxx/Bedrock/blob/{revision}/include/MiningData.h",
+              "source_url": f"https://github.com/Synthronaut/Synthscan/blob/{revision}/include/MiningData.h",
               "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-              "provenance": "Bedrock's reviewed tables; source attributes signature facts to SCMDB/Strata. Not independently extracted from this installed game build.",
+              "provenance": "SynthScan's reviewed tables; source attributes signature facts to SCMDB/Strata. Not independently extracted from this installed game build.",
               "scope": "Single mineral clusters and special families only. Mixed signatures are not inferred by this decoder.",
               "max_signature": 250000, "minerals": ores, "families": families}
     output = ROOT / "data/mining_signatures.json"

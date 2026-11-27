@@ -21,7 +21,6 @@ jobs:
         shell: pwsh
         run: |
           $env:SYNTHSCAN_DATA_DIR = "$env:RUNNER_TEMP\SynthScan-people-fixture"
-          $env:BEDROCK_DATA_DIR = $env:SYNTHSCAN_DATA_DIR
           New-Item -ItemType Directory -Force artifacts | Out-Null
           python -B -c "import subprocess; subprocess.run(['dist/native/SynthScan.exe','--selftest'],stdout=open('artifacts/native-checks.log','w'),stderr=subprocess.STDOUT,check=True,timeout=180,creationflags=0x08000000)"
           if ($LASTEXITCODE -ne 0) { throw 'Native checks failed' }
@@ -33,7 +32,6 @@ jobs:
         shell: pwsh
         run: |
           $env:SYNTHSCAN_DATA_DIR = "$env:RUNNER_TEMP\SynthScan-people-tests"
-          $env:BEDROCK_DATA_DIR = $env:SYNTHSCAN_DATA_DIR
           python -B -m unittest discover -s tests -p test_people_polish.py
           if ($LASTEXITCODE -ne 0) { throw 'Friend/receipt/retry tests failed' }
           python -B -m unittest discover -s tests -p test_party_invites.py

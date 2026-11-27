@@ -21,7 +21,7 @@ def main():
     objects=list(dict.fromkeys(objects))+list(BUILD.glob('zstd_*.obj'))
     if os.environ.get('SYNTHSCAN_PROBE_TRACE'):
         trace_obj=out/'RockContentsTrace.obj'
-        subprocess.run([str(MSVC/'bin/Hostx64/x64/cl.exe'),'/nologo','/std:c++20','/EHsc','/MD','/O2','/utf-8','/DNOMINMAX','/DBEDROCK_DEV_TOOLS',
+        subprocess.run([str(MSVC/'bin/Hostx64/x64/cl.exe'),'/nologo','/std:c++20','/EHsc','/MD','/O2','/utf-8','/DNOMINMAX','/DSYNTHSCAN_DEV_TOOLS',
             '/FI'+str(SOURCE/'include/SynthCompatibility.h'),'/I'+str(SOURCE/'include'),'/I'+str(OPENCV/'include'),
             '/c',str(SOURCE/'src/RockContents.cpp'),'/Fo'+str(trace_obj)],env=env,check=True)
         objects=[trace_obj if p.name=='RockContents.obj' else p for p in objects]

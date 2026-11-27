@@ -18,6 +18,7 @@
 #include <commctrl.h>
 #endif
 #include "EmbeddedData.h"
+#include <cctype>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include "DevSwitch.h"
@@ -182,7 +183,16 @@ std::wstring formatNumber(int value) {
 }
 
 void addRoundRect(Gdiplus::GraphicsPath& path, const Gdiplus::RectF& r, float radius) {
-    float d = radius * 2.0f;
+    if (!std::isfinite(r.X) || !std::isfinite(r.Y) || !std::isfinite(r.Width) || !std::isfinite(r.Height) ||
+        r.Width <= 0.0f || r.Height <= 0.0f) {
+        return;
+    }
+    float safeRadius = std::isfinite(radius) && radius > 0.0f ? radius : 0.0f;
+    float d = (std::min)(safeRadius * 2.0f, (std::min)(r.Width, r.Height));
+    if (d < 0.5f) {
+        path.AddRectangle(r);
+        return;
+    }
     path.AddArc(r.X, r.Y, d, d, 180, 90);
     path.AddArc(r.X + r.Width - d, r.Y, d, d, 270, 90);
     path.AddArc(r.X + r.Width - d, r.Y + r.Height - d, d, d, 0, 90);
@@ -259,8 +269,13 @@ float fontAscent(const Gdiplus::Font& font) {
 
 void fillRoundRect(Gdiplus::Graphics& g, const Gdiplus::RectF& r, float radius,
                    const Gdiplus::Color& fill) {
+    if (!std::isfinite(r.X) || !std::isfinite(r.Y) || !std::isfinite(r.Width) || !std::isfinite(r.Height) ||
+        r.Width <= 0.0f || r.Height <= 0.0f) {
+        return;
+    }
     Gdiplus::GraphicsPath path;
     addRoundRect(path, r, radius);
+    if (path.GetPointCount() <= 0) return;
     Gdiplus::SolidBrush brush(fill);
     g.FillPath(&brush, &path);
 }
@@ -271,9 +286,15 @@ void strokeRoundRect(Gdiplus::Graphics& g, const Gdiplus::RectF& r, float radius
     // one-pixel frame goes half a pixel inside the shape, onto its own row
     // of pixels; drawn on the edge it smears over two at half strength
     const float in = (width <= 1.01f) ? 0.5f : 0.0f;
+    Gdiplus::RectF insetRect(r.X + in, r.Y + in, r.Width - 2 * in, r.Height - 2 * in);
+    if (!std::isfinite(insetRect.X) || !std::isfinite(insetRect.Y) ||
+        !std::isfinite(insetRect.Width) || !std::isfinite(insetRect.Height) ||
+        insetRect.Width <= 0.0f || insetRect.Height <= 0.0f) {
+        return;
+    }
     Gdiplus::GraphicsPath path;
-    addRoundRect(path, Gdiplus::RectF(r.X + in, r.Y + in, r.Width - 2 * in, r.Height - 2 * in),
-                 (std::max)(0.5f, radius - in));
+    addRoundRect(path, insetRect, (std::max)(0.5f, radius - in));
+    if (path.GetPointCount() <= 0) return;
     Gdiplus::Pen pen(stroke, width);
     g.DrawPath(&pen, &path);
 }
@@ -1333,7 +1354,7 @@ void MinerGUI::toggleOverlayMode(bool showWindow) {
         at = overlayOnMonitor(at, width, height);
         SetWindowPos(hwnd_, HWND_TOPMOST, at.x, at.y, width, height, SWP_FRAMECHANGED | (showWindow?SWP_SHOWWINDOW:0) | SWP_NOACTIVATE);
         // through to the game at once where it went to the overlay without
-        // Bedrock in front
+        // SynthScan in front
 #ifdef _WIN32
         DWORD front = 0;
         GetWindowThreadProcessId(GetForegroundWindow(), &front);
@@ -2477,6 +2498,7 @@ LRESULT MinerGUI::handleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
             break;
         case WM_SHOWWINDOW:
             HudFeather::sync(hwnd,overlayMode_&&!headless_,scaleF(1)*overlayZoom_);
+            if (wParam) syncSynthTargetsFromDisk();
             break;
         case WM_PAINT: {
             PAINTSTRUCT ps;
@@ -3086,6 +3108,7 @@ LRESULT MinerGUI::handleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
                 return 0;
             }
             if (wParam == 1) {
+                syncSynthTargetsFromDisk();
                 pulseOn_ = !pulseOn_;
                 // ...and for a match the shopping list wants, which blinks
                 // whether or not the scan is running
@@ -6765,7 +6788,7 @@ void MinerGUI::resizeForScale() {
     // the two constants.
     resize(hwnd_, overlayMode_ ? overlayZoomed(overlayBaseWidth()) : WINDOW_WIDTH,
            overlayMode_ ? overlayZoomed(overlayHeight()) : WINDOW_HEIGHT);
-    resize(planner_, PLANNER_WIDTH, PLANNER_HEIGHT);
+    resize(planner_, PLANNER_WIDTH, plannerStandalone_ ? PLANNER_TOP_HEIGHT : PLANNER_HEIGHT);
     resize(crafting_, CRAFTING_WIDTH, CRAFTING_HEIGHT);
 
     layoutControls();
@@ -7000,7 +7023,7 @@ void MinerGUI::drawBackupCard(Gdiplus::Graphics& g, int cw, int ch) {
 void MinerGUI::openBackupForShot() {
     showBackup(true);
     // a line in it, so the picture shows where a result lands
-    backupNotice_ = L"backed up 7 files to SynthScan data 2026-09-12.bedrock";
+    backupNotice_ = L"backed up 7 files to SynthScan data 2026-09-12.synthbackup";
     backupNoticeBad_ = false;
     InvalidateRect(hwnd_, nullptr, TRUE);
 }
@@ -7028,11 +7051,11 @@ void MinerGUI::backUpData() {
         }
     }
     // Not .txt: see DataBackup.h - an editor that saves it breaks it
-    suggested += L".bedrock";
+    suggested += L".synthbackup";
     const std::wstring path =
         askForDataFile(hwnd_, true, suggested,
-                       L"SynthScan backup (*.bedrock)\0*.bedrock\0All files\0*.*\0",
-                       L"Back up SynthScan data", L"bedrock");
+                       L"SynthScan backup (*.synthbackup)\0*.synthbackup\0All files\0*.*\0",
+                       L"Back up SynthScan data", L"synthbackup");
     if (path.empty()) return;   // thought better of it
 
     const std::filesystem::path file(path);
@@ -7056,11 +7079,11 @@ void MinerGUI::restoreData() {
     if (headless_) return;
 
 
-    // Backups are .bedrock; an older .txt backup reads just the same
+    // Backups are .synthbackup; an older .txt backup reads just the same
     const std::wstring path =
         askForDataFile(hwnd_, false, L"",
-                       L"SynthScan backup (*.bedrock, *.txt)\0*.bedrock;*.txt\0All files\0*.*\0",
-                       L"Restore SynthScan data", L"bedrock");
+                       L"SynthScan backup (*.synthbackup, *.txt)\0*.synthbackup;*.txt\0All files\0*.*\0",
+                       L"Restore SynthScan data", L"synthbackup");
     if (path.empty()) {
         backupNoticeBad_ = false;
         return;
@@ -7543,6 +7566,20 @@ void MinerGUI::loadSynthTargets() {
         }
     }
     synthBlueprint_ = root.textOr("blueprint", "");
+    std::error_code ec;
+    auto mtime = std::filesystem::last_write_time(path, ec);
+    synthTargetsMtime_ = ec ? std::filesystem::file_time_type{} : mtime;
+}
+
+void MinerGUI::syncSynthTargetsFromDisk() {
+    const auto path = AppPaths::data() / L"synthstrings_targets.json";
+    std::error_code ec;
+    auto mtime = std::filesystem::last_write_time(path, ec);
+    if (ec || mtime == synthTargetsMtime_) return;
+    loadSynthTargets();
+    if (hwnd_) InvalidateRect(hwnd_, nullptr, TRUE);
+    if (planner_) InvalidateRect(planner_, nullptr, TRUE);
+    if (crafting_) InvalidateRect(crafting_, nullptr, TRUE);
 }
 
 void MinerGUI::saveSynthTargets() {
@@ -7562,6 +7599,9 @@ void MinerGUI::saveSynthTargets() {
     const auto dataDir = AppPaths::data();
     const auto path = dataDir / L"synthstrings_targets.json";
     SynthScan::write(path, payload);
+    std::error_code ec;
+    auto mtime = std::filesystem::last_write_time(path, ec);
+    if (!ec) synthTargetsMtime_ = mtime;
     const auto program = AppPaths::program();
     std::thread([program, dataDir]() {
         auto runtime = SynthScan::read(program / L"native_runtime.json");
@@ -7583,21 +7623,45 @@ void MinerGUI::saveSynthTargets() {
     }).detach();
 }
 
+static std::string canonicalSynthKey(const std::string& raw) {
+    std::string low;
+    low.reserve(raw.size());
+    for (unsigned char ch : raw) {
+        if (std::isalnum(ch)) low.push_back(static_cast<char>(std::tolower(ch)));
+    }
+    auto stripSuffix = [&](const std::string& sfx) {
+        if (low.size() > sfx.size() && low.compare(low.size() - sfx.size(), sfx.size(), sfx) == 0) {
+            low.erase(low.size() - sfx.size());
+        }
+    };
+    stripSuffix("ore");
+    stripSuffix("raw");
+    if (low == "aluminium") low = "aluminum";
+    else if (low == "quantanium") low = "quantainium";
+    else if (low == "pressurizedice" || low == "rawice") low = "ice";
+    return low;
+}
+
 static bool containsIgnoreCase(const std::vector<std::string>& list, const std::string& name) {
+    const std::string want = canonicalSynthKey(name);
     for (const auto& item : list) {
-        if (_stricmp(item.c_str(), name.c_str()) == 0) return true;
+        if (_stricmp(item.c_str(), name.c_str()) == 0 || (!want.empty() && canonicalSynthKey(item) == want)) return true;
     }
     return false;
 }
 
 static bool eraseIgnoreCase(std::vector<std::string>& list, const std::string& name) {
-    for (size_t i = 0; i < list.size(); i++) {
-        if (_stricmp(list[i].c_str(), name.c_str()) == 0) {
+    const std::string want = canonicalSynthKey(name);
+    bool removed = false;
+    for (size_t i = 0; i < list.size(); ) {
+        if (_stricmp(list[i].c_str(), name.c_str()) == 0 || (!want.empty() && canonicalSynthKey(list[i]) == want)) {
             list.erase(list.begin() + (long)i);
-            return true;
+            removed = true;
+        } else {
+            ++i;
         }
     }
-    return false;
+    return removed;
 }
 
 bool MinerGUI::isSynthCyan(const std::string& name) const {
@@ -8001,12 +8065,408 @@ void MinerGUI::saveCart() {
 // The blueprints left by the material pick and the typed name filter, in the
 // order that answers the question being asked: with a material picked, the
 // recipes that need least of it first - that is the one you can afford.
+void MinerGUI::refreshCraftAvailability() const {
+    auto* self = const_cast<MinerGUI*>(this);
+    std::error_code ec;
+    const auto path = SCMiner::AppPaths::data() / L"crafting_availability.json";
+    if (!std::filesystem::exists(path, ec)) {
+        self->craftAvail_.clear();
+        self->craftMatLots_.clear();
+        self->craftAvailSynced_ = false;
+        self->craftAvailNowCount_ = 0;
+        self->craftAvailHaulCount_ = 0;
+        return;
+    }
+    const auto mtime = std::filesystem::last_write_time(path, ec);
+    if (!ec && mtime == self->craftAvailMtime_ && self->craftAvailSynced_) return;
+    self->craftAvailMtime_ = mtime;
+    const auto doc = SynthScan::read(path, 8 * 1024 * 1024);
+    if (doc.kind != SynthScan::Json::Kind::Object) return;
+    self->craftAvail_.clear();
+    self->craftMatLots_.clear();
+    self->craftAvailSynced_ = SynthScan::flag(doc, "inventory_synced", false);
+    const auto& sum = SynthScan::field(doc, "summary");
+    self->craftAvailNowCount_ = int(sum.numberOr("craft_now_count", 0));
+    self->craftAvailHaulCount_ = int(sum.numberOr("haul_craft_count", 0));
+    const auto& lotsDoc = SynthScan::field(doc, "material_lots");
+    for (const auto& kv : lotsDoc.members) {
+        std::vector<CraftInventoryLot> lots;
+        for (const auto& item : kv.second.items) {
+            CraftInventoryLot lot;
+            lot.station = item.textOr("station");
+            lot.system = item.textOr("system");
+            lot.quality = int(item.numberOr("quality", 0));
+            lot.uscu = static_cast<long long>(item.numberOr("uscu", 0));
+            lot.units = int(item.numberOr("units", 0));
+            if (lot.quality > 0 && (lot.uscu > 0 || lot.units > 0)) {
+                lots.push_back(std::move(lot));
+            }
+        }
+        if (!lots.empty()) self->craftMatLots_[kv.first] = std::move(lots);
+    }
+    const auto& bps = SynthScan::field(doc, "blueprints");
+    for (const auto& kv : bps.members) {
+        CraftAvailEntry e;
+        e.status = kv.second.textOr("status");
+        e.station = kv.second.textOr("station");
+        e.breakpointNote = kv.second.textOr("breakpoint_note");
+        e.quality = int(kv.second.numberOr("quality", 0));
+        e.blended = SynthScan::flag(kv.second, "blended", false);
+        e.mustBlend = SynthScan::flag(kv.second, "must_blend", false);
+        for (const auto& s : SynthScan::field(kv.second, "slots").items) {
+            CraftSlotAvail sa;
+            sa.quality = int(s.numberOr("quality", 0));
+            sa.blended = SynthScan::flag(s, "blended", false);
+            sa.shortfall = static_cast<long long>(s.numberOr("shortfall", 0));
+            sa.note = s.textOr("note");
+            e.slots.push_back(std::move(sa));
+        }
+        self->craftAvail_[kv.first] = std::move(e);
+    }
+}
+
+void MinerGUI::refreshCraftingStats() const {
+    auto* self = const_cast<MinerGUI*>(this);
+    std::filesystem::path path;
+    std::error_code ec;
+    for (const auto& cand : {
+             SCMiner::AppPaths::program() / L"data" / L"crafting_stats.json",
+             SCMiner::AppPaths::program() / L"crafting_stats.json",
+             SCMiner::AppPaths::program().parent_path() / L"data" / L"crafting_stats.json",
+             SCMiner::AppPaths::program().parent_path().parent_path() / L"data" / L"crafting_stats.json",
+             SCMiner::AppPaths::data() / L"crafting_stats.json",
+             SCMiner::AppPaths::data() / L"data" / L"crafting_stats.json",
+         }) {
+        if (std::filesystem::exists(cand, ec)) {
+            path = cand;
+            break;
+        }
+    }
+    if (path.empty()) return;
+    const auto mtime = std::filesystem::last_write_time(path, ec);
+    if (!ec && self->craftStatsLoaded_ && mtime == self->craftStatsMtime_) return;
+    self->craftStatsMtime_ = mtime;
+    const auto doc = SynthScan::read(path, 16 * 1024 * 1024);
+    if (doc.kind != SynthScan::Json::Kind::Object) return;
+    self->craftAttachments_.clear();
+    self->craftStats_.clear();
+    for (const auto& a : SynthScan::field(doc, "attachments").items) {
+        CraftAttachment ca;
+        ca.name = a.textOr("name");
+        ca.slotKind = a.textOr("slot_kind");
+        if (ca.slotKind.empty()) ca.slotKind = "barrel";
+        ca.subtype = a.textOr("subtype");
+        ca.summary = a.textOr("summary");
+        ca.size = int(a.numberOr("size", 0));
+        ca.dmgMult = a.numberOr("damage_mult", 1.0);
+        ca.rpmMult = a.numberOr("fire_rate_mult", 1.0);
+        ca.speedMult = a.numberOr("speed_mult", 1.0);
+        ca.soundMult = a.numberOr("sound_mult", 1.0);
+        ca.recoilMult = a.numberOr("recoil_mult", 1.0);
+        ca.visRecoilMult = a.numberOr("vis_recoil_mult", 1.0);
+        ca.spreadMult = a.numberOr("spread_mult", 1.0);
+        ca.adsMult = a.numberOr("ads_mult", 1.0);
+        ca.zoom = a.numberOr("zoom", 1.0);
+        ca.zoom2 = a.numberOr("second_zoom", 1.0);
+        if (!ca.name.empty()) self->craftAttachments_.push_back(std::move(ca));
+    }
+    for (const auto& kv : SynthScan::field(doc, "blueprints").members) {
+        CraftItemStats st;
+        const auto& v = kv.second;
+        st.category = v.textOr("category");
+        st.alpha = v.numberOr("alpha", 0.0);
+        st.physical = v.numberOr("physical", 0.0);
+        st.energy = v.numberOr("energy", 0.0);
+        st.rpm = v.numberOr("rpm", 0.0);
+        st.speed = v.numberOr("speed", 0.0);
+        st.adsSec = v.numberOr("ads_sec", 0.30);
+        st.baseZoom = v.numberOr("base_zoom", 1.2);
+        st.spreadMin = v.numberOr("spread_min", 0.0);
+        st.spreadAtk = v.numberOr("spread_atk", 0.0);
+        st.headMult = v.numberOr("head_mult", 1.5);
+        st.pellets = (std::max)(1, int(v.numberOr("pellets", 1)));
+        st.mag = int(v.numberOr("mag", 0));
+        st.barrelSize = int(v.numberOr("barrel_size", 0));
+        st.underbarrelSize = int(v.numberOr("underbarrel_size", 0));
+        st.opticSize = int(v.numberOr("optic_size", 0));
+        st.basePips = int(v.numberOr("base_pips", 0));
+        st.baseDr = v.numberOr("base_dr", 0.0);
+        st.damageCap = v.numberOr("damage_cap", 0.0);
+        st.maxHp = v.numberOr("max_hp", 0.0);
+        st.regen = v.numberOr("regen", 0.0);
+        st.downDelay = v.numberOr("downed_delay", 0.0);
+        st.coolRate = v.numberOr("cool_rate", 0.0);
+        st.qdSpeed = v.numberOr("drive_speed_mps", 0.0);
+        st.cooldown = v.numberOr("cooldown", 0.0);
+        st.health = v.numberOr("health", 0.0);
+        for (const auto& ps : SynthScan::field(v, "pip_slots").items) {
+            CraftPipSlot pslot;
+            pslot.slotIndex = int(ps.numberOr("slot_index", -1));
+            pslot.slotName = ps.textOr("slot_name");
+            for (const auto& rg : SynthScan::field(ps, "ranges").items) {
+                CraftPipRange pr;
+                pr.qMin = int(rg.numberOr("q_min", 0));
+                pr.qMax = int(rg.numberOr("q_max", 0));
+                pr.delta = int(rg.numberOr("delta", 0));
+                pslot.ranges.push_back(pr);
+            }
+            st.pipSlots.push_back(std::move(pslot));
+        }
+        self->craftStats_[kv.first] = std::move(st);
+    }
+    self->craftStatsLoaded_ = true;
+}
+
+static std::string craftMatKeyC(const std::string& name) {
+    std::string out;
+    out.reserve(name.size());
+    for (unsigned char c : name) {
+        if (std::isalnum(c)) out.push_back((char)std::tolower(c));
+    }
+    return out;
+}
+
+struct SlotStockEval {
+    long long needed = 0;
+    bool isUnits = false;
+    bool synced = false;
+    long long totalAvail = 0;
+    int maxSingleQ = 0;
+    int bestStationQ = 0;
+    int bestGlobalQ = 0;
+    std::string bestStation;
+    bool canReachSingle = false;
+    bool canReachStationBlend = false;
+    bool canReachGlobal = false;
+};
+
+static SlotStockEval evaluateSlotStockLive(
+    const CraftSlot& slot, int targetQuality, bool synced,
+    const std::map<std::string, std::vector<CraftInventoryLot>>& matLots) {
+    SlotStockEval ev;
+    ev.isUnits = (slot.scu <= 0.0f);
+    ev.needed = ev.isUnits
+        ? (long long)slot.units
+        : (long long)std::llround((double)slot.scu * 1000000.0);
+    ev.synced = synced;
+    if (ev.needed <= 0) return ev;
+    const std::string key = craftMatKeyC(CRAFT_MATERIALS[slot.material].name);
+    auto it = matLots.find(key);
+    if (it == matLots.end() || it->second.empty()) return ev;
+
+    // Input lots are pre-sorted descending by quality; group per station cleanly
+    std::map<std::string, std::vector<std::pair<int, long long>>> byStation;
+    std::vector<std::pair<int, long long>> allLots;
+    for (const auto& lot : it->second) {
+        const long long amt = ev.isUnits ? (long long)lot.units : lot.uscu;
+        if (amt <= 0 || lot.quality <= 0) continue;
+        ev.totalAvail += amt;
+        ev.maxSingleQ = (std::max)(ev.maxSingleQ, lot.quality);
+        if (amt >= ev.needed && lot.quality >= targetQuality) {
+            ev.canReachSingle = true;
+        }
+        byStation[lot.station].push_back({lot.quality, amt});
+        allLots.push_back({lot.quality, amt});
+    }
+    auto bestMixFrom = [&](std::vector<std::pair<int, long long>>& pool) -> int {
+        std::sort(pool.begin(), pool.end(), [](const auto& a, const auto& b) {
+            if (a.first != b.first) return a.first > b.first;
+            return a.second > b.second;
+        });
+        long long total = 0;
+        for (const auto& p : pool) total += p.second;
+        if (total < ev.needed) return 0;
+        long long rem = ev.needed;
+        double wsum = 0.0;
+        for (const auto& p : pool) {
+            const long long take = (std::min)(rem, p.second);
+            wsum += (double)take * (double)p.first;
+            rem -= take;
+            if (rem <= 0) break;
+        }
+        return (int)std::llround(wsum / (double)ev.needed);
+    };
+    for (auto& [stName, pool] : byStation) {
+        const int mixQ = bestMixFrom(pool);
+        if (mixQ > ev.bestStationQ) {
+            ev.bestStationQ = mixQ;
+            ev.bestStation = stName;
+        }
+    }
+    ev.bestGlobalQ = bestMixFrom(allLots);
+    ev.canReachStationBlend = (ev.bestStationQ >= targetQuality && ev.bestStationQ > 0);
+    ev.canReachGlobal = (ev.bestGlobalQ >= targetQuality && ev.bestGlobalQ > 0);
+    return ev;
+}
+
+struct WeaponBpSolve {
+    bool possible = false;
+    int curStk = 1;
+    int goalStk = 1;
+    int solveQ = 1000;
+    double baseDmg = 0.0;
+    double maxDmg = 0.0;
+    std::vector<int> dmgSlots;
+};
+
+static WeaponBpSolve solveWeaponBreakpointFor(
+    const CraftBlueprint& bp, double alpha, double headMult, double attDmgMult,
+    double armorMult, double armorCap, bool aimOneTap) {
+    WeaponBpSolve res;
+    if (alpha <= 0.0) return res;
+    double baseHit = alpha * headMult * armorMult * attDmgMult;
+    if (armorCap > 0.0 && baseHit > armorCap) baseHit = armorCap;
+    res.baseDmg = baseHit;
+    if (baseHit <= 0.0) return res;
+    res.curStk = (std::max)(1, (int)std::ceil(100.0 / baseHit));
+
+    double maxFactor = 1.0;
+    for (int s = 0; s < bp.count && s < 8; s++) {
+        const CraftSlot& slot = CRAFT_SLOTS[bp.first + s];
+        for (int k = 0; k < slot.effCount; k++) {
+            const CraftEffect& eff = CRAFT_EFFECTS[slot.effFirst + k];
+            if (eff.stat >= 0 && std::string(CRAFT_STAT_NAMES[eff.stat]) == "Impact Force" && eff.atMax > 1.0) {
+                res.dmgSlots.push_back(s);
+                maxFactor *= eff.atMax;
+                break;
+            }
+        }
+    }
+    double maxHit = alpha * headMult * armorMult * attDmgMult * maxFactor;
+    if (armorCap > 0.0 && maxHit > armorCap) maxHit = armorCap;
+    res.maxDmg = maxHit;
+    if (res.dmgSlots.empty()) return res;
+
+    const int bestStk = (std::max)(1, (int)std::ceil(100.0 / maxHit));
+    if (aimOneTap && bestStk > 1) {
+        // Cannot 1-tap even at Q1000; check if any STK reduction is reachable instead
+        if (bestStk >= res.curStk) return res;
+        res.goalStk = bestStk;
+    } else if (bestStk >= res.curStk && res.curStk > 1) {
+        return res;
+    } else {
+        res.goalStk = aimOneTap ? 1 : bestStk;
+    }
+
+    const double targetDmg = 100.0 / (double)res.goalStk;
+    const double rawUncappedBase = alpha * headMult * armorMult * attDmgMult;
+    const double needMult = targetDmg / (std::max)(1e-6, rawUncappedBase);
+    if (needMult <= 1.0) {
+        res.possible = true;
+        res.solveQ = 500;
+        return res;
+    }
+    auto hitMultAt = [&](int q) {
+        double m = 1.0;
+        for (int ds : res.dmgSlots) {
+            const CraftSlot& slot = CRAFT_SLOTS[bp.first + ds];
+            for (int k = 0; k < slot.effCount; k++) {
+                const CraftEffect& eff = CRAFT_EFFECTS[slot.effFirst + k];
+                if (eff.stat >= 0 && std::string(CRAFT_STAT_NAMES[eff.stat]) == "Impact Force") {
+                    const int qMin = (std::max)(1, (int)slot.minQuality);
+                    const int clampedQ = std::clamp(q, qMin, (int)CRAFT_QUALITY_MAX);
+                    const double span = (double)(eff.qMax - eff.qMin);
+                    const double f = span > 0.0 ? std::clamp((clampedQ - eff.qMin) / span, 0.0, 1.0) : 0.0;
+                    m *= eff.atMin + (eff.atMax - eff.atMin) * f;
+                }
+            }
+        }
+        return m;
+    };
+    int lo = 1, hi = CRAFT_QUALITY_MAX;
+    while (lo < hi) {
+        const int mid = (lo + hi) / 2;
+        if (rawUncappedBase * hitMultAt(mid) + 1e-4 >= targetDmg) hi = mid;
+        else lo = mid + 1;
+    }
+    res.possible = true;
+    res.solveQ = std::clamp(lo, 1, (int)CRAFT_QUALITY_MAX);
+    return res;
+}
+
+void MinerGUI::applyCraftingBreakpoint(int bpIdx, int mode) {
+    if (bpIdx < 0 || bpIdx >= CRAFT_BLUEPRINT_COUNT) return;
+    refreshCraftingStats();
+    const CraftBlueprint& bp = CRAFT_BLUEPRINTS[bpIdx];
+    auto stIt = craftStats_.find(bp.name);
+    if (stIt == craftStats_.end()) return;
+    const auto& st = stIt->second;
+    craftBpToast_.clear();
+
+    if (!st.pipSlots.empty()) {
+        // Power Plant / Cooler Power Pips: snap pip slots directly to exact step thresholds without wasting quality
+        for (const auto& ps : st.pipSlots) {
+            if (ps.slotIndex < 0 || ps.slotIndex >= bp.count || ps.slotIndex >= CRAFT_MAX_SLOTS || ps.ranges.empty()) continue;
+            const int qMin = (std::max)(1, (int)CRAFT_SLOTS[bp.first + ps.slotIndex].minQuality);
+            auto sortedRanges = ps.ranges;
+            std::sort(sortedRanges.begin(), sortedRanges.end(), [](const CraftPipRange& a, const CraftPipRange& b) {
+                if (a.delta != b.delta) return a.delta > b.delta;
+                return a.qMin < b.qMin;
+            });
+            int pickQ = qMin;
+            if (mode == 0) {
+                pickQ = (std::max)(qMin, sortedRanges[0].qMin);
+            } else if (mode == 1) {
+                pickQ = (std::max)(qMin, sortedRanges[0].qMin);
+                for (const auto& rg : sortedRanges) {
+                    if (rg.delta >= 0 && rg.qMin < 900) {
+                        pickQ = (std::max)(qMin, rg.qMin);
+                        break;
+                    }
+                }
+            } else {
+                for (const auto& rg : sortedRanges) {
+                    if (rg.delta == 0) {
+                        pickQ = (std::max)(qMin, rg.qMin);
+                        break;
+                    }
+                }
+            }
+            craftQuality_[ps.slotIndex] = std::clamp(pickQ, qMin, (int)CRAFT_QUALITY_MAX);
+        }
+        craftBpToast_ = (mode == 0) ? L"Snapped pip slots to Max Pips threshold"
+                      : (mode == 1) ? L"Snapped pip slots to Best Value (<Q900)"
+                                    : L"Snapped pip slots to Stock Pips minimum Q";
+        return;
+    }
+
+    if (st.category == "fps_weapon" && st.alpha > 0.0) {
+        double attDmg = 1.0;
+        if (craftAttachment_ >= 0 && craftAttachment_ < (int)craftAttachments_.size()) {
+            attDmg = craftAttachments_[craftAttachment_].dmgMult;
+        }
+        // mode 0 = Heavy (40%), mode 1 = Crafted Heavy Q1k (46%), mode 2 = Medium (30%) best STK
+        const double armorMult = (mode == 1) ? 0.54 : ((mode == 2) ? 0.70 : 0.60);
+        const wchar_t* targetName = (mode == 1) ? L"Crafted Heavy" : ((mode == 2) ? L"Medium" : L"Heavy");
+        const auto bpSolve = solveWeaponBreakpointFor(bp, st.alpha, st.headMult, attDmg, armorMult, 0.0, mode != 2);
+        if (!bpSolve.possible || bpSolve.dmgSlots.empty()) {
+            craftBpToast_ = std::wstring(targetName) + L" STK cannot improve even at Q1000";
+            return;
+        }
+        for (int ds : bpSolve.dmgSlots) {
+            const int qMin = (std::max)(1, (int)CRAFT_SLOTS[bp.first + ds].minQuality);
+            craftQuality_[ds] = std::clamp(bpSolve.solveQ, qMin, (int)CRAFT_QUALITY_MAX);
+        }
+        std::wstringstream ts;
+        ts << L"Set damage slots to Q" << bpSolve.solveQ << L" \u2192 "
+           << bpSolve.goalStk << (bpSolve.goalStk == 1 ? L"-Tap " : L"-Shot ") << targetName;
+        craftBpToast_ = ts.str();
+    }
+}
+
 std::vector<int> MinerGUI::craftRows() const {
+    refreshCraftAvailability();
     const std::wstring needle = foldForSearch(craftSearch_);
 
     std::vector<int> rows;
     for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; b++) {
         const CraftBlueprint& bp = CRAFT_BLUEPRINTS[b];
+        if (craftReady_ > 0) {
+            auto it = craftAvail_.find(bp.name);
+            if (it == craftAvail_.end()) continue;
+            if (craftReady_ == 1 && it->second.status != "craft_now") continue;
+            if (craftReady_ == 2 && it->second.status != "craft_now" && it->second.status != "haul_to_craft") continue;
+        }
         if (craftMaterial_ >= 0) {
             bool uses = false;
             for (int s = 0; s < bp.count; s++) {
@@ -8289,39 +8749,119 @@ void MinerGUI::openBlueprint(int index) {
             craftQuality_[s] = std::clamp(q, 1, (int)CRAFT_QUALITY_MAX);
         }
         craftSlider_ = 0;
+        craftAttachment_ = -1;
+        craftUnderbarrel_ = -1;
+        craftOptic_ = -1;
+        craftAttTab_ = 0;
+        refreshCraftingStats();
+        auto stIt = craftStats_.find(bp.name);
+        if (stIt != craftStats_.end() && stIt->second.category == "fps_weapon") {
+            if (stIt->second.barrelSize > 0) craftAttTab_ = 0;
+            else if (stIt->second.underbarrelSize > 0) craftAttTab_ = 1;
+            else if (stIt->second.opticSize > 0) craftAttTab_ = 2;
+        }
+        craftDetailTab_ = 0;
+        craftLotPickOpen_ = -1;
+        craftAttDropOpen_ = -1;
+        craftSourceOpenOnly_ = false;
+        craftSourceFaction_.clear();
+        craftBpToast_.clear();
+        craftDetailScroll_ = 0;
     }
     if (crafting_) InvalidateRect(crafting_, nullptr, TRUE);
 }
 
-// A material in an open recipe answers "and where do I get that": the ore
-// finder already knows, so it opens on that ore rather than repeating it here
-void MinerGUI::showOreFinderFor(const std::string& material) {
-    if (material.empty()) return;
-    plannerPlace_.clear();   // back to the ore-first list
-    if (locationsFor(material, MiningFamily::Ship).empty() &&
-        locationsFor(material, MiningFamily::ROC).empty() &&
-        locationsFor(material, MiningFamily::FPS).empty() &&
-        locationsFor(material, MiningFamily::Harvestable).empty()) {
-        return;   // nothing known: leave the finder where it was
+bool MinerGUI::openBlueprintByName(const std::string& name) {
+    if (name.empty()) return false;
+    for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; b++) {
+        if (_stricmp(CRAFT_BLUEPRINTS[b].name, name.c_str()) == 0) {
+            openBlueprintRecipe(b);
+            return true;
+        }
     }
+    return false;
+}
+
+bool MinerGUI::openBlueprintsForMaterial(const std::string& matName) {
+    if (matName.empty()) return false;
+    int picked = -1;
+    std::string norm = matName;
+    for (const char* suf : {" (Ore)", " (Raw)", " (Refined)"}) {
+        const size_t pos = norm.find(suf);
+        if (pos != std::string::npos) norm = norm.substr(0, pos);
+    }
+    if (_stricmp(norm.c_str(), "Ice") == 0) norm = "Pressurized Ice";
+    if (_stricmp(norm.c_str(), "Aluminium") == 0) norm = "Aluminum";
+    for (int m = 0; m < CRAFT_MATERIAL_COUNT; m++) {
+        if (_stricmp(CRAFT_MATERIALS[m].name, norm.c_str()) == 0 ||
+            _stricmp(CRAFT_MATERIALS[m].locationName, norm.c_str()) == 0 ||
+            _stricmp(CRAFT_MATERIALS[m].name, matName.c_str()) == 0) {
+            picked = m;
+            break;
+        }
+    }
+    if (picked < 0) return false;
+    craftMaterial_ = picked;
+    craftMaterialPicked_ = true;
+    craftType_ = -1;
+    craftGroup_ = -1;
+    craftGrade_ = 0;
+    craftSize_ = -1;
+    craftClass_ = -1;
+    craftOwned_ = 0;
+    craftContract_ = 0;
+    craftSystem_ = 0;
+    craftReady_ = 0;
+    craftFactions_.clear();
+    craftSearch_.clear();
+    craftScroll_ = 0;
+    cartOpen_ = false;
+    craftOpen_ = -1;
+    openBlueprintLibrary();
+    if (crafting_) InvalidateRect(crafting_, nullptr, TRUE);
+    return true;
+}
+
+bool MinerGUI::selectOreInPlanner(const std::string& material) {
+    if (material.empty()) return false;
+    int pickCat = -1;
+    if (!locationsFor(material, MiningFamily::Ship).empty()) pickCat = 0;
+    else if (!locationsFor(material, MiningFamily::ROC).empty()) pickCat = 1;
+    else if (!locationsFor(material, MiningFamily::FPS).empty()) pickCat = 2;
+    else if (!locationsFor(material, MiningFamily::Harvestable).empty()) pickCat = 3;
+    if (pickCat < 0) return false;
+    plannerPlace_.clear();
     plannerMineral_ = material;
     plannerSystem_ = "ALL";
-    plannerCat_ = 0;
+    plannerCat_ = pickCat;
     plannerListScroll_ = 0;
     plannerUex_ = false;
+    if (planner_) InvalidateRect(planner_, nullptr, TRUE);
+    return true;
+}
+
+// A material in an open recipe answers "and where do I get that": switches cleanly
+// into the Mining Tools / Ore Finder focused on that exact material & mining family.
+void MinerGUI::showOreFinderFor(const std::string& material) {
+    if (!selectOreInPlanner(material)) return;
+    if (openOreCallback_) {
+        openOreCallback_(material);
+        return;
+    }
     if (!plannerVisible_) {
         togglePlanner();
     } else if (planner_) {
+        if (SynthHome::visible() && !headless_) SynthPages::mount(planner_);
+        else SetForegroundWindow(planner_);
         InvalidateRect(planner_, nullptr, TRUE);
-        SetForegroundWindow(planner_);
     }
 }
 
 void MinerGUI::openBlueprintForShot() {
     // A recipe with three slots and real stats on them, for the screenshot.
     // Any other one can be asked for, which is how a card is looked at
-    // without starting the app: BEDROCK_SHOT_BLUEPRINT=DynaFlux
-    const char* asked = DEV_ENV("BEDROCK_SHOT_BLUEPRINT");
+    // without starting the app: SYNTHSCAN_SHOT_BLUEPRINT=DynaFlux
+    const char* asked = DEV_ENV("SYNTHSCAN_SHOT_BLUEPRINT");
     const std::string wanted = (asked && *asked) ? asked : "Omnisky III Cannon";
     for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; b++) {
         if (std::string(CRAFT_BLUEPRINTS[b].name) == wanted) {
@@ -8372,6 +8912,7 @@ bool MinerGUI::openCardForShot(const std::string& blueprint, const std::string& 
             if (std::string(src.title).rfind(titleStart, 0) != 0) continue;
             if (std::string(src.system).find(system) == std::string::npos) continue;
             openBlueprint(b);
+            craftDetailTab_ = 1;
             craftSourceOpen_ = i;
             craftSourceScroll_ = i;   // its row in view, in the accent colour
             if (crafting_) InvalidateRect(crafting_, nullptr, TRUE);
@@ -8446,6 +8987,7 @@ void MinerGUI::openContractForShot(bool unfold) {
         if (CRAFT_BLUEPRINTS[b].srcCount >= 6 && CRAFT_BLUEPRINTS[b].count >= 3 &&
             (manySystems || CRAFT_BLUEPRINTS[b].srcCount >= 10)) {
             openBlueprint(b);
+            craftDetailTab_ = 1;
             craftSourceOpen_ = unfold ? 0 : -1;
             return;
         }
@@ -8488,16 +9030,19 @@ void MinerGUI::paintCrafting(HDC hdc) {
         // cache (frostCraft_).
         const bool card = craftOpen_ >= 0 && craftSourceOpen_ >= 0 &&
                           craftSourceOpen_ < CRAFT_BLUEPRINTS[craftOpen_].srcCount;
-        const bool picker = craftOpen_ < 0 && cartPickOpen_ && cartOpen_;
+        const bool attPicker = craftOpen_ >= 0 && craftDetailTab_ == 0 && craftAttDropOpen_ >= 0;
+        const bool lotPicker = !attPicker && craftOpen_ >= 0 && craftDetailTab_ == 0 && craftLotPickOpen_ >= 0 &&
+                               craftLotPickOpen_ < CRAFT_BLUEPRINTS[craftOpen_].count;
+        const bool picker = (craftOpen_ < 0 && cartPickOpen_ && cartOpen_) || lotPicker || attPicker;
         const POINT hover = hoverCraft_;
-        if (card || cartPickOpen_) hoverCraft_ = {-1, -1};
+        if (card || cartPickOpen_ || lotPicker || attPicker) hoverCraft_ = {-1, -1};
         if (card || picker) {
             Gdiplus::Bitmap base(cw, ch, PixelFormat32bppPARGB);
             {
                 Gdiplus::Graphics b(&base);
                 prepareGraphics(b);
                 b.FillRectangle(&bgBrush, 0, 0, cw, ch);
-                if (card) {
+                if (card || lotPicker || attPicker) {
                     craftCardApart_ = true;
                     paintCraftingDetail(b, cw, ch);
                     craftCardApart_ = false;
@@ -8514,7 +9059,9 @@ void MinerGUI::paintCrafting(HDC hdc) {
             } else {
                 drawOneToOne(g, base, cw, ch);
                 frost_ = frostBrush(frost);
-                paintCartPickList(g, cw, ch);
+                if (attPicker) paintAttDropdown(g, cw, ch);
+                else if (lotPicker) paintSlotLotDropdown(g, cw, ch);
+                else paintCartPickList(g, cw, ch);
                 frost_ = nullptr;
             }
         } else {
@@ -8603,6 +9150,240 @@ void MinerGUI::paintCartPickList(Gdiplus::Graphics& g, int cw, int ch) {
     }
 }
 
+void MinerGUI::paintSlotLotDropdown(Gdiplus::Graphics& g, int cw, int ch) {
+    if (craftOpen_ < 0 || craftLotPickOpen_ < 0 || craftLotPickOpen_ >= CRAFT_BLUEPRINTS[craftOpen_].count) return;
+    const CraftBlueprint& bp = CRAFT_BLUEPRINTS[craftOpen_];
+    const int s = craftLotPickOpen_;
+    const CraftSlot& slot = CRAFT_SLOTS[bp.first + s];
+    const CraftMaterial& mat = CRAFT_MATERIALS[slot.material];
+    const std::string key = craftMatKeyC(mat.name);
+    const bool isUnits = (slot.scu <= 0.0f);
+    const int qMin = (std::max)(1, (int)slot.minQuality);
+    const int curQ = std::clamp(craftQuality_[s], qMin, (int)CRAFT_QUALITY_MAX);
+
+    Gdiplus::Font subFont(&textFamily(), scaleF(10), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::Font rowFont(&textFamily(), scaleF(12), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::Font numFont(&numeralFamily(), scaleF(11), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::SolidBrush textBrush(COL_TEXT);
+    Gdiplus::SolidBrush dimBrush(COL_TEXT_DIM);
+    Gdiplus::SolidBrush faintBrush(COL_TEXT_FAINT);
+    Gdiplus::SolidBrush accentBrush(COL_ACCENT);
+    Gdiplus::SolidBrush greenBrush(COL_GREEN);
+    Gdiplus::SolidBrush redBrush(COL_RED);
+    Gdiplus::StringFormat leftMid;
+    leftMid.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+    leftMid.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+    leftMid.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+    Gdiplus::StringFormat rightMid;
+    rightMid.SetAlignment(Gdiplus::StringAlignmentFar);
+    rightMid.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+    rightMid.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+
+    struct DropEntry {
+        std::wstring label;
+        std::wstring amtTxt;
+        std::wstring qTxt;
+        int quality = 0;
+        bool isBlend = false;
+        bool coversNeed = false;
+        bool meetsCur = false;
+    };
+    std::vector<DropEntry> entries;
+    const auto live = evaluateSlotStockLive(slot, curQ, craftAvailSynced_, craftMatLots_);
+    if (live.bestStationQ > 0 && live.bestStationQ != live.maxSingleQ) {
+        std::wstringstream ql;
+        ql << L"Q" << live.bestStationQ << L" mix";
+        entries.push_back({
+            L"Best Blend @ " + toW(live.bestStation),
+            L"Covers",
+            ql.str(),
+            live.bestStationQ,
+            true,
+            true,
+            live.bestStationQ >= curQ,
+        });
+    }
+    auto it = craftMatLots_.find(key);
+    if (it != craftMatLots_.end()) {
+        for (const auto& lot : it->second) {
+            const long long amt = isUnits ? (long long)lot.units : lot.uscu;
+            if (amt <= 0) continue;
+            std::wstringstream as, qs;
+            if (isUnits) {
+                as << lot.units << L" u";
+            } else {
+                const double scu = (double)lot.uscu / 1000000.0;
+                as << std::fixed << std::setprecision(scu < 0.1 ? 3 : 2) << scu << L" SCU";
+            }
+            qs << L"Q" << lot.quality;
+            entries.push_back({
+                toW(lot.station),
+                as.str(),
+                qs.str(),
+                lot.quality,
+                false,
+                amt >= live.needed,
+                lot.quality >= curQ,
+            });
+            if (entries.size() >= 14) break;
+        }
+    }
+
+    const float M = (float)scale(MARGIN);
+    const float rowH = scaleF(24), pad = scaleF(8);
+    const float boxW = scaleF(390);
+    const int nRows = (std::max)(1, (int)entries.size());
+    const float headH = scaleF(34);
+    const float boxH = headH + (float)nRows * rowH + 2 * pad;
+    float bx = craftLotPickAnchor_.GetRight() - boxW;
+    if (bx < M) bx = M;
+    if (bx + boxW > (float)cw - M) bx = (std::max)(M, (float)cw - M - boxW);
+    float by = craftLotPickAnchor_.GetBottom() + scaleF(4);
+    if (by + boxH > (float)ch - M) by = (std::max)(M, craftLotPickAnchor_.Y - boxH - scaleF(4));
+    Gdiplus::RectF box(bx, by, boxW, boxH);
+    glassPane(g, box, scaleF(R_CARD), scaleF(12), frost_);
+
+    {
+        std::wstring hdr = toW(mat.name);
+        if (mat.bands[0] > 0) {
+            int maxBand = mat.bands[0];
+            for (int b = 1; b < 8; b++) if (mat.bands[b] > maxBand) maxBand = mat.bands[b];
+            hdr += L" (Bands Q" + std::to_wstring(mat.bands[0]) + L"-Q" + std::to_wstring(maxBand) + L")";
+        }
+        g.DrawString(hdr.c_str(), -1, &subFont,
+                     Gdiplus::RectF(bx + pad, by + pad, boxW - 2 * pad - scaleF(56), scaleF(15)), &leftMid, &accentBrush);
+        g.DrawString(L"Click Q", -1, &subFont,
+                     Gdiplus::RectF(bx + pad, by + pad, boxW - 2 * pad, scaleF(15)), &rightMid, &faintBrush);
+        g.DrawString(L"Qty: Green enough \u00B7 Q: Purple >900 \u00B7 Cyan 500-900 \u00B7 Red <500", -1, &subFont,
+                     Gdiplus::RectF(bx + pad, by + pad + scaleF(15), boxW - 2 * pad, scaleF(15)), &leftMid, &faintBrush);
+    }
+
+    if (entries.empty()) {
+        g.DrawString(L"No synced stock for this material yet", -1, &subFont,
+                     Gdiplus::RectF(bx + pad, by + pad + headH, boxW - 2 * pad, rowH), &leftMid, &dimBrush);
+        return;
+    }
+
+    Gdiplus::SolidBrush cyanBrush(COL_CYAN);
+    Gdiplus::SolidBrush purpleBrush(Gdiplus::Color(255, 192, 132, 252));
+    for (size_t i = 0; i < entries.size(); i++) {
+        const auto& e = entries[i];
+        Gdiplus::RectF rowHit(bx + pad, by + pad + headH + (float)i * rowH, boxW - 2 * pad, rowH);
+        Gdiplus::RectF row(rowHit.X, rowHit.Y + scaleF(1), rowHit.Width, rowHit.Height - scaleF(2));
+        const bool selected = (curQ == std::clamp(e.quality, qMin, (int)CRAFT_QUALITY_MAX));
+        const bool hot = isHot(hoverCraft_, rowHit);
+        if (selected) selectionFrame(g, row, scaleF(R_CONTROL));
+        else if (hot) fillRoundRect(g, row, scaleF(R_CONTROL), COL_HOVER);
+
+        Gdiplus::SolidBrush* titleInk = e.isBlend ? &accentBrush : (selected ? &accentBrush : (hot ? &textBrush : &dimBrush));
+        Gdiplus::SolidBrush* amtInk = e.coversNeed ? &greenBrush : &accentBrush;
+        // Material-aware quality tiers: Red (<500 or below slot minimum), Cyan (500-900), Purple (>900)
+        Gdiplus::SolidBrush* qInk = (e.quality < qMin || e.quality < 500) ? &redBrush
+                                  : (e.quality > 900 ? &purpleBrush : &cyanBrush);
+        g.DrawString(e.label.c_str(), -1, &rowFont,
+                     Gdiplus::RectF(row.X + scaleF(8), row.Y, row.Width - scaleF(150), row.Height), &leftMid, titleInk);
+        g.DrawString(e.amtTxt.c_str(), -1, &numFont,
+                     Gdiplus::RectF(row.X, row.Y, row.Width - scaleF(66), row.Height), &rightMid, amtInk);
+        g.DrawString(e.qTxt.c_str(), -1, &numFont,
+                     Gdiplus::RectF(row.X, row.Y, row.Width - scaleF(8), row.Height), &rightMid, qInk);
+        craftHits_.push_back({rowHit, 41, s * 2000 + std::clamp(e.quality, 1, (int)CRAFT_QUALITY_MAX)});
+    }
+    (void)redBrush;
+}
+
+void MinerGUI::paintAttDropdown(Gdiplus::Graphics& g, int cw, int ch) {
+    if (craftOpen_ < 0 || craftAttDropOpen_ < 0 || craftAttDropOpen_ > 2) return;
+    const CraftBlueprint& bp = CRAFT_BLUEPRINTS[craftOpen_];
+    refreshCraftingStats();
+    auto stIt = craftStats_.find(bp.name);
+    if (stIt == craftStats_.end()) return;
+    const CraftItemStats& cst = stIt->second;
+
+    const char* wantKind = (craftAttDropOpen_ == 1) ? "underbarrel" : ((craftAttDropOpen_ == 2) ? "optic" : "barrel");
+    const int equippedVal = (craftAttDropOpen_ == 1) ? craftUnderbarrel_
+                          : ((craftAttDropOpen_ == 2) ? craftOptic_ : craftAttachment_);
+
+    struct AttOpt {
+        std::wstring name;
+        std::wstring summary;
+        int value = -101;
+    };
+    std::vector<AttOpt> opts;
+    opts.push_back({
+        (craftAttDropOpen_ == 1) ? L"No Underbarrel" : ((craftAttDropOpen_ == 2) ? L"Stock Iron Sights" : L"Stock Barrel"),
+        L"Base weapon stats",
+        -101 - craftAttDropOpen_,
+    });
+    for (int ai = 0; ai < (int)craftAttachments_.size(); ai++) {
+        const auto& a = craftAttachments_[ai];
+        if (a.slotKind != wantKind) continue;
+        if (craftAttDropOpen_ == 0 && (cst.barrelSize <= 0 || a.size != cst.barrelSize)) continue;
+        if (craftAttDropOpen_ == 1 && (cst.underbarrelSize <= 0 || a.size > cst.underbarrelSize)) continue;
+        if (craftAttDropOpen_ == 2 && (cst.opticSize <= 0 || a.size > cst.opticSize)) continue;
+        std::wstring nm = toW(a.name) + L" (S" + std::to_wstring(a.size) + L")";
+        opts.push_back({nm, toW(a.summary.empty() ? "No stat delta" : a.summary), ai});
+    }
+
+    Gdiplus::Font subFont(&textFamily(), scaleF(10), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::Font rowFont(&textFamily(), scaleF(11), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::SolidBrush textBrush(COL_TEXT);
+    Gdiplus::SolidBrush dimBrush(COL_TEXT_DIM);
+    Gdiplus::SolidBrush faintBrush(COL_TEXT_FAINT);
+    Gdiplus::SolidBrush accentBrush(COL_ACCENT);
+    Gdiplus::SolidBrush cyanBrush(COL_CYAN);
+    Gdiplus::SolidBrush greenBrush(COL_GREEN);
+    Gdiplus::StringFormat leftMid, rightMid;
+    leftMid.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+    leftMid.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+    leftMid.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+    rightMid.SetAlignment(Gdiplus::StringAlignmentFar);
+    rightMid.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+    rightMid.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+
+    const float M = (float)scale(MARGIN);
+    const int count = (int)opts.size();
+    const int cols = (count > 12) ? 2 : 1;
+    const int rows = (count + cols - 1) / cols;
+    const float colW = (cols == 2) ? scaleF(396) : scaleF(460);
+    const float rowH = scaleF(24), pad = scaleF(8), headH = scaleF(22);
+    float bx = craftAttDropAnchor_.X;
+    const float boxW = cols * colW + 2 * pad;
+    const float boxH = headH + (float)rows * rowH + 2 * pad;
+    if (bx + boxW > (float)cw - M) bx = (std::max)(M, (float)cw - M - boxW);
+    if (bx < M) bx = M;
+    float by = craftAttDropAnchor_.GetBottom() + scaleF(4);
+    if (by + boxH > (float)ch - M) by = (std::max)(M, craftAttDropAnchor_.Y - boxH - scaleF(4));
+    if (by < M) by = M;
+
+    Gdiplus::RectF box(bx, by, boxW, boxH);
+    glassPane(g, box, scaleF(R_CARD), scaleF(12), frost_);
+    std::wstring hdr = (craftAttDropOpen_ == 1) ? L"Underbarrel Attachments"
+                     : ((craftAttDropOpen_ == 2) ? L"Optic Scopes & Sights" : L"Barrel Attachments");
+    hdr += L" (" + std::to_wstring(count - 1) + L" options)";
+    g.DrawString(hdr.c_str(), -1, &subFont,
+                 Gdiplus::RectF(bx + pad, by + pad, boxW - 2 * pad, headH - scaleF(2)), &leftMid, &accentBrush);
+
+    for (int i = 0; i < count; i++) {
+        const int c = i / rows, r = i % rows;
+        Gdiplus::RectF rowHit(bx + pad + c * colW, by + pad + headH + r * rowH, colW - scaleF(4), rowH);
+        Gdiplus::RectF row(rowHit.X, rowHit.Y + scaleF(1), rowHit.Width, rowHit.Height - scaleF(2));
+        const bool on = (opts[i].value < 0 && equippedVal < 0) || (opts[i].value == equippedVal);
+        const bool hot = isHot(hoverCraft_, rowHit);
+        if (on) selectionFrame(g, row, scaleF(R_CONTROL));
+        else if (hot) fillRoundRect(g, row, scaleF(R_CONTROL), COL_HOVER);
+
+        const float statW = scaleF(186);
+        g.DrawString(opts[i].name.c_str(), -1, &rowFont,
+                     Gdiplus::RectF(row.X + scaleF(8), row.Y, row.Width - statW - scaleF(12), row.Height),
+                     &leftMid, on ? &accentBrush : (hot ? &textBrush : &dimBrush));
+        const bool hasMod = (opts[i].summary.find(L'+') != std::wstring::npos || opts[i].summary.find(L'-') != std::wstring::npos || opts[i].summary.find(L'x') != std::wstring::npos);
+        g.DrawString(opts[i].summary.c_str(), -1, &subFont,
+                     Gdiplus::RectF(row.X + row.Width - statW, row.Y, statW - scaleF(8), row.Height),
+                     &rightMid, on ? &cyanBrush : (hasMod ? &greenBrush : &faintBrush));
+        craftHits_.push_back({rowHit, 38, opts[i].value});
+    }
+}
+
 // ---- the list: search on top, materials left, recipes right --------------
 void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
     Gdiplus::Font markFont(&markFamily(), scaleF(21), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
@@ -8633,7 +9414,7 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
     g.MeasureString(L"Grind Planner", -1, &buttonFont, Gdiplus::PointF(0, 0), &grindText);
     const float grindLeft = (float)cw - M - grindText.Width - scaleF(32);
 
-    // The box that puts Bedrock's marks into the game's own contract texts -
+    // The box that puts SynthScan's marks into the game's own contract texts -
     // [BP] on the titles, the blueprints listed, the missing ones blue (see
     // GameTexts). Beside the planner: both are about what to go and earn.
     // Drawn the way the recipe's "Mark as owned" is - a quiet button that
@@ -8689,22 +9470,24 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
             g.DrawEllipse(&lens, cx - r, cy - r, 2 * r, 2 * r);
             g.DrawLine(&lens, cx + r * 0.75f, cy + r * 0.75f, cx + r * 1.65f, cy + r * 1.65f);
         }
-        // The caret is there whether or not anything has been typed: an empty
-        // box with no caret in it reads as a label, not as somewhere to type.
+        // The caret uses typographic measurement matching DrawString 1:1 and only blinks when this view has keyboard focus.
         const float tx = M + scaleF(34);
         float caretX = tx;
+        const bool hasKeyFocus = (GetFocus() == crafting_);
+        Gdiplus::StringFormat typo(Gdiplus::StringFormat::GenericTypographic());
+        typo.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap | Gdiplus::StringFormatFlagsMeasureTrailingSpaces);
         if (!typed) {
             g.DrawString(L"type to search \u2014 item, material, outfit or contract, e.g. helmet, aslarite, foxwell",
-                         -1, &searchFont, Gdiplus::PointF(tx + scaleF(8), sy + scaleF(6)), &faintBrush);
+                         -1, &searchFont, Gdiplus::PointF(tx + scaleF(6), sy + scaleF(6)), &typo, &faintBrush);
         } else {
-            g.DrawString(craftSearch_.c_str(), -1, &searchFont, Gdiplus::PointF(tx, sy + scaleF(6)), &textBrush);
+            g.DrawString(craftSearch_.c_str(), -1, &searchFont, Gdiplus::PointF(tx, sy + scaleF(6)), &typo, &textBrush);
             Gdiplus::RectF w;
-            g.MeasureString(craftSearch_.c_str(), -1, &searchFont, Gdiplus::PointF(0, 0), &w);
-            caretX = tx + scaleF(1) + w.Width;
+            g.MeasureString(craftSearch_.c_str(), -1, &searchFont, Gdiplus::PointF(0, 0), &typo, &w);
+            caretX = tx + w.Width + scaleF(1);
             Gdiplus::RectF hint(M, sy + scaleF(8), (float)cw - 2 * M - scaleF(12), scaleF(16));
             g.DrawString(L"Esc clears", -1, &subFont, hint, &rightAlign, &faintBrush);
         }
-        if (caretOn_) {
+        if (hasKeyFocus && caretOn_) {
             g.FillRectangle(&accentBrush, caretX, sy + scaleF(7), scaleF(1.5f), scaleF(16));
         }
     }
@@ -8885,6 +9668,8 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
         if (craftClass_ >= 0) count += L"  \u00B7  " + toW(CRAFT_CLASSES[craftClass_]);
         if (craftOwned_ == 1) count += L"  \u00B7  in your library";
         if (craftOwned_ == 2) count += L"  \u00B7  not in your library";
+        if (craftReady_ == 1) count += L"  \u00B7  craftable from stock";
+        if (craftReady_ == 2) count += L"  \u00B7  craftable + haul";
         if (craftContract_ == 1) count += L"  \u00B7  dropped by a contract";
         if (craftSystem_ >= 1 && craftSystem_ <= 3) {
             count += std::wstring(L"  \u00B7  in ") + CRAFT_SYSTEM_NAMES[craftSystem_];
@@ -9109,6 +9894,20 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
             chip(L"missing", craftOwned_ == 2, 16, 2, scaleF(56), false);
             fx += scaleF(10);
 
+            if (craftAvailSynced_ && (craftAvailNowCount_ > 0 || craftAvailHaulCount_ > 0 || craftReady_ > 0)) {
+                label(L"STOCK");
+                chip(L"any", craftReady_ == 0, 37, 0, scaleF(30), true);
+                {
+                    const std::wstring nowLbl = L"craftable " + std::to_wstring(craftAvailNowCount_);
+                    chip(nowLbl, craftReady_ == 1, 37, 1, wide(nowLbl, scaleF(14)), false);
+                }
+                if (craftAvailHaulCount_ > 0 || craftReady_ == 2) {
+                    const std::wstring haulLbl = L"+haul " + std::to_wstring(craftAvailHaulCount_);
+                    chip(haulLbl, craftReady_ == 2, 37, 2, wide(haulLbl, scaleF(14)), false);
+                }
+                fx += scaleF(10);
+            }
+
             if (!grades.empty()) {
                 label(L"GRADE");
                 chip(L"any", craftGrade_ == 0, 8, 0, scaleF(30), true);
@@ -9290,6 +10089,25 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
                                        std::to_wstring((bp.seconds % 3600) / 60) + L" min";
         else if (bp.seconds >= 60) time = std::to_wstring(bp.seconds / 60) + L" min";
         else time = std::to_wstring(bp.seconds) + L" s";
+        {
+            auto itAvail = craftAvail_.find(bp.name);
+            if (itAvail != craftAvail_.end() && (itAvail->second.status == "craft_now" || itAvail->second.status == "haul_to_craft")) {
+                const auto& av = itAvail->second;
+                std::wstring badge = (av.status == "craft_now")
+                    ? (av.blended ? L"BLEND Q" : L"READY Q") + std::to_wstring(av.quality) +
+                      (av.station.empty() ? L"" : L" \u00B7 " + toW(av.station))
+                    : L"HAUL Q" + std::to_wstring(av.quality);
+                Gdiplus::RectF tBox;
+                g.MeasureString(time.c_str(), -1, &numFont, Gdiplus::PointF(0, 0), &tBox);
+                Gdiplus::RectF bRect(rx, ry + scaleF(2), figW - tBox.Width - scaleF(10), scaleF(15));
+                Gdiplus::SolidBrush bBrush(av.status == "craft_now" ? (av.blended ? COL_CYAN : COL_GREEN) : COL_ACCENT);
+                Gdiplus::StringFormat rFmt;
+                rFmt.SetAlignment(Gdiplus::StringAlignmentFar);
+                rFmt.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+                rFmt.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+                g.DrawString(badge.c_str(), -1, &subFont, bRect, &rFmt, &bBrush);
+            }
+        }
         Gdiplus::RectF timeRect(rx, ry + scaleF(1), figW, scaleF(16));
         g.DrawString(time.c_str(), -1, &numFont, timeRect, &rightAlign, &dimBrush);
 
@@ -10343,118 +11161,763 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
         g.DrawString(sub.c_str(), -1, &subFont, Gdiplus::PointF(M + scaleF(86), (float)scale(38)), &dimBrush);
     }
 
-    // Presets, the four the bench itself offers
-    float py = (float)scale(62);
-    g.DrawString(L"QUALITY", -1, &tinyFont, Gdiplus::PointF(M, py + scaleF(7)), &faintBrush);
+    // Sub-tabs separating Crafting & Stats cleanly from Blueprint Acquisition contracts
+    const float subTabY = (float)scale(59);
     {
-        const wchar_t* labels[4] = {L"Min", L"Base", L"50 %", L"Max"};
-        float px = M + scaleF(64);
-        for (int i = 0; i < 4; i++) {
-            Gdiplus::RectF b(px, py, scaleF(58), scaleF(26));
-            drawButton(g, b, labels[i], buttonFont, ButtonKind::Secondary, isHot(hoverCraft_, b), radius);
-            craftHits_.push_back({b, 5, i});
-            px += scaleF(62);
-        }
-        // Free or snapped. A mined rock carries one of eight quality values
-        // per material - Iron's fourth is 710, Titanium's is 784 - so a free
-        // slider shows numbers no rock in the game actually has. One switch
-        // with two positions, so it reads apart from the four presets that
-        // only set the sliders once.
-        px += scaleF(14);
-        Gdiplus::RectF track(px, py, scaleF(112), scaleF(26));
-        fillRoundRect(g, track, radius, COL_CARD);
-        strokeRoundRect(g, track, radius, COL_BORDER);
-        const wchar_t* modes[2] = {L"Free", L"Snap"};
-        for (int i = 0; i < 2; i++) {
-            const bool on = (craftSnap_ == (i == 1));
-            Gdiplus::RectF b(px, py, scaleF(i == 0 ? 52 : 56), scaleF(26));
-            const bool hot = isHot(hoverCraft_, b);
-            // the halves meet in the middle of the track, whatever the hit
-            // rectangles leave between them
-            Gdiplus::RectF face(i == 0 ? track.X + scaleF(3) : track.X + track.Width / 2.0f,
-                                track.Y + scaleF(3), track.Width / 2.0f - scaleF(3), track.Height - scaleF(6));
+        hairline(g, M, subTabY + scaleF(21), (float)cw - M);
+        std::wstring dropTab = bp.srcCount
+            ? (L"Blueprint Acquisition (" + std::to_wstring(bp.srcCount) + L" contracts)")
+            : std::wstring(L"Blueprint Acquisition (none)");
+        const wchar_t* tabs[2] = {L"Crafting & Stats", dropTab.c_str()};
+        float txTab = M;
+        for (int ti = 0; ti < 2; ti++) {
+            const bool on = (craftDetailTab_ == ti);
+            Gdiplus::RectF tw;
+            g.MeasureString(tabs[ti], -1, &buttonFont, Gdiplus::PointF(0, 0), &tw);
+            Gdiplus::RectF hit(txTab, subTabY, tw.Width + scaleF(18), scaleF(21));
+            const bool hot = isHot(hoverCraft_, hit);
+            g.DrawString(tabs[ti], -1, &buttonFont,
+                         Gdiplus::PointF(txTab + scaleF(4), subTabY + scaleF(2)),
+                         on ? &textBrush : (hot ? &dimBrush : &faintBrush));
             if (on) {
-                drawButton(g, face, modes[i], buttonFont, ButtonKind::Selected, hot, radius - scaleF(2));
-            } else {
-                if (hot) fillRoundRect(g, face, radius - scaleF(2), COL_HOVER);
-                g.DrawString(modes[i], -1, &buttonFont, face, &centered, hot ? &textBrush : &faintBrush);
+                fillRoundRect(g, Gdiplus::RectF(txTab + scaleF(4), subTabY + scaleF(19.5f),
+                                                tw.Width + scaleF(4), scaleF(2.5f)),
+                              scaleF(1.2f), COL_ACCENT);
             }
-            craftHits_.push_back({b, 11, i});
-            px += scaleF(i == 0 ? 56 : 60);
+            craftHits_.push_back({hit, 42, ti});
+            txTab = hit.GetRight() + scaleF(16);
         }
-
-        // Target all materials for this blueprint in Cyan (with needed amounts)
-        px += scaleF(10);
-        const bool bpCyan = (synthBlueprint_ == bp.name);
-        const wchar_t* bpBtnLabel = bpCyan ? L"Cyan target \u2713" : L"Target Cyan in-game";
-        Gdiplus::RectF bpBtnW;
-        g.MeasureString(bpBtnLabel, -1, &buttonFont, Gdiplus::PointF(0, 0), &bpBtnW);
-        Gdiplus::RectF bpTargetBtn(px, py, bpBtnW.Width + scaleF(22), scaleF(26));
-        const bool bpHot = isHot(hoverCraft_, bpTargetBtn);
-        if (bpCyan) {
-            selectionFrame(g, bpTargetBtn, radius, COL_CYAN);
-            Gdiplus::SolidBrush cyanBrush(COL_CYAN);
-            g.DrawString(bpBtnLabel, -1, &buttonFont, bpTargetBtn, &centered, &cyanBrush);
-        } else {
-            fillRoundRect(g, bpTargetBtn, radius, bpHot ? COL_HOVER : COL_CARD);
-            strokeRoundRect(g, bpTargetBtn, radius, bpHot ? tint(COL_CYAN, 180) : COL_BORDER);
-            g.DrawString(bpBtnLabel, -1, &buttonFont, bpTargetBtn, &centered, bpHot ? &textBrush : &dimBrush);
+        // On Where to Get tab, place open-in-planner link directly in header bar too
+        if (craftDetailTab_ == 1 && bp.srcCount) {
+            const std::wstring link = L"Open in Grind Planner \u203A";
+            Gdiplus::RectF lw;
+            g.MeasureString(link.c_str(), -1, &subFont, Gdiplus::PointF(0, 0), &lw);
+            Gdiplus::RectF at((float)cw - M - lw.Width - scaleF(4), subTabY + scaleF(2), lw.Width + scaleF(4), scaleF(18));
+            g.DrawString(link.c_str(), -1, &subFont, at, &rightAlign, &accentBrush);
+            craftHits_.push_back({at, 35, craftOpen_});
         }
-        craftHits_.push_back({bpTargetBtn, 45, craftOpen_});
-
-        Gdiplus::RectF hintRect(bpTargetBtn.GetRight() + scaleF(10), py,
-                                (std::max)(0.0f, (float)cw - M - (bpTargetBtn.GetRight() + scaleF(10))), scaleF(26));
-        Gdiplus::StringFormat hintFmt;
-        hintFmt.SetLineAlignment(Gdiplus::StringAlignmentCenter);
-        hintFmt.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
-        hintFmt.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
-        g.DrawString(bpCyan ? L"Restart Star Citizen to show Cyan labels"
-                            : L"Right-click material: Cyan/Red  \u00B7  restart game",
-                     -1, &subFont, hintRect, &hintFmt, &faintBrush);
     }
 
-    hairline(g, M, py + scaleF(34), (float)cw - M);
+    float bodyTop = subTabY + scaleF(26);
+    if (craftDetailTab_ == 0) {
+        // Presets, the four the bench itself offers (+ My Stock blend when synced inventory covers any slot)
+        float py = subTabY + scaleF(28);
+        g.DrawString(L"QUALITY", -1, &tinyFont, Gdiplus::PointF(M, py + scaleF(7)), &faintBrush);
+        {
+            refreshCraftAvailability();
+            const auto availIt = craftAvail_.find(bp.name);
+            const bool hasStockAvail = (availIt != craftAvail_.end() && !availIt->second.slots.empty());
+            const wchar_t* labels[4] = {L"Min", L"Base", L"50 %", L"Max"};
+            float px = M + scaleF(64);
+            for (int i = 0; i < 4; i++) {
+                Gdiplus::RectF b(px, py, scaleF(58), scaleF(26));
+                drawButton(g, b, labels[i], buttonFont, ButtonKind::Secondary, isHot(hoverCraft_, b), radius);
+                craftHits_.push_back({b, 5, i});
+                px += scaleF(62);
+            }
+            if (hasStockAvail) {
+                Gdiplus::RectF sb(px, py, scaleF(74), scaleF(26));
+                drawButton(g, sb, L"My Stock", buttonFont,
+                           availIt->second.status == "craft_now" ? ButtonKind::Selected : ButtonKind::Secondary,
+                           isHot(hoverCraft_, sb), radius);
+                craftHits_.push_back({sb, 5, 4});
+                px += scaleF(78);
+            }
+            px += scaleF(14);
+            Gdiplus::RectF track(px, py, scaleF(112), scaleF(26));
+            fillRoundRect(g, track, radius, COL_CARD);
+            strokeRoundRect(g, track, radius, COL_BORDER);
+            const wchar_t* modes[2] = {L"Free", L"Snap"};
+            for (int i = 0; i < 2; i++) {
+                const bool on = (craftSnap_ == (i == 1));
+                Gdiplus::RectF b(px, py, scaleF(i == 0 ? 52 : 56), scaleF(26));
+                const bool hot = isHot(hoverCraft_, b);
+                Gdiplus::RectF face(i == 0 ? track.X + scaleF(3) : track.X + track.Width / 2.0f,
+                                    track.Y + scaleF(3), track.Width / 2.0f - scaleF(3), track.Height - scaleF(6));
+                if (on) {
+                    drawButton(g, face, modes[i], buttonFont, ButtonKind::Selected, hot, radius - scaleF(2));
+                } else {
+                    if (hot) fillRoundRect(g, face, radius - scaleF(2), COL_HOVER);
+                    g.DrawString(modes[i], -1, &buttonFont, face, &centered, hot ? &textBrush : &faintBrush);
+                }
+                craftHits_.push_back({b, 11, i});
+                px += scaleF(i == 0 ? 56 : 60);
+            }
+
+            px += scaleF(10);
+            const bool bpCyan = (synthBlueprint_ == bp.name);
+            const wchar_t* bpBtnLabel = bpCyan ? L"Cyan target \u2713" : L"Target Cyan in-game";
+            Gdiplus::RectF bpBtnW;
+            g.MeasureString(bpBtnLabel, -1, &buttonFont, Gdiplus::PointF(0, 0), &bpBtnW);
+            Gdiplus::RectF bpTargetBtn(px, py, bpBtnW.Width + scaleF(22), scaleF(26));
+            const bool bpHot = isHot(hoverCraft_, bpTargetBtn);
+            if (bpCyan) {
+                selectionFrame(g, bpTargetBtn, radius, COL_CYAN);
+                Gdiplus::SolidBrush cyanBrush(COL_CYAN);
+                g.DrawString(bpBtnLabel, -1, &buttonFont, bpTargetBtn, &centered, &cyanBrush);
+            } else {
+                fillRoundRect(g, bpTargetBtn, radius, bpHot ? COL_HOVER : COL_CARD);
+                strokeRoundRect(g, bpTargetBtn, radius, bpHot ? tint(COL_CYAN, 180) : COL_BORDER);
+                g.DrawString(bpBtnLabel, -1, &buttonFont, bpTargetBtn, &centered, bpHot ? &textBrush : &dimBrush);
+            }
+            craftHits_.push_back({bpTargetBtn, 45, craftOpen_});
+
+            Gdiplus::RectF hintRect(bpTargetBtn.GetRight() + scaleF(10), py,
+                                    (std::max)(0.0f, (float)cw - M - (bpTargetBtn.GetRight() + scaleF(10))), scaleF(26));
+            Gdiplus::StringFormat hintFmt;
+            hintFmt.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+            hintFmt.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+            hintFmt.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+            g.DrawString(bpCyan ? L"Restart Star Citizen to show Cyan labels"
+                                : L"Right-click material: Cyan/Red",
+                         -1, &subFont, hintRect, &hintFmt, &faintBrush);
+        }
+
+        hairline(g, M, py + scaleF(34), (float)cw - M);
+        bodyTop = py + scaleF(36);
+    }
+
+    const float footerTop = (float)ch - scaleF(42);
+    const float bodyH = (std::max)(40.0f, footerTop - bodyTop);
+    const_cast<MinerGUI*>(this)->craftDetailViewport_ = Gdiplus::RectF(0.0f, bodyTop, (float)cw, bodyH);
+    craftDetailScroll_ = std::clamp(craftDetailScroll_, 0, craftDetailMaxScroll_);
+    refreshCraftAvailability();
+    const auto availIt = craftAvail_.find(bp.name);
+    Gdiplus::SolidBrush cyanBrush(COL_CYAN);
+
+    // Precompute live slot multipliers & Power Pip delta so Performance Card renders current slider values
+    std::map<int, double> totals;
+    std::map<int, int> totalBetter;
+    for (int s = 0; s < bp.count && s < CRAFT_MAX_SLOTS; s++) {
+        const CraftSlot& slot = CRAFT_SLOTS[bp.first + s];
+        const int qMin = (std::max)(1, (int)slot.minQuality);
+        const int qMax = (std::max)(qMin + 1, (int)CRAFT_QUALITY_MAX);
+        const int q = std::clamp(craftQuality_[s], qMin, qMax);
+        for (int k = 0; k < slot.effCount; k++) {
+            const CraftEffect& eff = CRAFT_EFFECTS[slot.effFirst + k];
+            if (eff.stat < 0 || !effectMovesStat(eff)) continue;
+            const double factor = effectFactor(eff, q);
+            totals[eff.stat] = (totals.count(eff.stat) ? totals[eff.stat] : 1.0) * factor;
+            totalBetter[eff.stat] = eff.better;
+        }
+    }
+
+    auto statFactorByName = [&](const char* statName) -> double {
+        for (const auto& [st, fac] : totals) {
+            if (st >= 0 && st < (int)std::size(CRAFT_STAT_NAMES) && std::string(CRAFT_STAT_NAMES[st]) == statName) {
+                return fac;
+            }
+        }
+        return 1.0;
+    };
+
+    g.SetClip(Gdiplus::RectF(0.0f, bodyTop, (float)cw, bodyH));
+
+    // Track unclipped top edge of body for scrollable layout height computation
+    const float contentOrigin = bodyTop + scaleF(10) - (float)craftDetailScroll_;
+    float y = contentOrigin;
+
+    if (craftDetailTab_ == 0) {
+    // ---- Whole-Item Performance, Completion Bars, Attachments & Breakpoints ----
+    refreshCraftingStats();
+    auto statsIt = craftStats_.find(bp.name);
+    if (statsIt != craftStats_.end()) {
+        const CraftItemStats& cst = statsIt->second;
+        const float cardW = (float)cw - 2 * M;
+        const float padX = scaleF(14), ix = M + padX, iw = cardW - 2 * padX;
+
+        // Gather compatible attachments per port (Barrel exact size; Underbarrel & Optic <= MaxSize)
+        std::vector<int> barAttIdx, ubarAttIdx, optAttIdx;
+        if (cst.category == "fps_weapon") {
+            for (int ai = 0; ai < (int)craftAttachments_.size(); ai++) {
+                const auto& att = craftAttachments_[ai];
+                if (att.slotKind == "barrel") {
+                    if (cst.barrelSize > 0 && att.size == cst.barrelSize) barAttIdx.push_back(ai);
+                } else if (att.slotKind == "underbarrel") {
+                    if (cst.underbarrelSize > 0 && att.size <= cst.underbarrelSize) ubarAttIdx.push_back(ai);
+                } else if (att.slotKind == "optic") {
+                    if (cst.opticSize > 0 && att.size <= cst.opticSize) optAttIdx.push_back(ai);
+                }
+            }
+            if (craftAttachment_ >= 0 && std::find(barAttIdx.begin(), barAttIdx.end(), craftAttachment_) == barAttIdx.end()) craftAttachment_ = -1;
+            if (craftUnderbarrel_ >= 0 && std::find(ubarAttIdx.begin(), ubarAttIdx.end(), craftUnderbarrel_) == ubarAttIdx.end()) craftUnderbarrel_ = -1;
+            if (craftOptic_ >= 0 && std::find(optAttIdx.begin(), optAttIdx.end(), craftOptic_) == optAttIdx.end()) craftOptic_ = -1;
+        }
+        // Compute card height dynamically for 2-col (7 left bars + right attachment column) + full-width STK row
+        float perfH = scaleF(36);
+        if (cst.category == "fps_weapon") {
+            perfH += scaleF(248) + scaleF(62);
+        } else if (cst.category == "power_plant") {
+            perfH += scaleF(78) + (float)cst.pipSlots.size() * scaleF(18) + scaleF(40);
+        } else {
+            perfH += scaleF(86) + (cst.category == "armor" ? scaleF(24) : 0.0f);
+        }
+
+        Gdiplus::RectF perfCard(M, y, cardW, perfH);
+        fillRoundRect(g, perfCard, scaleF(R_CARD), COL_CARD);
+        cardLight(g, perfCard, scaleF(R_CARD), scaleF(42));
+        strokeRoundRect(g, perfCard, scaleF(R_CARD), COL_BORDER);
+
+        float cy = y + scaleF(10);
+        auto drawCompBar = [&](float bx, float by, float bw, const std::wstring& label,
+                               const std::wstring& valText, const std::wstring& deltaText,
+                               double ratio, double stockRatio, const Gdiplus::Color& fillCol,
+                               const Gdiplus::Color& textCol) {
+            g.DrawString(label.c_str(), -1, &tinyFont, Gdiplus::PointF(bx, by), &faintBrush);
+            Gdiplus::RectF vr(bx, by - scaleF(2), bw, scaleF(16));
+            g.DrawString(valText.c_str(), -1, &subFont, vr, &rightAlign, &textBrush);
+            if (!deltaText.empty()) {
+                Gdiplus::RectF vw;
+                g.MeasureString(valText.c_str(), -1, &subFont, Gdiplus::PointF(0, 0), &vw);
+                Gdiplus::RectF dr(bx, by - scaleF(2), (std::max)(0.0f, bw - vw.Width - scaleF(6)), scaleF(16));
+                Gdiplus::SolidBrush db(textCol);
+                g.DrawString(deltaText.c_str(), -1, &tinyFont, dr, &rightAlign, &db);
+            }
+            const float barY = by + scaleF(16), barH = scaleF(7);
+            Gdiplus::RectF track(bx, barY, bw, barH);
+            fillRoundRect(g, track, scaleF(3.5f), COL_CARD_HI);
+            if (std::isfinite(ratio) && ratio > 0.0) {
+                const float clamped = (float)std::clamp(ratio, 0.03, 1.0);
+                fillRoundRect(g, Gdiplus::RectF(bx, barY, bw * clamped, barH), scaleF(3.5f), fillCol);
+            }
+            if (std::isfinite(stockRatio) && stockRatio > 0.0) {
+                const float stX = bx + bw * (float)std::clamp(stockRatio, 0.02, 0.98);
+                Gdiplus::SolidBrush tickBrush(tint(COL_TEXT, 185));
+                g.FillRectangle(&tickBrush, stX - scaleF(1), barY - scaleF(2), scaleF(1.5f), barH + scaleF(4));
+            }
+        };
+
+        if (cst.category == "fps_weapon") {
+            const double dmgCraft = statFactorByName("Impact Force");
+            const double rpmCraft = statFactorByName("Fire Rate");
+            const double recCraft = statFactorByName("Recoil Handling");
+            double attDmg = 1.0, attRpm = 1.0, attSpd = 1.0, attSnd = 1.0;
+            double attRec = 1.0, attVisRec = 1.0, attSpr = 1.0, attAds = 1.0;
+            double optZoom1 = cst.baseZoom, optZoom2 = 1.0;
+            if (craftAttachment_ >= 0 && craftAttachment_ < (int)craftAttachments_.size()) {
+                const auto& a = craftAttachments_[craftAttachment_];
+                attDmg *= a.dmgMult; attRpm *= a.rpmMult; attSpd *= a.speedMult; attSnd *= a.soundMult;
+                attRec *= a.recoilMult; attVisRec *= a.visRecoilMult; attSpr *= a.spreadMult; attAds *= a.adsMult;
+            }
+            if (craftUnderbarrel_ >= 0 && craftUnderbarrel_ < (int)craftAttachments_.size()) {
+                const auto& u = craftAttachments_[craftUnderbarrel_];
+                attRec *= u.recoilMult; attVisRec *= u.visRecoilMult; attSpr *= u.spreadMult; attAds *= u.adsMult;
+            }
+            if (craftOptic_ >= 0 && craftOptic_ < (int)craftAttachments_.size()) {
+                const auto& o = craftAttachments_[craftOptic_];
+                attRec *= o.recoilMult; attVisRec *= o.visRecoilMult; attSpr *= o.spreadMult; attAds *= o.adsMult;
+                if (o.zoom > 1.0) optZoom1 = o.zoom;
+                if (o.zoom2 > 1.01) optZoom2 = o.zoom2;
+            }
+            const double curAlpha = cst.alpha * dmgCraft * attDmg;
+            const double curRpm = cst.rpm * rpmCraft * attRpm;
+            const double curSpeed = cst.speed * attSpd;
+            const double baseAdsMs = cst.adsSec * 1000.0;
+            const double curAdsMs = baseAdsMs * attAds;
+            const double stockDps = cst.alpha * cst.rpm / 60.0;
+            const double curDps = curAlpha * curRpm / 60.0;
+            const double heavyHeadBase = cst.alpha * cst.headMult * 0.60;
+            const double heavyHeadCur = curAlpha * cst.headMult * 0.60;
+
+            g.DrawString(L"WHOLE WEAPON PERFORMANCE & ATTACHMENTS", -1, &tinyFont,
+                         Gdiplus::PointF(ix, cy), &accentBrush);
+            {
+                std::wstringstream topMeta;
+                topMeta << L"Mag " << cst.mag
+                        << (cst.barrelSize > 0 ? (L"  \u00B7  Barrel S" + std::to_wstring(cst.barrelSize)) : L"  \u00B7  No Barrel")
+                        << (cst.underbarrelSize > 0 ? (L"  \u00B7  Underbarrel S" + std::to_wstring(cst.underbarrelSize)) : L"")
+                        << (cst.opticSize > 0 ? (L"  \u00B7  Optic S" + std::to_wstring(cst.opticSize)) : L"")
+                        << (attSnd != 1.0 ? (attSnd < 1.0 ? L"  \u00B7  Stealth" : L"  \u00B7  Loud") : L"");
+                g.DrawString(topMeta.str().c_str(), -1, &subFont,
+                             Gdiplus::RectF(ix, cy - scaleF(1), iw, scaleF(15)), &rightAlign, &dimBrush);
+            }
+            cy += scaleF(22);
+
+            // TWO-COLUMN FORMATION:
+            //   LEFT  (44%): 3 Attachment Dropdowns + Active Modifier Breakdown + Breakpoint Presets
+            //   RIGHT (54%): 7 crisp single-metric stat bars
+            const float colG = scaleF(18);
+            const float attW = std::floor(iw * 0.44f);
+            const float attX = ix;
+            const float barW = iw - attW - colG;
+            const float barX = ix + attW + colG;
+            const float splitTopY = cy;
+            auto pctFmt = [](double ratio) {
+                std::wstringstream s;
+                const double p = (ratio - 1.0) * 100.0;
+                if (std::abs(p) < 0.05) return std::wstring(L"stock");
+                s << std::showpos << std::fixed << std::setprecision(1) << p << L"%";
+                return s.str();
+            };
+
+            // LEFT COLUMN: 3 Attachment Dropdowns + Modifier Breakdown + Breakpoint Presets
+            float ry = splitTopY;
+            {
+                struct AttSlotBox {
+                    int id;
+                    const wchar_t* label;
+                    const wchar_t* emptyLbl;
+                    int eqIdx;
+                    size_t avail;
+                    int portSize;
+                };
+                const AttSlotBox sBoxes[3] = {
+                    {0, L"BARREL", cst.barrelSize > 0 ? L"Stock Barrel" : L"No Barrel Port", craftAttachment_, barAttIdx.size(), cst.barrelSize},
+                    {1, L"UNDERBARREL", cst.underbarrelSize > 0 ? L"None" : L"No Underbarrel Port", craftUnderbarrel_, ubarAttIdx.size(), cst.underbarrelSize},
+                    {2, L"OPTIC", cst.opticSize > 0 ? L"Stock Iron Sights" : L"No Optic Port", craftOptic_, optAttIdx.size(), cst.opticSize},
+                };
+                Gdiplus::StringFormat lfDrop;
+                lfDrop.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+                lfDrop.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+                const float dropH = scaleF(36);
+                for (int bi = 0; bi < 3; bi++) {
+                    const auto& sb = sBoxes[bi];
+                    Gdiplus::RectF db(attX, ry, attW, dropH);
+                    const bool hasOpts = sb.avail > 0;
+                    const bool equipped = sb.eqIdx >= 0 && sb.eqIdx < (int)craftAttachments_.size();
+                    const bool open = (craftAttDropOpen_ == sb.id);
+                    const bool hot = hasOpts && isHot(hoverCraft_, db);
+                    fillRoundRect(g, db, scaleF(6), !hasOpts ? COL_CARD : (open || equipped ? tint(COL_ACCENT, 26) : (hot ? COL_HOVER : COL_CARD_HI)));
+                    strokeRoundRect(g, db, scaleF(6), open ? COL_ACCENT : (equipped ? tint(COL_CYAN, 170) : (hot ? tint(COL_TEXT, 65) : COL_BORDER)));
+
+                    std::wstring topLbl = sb.label;
+                    if (sb.portSize > 0) topLbl += L" S" + std::to_wstring(sb.portSize);
+                    if (hasOpts) topLbl += L" (" + std::to_wstring(sb.avail) + L")";
+                    g.DrawString(topLbl.c_str(), -1, &tinyFont, Gdiplus::PointF(attX + scaleF(9), ry + scaleF(4)), &faintBrush);
+                    if (hasOpts) {
+                        g.DrawString(L"\u25BE", -1, &subFont,
+                                     Gdiplus::RectF(attX, ry + scaleF(2), attW - scaleF(8), scaleF(14)),
+                                     &rightAlign, open ? &accentBrush : &dimBrush);
+                    }
+                    std::wstring valLbl = equipped ? toW(craftAttachments_[sb.eqIdx].name) : std::wstring(sb.emptyLbl);
+                    if (equipped && !craftAttachments_[sb.eqIdx].summary.empty()) {
+                        valLbl += L"  \u00B7  " + toW(craftAttachments_[sb.eqIdx].summary);
+                    }
+                    g.DrawString(valLbl.c_str(), -1, &chipFont,
+                                 Gdiplus::RectF(attX + scaleF(9), ry + scaleF(16), attW - scaleF(18), scaleF(16)),
+                                 &lfDrop, !hasOpts ? &faintBrush : (equipped ? &cyanBrush : &textBrush));
+                    if (hasOpts) craftHits_.push_back({db, 46, sb.id});
+                    ry += dropH + scaleF(6);
+                }
+
+                // Attachment Modifiers Breakdown card (Spread, Visual Recoil, Noise, Zoom, ADS delta)
+                Gdiplus::RectF modBox(attX, ry, attW, scaleF(56));
+                fillRoundRect(g, modBox, scaleF(6), COL_CARD_HI);
+                g.DrawString(L"OPTIC & ATTACHMENT DELTAS", -1, &tinyFont, Gdiplus::PointF(attX + scaleF(9), ry + scaleF(5)), &faintBrush);
+                std::wstringstream dLine1, dLine2;
+                dLine1 << L"ADS: " << (int)std::lround(baseAdsMs) << L" \u2192 " << (int)std::lround(curAdsMs) << L" ms";
+                const int adsDiff = (int)std::lround(curAdsMs - baseAdsMs);
+                if (adsDiff > 0) dLine1 << L" (+" << adsDiff << L" ms slower)";
+                else if (adsDiff < 0) dLine1 << L" (" << adsDiff << L" ms faster)";
+                dLine1 << L"  \u00B7  Zoom: " << std::fixed << std::setprecision(1) << optZoom1 << L"x";
+                if (optZoom2 > 1.01 && std::abs(optZoom2 - optZoom1) > 0.05) dLine1 << L"-" << optZoom2 << L"x";
+                const double sprPct = (attSpr - 1.0) * 100.0;
+                const double visPct = (attVisRec - 1.0) * 100.0;
+                const double sndPct = (attSnd - 1.0) * 100.0;
+                dLine2 << L"Spread: " << (std::abs(sprPct) < 0.1 ? L"0%" : pctFmt(attSpr))
+                       << L"  \u00B7  VisRec: " << (std::abs(visPct) < 0.1 ? L"0%" : pctFmt(attVisRec))
+                       << L"  \u00B7  Noise: " << (std::abs(sndPct) < 0.1 ? L"0%" : pctFmt(attSnd));
+                g.DrawString(dLine1.str().c_str(), -1, &subFont,
+                             Gdiplus::RectF(attX + scaleF(9), ry + scaleF(20), attW - scaleF(18), scaleF(16)), &lfDrop, &textBrush);
+                g.DrawString(dLine2.str().c_str(), -1, &subFont,
+                             Gdiplus::RectF(attX + scaleF(9), ry + scaleF(36), attW - scaleF(18), scaleF(16)), &lfDrop, &dimBrush);
+                ry += scaleF(62);
+            }
+
+            // Target Breakpoints cleanly at bottom of left column (aligned above STK row)
+            const auto solveHeavy = solveWeaponBreakpointFor(bp, cst.alpha, cst.headMult, attDmg, 0.60, 0.0, true);
+            const auto solveCraft = solveWeaponBreakpointFor(bp, cst.alpha, cst.headMult, attDmg, 0.54, 0.0, true);
+            const auto solveMed   = solveWeaponBreakpointFor(bp, cst.alpha, cst.headMult, attDmg, 0.70, 0.0, false);
+            float bx = attX;
+            auto bpBtn = [&](const std::wstring& lbl, int modeVal, bool enabled, bool active) {
+                Gdiplus::RectF lw;
+                g.MeasureString(lbl.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &lw);
+                Gdiplus::RectF rBox(bx, ry, lw.Width + scaleF(14), scaleF(24));
+                const bool hot = enabled && isHot(hoverCraft_, rBox);
+                fillRoundRect(g, rBox, scaleF(R_CONTROL), active ? tint(COL_GREEN, 35) : (hot ? COL_HOVER : COL_CARD_HI));
+                strokeRoundRect(g, rBox, scaleF(R_CONTROL),
+                                !enabled ? COL_BORDER : (active ? COL_GREEN : (hot ? COL_ACCENT : tint(COL_CYAN, 110))));
+                Gdiplus::SolidBrush ink(!enabled ? COL_TEXT_FAINT : (active ? COL_GREEN : (hot ? COL_TEXT : COL_CYAN)));
+                g.DrawString(lbl.c_str(), -1, &chipFont, rBox, &centered, &ink);
+                if (enabled) craftHits_.push_back({rBox, 39, modeVal});
+                bx += rBox.Width + scaleF(6);
+            };
+            if (solveHeavy.possible) {
+                std::wstringstream s;
+                s << solveHeavy.goalStk << (solveHeavy.goalStk == 1 ? L"-Tap Heavy @ Q" : L"-Shot Heavy @ Q") << solveHeavy.solveQ;
+                const bool active = !solveHeavy.dmgSlots.empty() && craftQuality_[solveHeavy.dmgSlots[0]] == solveHeavy.solveQ;
+                bpBtn(s.str(), 0, true, active);
+            } else {
+                std::wstringstream s;
+                s << L"Heavy Q1k: Still " << solveHeavy.curStk << L"h (" << std::fixed << std::setprecision(1) << solveHeavy.maxDmg << L" dmg)";
+                bpBtn(s.str(), 0, false, false);
+            }
+            if (solveCraft.possible) {
+                std::wstringstream s;
+                s << solveCraft.goalStk << (solveCraft.goalStk == 1 ? L"-Tap Crafted @ Q" : L"-Shot Crafted @ Q") << solveCraft.solveQ;
+                const bool active = !solveCraft.dmgSlots.empty() && craftQuality_[solveCraft.dmgSlots[0]] == solveCraft.solveQ;
+                bpBtn(s.str(), 1, true, active);
+            } else if (solveMed.possible) {
+                std::wstringstream s;
+                s << L"Med " << solveMed.goalStk << L"-Shot @ Q" << solveMed.solveQ;
+                const bool active = !solveMed.dmgSlots.empty() && craftQuality_[solveMed.dmgSlots[0]] == solveMed.solveQ;
+                bpBtn(s.str(), 2, true, active);
+            }
+
+            // RIGHT COLUMN: 7 crisp single-metric stat bars
+            float byR = splitTopY;
+            {
+                const bool hasAlpha = cst.alpha > 0.0 && std::isfinite(curAlpha);
+                std::wstringstream vDmg;
+                vDmg << std::fixed << std::setprecision(1) << curAlpha << L" dmg";
+                drawCompBar(barX, byR, barW, L"1. DAMAGE / SHOT", vDmg.str(),
+                            hasAlpha ? pctFmt(curAlpha / cst.alpha) : L"",
+                            hasAlpha ? (curAlpha / (cst.alpha * 1.45)) : 0.0, hasAlpha ? (1.0 / 1.45) : 0.0,
+                            curAlpha >= cst.alpha ? COL_CYAN : COL_ACCENT,
+                            curAlpha >= cst.alpha ? COL_GREEN : COL_ACCENT);
+                byR += scaleF(33);
+            }
+            {
+                const bool hasHh = heavyHeadBase > 0.0 && std::isfinite(heavyHeadCur);
+                std::wstringstream vHh;
+                vHh << std::fixed << std::setprecision(1) << heavyHeadCur << L" / 100 HP";
+                const bool oneTapH = heavyHeadCur >= 100.0;
+                drawCompBar(barX, byR, barW, L"2. HEADSHOT VS HEAVY (40% DR)", vHh.str(),
+                            oneTapH ? L"1-TAP!" : (hasHh ? pctFmt(heavyHeadCur / heavyHeadBase) : L""),
+                            hasHh ? (heavyHeadCur / 115.0) : 0.0, hasHh ? (heavyHeadBase / 115.0) : 0.0,
+                            oneTapH ? COL_GREEN : COL_ACCENT,
+                            oneTapH ? COL_GREEN : COL_TEXT_DIM);
+                byR += scaleF(33);
+            }
+            {
+                const bool hasRpm = cst.rpm > 0.0 && std::isfinite(curRpm);
+                std::wstringstream vRpm;
+                if (hasRpm) vRpm << std::fixed << std::setprecision(0) << curRpm << L" RPM";
+                else vRpm << L"\u2014";
+                drawCompBar(barX, byR, barW, L"3. FIRE RATE", vRpm.str(),
+                            hasRpm ? pctFmt(curRpm / cst.rpm) : L"",
+                            hasRpm ? (curRpm / (cst.rpm * 1.4)) : 0.0, hasRpm ? (1.0 / 1.4) : 0.0,
+                            curRpm >= cst.rpm ? COL_CYAN : COL_ACCENT,
+                            !hasRpm ? COL_TEXT_DIM : (curRpm > cst.rpm ? COL_GREEN : (curRpm < cst.rpm ? COL_RED : COL_TEXT_DIM)));
+                byR += scaleF(33);
+            }
+            {
+                const bool hasDps = stockDps > 0.0 && std::isfinite(curDps);
+                std::wstringstream vDps;
+                if (hasDps) vDps << std::fixed << std::setprecision(0) << curDps << L" DPS";
+                else vDps << L"\u2014";
+                drawCompBar(barX, byR, barW, L"4. BURST DPS", vDps.str(),
+                            hasDps ? pctFmt(curDps / stockDps) : L"",
+                            hasDps ? (curDps / (stockDps * 1.5)) : 0.0, hasDps ? (1.0 / 1.5) : 0.0, COL_ACCENT,
+                            !hasDps ? COL_TEXT_DIM : (curDps >= stockDps ? COL_GREEN : COL_ACCENT));
+                byR += scaleF(33);
+            }
+            {
+                std::wstringstream vAds, lAds, zTxt;
+                zTxt << std::setprecision(2) << optZoom1 << L"x";
+                if (optZoom2 > 1.01 && std::abs(optZoom2 - optZoom1) > 0.05) {
+                    const double loZ = (std::min)(optZoom1, optZoom2), hiZ = (std::max)(optZoom1, optZoom2);
+                    zTxt.str(L""); zTxt << loZ << L"-" << hiZ << L"x";
+                }
+                lAds << L"5. ADS TIME (base " << (int)std::lround(baseAdsMs) << L" ms \u00B7 " << zTxt.str() << L")";
+                vAds << (int)std::lround(curAdsMs) << L" ms";
+                const double adsRatio = (curAdsMs > 1.0) ? (baseAdsMs / curAdsMs) : 1.0;
+                const bool faster = curAdsMs < baseAdsMs - 1.0;
+                const bool slower = curAdsMs > baseAdsMs + 1.0;
+                std::wstring adsDelta = pctFmt(attAds);
+                if (slower) adsDelta += L" slower";
+                else if (faster) adsDelta += L" faster";
+                drawCompBar(barX, byR, barW, lAds.str(), vAds.str(), adsDelta,
+                            adsRatio / 1.4, 1.0 / 1.4,
+                            slower ? COL_ACCENT : COL_GREEN,
+                            faster ? COL_GREEN : (slower ? COL_ACCENT : COL_TEXT_DIM));
+                byR += scaleF(33);
+            }
+            {
+                const double totalRec = recCraft * attRec * attVisRec;
+                const double recCtrl = 1.0 / (std::max)(0.25, totalRec);
+                std::wstringstream vCtrl, lblCtrl;
+                lblCtrl << L"6. RECOIL CONTROL";
+                if (attVisRec < 0.99) lblCtrl << L" (Optic VisRec " << std::fixed << std::setprecision(0) << ((attVisRec - 1.0) * 100.0) << L"%)";
+                vCtrl << std::fixed << std::setprecision(0) << (recCtrl * 100.0) << L"% ctrl";
+                drawCompBar(barX, byR, barW, lblCtrl.str(),
+                            vCtrl.str(), pctFmt(recCtrl), recCtrl / 2.2, 1.0 / 2.2,
+                            recCtrl >= 1.0 ? COL_GREEN : COL_ACCENT, recCtrl >= 1.0 ? COL_GREEN : COL_TEXT_DIM);
+                byR += scaleF(33);
+            }
+            {
+                const bool hasVel = cst.speed > 0.0 && std::isfinite(curSpeed);
+                std::wstringstream vVel;
+                vVel << std::to_wstring((int)std::lround(curSpeed)) << L" m/s";
+                drawCompBar(barX, byR, barW, L"7. MUZZLE VELOCITY",
+                            hasVel ? vVel.str() : L"\u2014",
+                            hasVel ? pctFmt(curSpeed / cst.speed) : L"",
+                            hasVel ? (curSpeed / (cst.speed * 1.3)) : 0.0, hasVel ? (1.0 / 1.3) : 0.0,
+                            curSpeed >= cst.speed ? COL_CYAN : COL_ACCENT,
+                            !hasVel ? COL_TEXT_DIM : (curSpeed > cst.speed ? COL_GREEN : (curSpeed < cst.speed ? COL_RED : COL_TEXT_DIM)));
+                byR += scaleF(33);
+            }
+            cy = (std::max)(byR, ry + scaleF(32)) + scaleF(2);
+
+            // Full-width Shots To Kill Matrix across bottom of card
+            g.DrawString(L"SHOTS TO KILL (HEAD / BODY)", -1, &tinyFont, Gdiplus::PointF(ix, cy), &faintBrush);
+            cy += scaleF(16);
+            struct TierSpec { const wchar_t* name; double mult; double cap; bool highlight; };
+            const TierSpec tiers[5] = {
+                {L"Light (20%)", 0.80, 0.0, false},
+                {L"Medium (30%)", 0.70, 0.0, false},
+                {L"Heavy (40%)", 0.60, 0.0, true},
+                {L"Crafted Hvy (46%)", 0.54, 0.0, false},
+                {L"Super Hvy (87.5%)", 0.125, 45.0, true},
+            };
+            const float cellGap = scaleF(6), cellW = (iw - 4 * cellGap) / 5.0f;
+            for (int ti = 0; ti < 5; ti++) {
+                const float tx = ix + ti * (cellW + cellGap);
+                Gdiplus::RectF cell(tx, cy, cellW, scaleF(42));
+                fillRoundRect(g, cell, scaleF(6), COL_CARD_HI);
+                if (tiers[ti].highlight) strokeRoundRect(g, cell, scaleF(6), tint(COL_BORDER, 140));
+                auto hitCalc = [&](double partMult) {
+                    double d = curAlpha * partMult * tiers[ti].mult;
+                    if (tiers[ti].cap > 0.0 && d > tiers[ti].cap) d = tiers[ti].cap;
+                    return (std::max)(1, (int)std::ceil(100.0 / (std::max)(0.01, d)));
+                };
+                const int hStk = hitCalc(cst.headMult);
+                const int bStk = hitCalc(1.0);
+                const double hTtk = (curRpm > 0.0 && hStk > 1) ? ((hStk - 1) * 60.0 / curRpm) : 0.0;
+                g.DrawString(tiers[ti].name, -1, &tinyFont,
+                             Gdiplus::RectF(tx + scaleF(6), cy + scaleF(4), cellW - scaleF(12), scaleF(14)),
+                             &centered, &faintBrush);
+                std::wstringstream sRow;
+                sRow << hStk << L"h";
+                if (hStk == 1) sRow << L" 1-TAP";
+                else if (curRpm > 0.0) sRow << L" (" << std::fixed << std::setprecision(2) << hTtk << L"s)";
+                sRow << L" / " << bStk << L"b";
+                Gdiplus::SolidBrush cellInk(hStk == 1 ? COL_GREEN : (ti == 4 ? COL_CYAN : COL_TEXT));
+                g.DrawString(sRow.str().c_str(), -1, &subFont,
+                             Gdiplus::RectF(tx + scaleF(4), cy + scaleF(20), cellW - scaleF(8), scaleF(18)),
+                             &centered, &cellInk);
+            }
+            if (!craftBpToast_.empty()) {
+                g.DrawString(craftBpToast_.c_str(), -1, &subFont,
+                             Gdiplus::RectF(ix, cy - scaleF(18), iw, scaleF(16)), &rightAlign, &greenBrush);
+            }
+        } else if (cst.category == "power_plant") {
+            // Calculate discrete live Power Pips from pip_slots
+            int minDelta = 0, maxDelta = 0, curDelta = 0;
+            std::vector<std::wstring> slotLines;
+            for (const auto& ps : cst.pipSlots) {
+                if (ps.slotIndex < 0 || ps.slotIndex >= bp.count || ps.ranges.empty()) continue;
+                const int q = std::clamp(craftQuality_[ps.slotIndex], 0, (int)CRAFT_QUALITY_MAX);
+                int sMin = ps.ranges[0].delta, sMax = ps.ranges[0].delta, sCur = 0, curRMin = 0, nextQ = -1, nextD = 0;
+                for (const auto& rg : ps.ranges) {
+                    sMin = (std::min)(sMin, rg.delta);
+                    sMax = (std::max)(sMax, rg.delta);
+                    if (q >= rg.qMin && q <= rg.qMax) {
+                        sCur = rg.delta;
+                        curRMin = rg.qMin;
+                    }
+                    if (rg.qMin > q && (nextQ < 0 || rg.qMin < nextQ)) {
+                        nextQ = rg.qMin;
+                        nextD = rg.delta;
+                    }
+                }
+                minDelta += sMin; maxDelta += sMax; curDelta += sCur;
+                std::wstringstream sl;
+                sl << toW(ps.slotName) << L" Q" << q << L" (" << std::showpos << sCur << L" pip" << std::noshowpos << L")";
+                if (q > curRMin) sl << L"  \u00B7  same pip down to Q" << curRMin << L" (saves " << (q - curRMin) << L"Q)";
+                if (nextQ >= 0 && nextD > sCur) sl << L"  \u00B7  next +" << (nextD - sCur) << L" @ Q" << nextQ;
+                slotLines.push_back(sl.str());
+            }
+            const int curPips = cst.basePips + curDelta;
+            const int maxPips = cst.basePips + maxDelta;
+            const int minPips = cst.basePips + minDelta;
+
+            g.DrawString(L"POWER PLANT DISCRETE PIP BREAKPOINTS", -1, &tinyFont,
+                         Gdiplus::PointF(ix, cy), &accentBrush);
+            std::wstringstream pSum;
+            pSum << L"Stock " << cst.basePips << L"  \u2192  Crafted " << curPips << L" Pips ("
+                 << std::showpos << curDelta << std::noshowpos << L")  \u00B7  Max " << maxPips;
+            g.DrawString(pSum.str().c_str(), -1, &subFont,
+                         Gdiplus::RectF(ix, cy - scaleF(1), iw, scaleF(16)), &rightAlign,
+                         curDelta > 0 ? &greenBrush : (curDelta < 0 ? &redBrush : &textBrush));
+            cy += scaleF(22);
+
+            // Segmented discrete pip bar
+            const int span = (std::max)(1, maxPips);
+            const float segGap = scaleF(2.5f);
+            const float segW = (iw * 0.56f - (span - 1) * segGap) / (float)span;
+            const float barY = cy + scaleF(2), barH = scaleF(14);
+            for (int p = 0; p < span; p++) {
+                const bool lit = (p < curPips);
+                const bool isBonus = (p >= cst.basePips && p < curPips);
+                const bool isLost = (p >= curPips && p < cst.basePips);
+                Gdiplus::RectF seg(ix + p * (segW + segGap), barY, segW, barH);
+                Gdiplus::Color col = isBonus ? COL_GREEN : (isLost ? COL_RED : (lit ? COL_CYAN : COL_CARD_HI));
+                fillRoundRect(g, seg, scaleF(2.5f), col);
+            }
+            // Integrity bar beside pips
+            const double intF = statFactorByName("Integrity");
+            drawCompBar(ix + iw * 0.60f, cy - scaleF(4), iw * 0.40f, L"COMPONENT INTEGRITY",
+                        std::to_wstring((int)std::lround(cst.health * intF)) + L" HP",
+                        intF >= 1.0 ? L"+" + std::to_wstring((int)std::lround((intF - 1.0) * 100.0)) + L"%" : L"",
+                        intF / 1.3, 1.0 / 1.3, COL_ACCENT, intF >= 1.0 ? COL_GREEN : COL_RED);
+            cy += scaleF(34);
+
+            for (const auto& sl : slotLines) {
+                g.DrawString(sl.c_str(), -1, &subFont, Gdiplus::PointF(ix, cy), &dimBrush);
+                cy += scaleF(18);
+            }
+            cy += scaleF(4);
+            float bx = ix;
+            auto ppBtn = [&](const std::wstring& lbl, int modeVal) {
+                Gdiplus::RectF lw;
+                g.MeasureString(lbl.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &lw);
+                Gdiplus::RectF rBox(bx, cy, lw.Width + scaleF(16), scaleF(22));
+                const bool hot = isHot(hoverCraft_, rBox);
+                fillRoundRect(g, rBox, scaleF(R_CONTROL), hot ? COL_HOVER : COL_CARD_HI);
+                strokeRoundRect(g, rBox, scaleF(R_CONTROL), hot ? COL_ACCENT : tint(COL_GREEN, 120));
+                g.DrawString(lbl.c_str(), -1, &chipFont, rBox, &centered, hot ? &textBrush : &greenBrush);
+                craftHits_.push_back({rBox, 39, modeVal});
+                bx += rBox.Width + scaleF(8);
+            };
+            ppBtn(L"Max Pips (Min Ore)", 0);
+            ppBtn(L"Best Value (<Q900 Save Rare)", 1);
+            ppBtn(L"Stock Pips (Lowest Q)", 2);
+            (void)minPips;
+        } else {
+            // Armor / Shield / Cooler / Quantum Drive Whole-Component Bars
+            g.DrawString(L"WHOLE-COMPONENT PERFORMANCE", -1, &tinyFont, Gdiplus::PointF(ix, cy), &accentBrush);
+            cy += scaleF(22);
+            const float colG = scaleF(18), barW = (iw - colG) / 2.0f;
+            if (cst.category == "armor") {
+                const double dm = statFactorByName("Damage Mitigation");
+                const double dr = std::clamp(cst.baseDr * dm, 0.0, 0.99);
+                std::wstringstream drT, p6T;
+                drT << std::fixed << std::setprecision(1) << (dr * 100.0) << L"% DR";
+                drawCompBar(ix, cy, barW, L"DAMAGE REDUCTION", drT.str(),
+                            dr > cst.baseDr ? L"+" + drT.str() : L"",
+                            dr / 0.90, cst.baseDr / 0.90, COL_GREEN, COL_GREEN);
+                const double p6HeadDmg = 100.0 * 1.5 * (1.0 - dr);
+                p6T << std::fixed << std::setprecision(1) << p6HeadDmg << L" dmg taken";
+                drawCompBar(ix + barW + colG, cy, barW, L"VS STOCK P6-LR HEADSHOT (150 RAW)",
+                            p6T.str(), p6HeadDmg < 100.0 ? L"SURVIVES" : L"1-TAP",
+                            p6HeadDmg / 150.0, (1.0 - cst.baseDr), p6HeadDmg < 100.0 ? COL_GREEN : COL_RED,
+                            p6HeadDmg < 100.0 ? COL_GREEN : COL_RED);
+            } else if (cst.category == "shield") {
+                const double hpF = statFactorByName("Max. Shield Strength");
+                const double intF = statFactorByName("Integrity");
+                drawCompBar(ix, cy, barW, L"SHIELD POOL",
+                            std::to_wstring((int)std::lround(cst.maxHp * hpF)) + L" HP",
+                            L"", hpF / 1.2, 1.0 / 1.2, COL_CYAN, COL_CYAN);
+                drawCompBar(ix + barW + colG, cy, barW, L"REGEN & INTEGRITY (" + std::to_wstring((int)cst.regen) + L"/s)",
+                            std::to_wstring((int)std::lround(cst.health * intF)) + L" HP",
+                            L"", intF / 1.3, 1.0 / 1.3, COL_GREEN, COL_GREEN);
+            } else if (cst.category == "quantum_drive") {
+                const double spdF = statFactorByName("Quantum Speed");
+                const double burnF = statFactorByName("Quantum Fuel Burn");
+                drawCompBar(ix, cy, barW, L"QUANTUM SPEED",
+                            std::to_wstring((int)std::lround((cst.qdSpeed * spdF) / 1000000.0)) + L" Mm/s",
+                            L"", spdF / 1.3, 1.0 / 1.3, COL_CYAN, COL_CYAN);
+                drawCompBar(ix + barW + colG, cy, barW, L"FUEL EFFICIENCY",
+                            std::to_wstring((int)std::lround((1.0 / (std::max)(0.2, burnF)) * 100.0)) + L"%",
+                            L"", (1.0 / (std::max)(0.2, burnF)) / 1.4, 1.0 / 1.4, COL_GREEN, COL_GREEN);
+            } else {
+                const double coolF = statFactorByName("Coolant Rating");
+                const double intF = statFactorByName("Integrity");
+                drawCompBar(ix, cy, barW, L"COOLANT OUTPUT",
+                            std::to_wstring((int)std::lround(coolF * 100.0)) + L"% rating",
+                            L"", coolF / 1.3, 1.0 / 1.3, COL_CYAN, COL_CYAN);
+                drawCompBar(ix + barW + colG, cy, barW, L"COMPONENT INTEGRITY",
+                            std::to_wstring((int)std::lround(cst.health * intF)) + L" HP",
+                            L"", intF / 1.3, 1.0 / 1.3, COL_ACCENT, COL_ACCENT);
+            }
+        }
+        y += perfH + scaleF(12);
+    }
+
+    // ---- Crafting Bonuses (scrollable above material cards, right under Performance Card) ----
+    if (!totals.empty()) {
+        const float cardW = (float)cw - 2 * M;
+        const float padX = scaleF(14);
+        const float tLeft = M + padX + scaleF(62);
+        const float tRight = (float)cw - M - padX;
+        const float rowH = scaleF(19);
+        float tx = tLeft;
+        int rowCount = 1;
+        for (const auto& [stat, factor] : totals) {
+            std::wstringstream line, pctText;
+            line << toW(CRAFT_STAT_NAMES[stat]) << L" \u00D7" << std::fixed << std::setprecision(3) << factor;
+            const double pct = craftingBonusPercent(factor, totalBetter.count(stat) ? totalBetter[stat] : 2);
+            if (std::abs(pct) < 0.005) pctText << L"  stock";
+            else pctText << L"  " << std::showpos << std::fixed << std::setprecision(2) << pct << L" %";
+            Gdiplus::RectF w, pw;
+            g.MeasureString(line.str().c_str(), -1, &statFont, Gdiplus::PointF(0, 0), &w);
+            g.MeasureString(pctText.str().c_str(), -1, &statFont, Gdiplus::PointF(0, 0), &pw);
+            const float itemW = w.Width + pw.Width + scaleF(22);
+            if (tx > tLeft && tx + itemW > tRight) {
+                tx = tLeft;
+                rowCount++;
+            }
+            tx += itemW;
+        }
+        const float bCardH = scaleF(16) + (float)rowCount * rowH;
+        Gdiplus::RectF bCard(M, y, cardW, bCardH);
+        fillRoundRect(g, bCard, scaleF(R_CONTROL), COL_CARD);
+        strokeRoundRect(g, bCard, scaleF(R_CONTROL), COL_BORDER);
+        g.DrawString(L"BONUSES", -1, &tinyFont, Gdiplus::PointF(M + padX, y + scaleF(10)), &faintBrush);
+
+        tx = tLeft;
+        float tyRow = y + scaleF(8);
+        for (const auto& [stat, factor] : totals) {
+            const double pct = craftingBonusPercent(factor, totalBetter.count(stat) ? totalBetter[stat] : 2);
+            std::wstringstream line, pctText;
+            line << toW(CRAFT_STAT_NAMES[stat]) << L" \u00D7" << std::fixed << std::setprecision(3) << factor;
+            if (std::abs(pct) < 0.005) pctText << L"  stock";
+            else pctText << L"  " << std::showpos << std::fixed << std::setprecision(2) << pct << L" %";
+            Gdiplus::RectF w, pw;
+            g.MeasureString(line.str().c_str(), -1, &statFont, Gdiplus::PointF(0, 0), &w);
+            g.MeasureString(pctText.str().c_str(), -1, &statFont, Gdiplus::PointF(0, 0), &pw);
+            const float itemW = w.Width + pw.Width + scaleF(22);
+            if (tx > tLeft && tx + itemW > tRight) {
+                tx = tLeft;
+                tyRow += rowH;
+            }
+            g.DrawString(line.str().c_str(), -1, &statFont, Gdiplus::PointF(tx, tyRow), &textBrush);
+            const int dir = totalBetter.count(stat) ? totalBetter[stat] : 2;
+            const bool good = (dir == 1) ? (factor < 1.0) : (dir == 0 ? factor > 1.0 : false);
+            const bool bad = (dir == 1) ? (factor > 1.0) : (dir == 0 ? factor < 1.0 : false);
+            g.DrawString(pctText.str().c_str(), -1, &statFont, Gdiplus::PointF(tx + w.Width, tyRow),
+                         std::abs(pct) < 0.005 ? &dimBrush : (good ? &greenBrush : (bad ? &redBrush : &dimBrush)));
+            tx += itemW;
+        }
+        y += bCardH + scaleF(10);
+    }
 
     // ---- the slots ----
-    float y = py + scaleF(50);
-    // Four slots is the most any recipe has and the window is 900 tall, so a
-    // card can afford to be readable rather than dense. A slot that moves
-    // more than one value - 1,263 of them do - gets a line for each, and the
-    // card grows with them rather than hiding the rest.
     const float statLineH = scaleF(20);
-    std::map<int, double> totals;   // stat -> product of every effect's factor
-    std::map<int, int> totalBetter;  // stat -> 0 higher is better, 1 lower, 2 neither
 
     for (int s = 0; s < bp.count && s < CRAFT_MAX_SLOTS; s++) {
         const CraftSlot& slot = CRAFT_SLOTS[bp.first + s];
         const int lines = (std::max)(1, (int)slot.effCount);
 
-        // Where this material comes out of the ground. Looked up HERE and
-        // not where the chips are drawn, because the chips decide how tall
-        // the card has to be: a place nobody can fly to - "Lagrange A" is
-        // two stations, "Aaron Halo" is every base in it - carries the real
-        // names on a second line, and that chip is 11 px taller.
         const CraftMaterial& mat = CRAFT_MATERIALS[slot.material];
         std::vector<OreLocation> places = locationsFor(mat.locationName, MiningFamily::Ship);
         if (places.empty()) places = locationsFor(mat.locationName, MiningFamily::ROC);
         if (places.empty()) places = locationsFor(mat.locationName, MiningFamily::FPS);
-        // All chips in a row share a height, or the line of them jumps about
         bool anyBehind = false;
         for (size_t i = 0; i < places.size() && i < 3; i++) {
             if (places[i].note[0]) anyBehind = true;
         }
         const float chipH = anyBehind ? scaleF(34) : scaleF(23);
-
-        // ...and that taller chip can reach into the comb of quality bands
-        // above the slider; the chips are drawn last, so it would cover the
-        // teeth. The slider and everything under it step down by however far
-        // the chips come, so the card grows instead of the two sharing a row.
-        const float chipBottom = scaleF(64) + chipH;      // from the card's top
-        const float combTop = scaleF(104) - scaleF(16);   // where the teeth start
+        const float chipBottom = scaleF(64) + chipH;
+        const float combTop = scaleF(104) - scaleF(16);
         const float drop = (std::max)(0.0f, chipBottom + scaleF(4) - combTop);
 
         const float slotH = scaleF(166) + drop + (lines - 1) * statLineH;
-        if (y + slotH > (float)ch - scaleF(76)) break;
+        if (y + slotH < bodyTop - scaleF(20) || y > footerTop + scaleF(20)) {
+            y += slotH;
+            continue;
+        }
 
         Gdiplus::RectF card(M, y, (float)cw - 2 * M, slotH - scaleF(12));
         fillRoundRect(g, card, scaleF(R_CARD), COL_CARD);
@@ -10496,9 +11959,61 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
         std::wstringstream amount;
         if (slot.scu > 0) amount << std::fixed << std::setprecision(slot.scu < 1.0f ? 2 : 1) << slot.scu << L" SCU";
         else amount << L"\u00D7" << slot.units;
-        if (slot.minQuality > 1) amount << L"   min quality " << slot.minQuality;
+        if (slot.minQuality > 1) amount << L"   min Q" << slot.minQuality;
+        const std::wstring amtStr = amount.str();
+        Gdiplus::RectF amtW;
+        g.MeasureString(amtStr.c_str(), -1, &rowFont, Gdiplus::PointF(0, 0), &amtW);
         Gdiplus::RectF amountRect(left, my, right - left, scaleF(20));
-        g.DrawString(amount.str().c_str(), -1, &rowFont, amountRect, &rightAlign, &dimBrush);
+        g.DrawString(amtStr.c_str(), -1, &rowFont, amountRect, &rightAlign, &dimBrush);
+
+        // Live per-frame stock status pill + interactive dropdown ('v') right beside amount
+        {
+            const int targetQ = std::clamp(craftQuality_[s], 1, (int)CRAFT_QUALITY_MAX);
+            const auto live = evaluateSlotStockLive(slot, targetQ, craftAvailSynced_, craftMatLots_);
+            if (live.synced) {
+                std::wstring badge;
+                Gdiplus::Color bCol = COL_TEXT_FAINT;
+                if (live.totalAvail < live.needed) {
+                    std::wstringstream ss;
+                    if (live.isUnits) ss << L"Need " << (live.needed - live.totalAvail) << L" more u";
+                    else ss << L"Need +" << std::fixed << std::setprecision(2) << ((double)(live.needed - live.totalAvail) / 1000000.0) << L" SCU";
+                    if (live.maxSingleQ > 0) ss << L" (max Q" << live.maxSingleQ << L")";
+                    badge = ss.str();
+                    bCol = COL_ACCENT;
+                } else if (live.canReachStationBlend) {
+                    std::wstringstream ss;
+                    ss << (live.canReachSingle ? L"Stock Q" : L"Blend Q")
+                       << live.bestStationQ << L" @ " << toW(live.bestStation);
+                    badge = ss.str();
+                    bCol = live.canReachSingle ? COL_GREEN : COL_CYAN;
+                } else if (live.canReachGlobal) {
+                    std::wstringstream ss;
+                    ss << L"Haul blend Q" << live.bestGlobalQ;
+                    badge = ss.str();
+                    bCol = COL_CYAN;
+                } else {
+                    std::wstringstream ss;
+                    ss << L"Max stock Q" << live.bestGlobalQ << L" < Q" << targetQ;
+                    badge = ss.str();
+                    bCol = COL_RED;
+                }
+                badge += L"  \u25BE";
+                Gdiplus::RectF bw;
+                g.MeasureString(badge.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &bw);
+                const float pillW = bw.Width + scaleF(14);
+                const float pillX = right - amtW.Width - scaleF(12) - pillW;
+                if (pillX > left + scaleF(150)) {
+                    Gdiplus::RectF pill(pillX, my - scaleF(1), pillW, scaleF(21));
+                    const bool hot = isHot(hoverCraft_, pill) || (craftLotPickOpen_ == s);
+                    fillRoundRect(g, pill, scaleF(R_CONTROL), hot ? COL_HOVER : COL_CARD_HI);
+                    strokeRoundRect(g, pill, scaleF(R_CONTROL),
+                                    hot ? COL_ACCENT : tint(bCol, 150));
+                    Gdiplus::SolidBrush bBrush(bCol);
+                    g.DrawString(badge.c_str(), -1, &chipFont, pill, &centered, &bBrush);
+                    craftHits_.push_back({pill, 40, s});
+                }
+            }
+        }
 
         // The slider
         const float sy = y + scaleF(104) + drop;
@@ -10694,210 +12209,290 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
 
         y += slotH;
     }
+    } else {
+    // ---- Blueprint Acquisition tab: rep overview, filters, & spacious contract cards ----
+    if (!bp.srcCount) {
+        g.DrawString(L"No contract in Star Citizen data is currently recorded dropping this blueprint.",
+                     -1, &rowFont, Gdiplus::PointF(M + scaleF(14), y + scaleF(16)), &dimBrush);
+        y += scaleF(50);
+    } else {
+        const float cardW = (float)cw - 2 * M;
+        const float padX = scaleF(14);
+        Gdiplus::Font bigTitleFont(&markFamily(), scaleF(14), Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+        Gdiplus::StringFormat leftClip;
+        leftClip.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+        leftClip.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
 
-    // ---- who hands it over ----
-    // The count alone ("26 contracts") tells nobody where to go. These are
-    // the contracts the game data ties to this blueprint, likeliest first.
-    if (bp.srcCount && y + scaleF(58) < (float)ch - scaleF(76)) {
-        // The rows, their figures and the link over them keep to the slot
-        // cards' inner edges, so the page has one left edge for content and
-        // one right edge for figures; only the hover band runs margin to margin
-        const float rowLeft = M + scaleF(14), rowRight = (float)cw - M - scaleF(14);
-        hairline(g, M, y + scaleF(2), (float)cw - M);
-        g.DrawString(L"DROPPED BY", -1, &tinyFont, Gdiplus::PointF(M, y + scaleF(13)), &faintBrush);
-        {
-            // Every contract that lists it, grouped by employer. No ranking:
-            // the game hands out a blueprint you do not own yet, so one
-            // contract is not "likelier" than another - the choice is yours.
-            std::wstring head = std::to_wstring(bp.srcCount) + L" contract";
-            if (bp.srcCount != 1) head += L"s";
-            if (bp.employers > 1) head += L" from " + std::to_wstring(bp.employers) + L" outfits";
-            // ...and beside the count, the way over to the planner: it opens
-            // on this recipe's name and keeps only the sets that hand it out.
-            // The count is drawn as one line with the link so the two sit on one
-            // baseline; the link's own width is what can be clicked.
-            const std::wstring link = L"find in the grind planner \u203A";
-            // The link is drawn first, against the right edge, and the count
-            // ends where it begins: one string drawn over the other lands a few
-            // pixels off wherever measuring and drawing disagree about a width,
-            // and the two words run into each other.
-            Gdiplus::RectF r(M, y + scaleF(13), (float)cw - 2 * M, scaleF(16));
-            {
-                Gdiplus::RectF linkW;
-                g.MeasureString(link.c_str(), -1, &subFont, Gdiplus::PointF(0, 0), &linkW);
-                const Gdiplus::RectF at(rowRight - linkW.Width, r.Y, linkW.Width, r.Height);
-                g.DrawString(link.c_str(), -1, &subFont, at, &rightAlign, &accentBrush);
-                craftHits_.push_back({at, 35, craftOpen_});
-                const std::wstring lead = head + L"  \u00B7";
-                const Gdiplus::RectF before(M, r.Y, at.X - M - scaleF(4), r.Height);
-                g.DrawString(lead.c_str(), -1, &subFont, before, &rightAlign, &faintBrush);
-            }
-
-            // Which systems this blueprint can be earned in - offered only
-            // when there is something to choose between
-            std::vector<std::string> systems;
-            for (int i = 0; i < bp.srcCount; i++) {
-                const std::string where = CRAFT_SOURCES[bp.srcFirst + i].system;
-                for (const char* name : {"Stanton", "Pyro", "Nyx"}) {
-                    if (where.find(name) != std::string::npos &&
-                        std::find(systems.begin(), systems.end(), name) == systems.end()) {
-                        systems.push_back(name);
-                    }
+        // Gather systems, employers, unique rep ladders, and unlocked counts across this blueprint's contracts
+        std::vector<std::string> systems, employers;
+        struct RepEntry { int fac; int lad; std::string factionName; int unlocked = 0; int total = 0; };
+        std::vector<RepEntry> repEntries;
+        int totalUnlocked = 0;
+        for (int i = 0; i < bp.srcCount; i++) {
+            const CraftSource& src = CRAFT_SOURCES[bp.srcFirst + i];
+            const bool isOpen = (rungOpen(bp.srcFirst + i) == 1);
+            if (isOpen) totalUnlocked++;
+            const std::string where = src.system;
+            for (const char* sname : {"Stanton", "Pyro", "Nyx"}) {
+                if (where.find(sname) != std::string::npos &&
+                    std::find(systems.begin(), systems.end(), sname) == systems.end()) {
+                    systems.push_back(sname);
                 }
             }
+            if (src.faction[0] && std::find(employers.begin(), employers.end(), src.faction) == employers.end()) {
+                employers.push_back(src.faction);
+            }
+            bool foundRep = false;
+            for (auto& re : repEntries) {
+                if (re.fac == src.repFaction && re.lad == src.repLadder && re.factionName == src.faction) {
+                    re.total++;
+                    if (isOpen) re.unlocked++;
+                    foundRep = true;
+                    break;
+                }
+            }
+            if (!foundRep) {
+                repEntries.push_back({src.repFaction, src.repLadder, src.faction, isOpen ? 1 : 0, 1});
+            }
+        }
+        std::sort(systems.begin(), systems.end());
+
+        // Reputation Standing Summary Card
+        {
+            const float repCardH = scaleF(32) + (float)(std::max)(1, (int)repEntries.size()) * scaleF(20);
+            Gdiplus::RectF rCard(M, y, cardW, repCardH);
+            fillRoundRect(g, rCard, scaleF(R_CARD), COL_CARD);
+            strokeRoundRect(g, rCard, scaleF(R_CARD), COL_BORDER);
+            g.DrawString(L"YOUR REPUTATION & CONTRACT ELIGIBILITY", -1, &tinyFont,
+                         Gdiplus::PointF(M + padX, y + scaleF(9)), &accentBrush);
+            std::wstring summary = std::to_wstring(totalUnlocked) + L" of " + std::to_wstring(bp.srcCount) +
+                                   L" contracts unlocked at your current reputation";
+            g.DrawString(summary.c_str(), -1, &subFont,
+                         Gdiplus::RectF(M + padX, y + scaleF(8), cardW - 2 * padX, scaleF(16)),
+                         &rightAlign, totalUnlocked > 0 ? &greenBrush : &accentBrush);
+
+            float ryRep = y + scaleF(28);
+            for (const auto& re : repEntries) {
+                std::wstring line = re.factionName.empty() ? std::wstring(L"Public Contract") : toW(re.factionName);
+                std::wstring status;
+                if (re.fac >= 0 && re.lad >= 0 && re.lad < REP_LADDER_COUNT) {
+                    const Standing st = standingOn(re.fac, re.lad);
+                    const auto& lad = REP_LADDERS[re.lad];
+                    const std::wstring rankName = (st.rank >= 0 && lad.first + st.rank < REP_RANK_COUNT)
+                        ? toW(REP_RANKS[lad.first + st.rank].name) : L"Neutral";
+                    status = L"Rank " + std::to_wstring(st.rank) + L" (" + rankName + L")  \u00B7  " +
+                             std::to_wstring(st.reputation) + L" " + toW(lad.name);
+                } else {
+                    status = L"Open / No reputation ladder required";
+                }
+                g.DrawString(line.c_str(), -1, &rowFont, Gdiplus::PointF(M + padX, ryRep), &textBrush);
+                std::wstring rightStat = status + L"  \u00B7  " + std::to_wstring(re.unlocked) + L"/" + std::to_wstring(re.total) + L" open";
+                g.DrawString(rightStat.c_str(), -1, &subFont,
+                             Gdiplus::RectF(M + padX, ryRep + scaleF(2), cardW - 2 * padX, scaleF(16)),
+                             &rightAlign, re.unlocked > 0 ? &cyanBrush : &dimBrush);
+                ryRep += scaleF(20);
+            }
+            y += repCardH + scaleF(10);
+        }
+
+        // Filter Bar: Unlocked Checkbox + System Pills + Employer Pills
+        {
+            float fx = M;
+            // Unlocked Checkbox Pill (kind = 47)
+            const std::wstring chkLbl = L"Unlocked for my rep only (" + std::to_wstring(totalUnlocked) + L"/" + std::to_wstring(bp.srcCount) + L")";
+            Gdiplus::RectF cwTxt;
+            g.MeasureString(chkLbl.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &cwTxt);
+            const float boxS = scaleF(11), chkW = scaleF(10) + boxS + scaleF(7) + cwTxt.Width + scaleF(12);
+            Gdiplus::RectF chkBtn(fx, y, chkW, scaleF(24));
+            const bool chkHot = isHot(hoverCraft_, chkBtn);
+            fillRoundRect(g, chkBtn, scaleF(R_CONTROL), craftSourceOpenOnly_ ? tint(COL_GREEN, 28) : (chkHot ? COL_HOVER : COL_CARD));
+            strokeRoundRect(g, chkBtn, scaleF(R_CONTROL), craftSourceOpenOnly_ ? COL_GREEN : (chkHot ? tint(COL_TEXT, 70) : COL_BORDER));
+            Gdiplus::RectF cbox(chkBtn.X + scaleF(9), chkBtn.Y + (chkBtn.Height - boxS) / 2.0f, boxS, boxS);
+            if (craftSourceOpenOnly_) {
+                fillRoundRect(g, cbox, scaleF(2), COL_GREEN);
+                Gdiplus::Pen tick(COL_BG, scaleF(1.8f));
+                g.DrawLine(&tick, cbox.X + scaleF(2.5f), cbox.Y + scaleF(5.5f), cbox.X + scaleF(4.5f), cbox.Y + scaleF(8));
+                g.DrawLine(&tick, cbox.X + scaleF(4.5f), cbox.Y + scaleF(8), cbox.X + scaleF(8.5f), cbox.Y + scaleF(3));
+            } else {
+                strokeRoundRect(g, cbox, scaleF(2), chkHot ? COL_TEXT_DIM : COL_TEXT_FAINT);
+            }
+            g.DrawString(chkLbl.c_str(), -1, &chipFont,
+                         Gdiplus::RectF(cbox.GetRight() + scaleF(7), chkBtn.Y, cwTxt.Width + scaleF(8), chkBtn.Height),
+                         &middleLeft, craftSourceOpenOnly_ ? &greenBrush : (chkHot ? &textBrush : &dimBrush));
+            craftHits_.push_back({chkBtn, 47, 0});
+            fx += chkW + scaleF(10);
+
             if (systems.size() > 1) {
-                std::sort(systems.begin(), systems.end());
-                float fx = M + scaleF(96);
-                // Pills: the one in force is lit, the rest are a quiet
-                // surface with no line round them
-                auto chip = [&](const std::wstring& label, const std::string& value, float width) {
-                    const bool on = (craftSourceSystem_ == value);
-                    Gdiplus::RectF box(fx, y + scaleF(9), width, scaleF(19));
+                systemHits_.clear();
+                auto sysChip = [&](const std::wstring& label, const std::string& val) {
+                    Gdiplus::RectF sw;
+                    g.MeasureString(label.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &sw);
+                    const float w = sw.Width + scaleF(16);
+                    if (fx + w > (float)cw - M) { fx = M; y += scaleF(28); }
+                    Gdiplus::RectF box(fx, y, w, scaleF(24));
+                    const bool on = (craftSourceSystem_ == val);
                     const bool hot = isHot(hoverCraft_, box);
-                    if (on) {
-                        drawButton(g, box, label.c_str(), chipFont, ButtonKind::Selected, hot, box.Height / 2.0f);
-                    } else {
+                    if (on) drawButton(g, box, label.c_str(), chipFont, ButtonKind::Selected, hot, box.Height / 2.0f);
+                    else {
                         fillRoundRect(g, box, box.Height / 2.0f, hot ? COL_HOVER : COL_CARD_HI);
                         g.DrawString(label.c_str(), -1, &chipFont, box, &centered, hot ? &textBrush : &dimBrush);
                     }
                     craftHits_.push_back({box, 13, (int)systemHits_.size()});
-                    systemHits_.push_back(value);
-                    fx += width + scaleF(4);
+                    systemHits_.push_back(val);
+                    fx += w + scaleF(5);
                 };
-                systemHits_.clear();
-                chip(L"all", "", scaleF(34));
-                for (const auto& sys : systems) chip(toW(sys), sys, scaleF(56));
+                sysChip(L"All Systems", "");
+                for (const auto& sys : systems) sysChip(toW(sys), sys);
+                fx += scaleF(6);
             }
-        }
-        float sy2 = y + scaleF(32);
-        craftSourceViewport_=Gdiplus::RectF(M,sy2,(float)cw-2*M,std::max(0.f,float(ch)-scaleF(95)-sy2));
-        if (craftSourceScroll_ > bp.srcCount - 1) craftSourceScroll_ = bp.srcCount - 1;
-        if (craftSourceScroll_ < 0) craftSourceScroll_ = 0;
-        // The rows end above the result when there is one, or a long contract
-        // list draws through the result's line and figures. With a result
-        // below, the "showing" note takes the last row's place instead, and
-        // only when there is more to see.
-        const float rowStep = scaleF(20);
-        const bool result = !totals.empty();
-        float listBottom = result ? (float)ch - scaleF(95) : (float)ch - scaleF(76);
-        int waiting = 0;
-        for (int i = craftSourceScroll_; i < bp.srcCount; i++) {
-            if (craftSourceSystem_.empty() ||
-                std::string(CRAFT_SOURCES[bp.srcFirst + i].system).find(craftSourceSystem_) != std::string::npos) {
-                waiting++;
+            if (employers.size() > 1) {
+                sourceFactionHits_.clear();
+                auto facChip = [&](const std::wstring& label, const std::string& val) {
+                    Gdiplus::RectF sw;
+                    g.MeasureString(label.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &sw);
+                    const float w = sw.Width + scaleF(16);
+                    if (fx + w > (float)cw - M) { fx = M; y += scaleF(28); }
+                    Gdiplus::RectF box(fx, y, w, scaleF(24));
+                    const bool on = (craftSourceFaction_ == val);
+                    const bool hot = isHot(hoverCraft_, box);
+                    if (on) drawButton(g, box, label.c_str(), chipFont, ButtonKind::Selected, hot, box.Height / 2.0f);
+                    else {
+                        fillRoundRect(g, box, box.Height / 2.0f, hot ? COL_HOVER : COL_CARD_HI);
+                        g.DrawString(label.c_str(), -1, &chipFont, box, &centered, hot ? &textBrush : &dimBrush);
+                    }
+                    craftHits_.push_back({box, 49, (int)sourceFactionHits_.size()});
+                    sourceFactionHits_.push_back(val);
+                    fx += w + scaleF(5);
+                };
+                facChip(L"All Outfits", "");
+                for (const auto& emp : employers) facChip(toW(emp), emp);
             }
+            y += scaleF(32);
         }
-        const int room = (std::max)(0, (int)((listBottom - sy2) / rowStep));
-        const bool more = craftSourceScroll_ > 0 || waiting > room;
-        if (more && result) listBottom -= rowStep;
-        int lastShown = craftSourceScroll_;
-        for (int i = craftSourceScroll_; i < bp.srcCount; i++) {
-            if (sy2 + rowStep > listBottom) break;
+
+        // Spacious Contract Cards
+        int shownCards = 0;
+        const float cardH = scaleF(74);
+        for (int i = 0; i < bp.srcCount; i++) {
             const CraftSource& src = CRAFT_SOURCES[bp.srcFirst + i];
             if (!craftSourceSystem_.empty() &&
                 std::string(src.system).find(craftSourceSystem_) == std::string::npos) {
                 continue;
             }
-            lastShown = i;
-            const bool openRow = (craftSourceOpen_ == i);
-            Gdiplus::RectF band(M, sy2 - scaleF(2), (float)cw - 2 * M, rowStep);
-            if (openRow) selectionFrame(g, band, radius);
-            else if (isHot(hoverCraft_, band)) fillRoundRect(g, band, radius, COL_CARD_HI);
-            craftHits_.push_back({band, 12, i});
-            g.DrawString(contractTitle(src).c_str(), -1, &rowFont, Gdiplus::PointF(rowLeft, sy2),
-                         openRow ? &accentBrush : &textBrush);
-            Gdiplus::RectF measured;
-            g.MeasureString(contractTitle(src).c_str(), -1, &rowFont, Gdiplus::PointF(0, 0), &measured);
-            // Only a figure the game actually rolls. Every reward pool in
-            // this build is evenly weighted and hands out something you do
-            // not own yet, so a per-blueprint percentage would be made up;
-            // what is real is the contract's own chance (rare) and how many
-            // blueprints share its pool.
-            float noteEnd = rowRight;
+            if (!craftSourceFaction_.empty() && std::string(src.faction) != craftSourceFaction_) {
+                continue;
+            }
+            const int state = rungOpen(bp.srcFirst + i);
+            if (craftSourceOpenOnly_ && state != 1) continue;
+
+            shownCards++;
+            const bool openCard = (craftSourceOpen_ == i);
+            Gdiplus::RectF card(M, y, cardW, cardH);
+            const bool hot = isHot(hoverCraft_, card);
+            fillRoundRect(g, card, scaleF(R_CARD), openCard ? tint(COL_ACCENT, 24) : (hot ? COL_HOVER : COL_CARD));
+            cardLight(g, card, scaleF(R_CARD), scaleF(32));
+            strokeRoundRect(g, card, scaleF(R_CARD), openCard ? COL_ACCENT : (state == 1 ? tint(COL_GREEN, 110) : COL_BORDER));
+            craftHits_.push_back({card, 12, i});
+
+            // Left Unlock Status Checkmark Column
+            const float stW = scaleF(88);
+            const float cSize = scaleF(14);
+            const float cX = M + padX, cY = y + scaleF(14);
+            Gdiplus::RectF ubox(cX, cY, cSize, cSize);
+            if (state == 1) {
+                fillRoundRect(g, ubox, scaleF(3), COL_GREEN);
+                Gdiplus::Pen tick(COL_BG, scaleF(2.0f));
+                g.DrawLine(&tick, ubox.X + scaleF(3), ubox.Y + scaleF(7.2f), ubox.X + scaleF(5.8f), ubox.Y + scaleF(10));
+                g.DrawLine(&tick, ubox.X + scaleF(5.8f), ubox.Y + scaleF(10), ubox.X + scaleF(11), ubox.Y + scaleF(4));
+                g.DrawString(L"UNLOCKED", -1, &tinyFont, Gdiplus::PointF(cX + cSize + scaleF(6), cY + scaleF(1)), &greenBrush);
+            } else if (state == -1) {
+                strokeRoundRect(g, ubox, scaleF(3), COL_ACCENT);
+                g.DrawString(L"LOCKED", -1, &tinyFont, Gdiplus::PointF(cX + cSize + scaleF(6), cY + scaleF(1)), &accentBrush);
+            } else {
+                strokeRoundRect(g, ubox, scaleF(3), COL_TEXT_FAINT);
+                g.DrawString(L"PAST CAP", -1, &tinyFont, Gdiplus::PointF(cX + cSize + scaleF(6), cY + scaleF(1)), &faintBrush);
+            }
+
+            // Odds badge on right of card
+            std::wstring odds = (src.chance && src.chance < 100)
+                ? (std::to_wstring(src.chance) + L"% drop")
+                : L"100% drop";
+            if (src.poolSize > 1) odds += L"  \u00B7  1 of " + std::to_wstring(src.poolSize) + L" in pool";
+            Gdiplus::RectF ow;
+            g.MeasureString(odds.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &ow);
+            const float oddsW = ow.Width + scaleF(16);
+            Gdiplus::RectF oddsPill(M + cardW - padX - oddsW, y + scaleF(10), oddsW, scaleF(20));
+            fillRoundRect(g, oddsPill, scaleF(10), COL_CARD_HI);
+            g.DrawString(odds.c_str(), -1, &chipFont, oddsPill, &centered,
+                         (src.chance && src.chance < 100) ? &accentBrush : &cyanBrush);
+
+            // Title (Row 1)
+            const float contentX = M + padX + stW + scaleF(8);
+            const float contentW = cardW - padX * 2 - stW - scaleF(16);
+            g.DrawString(contractTitle(src).c_str(), -1, &bigTitleFont,
+                         Gdiplus::RectF(contentX, y + scaleF(9), contentW - oddsW - scaleF(8), scaleF(20)),
+                         &leftClip, openCard ? &accentBrush : &textBrush);
+
+            // Row 2: Faction + Mission Type + Required Rank & Rep Gap
             {
-                std::wstring note;
-                if (src.chance && src.chance < 100) {
-                    note = std::to_wstring(src.chance) + L" % chance";
-                } else if (src.poolSize > 1) {
-                    note = L"1 of " + std::to_wstring(src.poolSize);
+                std::wstringstream mid;
+                if (src.faction[0]) mid << toW(src.faction);
+                if (src.type[0]) mid << L"  \u00B7  " << toW(src.type);
+                mid << L"  \u00B7  Req Rank: ";
+                if (src.repRank >= 0 && src.repLadder >= 0 && src.repLadder < REP_LADDER_COUNT) {
+                    const auto& lad = REP_LADDERS[src.repLadder];
+                    const std::wstring reqName = (lad.first + src.repRank < REP_RANK_COUNT)
+                        ? toW(REP_RANKS[lad.first + src.repRank].name) : L"Rank " + std::to_wstring(src.repRank);
+                    const Standing curSt = standingOn(src.repFaction, src.repLadder);
+                    const long long reqRep = Reputation::rankMin(src.repLadder, src.repRank);
+                    mid << reqName << L" (" << reqRep << L" " << toW(lad.name) << L")";
+                    if (state == -1 && reqRep > curSt.reputation) {
+                        const long long need = reqRep - curSt.reputation;
+                        mid << L"  \u2014  Need +" << need << L" rep";
+                        if (src.repGain > 0) {
+                            const long long runs = (need + src.repGain - 1) / src.repGain;
+                            mid << L" (~" << runs << (runs == 1 ? L" run)" : L" runs)");
+                        }
+                    } else if (state == 1) {
+                        mid << L"  \u2014  Met \u2713";
+                    }
+                } else {
+                    mid << (src.standing[0] ? toW(src.standing) : L"Public (Any Rank)");
                 }
-                if (!note.empty()) {
-                    Gdiplus::SolidBrush* brush = (src.chance && src.chance < 100)
-                                                     ? &accentBrush : &faintBrush;
-                    Gdiplus::RectF r(rowLeft, sy2 + scaleF(3), rowRight - rowLeft, scaleF(18));
-                    g.DrawString(note.c_str(), -1, &subFont, r, &rightAlign, brush);
-                    Gdiplus::RectF nw;
-                    g.MeasureString(note.c_str(), -1, &subFont, Gdiplus::PointF(0, 0), &nw);
-                    noteEnd = rowRight - nw.Width - scaleF(12);
-                }
+                g.DrawString(mid.str().c_str(), -1, &subFont,
+                             Gdiplus::RectF(contentX, y + scaleF(32), contentW, scaleF(17)),
+                             &leftClip, state == -1 ? &accentBrush : (state == 1 ? &dimBrush : &faintBrush));
             }
-            // ...and who, where and for whom, stopped short of that figure
-            // rather than run under it
-            std::wstring note;
-            if (src.faction[0]) note += toW(src.faction);
-            if (src.system[0]) note += (note.empty() ? L"" : L"  \u00B7  ") + toW(src.system);
-            if (src.type[0]) note += (note.empty() ? L"" : L"  \u00B7  ") + toW(src.type);
-            if (src.standing[0]) note += (note.empty() ? L"" : L"  \u00B7  ") + toW(src.standing);
-            const float noteX = rowLeft + scaleF(8) + measured.Width;
-            if (noteEnd - noteX > scaleF(24)) {
-                Gdiplus::StringFormat oneLine;
-                oneLine.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
-                oneLine.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
-                g.DrawString(note.c_str(), -1, &subFont,
-                             Gdiplus::RectF(noteX, sy2 + scaleF(3), noteEnd - noteX, scaleF(16)), &oneLine, &dimBrush);
+
+            // Row 3: System/Places + Difficulty + Rep Gain + Respawn + Click hint
+            {
+                std::wstringstream bot;
+                bot << L"Where: " << (src.system[0] ? toW(src.system) : L"Any");
+                if (src.difficulty > 0) bot << L"  \u00B7  Difficulty " << (int)src.difficulty << L"/7";
+                if (src.repGain > 0) bot << L"  \u00B7  +" << src.repGain << L" Rep/run";
+                if (src.respawn > 0) bot << L"  \u00B7  Respawn " << src.respawn << L"m";
+                g.DrawString(bot.str().c_str(), -1, &subFont,
+                             Gdiplus::RectF(contentX, y + scaleF(51), contentW - scaleF(110), scaleF(16)),
+                             &leftClip, &faintBrush);
+                g.DrawString(L"Briefing & pool \u203A", -1, &subFont,
+                             Gdiplus::RectF(M + padX, y + scaleF(51), cardW - 2 * padX, scaleF(16)),
+                             &rightAlign, hot ? &accentBrush : &faintBrush);
             }
-            sy2 += rowStep;
-            // The clicked row is lit and the card over the recipe holds the lot;
-            // unfolding it in place would draw the briefing over the rows below.
+
+            y += cardH + scaleF(8);
         }
-        if (more) {
-            std::wstring text = L"showing " + std::to_wstring(craftSourceScroll_ + 1) + L"\u2013" +
-                                std::to_wstring(lastShown + 1) + L" of " +
-                                std::to_wstring(bp.srcCount) + L"  \u00B7  wheel to scroll";
-            Gdiplus::RectF r(rowLeft, result ? sy2 + scaleF(2) : (float)ch - scaleF(72), rowRight - rowLeft,
-                             scaleF(14));
-            g.DrawString(text.c_str(), -1, &subFont, r, &rightAlign, &faintBrush);
+        if (shownCards == 0) {
+            g.DrawString(L"No contracts match the active filters (try turning off 'Unlocked only' or switching System).",
+                         -1, &rowFont, Gdiplus::PointF(M + padX, y + scaleF(14)), &dimBrush);
+            y += scaleF(46);
         }
+    }
     }
 
-    // ---- what the whole thing comes out at ----
-    if (!totals.empty()) {
-        // Room for two lines: a recipe can reach four or five different
-        // values, and on one line the last of them runs off the right-hand
-        // edge of the window.
-        const float rowH = scaleF(19);
-        const float ty = (float)ch - scaleF(68) - rowH;
-        hairline(g, M, ty - scaleF(8), (float)cw - M);
-        g.DrawString(L"BONUS", -1, &tinyFont, Gdiplus::PointF(M, ty + scaleF(1)), &faintBrush);
-        const float tLeft = M + scaleF(64);
-        const float tRight = (float)cw - M;
-        float tx = tLeft;
-        float tyRow = ty;
-        for (const auto& [stat, factor] : totals) {
-            const double pct = craftingBonusPercent(factor,totalBetter.count(stat)?totalBetter[stat]:2);
-            std::wstringstream line;
-            line << toW(CRAFT_STAT_NAMES[stat]) << L" \u00D7" << std::fixed << std::setprecision(3) << factor;
-            Gdiplus::RectF w;
-            g.MeasureString(line.str().c_str(), -1, &statFont, Gdiplus::PointF(0, 0), &w);
-            if (tx > tLeft && tx + w.Width + scaleF(70) > tRight) {
-                tx = tLeft;
-                tyRow += rowH;
-            }
-            g.DrawString(line.str().c_str(), -1, &statFont,
-                         Gdiplus::PointF(tx, tyRow - scaleF(3)), &textBrush);
-            std::wstringstream pctText;
-            if (std::abs(pct) < 0.005) pctText << L"  stock";
-            else pctText << L"  " << std::showpos << std::fixed << std::setprecision(2) << pct << L" %";
-            const int dir = totalBetter.count(stat) ? totalBetter[stat] : 2;
-            const bool good = (dir == 1) ? (factor < 1.0) : (dir == 0 ? factor > 1.0 : false);
-            const bool bad = (dir == 1) ? (factor > 1.0) : (dir == 0 ? factor < 1.0 : false);
-            g.DrawString(pctText.str().c_str(), -1, &statFont, Gdiplus::PointF(tx + w.Width, tyRow - scaleF(3)),
-                         std::abs(pct) < 0.005 ? &dimBrush : (good ? &greenBrush : (bad ? &redBrush : &dimBrush)));
-            Gdiplus::RectF pw;
-            g.MeasureString(pctText.str().c_str(), -1, &statFont, Gdiplus::PointF(0, 0), &pw);
-            tx += w.Width + pw.Width + scaleF(24);
-        }
-    }
+    // Update scroll range for detail view and restore clip before footer
+    const float unclippedEnd = y + (float)craftDetailScroll_;
+    const_cast<MinerGUI*>(this)->craftDetailMaxScroll_ = (std::max)(0, int(std::ceil(unclippedEnd - footerTop + scaleF(10))));
+    g.ResetClip();
 
     // The contract card lies over the recipe, so it is drawn last
     if (!craftCardApart_ && craftSourceOpen_ >= 0 && craftSourceOpen_ < bp.srcCount) {
@@ -10979,12 +12574,16 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
         }
         case WM_ERASEBKGND:
             return 1;
+        case WM_GETDLGCODE:
+            return DLGC_WANTALLKEYS | DLGC_WANTCHARS;
+        case WM_SETFOCUS:
+            caretOn_ = true;
+            InvalidateRect(hwnd, nullptr, FALSE);
+            return 0;
         case WM_TIMER:
             if (wParam == TIMER_CARET) {
-                // Nothing to blink while a recipe fills the window
-                if (craftOpen_ >= 0) return 0;
+                if (craftOpen_ >= 0 || GetFocus() != hwnd) return 0;
                 caretOn_ = !caretOn_;
-                // just the strip the search box lives in, not the whole window
                 RECT box = {scale(MARGIN), scale(58),
                             scale(MARGIN) + scale(CRAFTING_WIDTH) - 2 * scale(MARGIN), scale(94)};
                 InvalidateRect(hwnd, &box, TRUE);
@@ -10994,6 +12593,44 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
             SetFocus(hwnd);
             const float px = (float)(short)LOWORD(lParam);
             const float py = (float)(short)HIWORD(lParam);
+            if (craftAttDropOpen_ >= 0) {
+                for (const auto& hit : craftHits_) {
+                    if (!hit.rect.Contains(px, py)) continue;
+                    if (hit.kind == 38 && craftOpen_ >= 0) {
+                        if (hit.value == -101) craftAttachment_ = -1;
+                        else if (hit.value == -102) craftUnderbarrel_ = -1;
+                        else if (hit.value == -103) craftOptic_ = -1;
+                        else if (hit.value >= 0 && hit.value < (int)craftAttachments_.size()) {
+                            const auto& kind = craftAttachments_[hit.value].slotKind;
+                            if (kind == "underbarrel") craftUnderbarrel_ = hit.value;
+                            else if (kind == "optic") craftOptic_ = hit.value;
+                            else craftAttachment_ = hit.value;
+                        }
+                        craftBpToast_.clear();
+                    }
+                }
+                craftAttDropOpen_ = -1;
+                InvalidateRect(hwnd, nullptr, TRUE);
+                return 0;
+            }
+            if (craftLotPickOpen_ >= 0) {
+                for (const auto& hit : craftHits_) {
+                    if (!hit.rect.Contains(px, py)) continue;
+                    if (hit.kind == 41 && craftOpen_ >= 0) {
+                        const CraftBlueprint& bp = CRAFT_BLUEPRINTS[craftOpen_];
+                        const int s = hit.value / 2000;
+                        const int qPick = hit.value % 2000;
+                        if (s >= 0 && s < bp.count && s < CRAFT_MAX_SLOTS) {
+                            const int qMin = (std::max)(1, (int)CRAFT_SLOTS[bp.first + s].minQuality);
+                            craftQuality_[s] = std::clamp(qPick, qMin, (int)CRAFT_QUALITY_MAX);
+                            craftSlider_ = s;
+                        }
+                    }
+                }
+                craftLotPickOpen_ = -1;
+                InvalidateRect(hwnd, nullptr, TRUE);
+                return 0;
+            }
             if (cartPickOpen_) {
                 // The dropped list takes the click, whatever lies under it:
                 // an entry picks, anywhere else only closes the list
@@ -11028,6 +12665,13 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
             }
             for (const auto& hit : craftHits_) {
                 if (!hit.rect.Contains(px, py)) continue;
+                // Keep scrolled detail body hits strictly inside the visible body viewport
+                if (craftOpen_ >= 0 && (hit.kind == 2 || hit.kind == 15 || hit.kind == 3 || hit.kind == 38 ||
+                                        hit.kind == 39 || hit.kind == 40 || hit.kind == 43 || hit.kind == 46 ||
+                                        hit.kind == 47 || hit.kind == 49 || hit.kind == 12 ||
+                                        hit.kind == 13 || (hit.kind == 35 && py > craftDetailViewport_.Y))) {
+                    if (!craftDetailViewport_.Contains(px, py)) continue;
+                }
                 if (hit.kind == 0) {
                     craftMaterial_ = (craftMaterial_ == hit.value) ? -1 : hit.value;
                     craftMaterialPicked_ = true;
@@ -11099,6 +12743,47 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
                 } else if (hit.kind == 16) {
                     craftOwned_ = hit.value;
                     craftScroll_ = 0;
+                } else if (hit.kind == 37) {
+                    craftReady_ = (craftReady_ == hit.value) ? 0 : hit.value;
+                    craftScroll_ = 0;
+                } else if (hit.kind == 38 && craftOpen_ >= 0) {
+                    if (hit.value == -101) craftAttachment_ = -1;
+                    else if (hit.value == -102) craftUnderbarrel_ = -1;
+                    else if (hit.value == -103) craftOptic_ = -1;
+                    else if (hit.value >= 0 && hit.value < (int)craftAttachments_.size()) {
+                        const auto& kind = craftAttachments_[hit.value].slotKind;
+                        if (kind == "underbarrel") craftUnderbarrel_ = (craftUnderbarrel_ == hit.value) ? -1 : hit.value;
+                        else if (kind == "optic") craftOptic_ = (craftOptic_ == hit.value) ? -1 : hit.value;
+                        else craftAttachment_ = (craftAttachment_ == hit.value) ? -1 : hit.value;
+                    }
+                    craftBpToast_.clear();
+                } else if (hit.kind == 39 && craftOpen_ >= 0) {
+                    applyCraftingBreakpoint(craftOpen_, hit.value);
+                } else if (hit.kind == 40 && craftOpen_ >= 0) {
+                    craftLotPickAnchor_ = hit.rect;
+                    craftLotPickOpen_ = (craftLotPickOpen_ == hit.value) ? -1 : hit.value;
+                } else if (hit.kind == 42 && craftOpen_ >= 0) {
+                    craftDetailTab_ = hit.value;
+                    craftDetailScroll_ = 0;
+                    craftLotPickOpen_ = -1;
+                    craftAttDropOpen_ = -1;
+                    craftSourceOpen_ = -1;
+                } else if (hit.kind == 43 && craftOpen_ >= 0) {
+                    craftAttTab_ = hit.value;
+                } else if (hit.kind == 46 && craftOpen_ >= 0) {
+                    craftAttDropAnchor_ = hit.rect;
+                    craftAttDropOpen_ = (craftAttDropOpen_ == hit.value) ? -1 : hit.value;
+                    craftLotPickOpen_ = -1;
+                } else if (hit.kind == 47 && craftOpen_ >= 0) {
+                    craftSourceOpenOnly_ = !craftSourceOpenOnly_;
+                    craftDetailScroll_ = 0;
+                    craftSourceOpen_ = -1;
+                } else if (hit.kind == 49 && craftOpen_ >= 0) {
+                    if (hit.value >= 0 && hit.value < (int)sourceFactionHits_.size()) {
+                        craftSourceFaction_ = sourceFactionHits_[hit.value];
+                        craftDetailScroll_ = 0;
+                        craftSourceOpen_ = -1;
+                    }
                 } else if (hit.kind == 18) {
                     craftContract_ = hit.value;
                     craftScroll_ = 0;
@@ -11166,12 +12851,18 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
                     }
                 } else if (hit.kind == 5 && craftOpen_ >= 0) {
                     const CraftBlueprint& bp = CRAFT_BLUEPRINTS[craftOpen_];
+                    const auto availIt = craftAvail_.find(bp.name);
                     for (int s = 0; s < bp.count && s < CRAFT_MAX_SLOTS; s++) {
                         const int qMin = (std::max)(1, (int)CRAFT_SLOTS[bp.first + s].minQuality);
                         switch (hit.value) {
                             case 0: craftQuality_[s] = qMin; break;
                             case 1: craftQuality_[s] = (std::max)(qMin, CRAFT_QUALITY_BASE); break;
                             case 2: craftQuality_[s] = (std::max)(qMin, (qMin + CRAFT_QUALITY_MAX) / 2); break;
+                            case 4:
+                                if (availIt != craftAvail_.end() && s < (int)availIt->second.slots.size() && availIt->second.slots[s].quality > 0) {
+                                    craftQuality_[s] = std::clamp(availIt->second.slots[s].quality, qMin, CRAFT_QUALITY_MAX);
+                                }
+                                break;
                             default: craftQuality_[s] = CRAFT_QUALITY_MAX; break;
                         }
                     }
@@ -11233,12 +12924,20 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
             return 0;
         case WM_MOUSEWHEEL: {
             if (craftOpen_ >= 0) {
+                const int step = GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA;
+                if (craftDetailMaxScroll_ > 0) {
+                    const int next = std::clamp(craftDetailScroll_ - step * scale(48), 0, craftDetailMaxScroll_);
+                    if (next != craftDetailScroll_) {
+                        craftDetailScroll_ = next;
+                        InvalidateRect(hwnd, nullptr, TRUE);
+                        return 0;
+                    }
+                }
                 POINT point{(short)LOWORD(lParam),(short)HIWORD(lParam)};ScreenToClient(hwnd,&point);
                 if(!craftSourceViewport_.Contains(float(point.x),float(point.y))){
                     if(SynthPages::contains(hwnd))return SendMessageW(GetParent(hwnd),WM_MOUSEWHEEL,wParam,lParam);
                     return DefWindowProcW(hwnd,uMsg,wParam,lParam);
                 }
-                const int step = GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA;
                 craftSourceScroll_ -= step * 2;
                 if (craftSourceScroll_ < 0) craftSourceScroll_ = 0;
                 InvalidateRect(hwnd, nullptr, TRUE);
@@ -11265,6 +12964,16 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
             return 0;
         }
         case WM_KEYDOWN:
+            if (craftAttDropOpen_ >= 0 && (wParam == VK_ESCAPE || wParam == VK_RETURN)) {
+                craftAttDropOpen_ = -1;
+                InvalidateRect(hwnd, nullptr, TRUE);
+                return 0;
+            }
+            if (craftLotPickOpen_ >= 0 && (wParam == VK_ESCAPE || wParam == VK_RETURN)) {
+                craftLotPickOpen_ = -1;
+                InvalidateRect(hwnd, nullptr, TRUE);
+                return 0;
+            }
             if (cartPickOpen_ && (wParam == VK_ESCAPE || wParam == VK_RETURN)) {
                 cartPickOpen_ = 0;
                 InvalidateRect(hwnd, nullptr, TRUE);
@@ -11355,12 +13064,11 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
             }
             break;
         case WM_KILLFOCUS:
-            // The focus gone elsewhere: a list left hanging would take the
-            // next click meant for something else
-            if (cartPickOpen_) {
-                cartPickOpen_ = 0;
-                InvalidateRect(hwnd, nullptr, TRUE);
-            }
+            caretOn_ = false;
+            if (cartPickOpen_) cartPickOpen_ = 0;
+            if (craftLotPickOpen_ >= 0) craftLotPickOpen_ = -1;
+            if (craftAttDropOpen_ >= 0) craftAttDropOpen_ = -1;
+            InvalidateRect(hwnd, nullptr, TRUE);
             break;
         case WM_CLOSE:
             craftingVisible_ = false;
@@ -11506,8 +13214,7 @@ void MinerGUI::drawAboutCard(Gdiplus::Graphics& g, int cw, int ch) {
     g.DrawString(L"click anywhere to close", -1, &subFont,
                  Gdiplus::RectF(left, y + scaleF(8), width, scaleF(16)), &rightAlign, &faintBrush);
     y += scaleF(26);
-    g.DrawString(L"Version " BEDROCK_VERSION_W L"  ·  upstream 8fd809d"
-                 L"  ·  a mining companion for Star Citizen",
+    g.DrawString(L"Version " SYNTHSCAN_VERSION_W L"  ·  a mining companion for Star Citizen",
                  -1, &subFont, Gdiplus::PointF(left, y), &dimBrush);
     y += scaleF(24);
 
@@ -11555,7 +13262,7 @@ void MinerGUI::drawAboutCard(Gdiplus::Graphics& g, int cw, int ch) {
     aboutDiscordHit_ = link(L"Licenses and source credits",
                             aboutCopied_ ? L"opened" : L"click to open",
                             aboutCopied_);
-    note(L"Built from Bedrock by Ravaxx under GPL-3.0-or-later.");
+    note(L"SynthScan native application, GPL-3.0-or-later.");
     note(L"Player data is kept in a separate SynthScan folder.");
     y = paneBottom + scaleF(14);
 
@@ -11636,7 +13343,7 @@ void MinerGUI::drawWhatsNewCard(Gdiplus::Graphics& g, int cw, int ch) {
     g.DrawString(L"click anywhere to close", -1, &subFont,
                  Gdiplus::RectF(left, card.Y + scaleF(22), width, scaleF(16)), &rightAlign,
                  &faintBrush);
-    g.DrawString(L"Version " BEDROCK_VERSION_W L"  \u00B7  what changed since the one you had",
+    g.DrawString(L"Version " SYNTHSCAN_VERSION_W L"  \u00B7  what changed since the one you had",
                  -1, &subFont, Gdiplus::PointF(left, card.Y + scaleF(40)), &dimBrush);
 
     // ...and the middle, clipped to the card and shifted by the scroll. The
@@ -11682,7 +13389,7 @@ void MinerGUI::drawWhatsNewCard(Gdiplus::Graphics& g, int cw, int ch) {
         Gdiplus::RectF w;
         g.MeasureString(number, -1, &versionFont, Gdiplus::PointF(0, 0), &w);
         const Gdiplus::RectF pill(left, y, w.Width + scaleF(14), scaleF(22));
-        const bool current = wcscmp(number, BEDROCK_VERSION_W) == 0;
+        const bool current = wcscmp(number, SYNTHSCAN_VERSION_W) == 0;
         fillRoundRect(g, pill, pill.Height / 2.0f,
                       faded(current ? tint(COL_ACCENT, 38) : tint(COL_TEXT, 14), pill.Height));
         Gdiplus::SolidBrush ink(faded(current ? COL_ACCENT : COL_TEXT, pill.Height));
@@ -11719,7 +13426,7 @@ void MinerGUI::drawWhatsNewCard(Gdiplus::Graphics& g, int cw, int ch) {
     // however softly put, turns that into a collection. The jar sits behind the
     // ? button and along the foot of the main window. Plain words, like a patch
     // note.
-    version(BEDROCK_VERSION_W, L"SynthScan native foundation");
+    version(SYNTHSCAN_VERSION_W, L"SynthScan native foundation");
     group(L"PRESERVED");
     item(L"The complete native mining application");
     note(L"Tracking, rock composition, fitted heads and mining advice,");
@@ -11735,7 +13442,7 @@ void MinerGUI::drawWhatsNewCard(Gdiplus::Graphics& g, int cw, int ch) {
     note(L"recipe details, a material picker and a review of legacy records.");
     gap(12);
     group(L"SOURCE CREDITS");
-    note(L"Built from Bedrock by Ravaxx under GPL-3.0-or-later.");
+    note(L"SynthScan native application, GPL-3.0-or-later.");
     note(L"The ? card opens the licenses and source credits for this fork.");
     gap(12);
     group(L"DATA LIMITS");
@@ -12750,9 +14457,18 @@ LRESULT CALLBACK MinerGUI::PlannerProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
     return DefWindowProcW(hwnd, uMsg, wParam, lParam);
 }
 
+void MinerGUI::setPlannerStandalone(bool standalone) {
+    plannerStandalone_ = standalone;
+    if (planner_) {
+        SetWindowPos(planner_, nullptr, 0, 0, scale(PLANNER_WIDTH),
+                     scale(standalone ? PLANNER_TOP_HEIGHT : PLANNER_HEIGHT),
+                     SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+}
+
 bool MinerGUI::createPlanner() {
     if (planner_) return true;
-    RECT desired = {0, 0, scale(PLANNER_WIDTH), scale(PLANNER_HEIGHT)};
+    RECT desired = {0, 0, scale(PLANNER_WIDTH), scale(plannerStandalone_ ? PLANNER_TOP_HEIGHT : PLANNER_HEIGHT)};
     const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN;
     AdjustWindowRectExForDpi(&desired, style, FALSE, 0, dpi_);
     // Owned by the main window: it stays in front of it and minimises with it
@@ -12892,9 +14608,13 @@ LRESULT MinerGUI::handlePlannerMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPAR
             for (const auto& hit : planHits_) {
                 if (!hit.rect.Contains(px, py)) continue;
                 if (hit.kind == 5) {
-                    uexCard_.step = 1;
-                    uexCard_.keyChangesAtPaste = -1;
-                    InvalidateRect(hwnd, nullptr, FALSE);
+                    if (onOpenSettings_) {
+                        onOpenSettings_();
+                    } else {
+                        uexCard_.step = 1;
+                        uexCard_.keyChangesAtPaste = -1;
+                        InvalidateRect(hwnd, nullptr, FALSE);
+                    }
                     return 0;
                 }
                 if (hit.kind == 6) {
@@ -13711,7 +15431,7 @@ void MinerGUI::paintPlanner(HDC hdc) {
         // Left column: ship ores, ROC & hand mineables, and harvestables
         const float listTop = (float)scale(122);
         const float rowH = scaleF(21), groupH = scaleF(20);
-        const float listBottom = (float)planH - scaleF(22);
+        const float listBottom = (float)planH - scaleF(38);
         plannerLeftRect_ = Gdiplus::RectF(M, listTop, leftW, listBottom - listTop);
         struct LeftEntry {
             bool isHeader = false;
@@ -14576,7 +16296,7 @@ void MinerGUI::paintPlanner(HDC hdc) {
         else uexCard_.hits.clear();
 
         // Page break divider between Mining Planner (Ore Finder) and Mining Diary
-        if (ch > scale(PLANNER_TOP_HEIGHT)) {
+        if (!plannerStandalone_ && ch > scale(PLANNER_TOP_HEIGHT)) {
             const float breakY = (float)scale(PLANNER_TOP_HEIGHT);
             const float breakH = (float)scale(PLANNER_BREAK_HEIGHT);
             const float midY = breakY + breakH * 0.5f;
@@ -18449,7 +20169,7 @@ void MinerGUI::paintNews(HDC hdc) {
                      &faintBrush);
 
         if (newsPage_ == 0) {
-            // 2.5: Bedrock in the game's own contract texts. With a language pack
+            // 2.5: SynthScan marks in the game's own contract texts. With a language pack
             // of one's own, moving its global.ini away is all it takes.
             {
                 const Gdiplus::PointF at(M - scaleF(2), y);

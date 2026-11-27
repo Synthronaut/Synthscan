@@ -80,35 +80,6 @@ def download(url, opener=urllib.request.urlopen, limit=LIMIT):
     return raw
 
 
-def check_bedrock():
-    pinned = json.loads((ROOT / 'native/synthscan-upstream.json').read_text(encoding='utf-8'))
-    # Resolve one revision first, so all file comparisons describe the same tree.
-    # Public Atom feeds avoid GitHub API token requirements and shared-IP API
-    # rate limits. Every table is then pinned to this exact commit.
-    entry=feed_entries(download('https://github.com/SC-Ravaxx/Bedrock/commits/HEAD.atom'))[0]
-    identity=entry.findtext('{http://www.w3.org/2005/Atom}id','')
-    match=re.search(r'(?:/|:)([a-f0-9]{40})$',identity)
-    revision=match[1] if match else ''
-    if not re.fullmatch('[a-f0-9]{40}', revision):
-        raise ValueError('Upstream revision is unavailable')
-    changed = []
-    for name in TABLES:
-        try:raw = download(f'https://raw.githubusercontent.com/SC-Ravaxx/Bedrock/{revision}/include/{name}',limit=16*1024*1024)
-        except urllib.error.HTTPError as error:
-            if error.code==404:
-                changed.append(name+' (removed)');continue
-            raise
-        if hashlib.sha256(raw).hexdigest() != pinned['files']['include/' + name]:
-            changed.append(name)
-    code_changed=revision!=pinned['commit']
-    return dict(status='review_required' if changed or code_changed else 'unchanged', revision=revision,
-        installed_revision=pinned['commit'], changed_tables=changed,
-        detail=('New upstream tables need integration: ' + ', '.join(changed)) if changed else
-               ('Monitored tables match our pinned source; newer upstream application code is available for review.' if code_changed else
-                'Monitored upstream tables match our pinned source. Installed-patch compatibility is checked separately.'),
-        url='https://github.com/SC-Ravaxx/Bedrock')
-
-
 def check_scmdb():
     text = download('https://scmdb.net/').decode('utf-8-sig')
     if not re.search(r'<title>[^<]*SCMDB', text, re.I):
@@ -146,25 +117,28 @@ def check_app_release():
 
 def local_reference_status():
     from installation import game_directory, output_root
+    from patch_version import resolve_game_patch
     from reference_catalogs import catalogue_path
     try:
-        build = json.loads((game_directory(True) / 'build_manifest.id').read_text(encoding='utf-8'))['Data']
+        gdir = game_directory(True)
+        build = json.loads((gdir / 'build_manifest.id').read_text(encoding='utf-8'))['Data']
     except (OSError, ValueError, KeyError):
         return dict(status='unavailable', detail='Choose the installed Star Citizen folder in Setup & reputation.')
+    resolved_patch = resolve_game_patch(gdir).get('patch') or build.get('Branch', '')
     try:
         data = json.loads(catalogue_path(output_root(), 'local_game_catalog.json').read_text(encoding='utf-8'))
         provenance = data.get('native_provenance', {})
         same = provenance.get('build', {}).get('BuildId') == build['BuildId']
         complete = same and provenance.get('export_schema') == 2
         library=json.loads(catalogue_path(output_root(),'local_game_library.json').read_text(encoding='utf-8'))
-        complete=complete and library.get('provenance',{}).get('weapon_stats_schema')==1 and library.get('provenance',{}).get('ship_stats_schema')==2 and library.get('provenance',{}).get('build',{}).get('BuildId')==build['BuildId']
+        complete=complete and library.get('provenance',{}).get('weapon_stats_schema')==1 and library.get('provenance',{}).get('ship_stats_schema') in (2,3) and library.get('provenance',{}).get('build',{}).get('BuildId')==build['BuildId']
         partial = bool(provenance.get('failures') or provenance.get('unmatched_entries') or provenance.get('ambiguous_entries'))
         return dict(status=('partial' if partial else 'current') if complete else 'refresh_required', build=build['BuildId'],
-            patch=build.get('Branch', ''), enriched=provenance.get('enriched_entries', 0),
+            patch=resolved_patch, enriched=provenance.get('enriched_entries', 0),
             detail=(f"Local recipes rebuilt: {provenance.get('enriched_entries',0)} matched, {len(provenance.get('added_entries',[]))} added, {len(provenance.get('failures',[]))} undecoded. Older unmatched references remain labelled. Native tables and unlock annotations have separate status."
                     if complete else 'Local references need rebuilding for this game build or exporter version. Saved records are preserved.'))
     except (OSError, ValueError, KeyError, TypeError):
-        return dict(status='refresh_required', build=build['BuildId'], patch=build.get('Branch', ''),
+        return dict(status='refresh_required', build=build['BuildId'], patch=resolved_patch,
                     detail='No complete local reference generation is available. Rebuild local references.')
 
 
@@ -243,7 +217,7 @@ class DataUpdateService:
     def __init__(self, directory, checks=None, local_check=local_reference_status,exclusive=False):
         self.directory = Path(directory)
         self.path = self.directory / 'data_update_status.json'
-        self.checks = checks if checks is not None else {'oracle_hub':sync_oracle_hub,'bedrock':check_bedrock,'extractor':check_extractor}
+        self.checks = checks if checks is not None else {'oracle_hub':sync_oracle_hub,'extractor':check_extractor}
         self.app_updates=None;self.reference_sources=None
         if checks is None:
             from app_updates import AppUpdateService
@@ -372,7 +346,7 @@ def status_lines(directory, now=None):
     if state.get('rebuilding'):lines+=['Rebuilding references in the background…','']
     elif state.get('deferred'):lines+=['Local rebuild will start after Star Citizen closes.','']
     elif state.get('refresh_result'):lines += [state['refresh_result'],'']
-    names = {'synthscan':'SynthScan application','oracle_hub':'SynthScan data hub','bedrock': 'Bedrock mining / crafting tables', 'scmdb': 'SCMDB', 'extractor': 'Game-file extractor'}
+    names = {'synthscan':'SynthScan application','oracle_hub':'SynthScan data hub', 'scmdb': 'SCMDB', 'extractor': 'Game-file extractor'}
     sources=state.get('sources',{})
     if not isinstance(sources,dict):sources={}
     for key, name in names.items():

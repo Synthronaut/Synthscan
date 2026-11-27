@@ -1,4 +1,4 @@
-# Builds Bedrock on Windows in one go: the vcpkg packages it needs, the
+# Builds SynthScan on Windows in one go: the vcpkg packages it needs, the
 # CMake configure and build, then the self-test.
 #
 #   .\build.ps1                 a normal build in build\
@@ -41,11 +41,11 @@ Write-Host "vcpkg: $($packages -join ', ')" -ForegroundColor Yellow
 $buildPath = Join-Path $projectPath "build"
 $toolchain = Join-Path $vcpkgPath "scripts\buildsystems\vcpkg.cmake"
 $options = @("-S", $projectPath, "-B", $buildPath, "-A", "x64", "-DCMAKE_TOOLCHAIN_FILE=$toolchain")
-if ($DevTools) { $options += "-DBEDROCK_DEV_TOOLS=ON" }
+if ($DevTools) { $options += "-DSYNTHSCAN_DEV_TOOLS=ON" }
 & $cmake @options
 & $cmake --build $buildPath --config Release
 
-$exe = Join-Path $buildPath "Release\Bedrock.exe"
+$exe = Join-Path $buildPath "Release\SynthScan.exe"
 Write-Host "Self-test..." -ForegroundColor Yellow
 & $exe --selftest | Out-Host
 if ($LASTEXITCODE -ne 0) {

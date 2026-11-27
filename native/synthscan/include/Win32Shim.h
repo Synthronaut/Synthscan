@@ -15,7 +15,7 @@
 // include/win32/ holds a Windows.h, gdiplus.h, dwmapi.h ... that each come
 // here, and the build puts that folder first on the include path.
 //
-// What this is not: Windows. It covers what Bedrock's windows do and says
+// What this is not: Windows. It covers what SynthScan's windows do and says
 // so where it cuts a corner. A function that is here is one MinerGUI.cpp
 // calls (about 120 functions, 230 constants and 35 types), and its
 // behaviour is what MinerGUI relies on, not what the documentation lists.
@@ -1062,7 +1062,7 @@ HRESULT DwmSetWindowAttribute(HWND hwnd, DWORD attribute, LPCVOID value, DWORD s
 class QPainter;
 class QImage;
 class QWidget;
-namespace bedrock_shim {
+namespace synthscan_shim {
 // The painter behind a DC: the window's while it paints, the bitmap's for a
 // memory DC, a scratch one for a DC that has nothing to draw on (measuring)
 QPainter* painterFor(HDC hdc);
@@ -1078,4 +1078,4 @@ void setApplicationIcon(const QImage& icon);
 // makes them answer to the names the window asks for - Segoe UI,
 // Bahnschrift, Consolas. Before the first window; returns how many loaded.
 int registerFonts();
-}  // namespace bedrock_shim
+}  // namespace synthscan_shim

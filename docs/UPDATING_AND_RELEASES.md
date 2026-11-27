@@ -10,7 +10,7 @@ This document is the operational runbook for keeping SynthScan's game data, loca
 | :--- | :--- | :--- |
 | **Public Website & Update Hub** | `https://synthscan.158-101-88-35.sslip.io/` | Serves installer downloads (`/releases/`), SHA-256 data manifest (`/data/manifest.json`), and landing page (`index.html`). |
 | **Oracle Server Paths** | `/var/www/synthscan/` (web root)<br>`/home/ubuntu/synthscan/` (scripts, logs, upstream) | Isolated from all other projects on `158.101.88.35`. Nginx config: `/etc/nginx/sites-available/synthscan-app`. |
-| **Server Auto-Sync Timer** | `synthscan-sync.timer` (every 6h) | Runs `/home/ubuntu/synthscan/scripts/sync_data.py` to check `SC-Ravaxx/Bedrock`, merge `isReward: true` blueprints, and republish `/var/www/synthscan/data/manifest.json`. |
+| **Server Auto-Sync Timer** | `synthscan-sync.timer` (every 6h) | Runs `/home/ubuntu/synthscan/scripts/sync_data.py` to check `SynthScan`, merge `isReward: true` blueprints, and republish `/var/www/synthscan/data/manifest.json`. |
 | **Client Data Updater** | `data_updates.py` (`sync_oracle_hub()`) | Automatically downloads changed catalogs from `/data/manifest.json`, verifies SHA-256 hashes, and runs `synthstrings_sync.py`. |
 | **Client App Updater** | `app_updates.py` + `update_trust.json` | Automatically downloads and stages signed app updates from `https://synthscan.158-101-88-35.sslip.io/releases/`. |
 

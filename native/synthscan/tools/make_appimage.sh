@@ -1,13 +1,13 @@
 #!/bin/bash
-# Packs the Linux build into one AppImage: Bedrock-<version>-x86_64.AppImage.
+# Packs the Linux build into one AppImage: SynthScan-<version>-x86_64.AppImage.
 #
 #   tools/make_appimage.sh <build dir> [<out dir>]
 #
 # Needs linuxdeploy and its Qt plugin (github.com/linuxdeploy) on the PATH
-# or in ~/bedrock-tools, and a build dir with a `bedrock` binary in it. The
+# or in ~/synthscan-tools, and a build dir with a `synthscan` binary in it. The
 # AppImage carries Qt, OpenCV, Tesseract and the rest of what ldd finds, the
 # fonts and the models are inside the binary already, and the player's things
-# go to $XDG_DATA_HOME/bedrock - nothing beside the file is needed or written.
+# go to $XDG_DATA_HOME/synthscan - nothing beside the file is needed or written.
 #
 # No FUSE needed to build: the two tools are run unpacked
 # (APPIMAGE_EXTRACT_AND_RUN). The result needs FUSE to run, as every AppImage
@@ -16,7 +16,7 @@ set -e
 BUILD=${1:?build dir}
 OUT=${2:-$BUILD}
 SRC=$(cd "$(dirname "$0")/.." && pwd)
-TOOLS=${BEDROCK_TOOLS:-$HOME/bedrock-tools}
+TOOLS=${SYNTHSCAN_TOOLS:-$HOME/synthscan-tools}
 export PATH="$TOOLS:$PATH"
 export APPIMAGE_EXTRACT_AND_RUN=1
 export QMAKE=${QMAKE:-$(command -v qmake6 || command -v qmake)}
@@ -24,25 +24,25 @@ export QMAKE=${QMAKE:-$(command -v qmake6 || command -v qmake)}
 VERSION=$(python3 - "$SRC/include/resource.h" <<'EOF'
 import re, sys
 h = open(sys.argv[1]).read()
-n = [int(re.search(r'#define BEDROCK_VERSION_%s (\d+)' % k, h).group(1)) for k in ('MAJOR', 'MINOR', 'PATCH', 'BUILD')]
+n = [int(re.search(r'#define SYNTHSCAN_VERSION_%s (\d+)' % k, h).group(1)) for k in ('MAJOR', 'MINOR', 'PATCH', 'BUILD')]
 print('.'.join(map(str, n[:3])) + ('.%d' % n[3] if n[3] else ''))
 EOF
 )
 APPDIR=$BUILD/AppDir
 rm -rf "$APPDIR"
 mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
-cp "$BUILD/bedrock" "$APPDIR/usr/bin/bedrock"
+cp "$BUILD/synthscan" "$APPDIR/usr/bin/synthscan"
 # the app token lies beside the program, not in it (CMakeLists.txt)
 [ -f "$BUILD/uex_token.dat" ] && cp "$BUILD/uex_token.dat" "$APPDIR/usr/bin/uex_token.dat"
 cp "$SRC/resources/linux/synthscan.desktop" "$APPDIR/usr/share/applications/"
-cp "$SRC/resources/icon_256.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/bedrock.png"
-# the licences travel with the binary, as they do beside Bedrock.exe
-mkdir -p "$APPDIR/usr/share/doc/bedrock"
-cp "$SRC/LICENSE" "$APPDIR/usr/share/doc/bedrock/"
-[ -f "$SRC/THIRD-PARTY-NOTICES-LINUX.txt" ] && cp "$SRC/THIRD-PARTY-NOTICES-LINUX.txt" "$APPDIR/usr/share/doc/bedrock/"
-cp "$SRC"/resources/fonts/LICENSE-*.txt "$APPDIR/usr/share/doc/bedrock/"
+cp "$SRC/resources/icon_256.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/synthscan.png"
+# the licences travel with the binary, as they do beside SynthScan.exe
+mkdir -p "$APPDIR/usr/share/doc/synthscan"
+cp "$SRC/LICENSE" "$APPDIR/usr/share/doc/synthscan/"
+[ -f "$SRC/THIRD-PARTY-NOTICES-LINUX.txt" ] && cp "$SRC/THIRD-PARTY-NOTICES-LINUX.txt" "$APPDIR/usr/share/doc/synthscan/"
+cp "$SRC"/resources/fonts/LICENSE-*.txt "$APPDIR/usr/share/doc/synthscan/"
 mkdir -p "$OUT"
-export OUTPUT="$OUT/Bedrock-$VERSION-x86_64.AppImage"
+export OUTPUT="$OUT/SynthScan-$VERSION-x86_64.AppImage"
 # The platform plugins the window may need on a stranger's desktop: xcb and
 # wayland both; linuxdeploy-plugin-qt takes xcb alone unless told
 # (Qt 6.2 calls them libqwayland-generic.so and libqwayland-egl.so, 6.10
