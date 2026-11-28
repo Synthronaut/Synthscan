@@ -274,6 +274,9 @@ if(WIN32)
     enable_language(RC)
     add_executable(${PROJECT_NAME} WIN32 ${SOURCES} ${HEADERS} resources/synthscan.rc)
     set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "SynthScan")
+    add_executable(SynthScanHelper WIN32 src/HelperHost.cpp resources/helper.rc)
+    target_link_libraries(SynthScanHelper PRIVATE shell32)
+    add_dependencies(${PROJECT_NAME} SynthScanHelper)
 
     # Source files are UTF-8 (without BOM) - required for the unicode UI strings
     if(MSVC)

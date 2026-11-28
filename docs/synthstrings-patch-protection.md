@@ -1,7 +1,9 @@
 # SynthStrings patch protection
 
-The resident Windows watcher opens SynthScan when RSI Launcher opens. The app's
-bridge provides launcher event handling when the startup watcher is not enabled.
+The resident Windows watcher starts the patch worker while RSI Launcher is
+open. The full SynthScan app starts when the Star Citizen game process opens.
+The app's bridge provides launcher event handling when the startup watcher is
+not enabled.
 One guard consumes the queued checks at a time. Ordinary app/bridge restarts do
 not request another check for the same launcher session. No path launches,
 delays, kills or restarts Star Citizen.

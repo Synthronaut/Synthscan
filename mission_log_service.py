@@ -417,14 +417,17 @@ class Logger:
                     except Exception as error:
                         self.error = 'Account read unavailable ('+type(error).__name__+')'
                     self.future = None
-                missing_active = not service.get('missions') and any(m.get('status') == 'Accepted' and not m.get('ended_at') for m in self.book._missions())
-                if now >= self.next_query and not self.future and (now-service.get('read_at', 0) > 45 or missing_active):
+                if now >= self.next_query and not self.future:
+                    self.next_query = now + 5
                     # Older already-running apps cannot publish participant/wallet
                     # observations. Supply those until the updated app is launched.
                     from app_lifecycle import game_process_ids
                     if game_process_ids():
-                        self.future = self.pool.submit(self.query)
-                        self.next_query = now+30
+                        stale = now-service.get('read_at', 0) > 45
+                        missing_active = not service.get('missions') and not stale and self.book.has_active_mission()
+                        if stale or missing_active:
+                            self.future = self.pool.submit(self.query)
+                        self.next_query = now + (30 if self.future else 5)
                 if now >= self.next_catalog:
                     self.next_catalog = now+300
                     try:
@@ -500,17 +503,20 @@ class Logger:
         return value
 
 
-def run(directory, owner):
+def run(directory, owner, stop=None):
     from app_lifecycle import SingleInstance
-    from native_bridge import owner_alive
+    from app_lifecycle import owner_alive
     key = hashlib.sha256(str(Path(directory).resolve()).encode()).hexdigest()[:16]
     single = SingleInstance('mission-log-'+key)
     if not single.acquired:
         return
-    logger = Logger(directory)
+    logger = None
     try:
-        while True:
+        logger = Logger(directory)
+        while stop is None or not stop.is_set():
             if not owner_alive(owner):
+                if stop is not None:
+                    break
                 replacement = read(Path(directory)/'native_status.json').get('pid', 0)
                 if not replacement or not owner_alive(replacement):
                     break
@@ -520,9 +526,13 @@ def run(directory, owner):
                 publish_json(Path(directory)/'mission_log_status.json', dict(at=time.time(), owner_pid=owner, logger_pid=os.getpid(), running=True))
             except Exception as error:
                 logging.warning('Mission log tick failed (%s)', type(error).__name__)
-            time.sleep(1)
+            if stop is None:
+                time.sleep(1)
+            else:
+                stop.wait(1)
     finally:
-        logger.close()
+        if logger is not None:
+            logger.close()
         single.close()
         publish_json(Path(directory)/'mission_log_status.json', dict(at=time.time(), owner_pid=owner, running=False))
 

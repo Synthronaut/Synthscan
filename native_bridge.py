@@ -1,5 +1,5 @@
 """Owned, headless services for the native SynthScan UI. No Tk or game input."""
-import argparse,ctypes,json,logging,os,time,sqlite3,subprocess,sys
+import argparse,ctypes,json,logging,os,time,sqlite3,subprocess,threading
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from telemetry_core import IncrementalGameLog,ShardHistory,SHARD_RE
@@ -9,7 +9,7 @@ from telemetry_labels import translate_region
 from network_source import read_network_ping, DEFAULT_PATH as LIVE_NETWORK
 from frame_source import read_client_fps, LIVE_FRAMES
 from native_workspace_data import migrate,plan_rows
-from app_lifecycle import game_process_ids,launcher_process_ids,instance_running
+from app_lifecycle import game_process_ids,launcher_process_ids,instance_running,owner_alive,helper_command,send_signal
 from feature_modules import enabled
 from feature_services import IdleProvider,IdleDiary,IdleNavigation,IdleQuests
 from session_timeline import timeline,export_timeline,date_bounds
@@ -228,16 +228,6 @@ class SessionService:
         self.sessions.flush()
         self.diary.close()
 
-def owner_alive(pid):
-    api=ctypes.WinDLL('kernel32',use_last_error=True)
-    api.OpenProcess.argtypes=[ctypes.c_uint32,ctypes.c_int,ctypes.c_uint32];api.OpenProcess.restype=ctypes.c_void_p
-    api.WaitForSingleObject.argtypes=[ctypes.c_void_p,ctypes.c_uint32]
-    api.CloseHandle.argtypes=[ctypes.c_void_p]
-    handle=api.OpenProcess(0x100000,False,pid)
-    if not handle:return False
-    try:return api.WaitForSingleObject(handle,0)==258
-    finally:api.CloseHandle(handle)
-
 def _configure_bridge_logging(directory):
     root_logger=logging.getLogger()
     root_logger.setLevel(logging.INFO)
@@ -248,6 +238,12 @@ def _configure_bridge_logging(directory):
     handler=RotatingFileHandler(log_path,maxBytes=1024*1024,backupCount=2,encoding='utf-8')
     handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'))
     root_logger.addHandler(handler)
+
+
+def start_helper(script, *args, native=None):
+    return subprocess.Popen(helper_command(script, *args, native=native), cwd=ROOT,
+                            creationflags=subprocess.CREATE_NO_WINDOW,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def run(data_dir,owner,native=None):
@@ -290,7 +286,10 @@ def run(data_dir,owner,native=None):
     if enabled('item_finder'):
         from item_directory import ItemDirectoryService
         from finder_market import FinderMarketService
-        item_directory=ItemDirectoryService(directory,owner)
+        def catalog_needed():
+            status = optional_state(directory/'native_status.json')
+            return status.get('pid') == owner and status.get('item_catalog_needed', True)
+        item_directory=ItemDirectoryService(directory,owner,catalog_needed=catalog_needed)
         finder_market=FinderMarketService(directory,owner)
     if enabled('people'):
         from companion_features import CompanionRunner
@@ -315,30 +314,47 @@ def run(data_dir,owner,native=None):
     finder_services.current_patch=updates.local.get('patch','')
     finder_services.start()
     top_script='native_session_hud.py' if enabled('server_hud') else 'native_alert_host.py'
-    top_hud=subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/top_script),'--owner',str(owner)],
-                             cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) if any(enabled(name) for name in ('server_hud','people','piracy')) else None
-    contract_helper=subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'contract_share_helper.py'),'--owner',str(owner),'--watch'],
-                                    cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) if enabled('acceptance') else None
-    mission_logger=subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'mission_log_service.py'),
-                                     '--directory',str(directory),'--owner',str(owner)],cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
-                                    stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL) if enabled('missions') else None
+    top_hud = contract_helper = None
+    acceptance = enabled('acceptance')
+    if acceptance:
+        from contract_share import acceptance_settings, displayinfo_setting, sync_user_cfg_displayinfo
+    next_displayinfo_check = 0
+    mission_stop = threading.Event()
+    mission_thread = None
+    mission_retry_at = 0
     try:
         while owner_alive(owner):
             try:
                 if json.loads((directory/'bridge_stop.json').read_text()).get('owner_pid')==owner:break
             except (OSError,ValueError):pass
-            if any(enabled(name) for name in ('server_hud','people','piracy')):
-                if top_hud is None or top_hud.poll() is not None:
-                    top_hud=subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/top_script),'--owner',str(owner)],
-                                             cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            if enabled('acceptance') and (contract_helper is None or contract_helper.poll() is not None):
-                contract_helper=subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'contract_share_helper.py'),'--owner',str(owner),'--watch'],
-                                                cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            if enabled('missions') and (mission_logger is None or mission_logger.poll() is not None):
-                mission_logger=subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'mission_log_service.py'),
-                                                 '--directory',str(directory),'--owner',str(owner)],cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,
-                                                stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            if enabled('missions') and (mission_thread is None or not mission_thread.is_alive()) and time.monotonic() >= mission_retry_at:
+                from mission_log_service import run as run_missions
+                mission_thread = threading.Thread(target=run_missions, args=(directory, owner, mission_stop),
+                                                  name='SynthScan mission log', daemon=True)
+                mission_thread.start()
+                mission_retry_at = time.monotonic() + 10
             games=game_process_ids()
+            contract_needed = False
+            if acceptance:
+                prefs = optional_state(directory/'contract_share_preferences.json')
+                contract_needed = any(acceptance_settings(prefs).values()) or prefs.get('hide_global_chat') is True
+                now = time.monotonic()
+                if 'displayinfo_level' in prefs and now >= next_displayinfo_check:
+                    next_displayinfo_check = now + 5
+                    try:
+                        sync_user_cfg_displayinfo(Path(service.reader.log_path).parent, displayinfo_setting(prefs), directory)
+                    except (OSError, ValueError):
+                        logging.exception('Could not apply the startup DisplayInfo preference')
+            if games:
+                if any(enabled(name) for name in ('server_hud','people','piracy')) and (top_hud is None or top_hud.poll() is not None):
+                    top_hud=start_helper(top_script,'--owner',str(owner),native=native)
+                if contract_needed and (contract_helper is None or contract_helper.poll() is not None):
+                    contract_helper=start_helper('contract_share_helper.py','--owner',str(owner),'--watch',native=native)
+            else:
+                if top_hud and top_hud.poll() is None:
+                    top_hud.terminate()
+                if contract_helper and contract_helper.poll() is None:
+                    send_signal('contract-share-stop')
             service.game_pids=sorted(games)
             try:
                 # Refresh the join before applying a command tagged by the UI.
@@ -417,19 +433,20 @@ def run(data_dir,owner,native=None):
                 welcome_info=play_history.update(game_dir=Path(service.reader.log_path).parent,session_started_at=(service.overview.data.get('current') or {}).get('started_at'),game_running=bool(games))
                 state['home']['player_welcome']={k:welcome_info.get(k) for k in ('active','message','previous_patch','current_patch','previous_at','days_away')}
                 state['home']['game_patch']=welcome_info.get('resolved_patch') or {}
-                try:
-                    kk_file=directory/'knick_knacks_state.json'
-                    bp_file=directory/'owned_blueprints.txt'
-                    bls_file=directory/'blueprint_library_snapshot.json'
-                    sig=(kk_file.stat().st_mtime_ns if kk_file.exists() else 0,
-                         bp_file.stat().st_mtime_ns if bp_file.exists() else 0,
-                         bls_file.stat().st_mtime_ns if bls_file.exists() else 0,
-                         bool((directory/'crafting_availability.json').exists()))
-                    if sig!=getattr(service,'_craft_avail_sig',None) and enabled('blueprints'):
-                        from craft_planner import write_availability
-                        write_availability(directory)
-                        service._craft_avail_sig=sig
-                except Exception:logging.exception('Craft availability update failed')
+                if desktop.get('owner_pid') == owner and desktop.get('visible') and enabled('blueprints'):
+                    try:
+                        kk_file=directory/'knick_knacks_state.json'
+                        bp_file=directory/'owned_blueprints.txt'
+                        bls_file=directory/'blueprint_library_snapshot.json'
+                        sig=(kk_file.stat().st_mtime_ns if kk_file.exists() else 0,
+                             bp_file.stat().st_mtime_ns if bp_file.exists() else 0,
+                             bls_file.stat().st_mtime_ns if bls_file.exists() else 0,
+                             bool((directory/'crafting_availability.json').exists()))
+                        if sig!=getattr(service,'_craft_avail_sig',None):
+                            from craft_planner import write_availability
+                            if write_availability(directory) is not None:
+                                service._craft_avail_sig=sig
+                    except Exception:logging.exception('Craft availability update failed')
                 blueprint_texts.tick()
                 rep_view=reputation_view(directory,time.time(),state) if enabled('synthstrings') or enabled('missions') else {}
                 if rep_notices.consume(rep_view,games):rep_notice='restart:'+','.join(map(str,sorted(games)))
@@ -453,13 +470,11 @@ def run(data_dir,owner,native=None):
                     if tcmd.get('owner_pid')==owner and 0<=now_tick-float(tcmd.get('at') or 0)<20:
                         if taction=='telemetry_setup_auto':
                             telemetry._action_note='Requesting Windows administrator approval for one-time telemetry setup…'
-                            subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'native_control.py'),'--setup-telemetry',str(owner)],
-                                             cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                            start_helper('native_control.py','--setup-telemetry',str(owner),native=native)
                             telemetry._last_task_check=0.0
                         elif taction=='telemetry_start_session':
                             telemetry._action_note='Starting telemetry helper (FPS + Network RTT)…'
-                            subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'native_control.py'),'--telemetry',str(owner)],
-                                             cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                            start_helper('native_control.py','--telemetry',str(owner),native=native)
                         elif taction=='telemetry_reset':
                             telemetry.ledger.reset()
                             telemetry.session_by_location.clear();telemetry.session_by_activity.clear();telemetry.session_by_ship.clear()
@@ -486,7 +501,7 @@ def run(data_dir,owner,native=None):
                     telemetry_cmd.unlink(missing_ok=True)
                 else:
                     tcmd=None
-                if not helper_autostart_done and telemetry._task_installed:
+                if games and not helper_autostart_done and telemetry._task_installed:
                     helper_autostart_done=True
                     if not instance_running('network-probe'):
                         try:launch_scheduled_helper()
@@ -540,11 +555,13 @@ def run(data_dir,owner,native=None):
         logging.exception('Native bridge exited with fatal error')
         raise
     finally:
+        mission_stop.set()
+        if mission_thread:
+            mission_thread.join(timeout=2)
         logging.info('Native bridge stopping owner_alive=%s',owner_alive(owner))
         telemetry.close()
         launcher_activity.close()
         strings_guard.close()
-        from app_lifecycle import send_signal
         send_signal('contract-share-stop')
         if piracy:piracy.close()
         finder_services.close()

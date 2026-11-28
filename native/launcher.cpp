@@ -25,9 +25,14 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR arguments,int) {
     }
     if(recovery){runtimeRoot=root;extra=L" --recover-update";}
     std::wstring python=runtimeRoot+L"\\runtime\\pythonw.exe";
-    std::wstring command=L"\""+python+L"\" -I -B \""+runtimeRoot+L"\\app_launcher.py\" "+arguments+extra;
+    std::wstring helper=runtimeRoot+L"\\dist\\native\\SynthScanHelper.exe";
+    const bool hasHelper=GetFileAttributesW(helper.c_str())!=INVALID_FILE_ATTRIBUTES;
+    const std::wstring& executable=hasHelper?helper:python;
+    std::wstring command=L"\""+executable+L"\"";
+    if(hasHelper) command+=L" \""+python+L"\"";
+    command+=L" -I -B \""+runtimeRoot+L"\\app_launcher.py\" "+arguments+extra;
     STARTUPINFOW startup{sizeof(startup)};PROCESS_INFORMATION process{};
-    if(!CreateProcessW(python.c_str(),command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,
+    if(!CreateProcessW(executable.c_str(),command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,
                        nullptr,runtimeRoot.c_str(),&startup,&process)) {
         MessageBoxW(nullptr,L"SynthScan is missing required files. Run the SynthScan installer again to repair the installation. Your player records will be kept.",L"SynthScan needs repair",MB_OK|MB_ICONERROR);
         return 1;

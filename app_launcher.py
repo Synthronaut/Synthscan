@@ -132,7 +132,8 @@ class SetupWindow:
 
     def open_updates(self):
         if self.busy:return
-        subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'data_update_ui.py')],
+        from app_lifecycle import helper_command
+        subprocess.Popen(helper_command('data_update_ui.py'),
             cwd=ROOT,creationflags=0x08000000)
         # Release guided setup's mutex so the unattended reference refresh can
         # run while the separate update-status window remains open.
@@ -248,8 +249,9 @@ def main():
         from community_uninstall import cleanup
         cleanup();return
     if '--watch' in sys.argv:
-        from native_control import watch
-        watch();return
+        from auto_launch import start_watcher
+        start_watcher()
+        return
     from feature_modules import modular
     if modular() and not read(ROOT/'release.json').get('selection_configured'):
         from module_ui import main as choose_modules

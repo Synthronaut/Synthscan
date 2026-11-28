@@ -63,7 +63,7 @@ AFK helper: Provides a HUD-accessible mouse-jiggler toggle; preventing the gameâ
 
 Adjustable HUDs: Switch between Mining, Piracy, Missions, Hangars and Finder; reposition, lock, dock or collapse the activity HUD.
 
-Automatic startup and updates: Can open with RSI Launcher, check for app and reference updates, and rebuild supported game references after patches.
+Automatic startup and updates: Can open with Star Citizen and close after the game exits, check for app and reference updates, and rebuild supported game references after patches.
 
 Local record storage: Keeps your saved ownership, ledgers, tags, inventories and history on your Windows account, without usage analytics.
 

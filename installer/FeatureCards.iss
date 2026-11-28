@@ -380,7 +380,7 @@ begin
 #endif
   while (WizardForm.WelcomeLabel2.Font.Size>10) and not ContentFits(WizardForm.WelcomeLabel2.Caption,WizardForm.WelcomeLabel2.Font,WizardForm.WelcomeLabel2.Width,WizardForm.WelcomeLabel2.Height) do
     WizardForm.WelcomeLabel2.Font.Size:=WizardForm.WelcomeLabel2.Font.Size-1;
-  SelectInstallMode(False);
+  SelectInstallMode(WizardSilent and (CompareText(ExpandConstant('{param:TYPE|standard}'), 'complete') = 0));
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;

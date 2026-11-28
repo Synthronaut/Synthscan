@@ -18,14 +18,15 @@ import xml.sax.saxutils as xml_escape
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from installation import PROFILE
+from app_lifecycle import helper_command
 from refinery_orders import atomic_json
 
 TASK_NAME = 'SynthScanTelemetryHelper'
 
 
-def build_task_xml(pythonw: Path, script: Path, user_account: str) -> str:
-    cmd = xml_escape.escape(str(pythonw))
-    args = xml_escape.escape(f'"{script}" --seconds 0')
+def build_task_xml(executable: Path, arguments: list[str], user_account: str) -> str:
+    cmd = xml_escape.escape(str(executable))
+    args = xml_escape.escape(subprocess.list2cmdline(arguments))
     cwd = xml_escape.escape(str(ROOT))
     user = xml_escape.escape(user_account)
     return f"""<?xml version="1.0" encoding="UTF-16"?>
@@ -64,13 +65,10 @@ def build_task_xml(pythonw: Path, script: Path, user_account: str) -> str:
 def run(user_account: str, owner: int = 0):
     if not ctypes.windll.shell32.IsUserAnAdmin():
         raise PermissionError('Administrator approval is required for one-time telemetry setup.')
-    pythonw = Path(sys.executable).with_name('pythonw.exe')
-    if not pythonw.is_file():
-        pythonw = Path(sys.executable)
-    script = ROOT / 'tools' / 'live_network_probe.py'
+    executable, *arguments = helper_command('tools/live_network_probe.py', '--seconds', '0')
     xml_path = PROFILE / 'telemetry_task.xml'
     PROFILE.mkdir(parents=True, exist_ok=True)
-    xml_path.write_text(build_task_xml(pythonw, script, user_account), encoding='utf-16')
+    xml_path.write_text(build_task_xml(Path(executable), arguments, user_account), encoding='utf-16')
     try:
         res = subprocess.run(
             ['schtasks', '/Create', '/TN', TASK_NAME, '/XML', str(xml_path), '/F'],

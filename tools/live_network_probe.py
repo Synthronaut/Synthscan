@@ -85,7 +85,7 @@ def run(seconds, owner=0):
                 now = time.time()
                 if now >= refresh:
                     if owner:
-                        from native_bridge import owner_alive
+                        from app_lifecycle import owner_alive
                         if not owner_alive(owner):break
                     elif seconds == 0 and now - started > 15:
                         from native_control import native_running

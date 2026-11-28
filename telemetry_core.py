@@ -46,14 +46,17 @@ def utc_iso(value):
     return datetime.fromtimestamp(value, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, compact=False):
     """Replace a whole record atomically; do not silently turn read errors into writes."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            json.dump(value, stream, indent=2, ensure_ascii=False, allow_nan=False)
+            if compact:
+                stream.write(json.dumps(value, separators=(',', ':'), ensure_ascii=False, allow_nan=False))
+            else:
+                json.dump(value, stream, indent=2, ensure_ascii=False, allow_nan=False)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(name, path)

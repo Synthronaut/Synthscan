@@ -47,7 +47,7 @@ def publish_json(path, value, attempts=5):
     """
     for attempt in range(attempts):
         try:
-            atomic_json(path, value)
+            atomic_json(path, value, compact=True)
             return True
         except PermissionError:
             if attempt+1 < attempts:

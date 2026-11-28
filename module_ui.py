@@ -12,10 +12,9 @@ from installation import ROOT, PROFILE, INSTALL_ROOT
 
 
 def start_agent():
-    from app_updates import prepare_agent
+    from app_updates import prepare_agent, update_agent_command
     agent=prepare_agent(ROOT,PROFILE)
-    subprocess.Popen([str(agent/'runtime/pythonw.exe'),'-I','-B',str(agent/'update_agent.py'),
-        '--root',str(INSTALL_ROOT),'--current',str(ROOT),'--profile',str(PROFILE)],cwd=agent,
+    subprocess.Popen(update_agent_command(agent,INSTALL_ROOT,ROOT,PROFILE),cwd=agent,
         creationflags=0x08000000|0x01000000,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 
 

@@ -30,9 +30,9 @@ class GuidedSetupTests(unittest.TestCase):
 
     def test_installer_startup_choice_starts_watcher_without_waiting_for_a_reboot(self):
         from community_startup import ensure_watcher
-        with patch('community_startup.owns_shortcut',return_value=True),patch('app_lifecycle.instance_running',return_value=False),patch('community_startup.subprocess.Popen') as spawn:
-            ensure_watcher();self.assertIn('--watch',spawn.call_args.args[0])
-        with patch('community_startup.owns_shortcut',return_value=False),patch('community_startup.subprocess.Popen') as spawn:
+        with patch('community_startup.owns_shortcut',return_value=True),patch('app_lifecycle.instance_running',return_value=False),patch('auto_launch.start_watcher') as spawn:
+            ensure_watcher();spawn.assert_called_once_with()
+        with patch('community_startup.owns_shortcut',return_value=False),patch('auto_launch.start_watcher') as spawn:
             ensure_watcher();spawn.assert_not_called()
 
     def test_uninstall_restores_journaled_changes_and_keeps_player_records(self):

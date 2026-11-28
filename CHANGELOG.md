@@ -1,3 +1,9 @@
+## 0.1.0-alpha.11.7 — 2026-11-28
+
+- Use a lightweight native game watcher at Windows sign-in. Check for patches while RSI Launcher is open and start SynthScan with Star Citizen.
+- Close automatically launched sessions after the game exits unless the desktop window is open.
+- Identify SynthScan workers in Windows, share one runtime for mission logging and session services, and defer desktop catalog work until it is needed.
+
 ## 0.1.0-alpha.11 — 2026-11-10
 
 - Ship one modular installer with 13 optional features. Keep the existing feature-card design and preserve installed choices across verified updates.

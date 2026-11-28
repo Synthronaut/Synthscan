@@ -101,6 +101,14 @@ def main():
              OPENCV/'x64/vc16/lib/opencv_world4120.lib',*zstd_objects,
              'gdi32.lib','gdiplus.lib','user32.lib','comctl32.lib','dwmapi.lib','d3d11.lib','dxgi.lib',
              'windowsapp.lib','runtimeobject.lib','comdlg32.lib','shell32.lib','ole32.lib','winhttp.lib','bcrypt.lib','advapi32.lib'])
+        helper_obj=BUILD/'HelperHost.obj'
+        helper_res=BUILD/'helper.res'
+        helper=BUILD/'SynthScanHelper.exe'
+        run([MSVC/'bin/Hostx64/x64/cl.exe',*flags,'/c',SOURCE/'src/HelperHost.cpp','/Fo'+str(helper_obj)])
+        run([SDK/'bin'/VERSION/'x64/rc.exe','/nologo','/fo',helper_res,SOURCE/'resources/helper.rc'],SOURCE/'resources')
+        run([MSVC/'bin/Hostx64/x64/link.exe','/nologo','/OUT:'+str(helper),'/SUBSYSTEM:WINDOWS','/OPT:REF','/Brepro',
+             helper_obj,helper_res,'shell32.lib'])
+        safe_copy(helper, OUT)
         safe_copy(binary, OUT)
         safe_copy(OPENCV/'x64/vc16/bin/opencv_world4120.dll', OUT)
         for name in ['LICENSE','NOTICE.txt','THIRD-PARTY-NOTICES.txt']:
@@ -115,7 +123,7 @@ def main():
             shutil.copytree(ui_src, ui_dst)
         shutil.copy2(ZSTD_SOURCE.parent/'LICENSE',OUT/'LICENSE-zstd')
         manifest=dict(edition=edition,screen_reading=edition=='full',upstream=json.loads((ROOT/'native/synthscan-upstream.json').read_text())['commit'],
-                      source_files={p.relative_to(SOURCE).as_posix():digest(p) for p in files+list((SOURCE/'include').glob('*.h'))+[SOURCE/'resources/synthscan.rc',SOURCE/'resources/synthscan.ico']},
+                      source_files={p.relative_to(SOURCE).as_posix():digest(p) for p in files+list((SOURCE/'include').glob('*.h'))+[SOURCE/'src/HelperHost.cpp',SOURCE/'resources/helper.rc',SOURCE/'resources/synthscan.rc',SOURCE/'resources/synthscan.ico']},
                       binary_files={p.name:digest(p) for p in OUT.glob('*') if p.suffix in ('.exe','.dll')},toolchain=dict(msvc=str(MSVC),sdk=VERSION),reproducibility=dict(deterministic=True,path_prefix='SYNTHSCAN'),
                       zstd=json.loads((ROOT/'third_party/build_tools/zstd_source.json').read_text()))
         (OUT/'build_manifest.json').write_text(json.dumps(manifest,indent=2))

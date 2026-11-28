@@ -80,10 +80,10 @@ Name: "patch_prep"; Description: "Patch Preparation & Staging - pre-load test bu
 
 [Tasks]
 #ifdef ValidationBuild
-Name: "startup"; Description: "Start this separate test copy with RSI Launcher"; Flags: unchecked
+Name: "startup"; Description: "Start this separate test copy with Star Citizen"; Flags: unchecked
 Name: "desktop"; Description: "Create a SynthScan Validation desktop shortcut"; Flags: unchecked
 #else
-Name: "startup"; Description: "Open SynthScan automatically with RSI Launcher"; Flags: checkedonce
+Name: "startup"; Description: "Open SynthScan automatically with Star Citizen"; Flags: checkedonce
 Name: "desktop"; Description: "Create a desktop shortcut"; Flags: checkedonce
 #endif
 
@@ -200,7 +200,8 @@ begin
 #endif
     Args := '-I -B "' + ExpandConstant('{app}\module_setup.py') + '" --root "' + ExpandConstant('{app}') + '" --profile "' + SelectedProfile('') + '" --offline "' + ExpandConstant('{tmp}\SynthScanComponents') + '" --selected "' + WizardSelectedComponents(False) + '"';
     if FileExists(PreviousInventory) then Args := Args + ' --previous-inventory "' + PreviousInventory + '"';
-    Ready := Exec(ExpandConstant('{app}\runtime\pythonw.exe'), Args, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+    Args := '"' + ExpandConstant('{app}\runtime\pythonw.exe') + '" ' + Args;
+    Ready := Exec(ExpandConstant('{app}\dist\native\SynthScanHelper.exe'), Args, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
     if not Ready then
       RaiseException('SynthScan could not verify the selected installation. Your player records were kept. Run the installer again; details are in AppData\Local\SynthScan\native\module_install_error.json.');
   end;

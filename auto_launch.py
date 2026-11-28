@@ -10,22 +10,16 @@ from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
 import subprocess
-import sys
 import time
 
-from app_lifecycle import ROOT, LaunchPolicy, Signal, SingleInstance, game_process_ids, instance_running, send_signal
-
-
-def python_windowless():
-    candidate = Path(sys.executable).with_name("pythonw.exe")
-    return str(candidate if candidate.exists() else Path(sys.executable))
+from app_lifecycle import ROOT, LaunchPolicy, Signal, SingleInstance, game_process_ids, instance_running, send_signal, helper_command, object_name
 
 
 def spawn(script, *args):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    return subprocess.Popen([python_windowless(), '-B', str(ROOT / script), *args], cwd=ROOT,
+    return subprocess.Popen(helper_command(script, *args), cwd=ROOT,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP,
                             startupinfo=startup)
@@ -37,34 +31,55 @@ def shortcut_path():
     return Path(os.environ["APPDATA"]) / 'Microsoft/Windows/Start Menu/Programs/Startup' / name
 
 
+def watcher_command():
+    command = helper_command('native_control.py', '--watch')
+    host = ROOT/'dist'/'native'/'SynthScanHelper.exe'
+    if Path(command[0]) == host:
+        return [str(host), '--watch-game', object_name('watcher'), object_name('watcher-stop'),
+                object_name('watcher-active-stop'), command[1], str(ROOT/'native_control.py')]
+    return command
+
+
+def start_watcher(command=None):
+    return subprocess.Popen(command or watcher_command(), cwd=ROOT, creationflags=subprocess.CREATE_NO_WINDOW,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def watcher_shortcut():
+    from installation import RELEASE, INSTALL_ROOT
+    if RELEASE:
+        return [str(INSTALL_ROOT/'SynthScan.exe'), '--watch'], INSTALL_ROOT
+    try:
+        target = json.loads((ROOT/'launch_target.json').read_text()).get('target')
+    except (OSError, ValueError):
+        target = None
+    command = watcher_command() if target == 'native' else helper_command('auto_launch.py', '--watch')
+    return command, ROOT
+
+
 def install():
     destination = shortcut_path()
     destination.parent.mkdir(parents=True, exist_ok=True)
+    command, directory = watcher_shortcut()
     def literal(value):
         return "'" + str(value).replace("'", "''") + "'"
     script = "\n".join([
         "$ErrorActionPreference = 'Stop'",
         "$shell = New-Object -ComObject WScript.Shell",
         f"$link = $shell.CreateShortcut({literal(destination)})",
-        f"$link.TargetPath = {literal(python_windowless())}",
-        f"$link.Arguments = {literal(subprocess.list2cmdline(['-B', str(ROOT / 'auto_launch.py'), '--watch']))}",
-        f"$link.WorkingDirectory = {literal(ROOT)}",
-        "$link.Description = 'Open SynthScan with RSI Launcher'",
+        f"$link.TargetPath = {literal(command[0])}",
+        f"$link.Arguments = {literal(subprocess.list2cmdline(command[1:]))}",
+        f"$link.WorkingDirectory = {literal(directory)}",
+        "$link.Description = 'Open SynthScan with Star Citizen'",
         "$link.WindowStyle = 7",
-        f"$link.IconLocation = {literal(str(ROOT / 'assets/branding/SynthScan-Blue.ico')+',0')}",
+        f"$link.IconLocation = {literal(str(directory/'SynthScan.exe' if directory != ROOT else ROOT/'assets/branding/SynthScan-Blue.ico')+',0')}",
         "$link.Save()",
     ])
-    from installation import RELEASE,INSTALL_ROOT
-    if RELEASE:
-        # Stable bootstrap survives automatic version switches and rollback.
-        script=script.replace(f"$link.TargetPath = {literal(python_windowless())}",f"$link.TargetPath = {literal(str(INSTALL_ROOT/'SynthScan.exe'))}")
-        script=script.replace(f"$link.Arguments = {literal(subprocess.list2cmdline(['-B', str(ROOT / 'auto_launch.py'), '--watch']))}","$link.Arguments = '--watch'")
-        script=script.replace(f"$link.WorkingDirectory = {literal(ROOT)}",f"$link.WorkingDirectory = {literal(INSTALL_ROOT)}")
-        script=script.replace(f"$link.IconLocation = {literal(str(ROOT/'assets/branding/SynthScan-Blue.ico')+',0')}",f"$link.IconLocation = {literal(str(INSTALL_ROOT/'SynthScan.exe')+',0')}")
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
                    check=True, creationflags=subprocess.CREATE_NO_WINDOW, capture_output=True, text=True)
     if not instance_running("watcher"):
-        spawn("auto_launch.py", "--watch")
+        from installation import RELEASE
+        start_watcher(None if RELEASE else command)
     print(json.dumps({"installed": destination.exists(), "shortcut": str(destination)}))
 
 
