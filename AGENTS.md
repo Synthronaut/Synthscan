@@ -48,3 +48,13 @@ Read [docs/UPDATING_AND_RELEASES.md](docs/UPDATING_AND_RELEASES.md) before modif
    - `update_trust.json` points to `https://synthscan.158-101-88-35.sslip.io/releases/` (NOT GitHub, which is private). Do not revert `update_trust.json` or the website Download button to GitHub URLs.
    - Always ship code/UI iterations via `.\publish_release.ps1` and data-only updates by publishing to `/var/www/synthscan/data/` and running `python3 /home/ubuntu/synthscan/scripts/sync_data.py`.
 
+4. **Automatic Ship-After-Change Rule (Never Ask Permission to Push/Publish)**:
+   - Whenever you finish any code, UI, installer, or shipped data change, **automatically** push and publish it before ending your turn — never ask the user whether they want it pushed to GitHub or published to the website.
+   - Required end-of-task sequence for every code/UI/installer change:
+     1. Explicitly `git add` any newly created project files that belong to the change (note that `publish_release.ps1` only runs `git add -u` and ignores untracked files unless staged first).
+     2. Run the release gates (`cd ui && npm run build && npm test`, `python -B tools/build_native_app.py`, `.\dist\native\SynthScan.exe --selftest`, and `python -B -m unittest discover -s tests -q`) and confirm all pass.
+     3. Run `.\publish_release.ps1` (which commits and pushes `main` to GitHub, builds Standard/Full installers and signed auto-update channels, uploads to `158.101.88.35`, and updates `manifest.json` + the website Download button).
+     4. Verify `https://synthscan.158-101-88-35.sslip.io/data/manifest.json` returns HTTP 200 with the newly published `latest_release`.
+   - For website-only edits (`website/index.html`), commit & push to GitHub and run `.\publish_release.ps1 -WebsiteOnly`. For data-only catalog updates, commit & push to GitHub, upload to `/var/www/synthscan/data/`, and run `python3 /home/ubuntu/synthscan/scripts/sync_data.py`.
+   - Only skip publishing if the user explicitly asks to keep a change local/unpublished, or if a release gate fails.
+

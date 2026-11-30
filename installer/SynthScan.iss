@@ -64,9 +64,9 @@ Type: files; Name: "{app}\activation_pending.txt"
 Name: "{group}\SynthScan {#EditionName}"; Filename: "{app}\SynthScan.exe"
 Name: "{group}\Setup and reputation status"; Filename: "{app}\SynthScan.exe"; Parameters: "--status"
 Name: "{autodesktop}\SynthScan {#EditionName}"; Filename: "{app}\SynthScan.exe"; Tasks: desktop
-Name: "{userstartup}\SynthScan Game Watcher"; Filename: "{app}\SynthScan.exe"; Parameters: "--watch"; Tasks: startup
 
 [Run]
+Filename: "{app}\SynthScan.exe"; Parameters: "--install-trigger"; Tasks: startup; Flags: runhidden waituntilterminated skipifsilent
 Filename: "{app}\SynthScan.exe"; Description: "Open SynthScan and set up my game"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]

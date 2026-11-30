@@ -72,7 +72,7 @@ class ArmedPosition:
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--output',required=True);p.add_argument('--seconds',type=int,default=120);p.add_argument('--owner',type=int,required=True);args=p.parse_args()
-    from native_bridge import owner_alive
+    from app_lifecycle import owner_alive
     from native_control import DATA
     def context():
         state=json.loads((DATA/'session_state.json').read_text(encoding='utf-8'))

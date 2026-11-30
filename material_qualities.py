@@ -41,6 +41,17 @@ def lookup(reference,name):
     if not matches or any(r['values']!=matches[0]['values'] for r in matches):return None
     return matches[0]
 
+def index(reference):
+    entries = {}
+    for row in reference.get('materials', []):
+        for alias in row['aliases']:
+            key = normalized(alias)
+            previous = entries.setdefault(key, row)
+            if previous is not None and previous['values'] != row['values']:
+                entries[key] = None
+    return entries
+
+
 def bundled():
     return json.loads((Path(__file__).resolve().parent/'data/material_qualities.json').read_text(encoding='utf-8'))
 

@@ -338,8 +338,8 @@ export class SettingsViewController {
               <label class="ss-set-toggle-card ${this.draftGeneral.auto_start ? 'is-on' : ''}">
                 <input type="checkbox" data-set-general-key="auto_start" ${this.draftGeneral.auto_start ? 'checked' : ''} />
                 <div>
-                  <strong>Open SynthScan with RSI Launcher</strong>
-                  <span>Starts the lightweight background watcher automatically when you launch Star Citizen.</span>
+                  <strong>Open SynthScan with Star Citizen</strong>
+                  <span>Uses a Windows process trigger (no 24/7 background watcher) to launch when RSI Launcher or Star Citizen starts, and exits when the game closes.</span>
                 </div>
               </label>
 

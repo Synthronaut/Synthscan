@@ -46,13 +46,15 @@ def grant(game,sid,profile=PROFILE):
             entry['applied']=read_dacl(file);manager.store(state)
 
 def request(restore=False):
+    from app_lifecycle import helper_command
     game=game_directory(True);text_targets(game)
     identity=subprocess.check_output(['whoami.exe','/user','/fo','csv','/nh'],creationflags=0x08000000)
     sid=re.search(rb'S-1-\d+(?:-\d+)+',identity).group().decode('ascii')
-    parameters=subprocess.list2cmdline([str(ROOT/'game_text_access.py'),str(game),sid,str(PROFILE)]+(['--restore'] if restore else []))
+    executable, *cmd_args = helper_command('game_text_access.py', str(game), sid, str(PROFILE), *(['--restore'] if restore else []))
+    parameters=subprocess.list2cmdline(cmd_args)
     shell=ctypes.windll.shell32.ShellExecuteW
     shell.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_int];shell.restype=ctypes.c_void_p
-    code=shell(None,'runas',str(Path(sys.executable).with_name('pythonw.exe')),parameters,str(ROOT),0)
+    code=shell(None,'runas',executable,parameters,str(ROOT),0)
     if not code or code<=32:raise PermissionError('Windows permission request was cancelled')
 
 if __name__=='__main__':

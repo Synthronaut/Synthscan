@@ -14,7 +14,10 @@ def cleanup():
     # A development checkout or another install may own the shared shortcut.
     from community_startup import owns_shortcut
     if owns_shortcut():shortcut.unlink()
-    send_signal('watcher-stop');send_signal('setup-stop')
+    from tools.setup_launch_trigger import uninstall_trigger
+    try:uninstall_trigger(PROFILE)
+    except Exception:pass
+    send_signal('watcher-stop');send_signal('watcher-active-stop');send_signal('setup-stop')
     result=dict(at=time.time(),player_records_preserved=True,names_restored=False)
     # Versioned app executables are not individual Inno [Files] entries. Stop
     # only this installation's verified native image before removing its tree.

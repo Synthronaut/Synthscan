@@ -151,6 +151,17 @@ class DirectoryServiceTests(unittest.TestCase):
         future.error=OSError('offline');future.ready=True;self.service.tick(102+SHOP_TTL)
         self.assertIn('last successful',self.result()['text']);self.assertIn('240 aUEC',self.result()['text'])
         self.assertIsNone(self.service.lookup)
+    def test_catalog_work_starts_only_when_the_app_requests_it(self):
+        needed = False
+        self.service.catalog_needed = lambda: needed
+        self.service.tick(100)
+        self.assertIsNone(self.service.vehicle_future)
+        self.assertIsNone(self.service.export)
+        needed = True
+        self.service.tick(101)
+        self.assertIsNotNone(self.service.vehicle_future)
+        self.assertIsNotNone(self.service.export)
+
     def test_catalog_generation_changes_schedule_a_new_background_export(self):
         self.service.tick(100);first=self.service.export
         first.value=dict(revision='one',build=dict(Branch='sc-alpha-4.10.2'));first.ready=True

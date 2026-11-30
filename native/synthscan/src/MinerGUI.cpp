@@ -7608,12 +7608,13 @@ void MinerGUI::saveSynthTargets() {
         auto root = std::filesystem::u8path(runtime.textOr("workspace"));
         auto python = SynthScan::wide(runtime.textOr("pythonw"));
         auto script = root / L"mining_labels.py";
-        if (python.empty() || !std::filesystem::is_regular_file(script)) return;
-        std::wstring cmd = textArg(python) + L" -I -B " + textArg(script.wstring()) +
+        auto selfExe = program / L"SynthScan.exe";
+        if (python.empty() || !std::filesystem::is_regular_file(script) || !std::filesystem::is_regular_file(selfExe)) return;
+        std::wstring cmd = textArg(selfExe.wstring()) + L" --py " + textArg(python) + L" -I -B " + textArg(script.wstring()) +
                            L" --apply --profile " + textArg(dataDir.wstring());
         STARTUPINFOW startup{sizeof(startup)};
         PROCESS_INFORMATION proc{};
-        if (CreateProcessW(python.c_str(), cmd.data(), nullptr, nullptr, FALSE,
+        if (CreateProcessW(selfExe.c_str(), cmd.data(), nullptr, nullptr, FALSE,
                            CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS, nullptr,
                            root.c_str(), &startup, &proc)) {
             CloseHandle(proc.hThread);

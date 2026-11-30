@@ -80,10 +80,10 @@ Name: "patch_prep"; Description: "Patch Preparation & Staging - pre-load test bu
 
 [Tasks]
 #ifdef ValidationBuild
-Name: "startup"; Description: "Start this separate test copy with RSI Launcher"; Flags: unchecked
+Name: "startup"; Description: "Start this separate test copy with Star Citizen"; Flags: unchecked
 Name: "desktop"; Description: "Create a SynthScan Validation desktop shortcut"; Flags: unchecked
 #else
-Name: "startup"; Description: "Open SynthScan automatically with RSI Launcher"; Flags: checkedonce
+Name: "startup"; Description: "Open SynthScan automatically with Star Citizen"; Flags: checkedonce
 Name: "desktop"; Description: "Create a desktop shortcut"; Flags: checkedonce
 #endif
 
@@ -102,13 +102,14 @@ Name: "{group}\SynthScan"; Filename: "{app}\SynthScan.exe"
 Name: "{group}\Setup and reputation status"; Filename: "{app}\SynthScan.exe"; Parameters: "--status"
 #ifdef ValidationBuild
 Name: "{autodesktop}\SynthScan Validation"; Filename: "{app}\SynthScan.exe"; Tasks: desktop
-Name: "{userstartup}\SynthScan Validation Watcher"; Filename: "{app}\SynthScan.exe"; Parameters: "--watch"; Tasks: startup
 #else
 Name: "{autodesktop}\SynthScan"; Filename: "{app}\SynthScan.exe"; Tasks: desktop
-Name: "{userstartup}\SynthScan Game Watcher"; Filename: "{app}\SynthScan.exe"; Parameters: "--watch"; Tasks: startup
 #endif
 
 [Run]
+#ifndef ValidationBuild
+Filename: "{app}\SynthScan.exe"; Parameters: "--install-trigger"; Tasks: startup; Flags: runhidden waituntilterminated skipifsilent
+#endif
 Filename: "{app}\SynthScan.exe"; Description: "Open SynthScan and prepare my game"; Check: InstallationReady; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
@@ -200,7 +201,8 @@ begin
 #endif
     Args := '-I -B "' + ExpandConstant('{app}\module_setup.py') + '" --root "' + ExpandConstant('{app}') + '" --profile "' + SelectedProfile('') + '" --offline "' + ExpandConstant('{tmp}\SynthScanComponents') + '" --selected "' + WizardSelectedComponents(False) + '"';
     if FileExists(PreviousInventory) then Args := Args + ' --previous-inventory "' + PreviousInventory + '"';
-    Ready := Exec(ExpandConstant('{app}\runtime\pythonw.exe'), Args, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+    Args := '--py "' + ExpandConstant('{app}\runtime\pythonw.exe') + '" ' + Args;
+    Ready := Exec(ExpandConstant('{app}\SynthScan.exe'), Args, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
     if not Ready then
       RaiseException('SynthScan could not verify the selected installation. Your player records were kept. Run the installer again; details are in AppData\Local\SynthScan\native\module_install_error.json.');
   end;

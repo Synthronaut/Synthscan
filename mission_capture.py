@@ -13,7 +13,7 @@ from telemetry_ipc import read_shared_json, publish_json
 
 
 def capture(directory, owner):
-    from native_bridge import owner_alive
+    from app_lifecycle import owner_alive
     directory = Path(directory)
     seen = {}
     path = directory / 'mission_evidence.jsonl'

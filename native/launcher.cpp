@@ -1,9 +1,23 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <shellapi.h>
 #include <string>
+#include <string_view>
+#include "synthscan/include/SynthPythonHost.h"
 
 // No shell expansion, PATH lookup, administrator prompt, or external Python.
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR arguments,int) {
+    int count = 0;
+    auto argv = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (argv) {
+        if (count >= 4 && std::wstring_view(argv[1]) == L"--py") {
+            const int code = SynthPythonHost::runEmbeddedPython(count - 2, argv + 2);
+            LocalFree(argv);
+            return code;
+        }
+        LocalFree(argv);
+    }
+
     wchar_t filename[32768]{};
     if(!GetModuleFileNameW(nullptr,filename,32768))return 1;
     std::wstring root(filename);root.resize(root.find_last_of(L"\\/"));
@@ -25,16 +39,34 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR arguments,int) {
     }
     if(recovery){runtimeRoot=root;extra=L" --recover-update";}
     std::wstring python=runtimeRoot+L"\\runtime\\pythonw.exe";
-    std::wstring command=L"\""+python+L"\" -I -B \""+runtimeRoot+L"\\app_launcher.py\" "+arguments+extra;
+    std::wstring nativeExe=runtimeRoot+L"\\dist\\native\\SynthScan.exe";
+    const bool hasNative=GetFileAttributesW(nativeExe.c_str())!=INVALID_FILE_ATTRIBUTES;
+    const std::wstring argLine(arguments?arguments:L"");
+    const bool directNative = hasNative && !recovery && (
+        argLine.find(L"--watch-active")!=std::wstring::npos ||
+        argLine.find(L"--watch-game")!=std::wstring::npos ||
+        argLine.find(L"--install-trigger")!=std::wstring::npos ||
+        argLine.find(L"--uninstall-trigger")!=std::wstring::npos ||
+        argLine.find(L"--launch-game")!=std::wstring::npos);
+    const std::wstring& executable=hasNative?nativeExe:std::wstring(filename);
+    std::wstring command=L"\""+executable+L"\"";
+    if(directNative){
+        command+=L" "+argLine;
+    }else{
+        command+=L" --py \""+python+L"\" -I -B \""+runtimeRoot+L"\\app_launcher.py\" "+argLine+extra;
+    }
     STARTUPINFOW startup{sizeof(startup)};PROCESS_INFORMATION process{};
-    if(!CreateProcessW(python.c_str(),command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,
+    if(!CreateProcessW(executable.c_str(),command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,
                        nullptr,runtimeRoot.c_str(),&startup,&process)) {
         MessageBoxW(nullptr,L"SynthScan is missing required files. Run the SynthScan installer again to repair the installation. Your player records will be kept.",L"SynthScan needs repair",MB_OK|MB_ICONERROR);
         return 1;
     }
     CloseHandle(process.hThread);
-    if(std::wstring(arguments).find(L"--uninstall")!=std::wstring::npos) {
-        WaitForSingleObject(process.hProcess,15000);DWORD code=1;GetExitCodeProcess(process.hProcess,&code);CloseHandle(process.hProcess);return int(code);
+    if(argLine.find(L"--uninstall")!=std::wstring::npos ||
+       argLine.find(L"--install-trigger")!=std::wstring::npos ||
+       argLine.find(L"--uninstall-trigger")!=std::wstring::npos ||
+       argLine.find(L"--watch-active")!=std::wstring::npos) {
+        WaitForSingleObject(process.hProcess,INFINITE);DWORD code=1;GetExitCodeProcess(process.hProcess,&code);CloseHandle(process.hProcess);return int(code);
     }
     CloseHandle(process.hProcess);return 0;
 }

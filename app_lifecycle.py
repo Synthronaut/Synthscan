@@ -3,9 +3,28 @@ import ctypes
 from ctypes import wintypes as w
 import hashlib
 import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+
+
+def helper_command(script, *args, native=None, isolated=False):
+    python = Path(sys.executable).with_name('pythonw.exe')
+    if not python.is_file():
+        python = Path(sys.executable)
+    folder = native.parent if native else ROOT/'dist'/'native'
+    synth = folder/'SynthScan.exe'
+    host = folder/'SynthScanHelper.exe'
+    if synth.is_file():
+        command = [str(synth), '--py', str(python)]
+    elif host.is_file():
+        command = [str(host), str(python)]
+    else:
+        command = [str(python)]
+    if isolated:
+        command.append('-I')
+    return [*command, '-B', str(ROOT/script), *args]
 
 
 def object_name(kind):
@@ -124,6 +143,16 @@ def named_processes(names):
     finally:
         api.CloseHandle(handle)
 
+
+def owner_alive(pid):
+    api=ctypes.WinDLL('kernel32',use_last_error=True)
+    api.OpenProcess.argtypes=[ctypes.c_uint32,ctypes.c_int,ctypes.c_uint32];api.OpenProcess.restype=ctypes.c_void_p
+    api.WaitForSingleObject.argtypes=[ctypes.c_void_p,ctypes.c_uint32]
+    api.CloseHandle.argtypes=[ctypes.c_void_p]
+    handle=api.OpenProcess(0x100000,False,pid)
+    if not handle:return False
+    try:return api.WaitForSingleObject(handle,0)==258
+    finally:api.CloseHandle(handle)
 
 def game_process_ids():
     return frozenset(named_processes({'starcitizen.exe'}))

@@ -37,6 +37,13 @@ Because the GitHub repository is private, all public downloads and auto-updates 
    - Runs `python3 /home/ubuntu/synthscan/scripts/sync_data.py` to update `manifest.json` and the website's Download button.
 3. Verify `https://synthscan.158-101-88-35.sslip.io/data/manifest.json` lists the new `latest_release` and returns HTTP 200.
 
+### Publishing a website-only change
+
+Verify the rendered page, guide navigation and download links on desktop and mobile.
+Run `.\publish_release.ps1 -WebsiteOnly` to upload and atomically replace the public
+landing page. This mode skips Git staging, desktop builds and catalog publication.
+Then verify the public page and installer URL return HTTP 200.
+
 ---
 
 ## 3. Updating Data & Strings After a Star Citizen Patch

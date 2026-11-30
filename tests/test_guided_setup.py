@@ -28,12 +28,14 @@ class GuidedSetupTests(unittest.TestCase):
         with patch('native_control.instance_running',return_value=True),patch('setup_status.ready',return_value=True):
             self.assertFalse(setup_busy())
 
-    def test_installer_startup_choice_starts_watcher_without_waiting_for_a_reboot(self):
+    def test_installer_startup_choice_migrates_legacy_shortcut_or_refreshes_trigger(self):
         from community_startup import ensure_watcher
-        with patch('community_startup.owns_shortcut',return_value=True),patch('app_lifecycle.instance_running',return_value=False),patch('community_startup.subprocess.Popen') as spawn:
-            ensure_watcher();self.assertIn('--watch',spawn.call_args.args[0])
-        with patch('community_startup.owns_shortcut',return_value=False),patch('community_startup.subprocess.Popen') as spawn:
-            ensure_watcher();spawn.assert_not_called()
+        with patch('community_startup.owns_shortcut',return_value=True),patch('tools.setup_launch_trigger.install_trigger') as install:
+            ensure_watcher();install.assert_called_once_with()
+        with patch('community_startup.owns_shortcut',return_value=False),patch('tools.setup_launch_trigger.trigger_installed',return_value=True),patch('tools.setup_launch_trigger.trigger_needs_refresh',return_value=True),patch('tools.setup_launch_trigger.install_trigger') as install:
+            ensure_watcher();install.assert_called_once_with()
+        with patch('community_startup.owns_shortcut',return_value=False),patch('tools.setup_launch_trigger.trigger_installed',return_value=False),patch('tools.setup_launch_trigger.install_trigger') as install:
+            ensure_watcher();install.assert_not_called()
 
     def test_uninstall_restores_journaled_changes_and_keeps_player_records(self):
         import community_uninstall as uninstall

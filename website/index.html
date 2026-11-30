@@ -1,860 +1,647 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SynthScan — Star Citizen Companion, Blueprints &amp; Mining HUD</title>
-  <meta name="description" content="Modular Windows companion for Star Citizen: SynthStrings, Blueprint Library, Mining HUD, Item &amp; Ship Finder, Missions Ledger, External Live Chat &amp; Translator, and Executive Hangar Tracker." />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111b">
+  <title>SynthScan | Star Citizen Companion &amp; Player Guide</title>
+  <meta name="description" content="Learn to use SynthScan to find gear, choose contracts, plan mining trips, track your fleet and keep the right information in view while you play Star Citizen.">
   <style>
     :root {
-      --bg: #080a0f;
-      --bg-elev: #111520;
-      --surface: rgba(16, 20, 30, 0.74);
-      --surface-hover: rgba(22, 28, 42, 0.88);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.45);
-      --text: #eef2f7;
-      --muted: #9aa4b6;
-      --cyan: #38bdf8;
-      --cyan-dim: rgba(56, 189, 248, 0.12);
-      --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.12);
-      --green: #34d399;
-      --discord: #5865f2;
-      --radius: 12px;
-      --font-display: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
-      --font-body: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color-scheme: dark;
+      --bg: #0b111b;
+      --surface: #111c2b;
+      --surface-raised: #172639;
+      --border: #293c51;
+      --text: #eef4fa;
+      --muted: #b1c2d4;
+      --cyan: #79dcfb;
+      --amber: #f7cf92;
+      --display: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
     }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
     body {
       margin: 0;
-      font-family: var(--font-body);
+      isolation: isolate;
       background:
-        radial-gradient(900px 460px at 15% -10%, rgba(56, 189, 248, 0.10), transparent 60%),
-        radial-gradient(760px 420px at 88% 4%, rgba(52, 211, 153, 0.06), transparent 55%),
+        radial-gradient(ellipse 55rem 36rem at 80% 14rem, #133047, transparent),
+        linear-gradient(155deg, #111d2d, var(--bg) 80%) top / 100% 48rem no-repeat,
         var(--bg);
       color: var(--text);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      position: relative;
-      overflow-x: hidden;
+      font: 1rem/1.6 "Segoe UI", system-ui, sans-serif;
     }
-
     #quantum-bg {
       position: fixed;
       inset: 0;
+      z-index: -1;
       width: 100%;
       height: 100%;
-      z-index: 0;
       pointer-events: none;
     }
-
-    header, main {
-      position: relative;
-      z-index: 1;
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--display);
+      line-height: 1.12;
+      text-wrap: balance;
     }
-
-    .qt-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 8px;
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      color: var(--cyan);
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    p { margin: 0; }
+    a { color: var(--cyan); text-underline-offset: .22em; }
+    a:hover { color: #b6edff; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+    .wrap { width: min(100% - 3.5rem, 72rem); margin-inline: auto; }
+    .skip {
+      position: absolute;
+      z-index: 2;
+      top: .5rem;
+      left: .5rem;
+      padding: .6rem 1rem;
+      background: var(--bg);
+      transform: translateY(-150%);
     }
-    .qt-toggle:hover {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.55);
-    }
-    .qt-toggle.active {
-      background: rgba(56, 189, 248, 0.24);
-      border-color: var(--cyan);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
-      color: #ffffff;
-    }
-
-    a { color: inherit; }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Top Nav */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(14px);
-      background: rgba(15, 16, 19, 0.82);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
+    .skip:focus { transform: translateY(0); }
+    .masthead { border-bottom: 1px solid var(--border); }
+    .masthead .wrap, .brand, .masthead nav, .actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      gap: 16px;
+      flex-wrap: wrap;
+      gap: .65rem 1.35rem;
     }
+    .masthead .wrap { justify-content: space-between; padding-block: .8rem; }
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      gap: .55rem;
+      color: var(--text);
+      font: 700 1.25rem/1 var(--display);
       text-decoration: none;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 20px;
-      letter-spacing: 0.02em;
     }
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0.05));
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .nav-links a {
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .nav-discord {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 14px;
-      border-radius: 8px;
-      background: rgba(88, 101, 242, 0.16);
-      border: 1px solid rgba(88, 101, 242, 0.40);
-      color: #dfe3ff !important;
-      font-weight: 600;
-      font-size: 13px;
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .nav-discord:hover {
-      background: rgba(88, 101, 242, 0.28);
-      border-color: rgba(88, 101, 242, 0.7);
-    }
-
-    /* Hero */
+    .brand svg { width: 2.4rem; height: 2.4rem; }
+    .masthead nav a, footer a { color: var(--muted); text-decoration: none; }
+    .masthead nav a:hover, footer a:hover { color: var(--cyan); text-decoration: underline; }
+    .hero-shell { border-bottom: 1px solid var(--border); }
     .hero {
-      padding: 64px 0 40px;
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 32px;
+      grid-template-columns: 1.15fr .85fr;
       align-items: center;
-    }
-    @media (max-width: 880px) {
-      .hero { grid-template-columns: 1fr; padding-top: 40px; }
-      .nav-links .hide-sm { display: none; }
+      gap: clamp(2rem, 6vw, 5rem);
+      padding-block: clamp(3rem, 7vw, 6rem);
     }
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      margin-bottom: .8rem;
       color: var(--cyan);
-      background: var(--cyan-dim);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 5px 11px;
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-    .eyebrow .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(32px, 4.4vw, 48px);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin: 0 0 16px;
-    }
-    .hero p.lead {
-      font-size: 17px;
-      color: var(--muted);
-      margin: 0 0 26px;
-      max-width: 58ch;
-    }
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 12px 20px;
-      border-radius: 9px;
-      font-weight: 600;
-      font-size: 14px;
-      text-decoration: none;
-      border: 1px solid transparent;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary {
-      background: var(--cyan);
-      color: #07121b;
-    }
-    .btn-primary:hover { background: #5ccbff; }
-    .btn-discord {
-      background: var(--discord);
-      color: #ffffff;
-    }
-    .btn-discord:hover { background: #6975f5; }
-    .btn-ghost {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .btn-ghost:hover { border-color: var(--border-strong); }
-    .sub-note {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Live Telemetry Panel */
-    .telemetry-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-    }
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .panel-title {
-      font-family: var(--font-display);
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
-    .pill-ok {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--green);
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .stat {
-      background: rgba(15, 16, 19, 0.72);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 12px 14px;
-    }
-    .stat-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-    .stat-val {
-      font-family: var(--font-display);
-      font-size: 20px;
+      font-size: .875rem;
       font-weight: 700;
-      margin-top: 3px;
-      color: var(--text);
-    }
-    .stat-val.mono { font-size: 13px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--cyan); }
-
-    /* Trust / Privacy Banner */
-    .trust-strip {
-      margin: 12px 0 44px;
-      background: var(--amber-dim);
-      border: 1px solid rgba(245, 158, 11, 0.30);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
-    .trust-icon {
-      color: var(--amber);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .trust-strip strong { color: #fde68a; }
-    .trust-strip p { margin: 0; font-size: 14px; color: #e5d5b3; }
-
-    /* Section Headings */
-    .section-head {
-      margin: 48px 0 20px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .section-head h2 {
-      font-family: var(--font-display);
-      font-size: 26px;
-      margin: 0;
-      letter-spacing: -0.01em;
-    }
-    .section-head p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    /* Feature Cards */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
-    }
-    .card:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .card-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: var(--cyan-dim);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      color: var(--cyan);
-      display: grid;
-      place-items: center;
-    }
-    .tag {
-      font-size: 11px;
-      font-weight: 600;
+      letter-spacing: .09em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.10);
-      color: var(--muted);
-      border: 1px solid var(--border);
     }
-    .tag.opt {
-      color: #fde68a;
-      background: var(--amber-dim);
-      border-color: rgba(245, 158, 11, 0.28);
-    }
-    .card h3 {
-      font-family: var(--font-display);
-      font-size: 18px;
-      margin: 2px 0 0;
-    }
-    .card p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .card ul {
-      margin: 4px 0 0;
-      padding-left: 18px;
-      font-size: 13px;
-      color: #c7d0df;
-    }
-    .card li + li { margin-top: 4px; }
-
-    /* Community CTA */
-    .community-box {
-      margin: 48px 0;
-      background: linear-gradient(135deg, rgba(88, 101, 242, 0.14), rgba(56, 189, 248, 0.08));
-      border: 1px solid rgba(88, 101, 242, 0.35);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: flex;
+    h1 { font-size: clamp(2.6rem, 5.4vw, 4.4rem); letter-spacing: -.035em; }
+    .lead { max-width: 48ch; margin-block: 1rem 1.65rem; font-size: 1.125rem; color: var(--muted); }
+    .actions { gap: .65rem; }
+    .button {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
+      padding: .72rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: .6rem;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 650;
+      text-decoration: none;
     }
-    .community-box h2 {
-      font-family: var(--font-display);
-      margin: 0 0 6px;
-      font-size: 22px;
+    .button:hover { border-color: var(--cyan); }
+    .button.primary { border-color: var(--cyan); background: var(--cyan); color: #0a1924; }
+    .button.primary:hover { background: #b6edff; }
+    .platform { margin-top: .8rem; color: var(--muted); font-size: .875rem; }
+    .example {
+      min-width: 0;
+      padding: clamp(1.2rem, 3vw, 1.8rem);
+      border: 1px solid #355976;
+      border-radius: 1rem;
+      background: linear-gradient(145deg, #14273bed, #0d1725f5 70%);
+      box-shadow: 0 1rem 3rem #07101c55;
     }
-    .community-box p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      max-width: 60ch;
-    }
-
-    footer {
+    .example h2 { font-size: 1.5rem; }
+    .example ol { margin: .9rem 0 0; padding: 0; list-style: none; }
+    .example li {
+      display: grid;
+      grid-template-columns: .65rem 1fr;
+      gap: .75rem;
+      align-items: baseline;
+      padding-block: .65rem;
       border-top: 1px solid var(--border);
-      padding: 28px 0 42px;
-      font-size: 13px;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
     }
-    footer a { color: var(--text); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .example li:last-child { padding-bottom: 0; }
+    .example li::before {
+      content: "";
+      width: .5rem;
+      height: .5rem;
+      border: 1px solid var(--cyan);
+      background: #2b5d77;
+      rotate: 45deg;
+    }
+    .example strong { display: block; color: var(--text); }
+    .section { padding-block: clamp(2.75rem, 5vw, 4.6rem); }
+    .section + .section { border-top: 1px solid var(--border); }
+    .section h2 { font-size: clamp(1.9rem, 3.3vw, 2.7rem); }
+    .intro { max-width: 65ch; margin-top: .65rem; color: var(--muted); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .85rem;
+      margin: 1.35rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .steps li { padding: 1rem 1.15rem; border-top: 2px solid #3d718c; background: var(--surface); border-radius: 0 0 .65rem .65rem; }
+    .steps h3 { font-size: 1.15rem; margin-bottom: .4rem; }
+    .steps p, .topic p, .faq p { color: var(--muted); }
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid #735832;
+      border-radius: .7rem;
+      background: #251f19;
+      color: #eddbbf;
+    }
+    .notice svg { flex: none; margin-top: .22rem; color: var(--amber); }
+    .notice strong { color: var(--amber); }
+    .topic-nav { margin-top: 1.15rem; }
+    .topic-nav ul { display: flex; flex-wrap: wrap; gap: .55rem; padding: 0; margin: 0; list-style: none; }
+    .topic-nav a {
+      display: block;
+      padding: .42rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      background: var(--surface);
+      text-decoration: none;
+    }
+    .topic-nav a:hover { border-color: var(--cyan); }
+    .topics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 1rem;
+      margin-top: 1.4rem;
+    }
+    .topic {
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      background: linear-gradient(135deg, var(--surface-raised), var(--surface) 55%);
+    }
+    .topic:target { border-color: var(--cyan); }
+    .topic h3 { margin-bottom: .45rem; font-size: 1.45rem; text-wrap: wrap; }
+    .topic > p { margin-bottom: .95rem; }
+    details { border-top: 1px solid var(--border); }
+    summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .8rem;
+      list-style: none;
+      padding-block: .67rem;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 650;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "";
+      flex: 0 0 .48rem;
+      height: .48rem;
+      margin-right: .15rem;
+      border-right: 2px solid var(--cyan);
+      border-bottom: 2px solid var(--cyan);
+      rotate: 45deg;
+    }
+    details[open] summary::after { rotate: 225deg; }
+    summary:hover { color: var(--cyan); }
+    details > p { padding: 0 1rem .85rem 0; }
+    .faq { max-width: 52rem; margin-top: 1.25rem; }
+    .faq details:last-child { border-bottom: 1px solid var(--border); }
+    .updates {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      align-items: start;
+      gap: 1.5rem;
+    }
+    .updates dl {
+      margin: 0;
+      padding: .5rem 1.2rem;
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      background: var(--surface);
+    }
+    .updates dl div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 1rem;
+      padding-block: .65rem;
+    }
+    .updates dl div + div { border-top: 1px solid var(--border); }
+    .updates dt { color: var(--muted); }
+    .updates dd { margin: 0; font-weight: 650; }
+    .updates .button { margin-top: 1rem; }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .6rem 1.25rem;
+      padding-block: 1.4rem 2.1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    @media (max-width: 50rem) {
+      .hero, .updates { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+    @media (max-width: 40rem) {
+      .wrap { width: min(100% - 2rem, 72rem); }
+      .steps, .topics { grid-template-columns: 1fr; }
+      .masthead nav { gap: .5rem 1.05rem; }
+      .notice { padding-inline: .85rem; }
+    }
   </style>
 </head>
 <body>
   <canvas id="quantum-bg" aria-hidden="true"></canvas>
-
-  <main class="container">
-    <section class="hero">
-      <div>
-        <div class="eyebrow">
-          <span class="dot"></span>
-          <span>Live Sync · Star Citizen <span id="hero-patch">4.10.3</span></span>
-        </div>
-        <h1>One modular companion for the Verse.</h1>
-        <p class="lead">
-          SynthScan brings blueprint tracking, live mining analysis, mission reputation &amp; aUEC ledgers, item/ship lookup, external live chat &amp; translations, and executive hangar timers into one lightweight Windows app — with automatic catalog updates after every patch.
-        </p>
-        <div class="cta-row">
-          <a id="dl-btn" class="btn btn-primary" href="/releases/SynthScan-Setup-Windows-x64.exe">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download for Windows (x64)
-          </a>
-          <a class="btn btn-discord" href="https://discord.gg/QfUsPXmfZ" target="_blank" rel="noopener">
-            Discord Community
-          </a>
-          <a class="btn btn-ghost" href="#features">Explore Features</a>
-        </div>
-        <div class="sub-note">One installer · Pick only the modules you want · Local record storage with zero usage analytics.</div>
-      </div>
-
-      <aside class="telemetry-panel" id="updates" aria-label="Live database status">
-        <div class="panel-head">
-          <span class="panel-title">Auto-Updater Feed</span>
-          <span class="pill-ok" id="feed-status">Online</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:rgba(15,16,19,0.72);border:1px solid var(--border);border-radius:9px;margin-bottom:14px;">
-          <div style="width:42px;height:42px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.30);display:grid;place-items:center;flex-shrink:0;color:var(--cyan);" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"></circle>
-              <polygon points="12 5 14.2 10.2 19.5 12 14.2 13.8 12 19 9.8 13.8 4.5 12 9.8 10.2 12 5" fill="currentColor" fill-opacity="0.22"></polygon>
-            </svg>
-          </div>
-          <div style="min-width:0;">
-            <div style="font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.15;">Star Citizen <span id="stat-build">4.10.3</span></div>
-            <div style="font-size:12px;color:var(--muted);margin-top:3px;">Last sync: <span id="stat-sync" style="color:var(--text);">Checking...</span></div>
-          </div>
-        </div>
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">Recently Added</div>
-        <ul id="recent-log" style="margin:0;padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.6;">
-          <li>Skarnov Raider Camo Rifle &amp; Battery (30 cap)</li>
-          <li>Palatino, Corbel &amp; Tailwind Raider Camo sets</li>
-          <li>M3A / M4A / M5A Cannon Raider Camo blueprints</li>
-          <li>4.10.3 mission pools &amp; clean contract titles</li>
-        </ul>
-      </aside>
-    </section>
-
-    <div class="trust-strip">
-      <div class="trust-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="masthead" id="top">
+    <div class="wrap">
+      <a class="brand" href="#top">
+        <svg aria-hidden="true" viewBox="0 0 512 512" fill="none">
+          <path d="M120 24H392L488 120V392L392 488H120L24 392V120Z" fill="#14283d" stroke="#486d8b" stroke-width="14"/>
+          <path d="M130 163A158 158 0 0 0 116 325M382 163A158 158 0 0 1 396 325M156 382A158 158 0 0 0 356 382" stroke="#60cfff" stroke-width="17"/>
+          <path d="M256 112 288 224 350 292 290 279 276 353 256 330 236 353 222 279 162 292 224 224Z" fill="#a0e5ff" stroke="#bceeff" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M256 170V280M240 303H272" stroke="#123b61" stroke-width="12"/>
         </svg>
-      </div>
-      <div>
-        <p><strong>Local-first privacy &amp; optional screen reading:</strong> Live mining screen reading is an optional module that reads the game window locally on your PC, pauses automatically when Star Citizen loses focus, and never uploads frames. All ownership records, ledgers, and history stay on your Windows account.</p>
-      </div>
-    </div>
-
-    <div class="section-head" id="features">
-      <div>
-        <h2>Everything Built Into SynthScan</h2>
-        <p>Uncheck what you don't need during setup — toggle modules anytime in Feature Modules.</p>
-      </div>
-    </div>
-
-    <section class="cards">
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          </span>
-          <span class="tag">Core</span>
-        </div>
-        <h3>SynthStrings &amp; Reputation</h3>
-        <p>Cleaner in-game text, compressed scanning labels, and live faction standing numbers.</p>
-        <ul>
-          <li>Title tags: <code>[BP: X LEFT]</code> &amp; <code>[ALL BP OWNED]</code></li>
-          <li><code>[OWNED]</code> markers inside mission descriptions</li>
-          <li>Verified rep points &amp; next-rank thresholds beside orgs</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-          </span>
-          <span class="tag">Crafting</span>
-        </div>
-        <h3>Blueprint Library &amp; Recipes</h3>
-        <p>Searchable library of obtainable reward blueprints with full crafting details.</p>
-        <ul>
-          <li>Auto-tracks unlocks from logs + manual check-off</li>
-          <li>Material costs &amp; material-quality stat effects</li>
-          <li>Shows which contracts drop each missing blueprint</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          </span>
-          <span class="tag opt">Optional Scan</span>
-        </div>
-        <h3>Mining HUD &amp; Rock Scan</h3>
-        <p>Instant rock breakdown, value estimates, and breakability advice while you mine.</p>
-        <ul>
-          <li>Signature recognition &amp; ore %, quality, SCU breakdown</li>
-          <li>Unrefined, refined &amp; UEX market value estimates</li>
-          <li>Mining head &amp; module breakability comparisons</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-          </span>
-          <span class="tag">Mining</span>
-        </div>
-        <h3>Trip Planner, Diary &amp; Bookmarks</h3>
-        <p>Plan where to mine, save notable finds, and return to high-value rock clusters.</p>
-        <ul>
-          <li>Finds ore overlaps &amp; secondary material locations</li>
-          <li>Mining diary with personal records &amp; summaries</li>
-          <li>Shareable rock coordinates with shard info</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l4 11a2 2 0 0 1-1.9 2.7H6.9A2 2 0 0 1 5 18l4-11V3z"/><line x1="6" y1="14" x2="18" y2="14"/></svg>
-          </span>
-          <span class="tag">Refining</span>
-        </div>
-        <h3>Refinery Planner &amp; Records</h3>
-        <p>Maximize refined yields and never lose track of active refinery jobs.</p>
-        <ul>
-          <li>Compare station bonuses &amp; output before committing</li>
-          <li>Tracks work-order imports &amp; completion notices</li>
-          <li>Logs confirmed collections with quantities &amp; quality</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </span>
-          <span class="tag">Database</span>
-        </div>
-        <h3>Item, Ship, Wikelo &amp; UEX</h3>
-        <p>Look up ships, gear, Wikelo trades, and live UEX listings in one place.</p>
-        <ul>
-          <li>Ship hardpoints, component stats, shops &amp; prices</li>
-          <li>Direct links to crafting recipes &amp; Wikelo barters</li>
-          <li>UEX player-market watches by material &amp; quality</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </span>
-          <span class="tag">HUDs</span>
-        </div>
-        <h3>Missions HUD &amp; Ledger</h3>
-        <p>Track active contracts, payouts, and session earnings without leaving the cockpit.</p>
-        <ul>
-          <li>Active payouts, rep rewards, party splits &amp; timers</li>
-          <li>Full aUEC &amp; reputation ledger with export options</li>
-          <li>Session summaries linked to mission outcomes</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </span>
-          <span class="tag">Pyro</span>
-        </div>
-        <h3>Executive Hangars &amp; Compboards</h3>
-        <p>Time contested-zone hangar cycles and track your board sets accurately.</p>
-        <ul>
-          <li>5-light configuration &amp; open/close countdown timer</li>
-          <li>Auto-refreshes community timing &amp; flags stale data</li>
-          <li>Tracks all 7 compboard types &amp; complete sets</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </span>
-          <span class="tag">Social &amp; Chat</span>
-        </div>
-        <h3>Citizens, Party &amp; External Live Chat</h3>
-        <p>Monitor your shard, manage your party, and run live Star Citizen chat on your second monitor.</p>
-        <ul>
-          <li><strong>External Live Chat:</strong> Global &amp; Party chat with automatic [zh] decoding and live English translation</li>
-          <li><strong>Add Straight from Chat:</strong> Right-click or click any chatter to send friend requests or party invites</li>
-          <li><strong>Party Management:</strong> View your party roster, promote leader, or remove members in seconds</li>
-          <li>Compact ribbon for region, shard ID &amp; timestamped session history</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </span>
-          <span class="tag">HUDs</span>
-        </div>
-        <h3>Piracy HUD &amp; Interdictions</h3>
-        <p>Dedicated overlay mode for snare and interdiction tracking.</p>
-        <ul>
-          <li>Waiting timer &amp; interdiction-related log reports</li>
-          <li>Switchable, lockable, dockable &amp; collapsible HUD</li>
-          <li>Shares the same clean overlay as Mining &amp; Missions</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          </span>
-          <span class="tag">Planner</span>
-        </div>
-        <h3>Day / Night Forecast</h3>
-        <p>Check planetary lighting conditions before you plot your quantum route.</p>
-        <ul>
-          <li>Estimates daylight, sunrise &amp; sunset at destinations</li>
-          <li>Built-in solar cycle math for supported moons &amp; sites</li>
-          <li>Plan mining runs or bunker ops in full daylight</li>
-        </ul>
-      </article>
-
-      <article class="card">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          </span>
-          <span class="tag">QoL &amp; Sync</span>
-        </div>
-        <h3>Automation, Roulette &amp; Updates</h3>
-        <p>Quality-of-life helpers plus automatic app and game-data updates.</p>
-        <ul>
-          <li>Optional auto-accept shares/invites &amp; auto-hide chat</li>
-          <li>Fate Roulette, AFK helper &amp; RSI Launcher auto-start</li>
-          <li>Auto-syncs catalogs from this hub &amp; StarBreaker</li>
-        </ul>
-      </article>
-    </section>
-
-    <section class="community-box">
-      <div>
-        <h2>Need help, patch updates, or want to fly with us?</h2>
-        <p>Join the SynthScan Discord for release announcements, bug reports, mining routes, and feature requests.</p>
-      </div>
-      <a class="btn btn-discord" href="https://discord.gg/QfUsPXmfZ" target="_blank" rel="noopener">
-        Join the Discord Server
+        SynthScan
       </a>
-    </section>
+      <nav aria-label="Main navigation">
+        <a href="#start">Start here</a>
+        <a href="#features">Player guide</a>
+        <a href="#faq">FAQ</a>
+        <a href="#updates">Updates</a>
+      </nav>
+    </div>
+  </header>
 
-    <footer>
-      <span>SynthScan · Unofficial Star Citizen companion · Local-first, no telemetry · <span style="opacity: 0.72;">Bot Created By Synthronaut</span></span>
-      <span>
-        <a href="/releases/">Releases</a> ·
-        <a href="https://discord.gg/QfUsPXmfZ" target="_blank" rel="noopener">Discord</a>
-      </span>
-    </footer>
+  <main id="main" tabindex="-1">
+    <div class="hero-shell">
+      <div class="hero wrap">
+        <div>
+          <p class="eyebrow">A companion app for Windows</p>
+          <h1>Plan your next Star&nbsp;Citizen session</h1>
+          <p class="lead">Find the right gear, pick contracts with rewards you still need, and decide which rocks are worth mining. SynthScan puts planning tools on your desktop and quick answers in an in-game overlay.</p>
+          <div class="actions">
+            <a id="dl-btn" class="button primary" data-download href="/releases/SynthScan-Setup-Windows-x64.exe">Download for Windows</a>
+            <a class="button" href="#start">Start here</a>
+          </div>
+          <p class="platform">64-bit Windows · Optional live mining screen reading</p>
+        </div>
+
+        <aside class="example" aria-labelledby="example-title">
+          <h2 id="example-title">How a blueprint run works</h2>
+          <ol>
+            <li><div><strong>Pick something to build</strong>Open Blueprint Library and check which known contracts can award the recipe.</div></li>
+            <li><div><strong>Check the contract in-game</strong>With SynthStrings enabled, [BP: 2 LEFT] means two possible rewards are still missing from your library.</div></li>
+            <li><div><strong>See what you earned</strong>Check Home after the run for newly recorded blueprint unlocks.</div></li>
+          </ol>
+        </aside>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section class="section" id="start" aria-labelledby="start-title">
+        <h2 id="start-title">Your first flight with SynthScan</h2>
+        <ol class="steps">
+          <li>
+            <h3>1. Pick an install mode</h3>
+            <p>Choose <strong>Everything Without OCR</strong> for screen-free play. Choose <strong>Complete SynthScan</strong> to add live rock scans and supported refinery terminal imports.</p>
+          </li>
+          <li>
+            <h3>2. Start at Home</h3>
+            <p>Open SynthScan and launch Star Citizen as usual. Home is where you find your tools and recap. Allow game-account access in <strong>Settings</strong> when you want tools that use your signed-in character.</p>
+          </li>
+          <li>
+            <h3>3. Try one thing</h3>
+            <p>Search for gear in <strong>Item &amp; Ship Finder</strong> or look up a reward in <strong>Blueprint Library</strong>. Open the <strong>HUD</strong> for a compact view while you play.</p>
+          </li>
+        </ol>
+        <aside class="notice" aria-label="Optional screen reading">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+          <p><strong>Optional screen reading.</strong> Live Mining Recognition reads the Star Citizen window on your PC, pauses when you switch away by default, and keeps screen images on your PC. You can pause it in <strong>Settings</strong> under <strong>Privacy &amp; Capture</strong>.</p>
+        </aside>
+      </section>
+
+      <section class="section" id="features" aria-labelledby="features-title">
+        <h2 id="features-title">What do you want to do today?</h2>
+        <p class="intro">Pick an activity and open a tool to see where it fits into a session.</p>
+        <nav class="topic-nav" aria-label="Player guide topics">
+          <ul>
+            <li><a href="#missions">Missions &amp; crafting</a></li>
+            <li><a href="#mining">Mining &amp; refining</a></li>
+            <li><a href="#gear">Gear &amp; fleet</a></li>
+            <li><a href="#crew">Crew &amp; servers</a></li>
+            <li><a href="#explore">Exploration &amp; Pyro</a></li>
+            <li><a href="#session">Session tools</a></li>
+          </ul>
+        </nav>
+
+        <div class="topics">
+          <article class="topic" id="missions">
+            <h3>Missions &amp; crafting</h3>
+            <p>Choose contracts for the rewards you care about and see how the run paid off.</p>
+            <details>
+              <summary>SynthStrings &amp; reputation</summary>
+              <p>See which contracts have blueprint rewards left, which recipes you already own, and listed reputation rewards in the game’s English text. With account access, organization names can show your verified points and next rank threshold. Fully restart the game to load updated labels.</p>
+            </details>
+            <details>
+              <summary>Blueprint Library</summary>
+              <p>Look up recipes, material quantities, quality effects and known unlock missions before you commit to a grind. SynthScan records supported unlocks as they happen, and you can check off older ones yourself.</p>
+            </details>
+            <details>
+              <summary>Missions HUD</summary>
+              <p>Keep supported active contracts, available payouts, reputation rewards and completion timers on screen. Use the estimated party split to compare jobs before taking one with friends.</p>
+            </details>
+            <details>
+              <summary>Mission &amp; Wallet Log</summary>
+              <p>Review mission outcomes, durations, observed aUEC changes and verified reputation gains or losses. Use session summaries and exports to compare runs. Wallet entries show observed balance changes, so some individual transactions may be grouped or missing.</p>
+            </details>
+          </article>
+
+          <article class="topic" id="mining">
+            <h3>Mining &amp; refining</h3>
+            <p>Pick a location, judge the rocks you find and plan what to do with the haul.</p>
+            <details>
+              <summary>Mining Trip Planner</summary>
+              <p>Choose the materials you want to bring home and see reported locations where they may occur together, plus secondary ores to look for. Use it to narrow your search before you fly.</p>
+            </details>
+            <details>
+              <summary>Mining HUD &amp; live rock scans</summary>
+              <p>With Live Mining Recognition, use the game scanner to see matching rock types and readable ore amounts and qualities. Compare your mining heads and modules against the rock, and weigh raw, refined and player-market estimates before spending time on it.</p>
+            </details>
+            <details>
+              <summary>Refinery planning &amp; orders</summary>
+              <p>Enter your raw ore to compare estimated output and yield bonuses across stations. Track jobs and collected output, with optional screen reading for supported terminal imports. A completion reminder tells you the game reported a job ready. Your collection record is separate.</p>
+            </details>
+            <details>
+              <summary>Mining Diary &amp; Rock Bookmarks</summary>
+              <p>Keep a record of notable rocks and sessions, compare personal bests, and save or share coordinates with shard context. A bookmark helps you navigate back to the spot you recorded.</p>
+            </details>
+          </article>
+
+          <article class="topic" id="gear">
+            <h3>Gear, inventory &amp; fleet</h3>
+            <p>See what you have, where you left it and how to get what you’re missing.</p>
+            <details>
+              <summary>Item &amp; Ship Finder</summary>
+              <p>Search a ship, weapon or component before making a trip. Compare listed shop prices, dealerships, available ship stats and mount sizes, or look up linked recipes and Wikelo barter requirements. The Finder HUD keeps quick lookups in reach during play.</p>
+            </details>
+            <details>
+              <summary>Knick-Knacks &amp; materials</summary>
+              <p>Find spare gear and materials in synced station and hangar storage. Filter for crafted gear, inspect known ingredient quality, and check how much you have at each recorded quality before hauling materials or choosing a crafting batch. Equipped and ship-mounted parts are excluded from spare totals.</p>
+            </details>
+            <details>
+              <summary>Ships &amp; Fleet and RSI Hangar</summary>
+              <p>In Knick-Knacks, compare the ships your account reports owning with ships you can still earn through dealerships, Wikelo or the Executive Hangar. View eligible pledged gear and account rewards separately in RSI Hangar. These views use game-account access.</p>
+            </details>
+            <details>
+              <summary>Player market &amp; Buyer Alerts</summary>
+              <p>Browse public UEX listings to see asking prices and buy offers. Save a buyer watch for a material, quality and optional minimum price. SynthScan can alert you when it finds a new matching ad. Availability and prices depend on what sellers and buyers report.</p>
+            </details>
+          </article>
+
+          <article class="topic" id="crew">
+            <h3>Crew, chat &amp; servers</h3>
+            <p>Know which shard you’re on and keep track of the people you fly with.</p>
+            <details>
+              <summary>Server HUD &amp; Server History</summary>
+              <p>Keep your region and shard (game server) in a compact ribbon when that information is available. Open Server History to review timestamped visits and recognize a shard you’ve returned to.</p>
+            </details>
+            <details>
+              <summary>Citizens &amp; party tools</summary>
+              <p>Search handles, view reported shard members, tag people and opt into appearance alerts. Manage your party and send selected friend requests or invitations when the game service allows them. The reported member list may be incomplete.</p>
+            </details>
+            <details>
+              <summary>Desktop game chat</summary>
+              <p>Use Citizens to follow supported Global and Party channels on your desktop or a second monitor. Read decoded Chinese chat and English translations, or use push-to-talk dictation where available. Live translation sends message text to the translation service.</p>
+            </details>
+            <details>
+              <summary>Flight / Piracy</summary>
+              <p>Review recorded flights and time at the helm, or open the Piracy HUD for a manual wait timer and available interdiction reports. Some encounters may have no reported event.</p>
+            </details>
+          </article>
+
+          <article class="topic" id="explore">
+            <h3>Exploration &amp; Pyro</h3>
+            <p>Time a landing, prepare a hangar run or find a new goal for tonight.</p>
+            <details>
+              <summary>Day/Night Forecast</summary>
+              <p>Choose a supported planet, moon or landing site for an estimate of daylight, sunrise and sunset. Check it before you set out for a surface mission or mining trip.</p>
+            </details>
+            <details>
+              <summary>Executive Hangar &amp; Compboards</summary>
+              <p>Check the five-light status and estimated opening or closing time before heading to the hangar. Track all seven compboard types and complete sets with synced storage counts when available, and use the reward-ship checklist to see what you still need.</p>
+            </details>
+            <details>
+              <summary>Fate Roulette</summary>
+              <p>Spin for a solo or group activity when you’re picking what to do. Try an unowned ship or blueprint goal and open the linked Finder, Blueprint Library or hangar entry where the result provides one.</p>
+            </details>
+          </article>
+
+          <article class="topic" id="session">
+            <h3>Everyday session tools</h3>
+            <p>Set up the tools you want in view and spend more of the session playing.</p>
+            <details>
+              <summary>Home &amp; adjustable HUDs</summary>
+              <p>See recent unlocks, contract notices and verified reputation changes on Home. Keep Mining, Missions, Finder, Hangars or Piracy in a small overlay as available. Dock it, lock it in place, collapse it, or assign optional shortcuts to show or cycle it.</p>
+            </details>
+            <details>
+              <summary>Automations</summary>
+              <p>Enable separate helpers for accepting supported contract shares, party invites and friend requests, or for hiding global chat after joining. The optional AFK helper can send small mouse movements while idle. Disconnects due to inactivity are still possible.</p>
+            </details>
+            <details>
+              <summary>Hardware Monitor</summary>
+              <p>Review available FPS, system and connection readings, and compare recorded performance across locations or activities. Some measurements need additional setup in the app.</p>
+            </details>
+            <details>
+              <summary>Startup &amp; patch status</summary>
+              <p>Choose whether SynthScan opens with Star Citizen. Check Home after a game update for SynthStrings patch status and any steps needed to load refreshed labels.</p>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Common questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Which tools can I use without account access?</summary>
+            <p>Try Finder, Blueprint Library, mining and refinery planning, and Day/Night Forecast. Allow game-account access for personal information such as your live inventory and fleet, verified reputation and wallet, or the Citizens social tools. SynthScan uses your existing game sign-in. There’s no separate SynthScan account.</p>
+          </details>
+          <details>
+            <summary>Can I add live mining scans later?</summary>
+            <p>Yes. Open <strong>Settings</strong>, then <strong>Feature Modules</strong>, to switch between screen-free and Complete modes. Your saved ownership, history and other records carry across.</p>
+          </details>
+          <details>
+            <summary>Where’s my information saved?</summary>
+            <p>Your saved blueprint ownership, history, diary and other personal records stay in your Windows profile. SynthScan has no usage analytics. Tools that use public prices, community schedules, game-account features or translation contact their respective services.</p>
+          </details>
+          <details>
+            <summary>Why haven’t my in-game mission or reputation labels changed?</summary>
+            <p>Check SynthStrings setup on Home and allow account access if you want personal reputation numbers. Then fully close and relaunch Star Citizen. The game loads the English labels when it starts.</p>
+          </details>
+          <details>
+            <summary>What should I double-check before spending time or aUEC?</summary>
+            <p>Use listed prices to choose a shop, then confirm the offer at the terminal before paying. Treat rock values, party splits, refinery yields and hangar times as estimates. After a game patch, check the game-data status below and confirm important details in-game.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="section updates" id="updates" aria-labelledby="updates-title">
+        <div>
+          <h2 id="updates-title">Download &amp; updates</h2>
+          <p class="intro">SynthScan checks for new app builds and game references. The data patch shown here is the one listed by the public catalog.</p>
+          <a class="button primary" data-download href="/releases/SynthScan-Setup-Windows-x64.exe">Download for Windows</a>
+        </div>
+        <dl aria-label="Current update information" aria-live="polite">
+          <div><dt>Available app update</dt><dd id="app-version">Unavailable</dd></div>
+          <div><dt>Star Citizen data patch</dt><dd id="data-patch">Unavailable</dd></div>
+          <div><dt>Catalog last synced</dt><dd><time id="data-sync">Unavailable</time></dd></div>
+        </dl>
+      </section>
+
+      <footer>
+        <p>SynthScan by Synthronaut · Unofficial Star Citizen companion</p>
+        <a href="#top">Back to top</a>
+      </footer>
+    </div>
   </main>
 
   <script>
-    fetch('/data/manifest.json', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(m => {
-        const ver = m.game_version || '4.10.3';
-        document.getElementById('stat-build').textContent = ver;
-        document.getElementById('hero-patch').textContent = ver;
-        document.getElementById('stat-sync').textContent = m.updated_at || '—';
-        if (Array.isArray(m.recent_changes) && m.recent_changes.length) {
-          const ul = document.getElementById('recent-log');
-          ul.innerHTML = '';
-          m.recent_changes.slice(0, 5).forEach(item => {
-            const li = document.createElement('li');
-            li.textContent = item;
-            ul.appendChild(li);
+    async function readFeed(path) {
+      const response = await fetch(path, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Update information is unavailable');
+      return response.json();
+    }
+
+    function displayValue(id, value) {
+      if (typeof value === 'string' && value.trim()) {
+        document.getElementById(id).textContent = value;
+      }
+    }
+
+    readFeed('/data/manifest.json')
+      .then((manifest) => {
+        displayValue('data-patch', manifest.game_version);
+        const stamp = typeof manifest.updated_at === 'string' &&
+          manifest.updated_at.match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) UTC$/);
+        if (stamp) {
+          const date = new Date(stamp[1] + 'T' + stamp[2] + ':00Z');
+          if (Number.isFinite(date.getTime())) {
+            const sync = document.getElementById('data-sync');
+            sync.dateTime = date.toISOString();
+            sync.textContent = new Intl.DateTimeFormat(undefined, {
+              dateStyle: 'medium', timeStyle: 'short',
+            }).format(date);
+          }
+        }
+
+        if (typeof manifest.latest_release?.url !== 'string') return;
+        const installer = new URL(manifest.latest_release.url, location.origin);
+        if (installer.origin === location.origin &&
+            /^\/releases\/[\w.-]+\.exe$/i.test(installer.pathname)) {
+          document.querySelectorAll('[data-download]').forEach((link) => {
+            link.href = installer.href;
           });
         }
-        if (m.latest_release && m.latest_release.url) {
-          const btn = document.getElementById('dl-btn');
-          btn.href = m.latest_release.url;
-        }
       })
-      .catch(() => {
-        document.getElementById('feed-status').textContent = 'Offline';
-        document.getElementById('stat-sync').textContent = 'Unavailable';
-      });
+      .catch(() => { /* The built-in installer link remains available. */ });
 
-    // Lightweight 3D starfield + Quantum Travel warp canvas
-    (function () {
+    readFeed('/releases/synthscan-update.json')
+      .then((update) => {
+        const payload = JSON.parse(atob(update.payload));
+        displayValue('app-version', payload.version);
+      })
+      .catch(() => { /* The public app update version is unavailable. */ });
+
+    function startStarfield() {
       const canvas = document.getElementById('quantum-bg');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d', { alpha: true });
-      const qtBtn = document.getElementById('qt-btn');
+      const context = canvas.getContext('2d');
+      if (!context) return;
 
-      let w = 0, h = 0, cx = 0, cy = 0;
-      const COUNT = 260;
-      const stars = [];
-      const speed = 0.29; // 35% slower cruise drift
-      let rafId = null;
+      let width, height, frame, previousTime;
+
+      function resetStar(star, depth) {
+        star.x = (Math.random() - .5) * 2.4;
+        star.y = (Math.random() - .5) * 2.4;
+        star.z = depth;
+        const color = Math.random();
+        star.color = color < .30 ? '56, 189, 248' : color < .40 ? '245, 158, 11' : '241, 245, 249';
+        return star;
+      }
+
+      const stars = Array.from({ length: 260 }, () => resetStar({}, Math.random() * .95 + .05));
+
+      function draw(seconds) {
+        context.clearRect(0, 0, width, height);
+        const focalLength = Math.max(width, height) * .68;
+
+        for (const star of stars) {
+          star.z -= .29 * seconds;
+          if (star.z <= .02) resetStar(star, 1);
+          const x = width / 2 + star.x / star.z * focalLength;
+          const y = height / 2 + star.y / star.z * focalLength;
+          if (x < -60 || x > width + 60 || y < -60 || y > height + 60) {
+            resetStar(star, 1);
+            continue;
+          }
+
+          const alpha = Math.min(1, (1 - star.z) * 1.15 + .15);
+          context.fillStyle = `rgba(${star.color}, ${alpha})`;
+          context.beginPath();
+          context.arc(x, y, Math.max(1, (1 - star.z) * 2.5), 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+
+      function animate(time) {
+        draw(previousTime === undefined ? 0 : Math.min((time - previousTime) / 1000, .05));
+        previousTime = time;
+        frame = requestAnimationFrame(animate);
+      }
+
+      function refresh() {
+        cancelAnimationFrame(frame);
+        previousTime = undefined;
+        if (document.hidden) return;
+        draw(0);
+        frame = requestAnimationFrame(animate);
+      }
 
       function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        cx = w * 0.5;
-        cy = h * 0.5;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function spawn(s, randomZ) {
-        s.x = (Math.random() - 0.5) * 2.4;
-        s.y = (Math.random() - 0.5) * 2.4;
-        s.z = randomZ ? Math.random() * 0.95 + 0.05 : 1;
-        s.pz = s.z;
-        const r = Math.random();
-        s.color = r < 0.30 ? '56, 189, 248' : r < 0.40 ? '245, 158, 11' : '241, 245, 249';
-      }
-
-      for (let i = 0; i < COUNT; i++) {
-        const s = {};
-        spawn(s, true);
-        stars.push(s);
-      }
-
-      function drawFrame() {
-        ctx.clearRect(0, 0, w, h);
-        const fov = Math.max(w, h) * 0.68;
-
-        for (let i = 0; i < COUNT; i++) {
-          const s = stars[i];
-          s.pz = s.z;
-          s.z -= speed * 0.016;
-          if (s.z <= 0.02) {
-            spawn(s, false);
-            continue;
-          }
-
-          const sx = cx + (s.x / s.z) * fov;
-          const sy = cy + (s.y / s.z) * fov;
-          if (sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60) {
-            spawn(s, false);
-            continue;
-          }
-
-          const alpha = Math.min(1, (1 - s.z) * 1.15 + 0.15);
-          const size = Math.max(1.0, (1 - s.z) * 2.5);
-
-          ctx.fillStyle = `rgba(${s.color}, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (!document.hidden) {
-          rafId = requestAnimationFrame(drawFrame);
-        }
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        const pixelRatio = Math.min(window.devicePixelRatio, 2);
+        canvas.width = Math.floor(width * pixelRatio);
+        canvas.height = Math.floor(height * pixelRatio);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        refresh();
       }
 
       resize();
       window.addEventListener('resize', resize, { passive: true });
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(drawFrame);
-        }
-      });
+      document.addEventListener('visibilitychange', refresh);
+    }
 
-      rafId = requestAnimationFrame(drawFrame);
-    })();
+    startStarfield();
   </script>
 </body>
 </html>

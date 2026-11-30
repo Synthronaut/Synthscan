@@ -195,7 +195,7 @@ def package(source,destination,runtime,native):
     subprocess.run([str(SDK/'bin'/SDK_VERSION/'x64/rc.exe'),'/nologo','/fo',str(resource),str(source/'native/launcher.rc')],env=env,check=True,cwd=source/'native')
     subprocess.run([str(MSVC/'bin/Hostx64/x64/cl.exe'),'/nologo','/std:c++17','/EHsc','/MT','/O2',
         str(source/'native/launcher.cpp'),str(resource),'/Fo'+str(obj),'/Fe'+str(destination/'SynthScan.exe'),
-        '/link','/SUBSYSTEM:WINDOWS','/LIBPATH:'+str(MSVC/'lib/x64'),'user32.lib'],env=env,check=True,cwd=destination)
+        '/link','/SUBSYSTEM:WINDOWS','/LIBPATH:'+str(MSVC/'lib/x64'),'user32.lib','shell32.lib'],env=env,check=True,cwd=destination)
     obj.unlink(missing_ok=True)
     resource.unlink(missing_ok=True)
     from tools.fetch_vc_runtime import bundle

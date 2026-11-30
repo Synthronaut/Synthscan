@@ -346,14 +346,32 @@ def prepare_agent(root,directory):
             except OSError:pass
     folder=agents/uuid.uuid4().hex;folder.mkdir()
     target=folder/'runtime';target.mkdir()
-    for name in ('pythonw.exe','python3.dll','python314.dll','vcruntime140.dll','vcruntime140_1.dll'):
+    for name in ('pythonw.exe','python3.dll','python314.dll','vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll'):
         if (runtime/name).exists():shutil.copy2(runtime/name,target/name)
     for name in ('Lib','DLLs'):
         shutil.copytree(runtime/name,target/name,ignore=shutil.ignore_patterns('site-packages','__pycache__','test','tests','idlelib'))
+    stub = root/'SynthScan.exe'
+    helper = root/'dist/native/SynthScanHelper.exe'
+    if stub.is_file():shutil.copy2(stub,target/'SynthScan.exe')
+    elif helper.is_file():shutil.copy2(helper,target/helper.name)
     (target/'python314._pth').write_text('..\n.\nLib\nDLLs\nimport site\n',encoding='ascii')
     for name in ('app_updates.py','update_signing.py','update_agent.py','app_lifecycle.py','edition_payload.py','feature_modules.py','module_distribution.py'):
         if (root/name).is_file():shutil.copy2(root/name,folder/name)
     return folder
+
+
+def update_agent_command(agent, install, current, profile):
+    python = agent/'runtime/pythonw.exe'
+    synth = agent/'runtime/SynthScan.exe'
+    helper = agent/'runtime/SynthScanHelper.exe'
+    if synth.is_file():
+        command = [str(synth), '--py', str(python)]
+    elif helper.is_file():
+        command = [str(helper), str(python)]
+    else:
+        command = [str(python)]
+    return [*command, '-I', '-B', str(agent/'update_agent.py'),
+            '--root', str(install), '--current', str(current), '--profile', str(profile)]
 
 
 class AppUpdateService:
@@ -400,8 +418,7 @@ class AppUpdateService:
                     elif self.agent is not None:
                         if now>=self.prepare_after:
                             try:
-                                self.agent_process=subprocess.Popen([str(self.agent/'runtime/pythonw.exe'),'-I','-B',str(self.agent/'update_agent.py'),
-                                    '--root',str(self.install),'--current',str(self.root),'--profile',str(self.directory)],
+                                self.agent_process=subprocess.Popen(update_agent_command(self.agent,self.install,self.root,self.directory),
                                     cwd=self.agent,creationflags=subprocess.CREATE_NO_WINDOW|0x01000000,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
                                 self.started=True;self.state=dict(status='applying',detail='Applying the verified update outside the game; previous version retained.')
                             except OSError as error:

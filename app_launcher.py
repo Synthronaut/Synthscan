@@ -132,7 +132,8 @@ class SetupWindow:
 
     def open_updates(self):
         if self.busy:return
-        subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-B',str(ROOT/'data_update_ui.py')],
+        from app_lifecycle import helper_command
+        subprocess.Popen(helper_command('data_update_ui.py'),
             cwd=ROOT,creationflags=0x08000000)
         # Release guided setup's mutex so the unattended reference refresh can
         # run while the separate update-status window remains open.
@@ -244,12 +245,21 @@ def main():
             return
         subprocess.Popen([str(INSTALL_ROOT/'SynthScan.exe'),'--autostart'],cwd=INSTALL_ROOT,creationflags=0x08000000)
         return
+    if '--install-trigger' in sys.argv:
+        from tools.setup_launch_trigger import install_trigger
+        install_trigger(PROFILE)
+        return
+    if '--uninstall-trigger' in sys.argv:
+        from tools.setup_launch_trigger import uninstall_trigger
+        uninstall_trigger(PROFILE)
+        return
     if '--uninstall' in sys.argv:
         from community_uninstall import cleanup
         cleanup();return
-    if '--watch' in sys.argv:
+    if '--watch' in sys.argv or '--watch-active' in sys.argv:
         from native_control import watch
-        watch();return
+        watch(active_only=True)
+        return
     from feature_modules import modular
     if modular() and not read(ROOT/'release.json').get('selection_configured'):
         from module_ui import main as choose_modules

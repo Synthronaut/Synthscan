@@ -306,6 +306,12 @@ class MissionLog:
             self.db.execute('INSERT OR IGNORE INTO participants VALUES(?,?,?,?)',
                             (mission['id'], character, at, json.dumps(value, allow_nan=False)))
 
+    def has_active_mission(self):
+        return self.db.execute(
+            "SELECT 1 FROM missions WHERE json_extract(body, '$.status') = 'Accepted' "
+            "AND COALESCE(json_extract(body, '$.ended_at'), 0) = 0 LIMIT 1"
+        ).fetchone() is not None
+
     def _missions(self):
         return [json.loads(row[0]) for row in self.db.execute('SELECT body FROM missions ORDER BY at DESC')]
 

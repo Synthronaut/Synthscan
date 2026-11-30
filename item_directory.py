@@ -241,11 +241,12 @@ def build_workspace(destination):
 
 class ItemDirectoryService:
     """Small polling surface for the bridge; never waits for a lookup or export."""
-    def __init__(self, directory, owner, fetch=fetch_shops, build=build_workspace, token=None,vehicle_fetch=fetch_vehicle_catalog):
+    def __init__(self, directory, owner, fetch=fetch_shops, build=build_workspace, token=None,vehicle_fetch=fetch_vehicle_catalog, catalog_needed=None):
         self.directory = Path(directory)
         self.owner = owner
         self.fetch, self.build = fetch, build
         self.token = token or self.catalogue_token
+        self.catalog_needed = catalog_needed
         self.pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix='item-directory')
         self.vehicle_fetch=vehicle_fetch;self.vehicle_future=None
         vehicles=saved_vehicles(self.directory)
@@ -303,7 +304,8 @@ class ItemDirectoryService:
                 self.export_token=None;self.next_export=0
             except Exception:self.next_vehicle_check=now+RETRY
             self.vehicle_future=None
-        if self.vehicle_fetch is not None and self.vehicle_future is None and now>=self.next_vehicle_check:
+        catalog_needed = self.catalog_needed is None or self.catalog_needed()
+        if catalog_needed and self.vehicle_fetch is not None and self.vehicle_future is None and now>=self.next_vehicle_check:
             self.vehicle_future=self.pool.submit(self.vehicle_fetch)
         if self.export is not None and self.export.done():
             try:
@@ -314,7 +316,7 @@ class ItemDirectoryService:
                 self.export_token = None
                 self.next_export = now + RETRY
             self.export = None
-        if now >= self.next_export and self.export is None:
+        if catalog_needed and now >= self.next_export and self.export is None:
             self.next_export = now + 30
             try:
                 token = self.token()

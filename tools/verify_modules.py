@@ -57,15 +57,10 @@ def startup(target,profile):
             assert not list((profile/'game_text/requests').glob('*.json'))
         if not selected&{'synthstrings','missions'}:assert not state.get('reputation_notice')
         if 'mining_tools' not in selected:assert not state['home'].get('refinery_notice')
-        if 'server_hud' in selected:
-            deadline=time.monotonic()+12;top={}
-            while time.monotonic()<deadline:
-                try:top=json.loads((profile/'top_hud_status.json').read_text(encoding='utf-8'))
-                except (OSError,ValueError):pass
-                if top.get('owner_pid')==process.pid:break
-                time.sleep(.1)
-            assert top.get('owner_pid')==process.pid,'Server HUD failed to report readiness'
-            assert top['region_history_available']==('server_history' in selected)
+        # The game overlay and opt-in automations are kept dormant until
+        # StarCitizen.exe is present, including in the full feature selection.
+        assert not (profile/'top_hud_status.json').exists(), 'Session HUD started without the game'
+        assert not (profile/'contract_share_status.json').exists(), 'Contract watcher started without the game'
         assert retained.read_bytes()==b'{"fixture":"keep"}'
     finally:
         stop_native(target/'dist/native/SynthScan.exe');process.wait(timeout=30)

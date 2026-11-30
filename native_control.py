@@ -2,7 +2,8 @@
 import argparse,ctypes,hashlib,json,logging,os,subprocess,time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from app_lifecycle import ROOT,SingleInstance,Signal,game_process_ids,launcher_process_ids,instance_running,send_signal,kernel,LaunchPolicy
+from app_lifecycle import ROOT,SingleInstance,Signal,game_process_ids,launcher_process_ids,instance_running,send_signal,kernel,helper_command
+
 from refinery_orders import atomic_json
 
 BINARY=ROOT/'dist/native/SynthScan.exe'
@@ -23,8 +24,14 @@ def native_ready():
 
 def validate_binary():
     manifest=json.loads((BINARY.parent/'build_manifest.json').read_text())
-    for name in ['SynthScan.exe','opencv_world4120.dll']:
-        if hashlib.sha256((BINARY.parent/name).read_bytes()).hexdigest()!=manifest['binary_files'][name]:
+    files = manifest['binary_files']
+    names = ['SynthScan.exe', 'opencv_world4120.dll']
+    if 'SynthScanHelper.exe' in files:
+        names.append('SynthScanHelper.exe')
+    for name in names:
+        with (BINARY.parent/name).open('rb') as stream:
+            actual = hashlib.file_digest(stream, 'sha256').hexdigest()
+        if actual != files[name]:
             raise ValueError('Native application does not match its build manifest: '+name)
 
 def launch(automatic=False):
@@ -37,7 +44,7 @@ def launch(automatic=False):
     if RELEASE:
         from setup_status import ready
         if not ready():
-            return subprocess.Popen([str(Path(sys.executable).with_name('pythonw.exe')),'-I',str(ROOT/'app_launcher.py')],
+            return subprocess.Popen(helper_command('app_launcher.py', isolated=True),
                 cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW)
     return subprocess.Popen([str(BINARY)]+(['--autostart'] if automatic else []),cwd=BINARY.parent,
                             stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
@@ -83,21 +90,22 @@ def setup_busy():
     from setup_status import ready
     return not ready()
 
-def watch():
-    lock=SingleInstance('watcher')
+def watch(active_only=False):
+    lock=SingleInstance('watcher-active' if active_only else 'watcher')
     if not lock.acquired:return
-    stop=Signal('watcher-stop');policy=RecoveryPolicy();DATA.mkdir(parents=True,exist_ok=True)
+    stop=Signal('watcher-active-stop' if active_only else 'watcher-stop')
+    policy=RecoveryPolicy();DATA.mkdir(parents=True,exist_ok=True)
     logger=logging.getLogger('synthscan.native_watcher');logger.setLevel(logging.INFO);logger.propagate=False
     handler=RotatingFileHandler(DATA/'launcher.log',maxBytes=1024*1024,backupCount=2,encoding='utf-8')
     handler.setFormatter(logging.Formatter('%(asctime)s %(levelname)s %(message)s'));logger.addHandler(handler)
-    logger.info('Recovery watcher started')
+    logger.info('Active session watcher started' if active_only else 'Recovery watcher started')
     from synthstrings_guard import GuardService
     from feature_modules import enabled
     from feature_services import IdleProvider
     strings_guard=GuardService(DATA,BINARY) if enabled('synthstrings') else IdleProvider()
     from launcher_activity import LauncherActivity
-    launcher_activity=LauncherActivity(DATA,enabled=enabled('synthstrings'));launcher_launch=LaunchPolicy()
-    last_error='';process=None
+    launcher_activity=LauncherActivity(DATA,enabled=enabled('synthstrings'))
+    last_error='';process=None;seen_active=False;absent_since=None
     try:
         while True:
             try:
@@ -105,10 +113,6 @@ def watch():
                 launchers=launcher_process_ids()
                 launcher_activity.update(launchers,games)
                 strings_guard.tick()
-                if launcher_launch.needs_launch(launchers,running or setup_busy() or instance_running('updating')):
-                    process=launch(False);launcher_launch.mark_launched()
-                    logger.info('Started SynthScan for RSI Launcher')
-                    running=True
                 if process is not None and process.poll() is not None:
                     code=process.returncode
                     atomic_json(DATA/'native_process_exit.json',dict(at=time.time(),pid=process.pid,
@@ -123,33 +127,47 @@ def watch():
                 elif ready:last_error=''
                 atomic_json(DATA/'watcher_status.json',dict(at=time.time(),running=True,app_running=running,ready=ready,
                             error=last_error,attempts=policy.attempts,voluntary_exit=policy.suppressed))
+                if active_only:
+                    strings_busy = bool(getattr(strings_guard, 'futures', None))
+                    if games or launchers or strings_busy:
+                        seen_active = True
+                        absent_since = None
+                    else:
+                        if absent_since is None:
+                            absent_since = time.monotonic()
+                        idle_limit = 8.0 if seen_active else 12.0
+                        if time.monotonic() - absent_since >= idle_limit:
+                            logger.info('Session ended; active watcher exiting')
+                            break
             except Exception as exc:
                 last_error=str(exc);logger.exception('Native game watcher poll failed')
             if stop.wait(3):break
     finally:
+        atomic_json(DATA/'watcher_status.json',dict(at=time.time(),running=False,app_running=native_running(),ready=native_ready(),
+                    error=last_error,attempts=policy.attempts,voluntary_exit=policy.suppressed))
         launcher_activity.close()
         strings_guard.close()
         stop.close();lock.close();logger.removeHandler(handler);handler.close()
 
 def install():
     validate_binary();atomic_json(TARGET,dict(schema=1,target='native',binary=str(BINARY)))
-    from auto_launch import install as install_shortcut
-    send_signal('watcher-stop')
-    deadline=time.monotonic()+5
-    while instance_running('watcher') and time.monotonic()<deadline:time.sleep(.05)
-    if instance_running('watcher'):raise RuntimeError('Existing watcher did not stop; startup target was not duplicated')
-    # Clear only this application's per-user Task Manager startup-disable entry.
-    import winreg
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder',0,winreg.KEY_SET_VALUE) as key:
-            try:winreg.DeleteValue(key,'SynthScan Game Watcher.lnk')
-            except FileNotFoundError:pass
-    except FileNotFoundError:pass
-    install_shortcut()
+    from tools.setup_launch_trigger import install_trigger
+    install_trigger(DATA)
+
+def launch_game():
+    from tools.setup_launch_trigger import discover_rsi_launcher
+    if not launcher_process_ids() and not game_process_ids():
+        launchers = discover_rsi_launcher()
+        if launchers:
+            subprocess.Popen([str(launchers[0])], cwd=launchers[0].parent)
+    watch(active_only=True)
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--launch',action='store_true');p.add_argument('--autostart',action='store_true')
-    p.add_argument('--watch',action='store_true');p.add_argument('--install',action='store_true');p.add_argument('--uninstall',action='store_true');p.add_argument('--status',action='store_true')
+    p.add_argument('--watch',action='store_true');p.add_argument('--watch-active',action='store_true');p.add_argument('--launch-game',action='store_true')
+    p.add_argument('--install',action='store_true');p.add_argument('--uninstall',action='store_true')
+    p.add_argument('--install-trigger',action='store_true');p.add_argument('--uninstall-trigger',action='store_true')
+    p.add_argument('--status',action='store_true')
     p.add_argument('--timing',type=int,metavar='OWNER_PID')
     p.add_argument('--network',type=int,metavar='OWNER_PID')
     p.add_argument('--telemetry',type=int,metavar='OWNER_PID')
@@ -158,30 +176,29 @@ def main():
     DATA.mkdir(parents=True,exist_ok=True)
     logging.basicConfig(filename=DATA/'native_control.log',level=logging.INFO)
     try:
-        if args.watch:watch()
-        elif args.install:install()
-        elif args.uninstall:
-            from auto_launch import uninstall
-            uninstall()
+        if args.watch or args.watch_active:watch(active_only=args.watch_active or args.watch)
+        elif args.launch_game:launch_game()
+        elif args.install or args.install_trigger:install()
+        elif args.uninstall or args.uninstall_trigger:
+            from tools.setup_launch_trigger import uninstall_trigger
+            uninstall_trigger(DATA)
         elif args.launch:launch(args.autostart)
         elif args.setup_telemetry:
-            import getpass, sys
+            import getpass
             from pc_telemetry import scheduled_task_installed, launch_scheduled_helper
             if scheduled_task_installed():
                 launch_scheduled_helper()
                 atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Automatic telemetry helper started.'))
                 return
-            pythonw=Path(sys.executable).with_name('pythonw.exe')
-            script=ROOT/'tools/setup_telemetry_task.py'
             user_acct=f"{os.environ.get('USERDOMAIN','')}\\{getpass.getuser()}".lstrip('\\')
-            parameters=subprocess.list2cmdline([str(script),'--user',user_acct,'--owner',str(args.setup_telemetry)])
+            executable,*fields=helper_command('tools/setup_telemetry_task.py','--user',user_acct,'--owner',str(args.setup_telemetry))
+            parameters=subprocess.list2cmdline(fields)
             shell=ctypes.windll.shell32.ShellExecuteW
             shell.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_int];shell.restype=ctypes.c_void_p
-            code=shell(None,'runas',str(pythonw),parameters,str(ROOT),0)
+            code=shell(None,'runas',executable,parameters,str(ROOT),0)
             if not code or code<=32:raise RuntimeError('Windows permission was not granted for automatic telemetry setup.')
             atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Automatic FPS & Network RTT telemetry enabled.'))
         elif args.timing or args.network or args.telemetry:
-            import sys
             from pc_telemetry import scheduled_task_installed, launch_scheduled_helper
             if args.telemetry or args.network:
                 if instance_running('network-probe'):
@@ -190,8 +207,7 @@ def main():
                 if scheduled_task_installed() and launch_scheduled_helper():
                     atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper started automatically.'))
                     return
-                script=ROOT/'tools/live_network_probe.py'
-                fields=[str(script),'--owner',str(args.telemetry or args.network),'--seconds','0']
+                command=helper_command('tools/live_network_probe.py','--owner',str(args.telemetry or args.network),'--seconds','0')
             else:
                 if instance_running('native-timing') or instance_running('network-probe'):
                     atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Player FPS timing helper is already active.'))
@@ -199,19 +215,19 @@ def main():
                 if scheduled_task_installed() and launch_scheduled_helper():
                     atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper started automatically.'))
                     return
-                script=ROOT/'native_timing.py'
-                fields=[str(script),'--owner',str(args.timing)]
-            pythonw=Path(sys.executable).with_name('pythonw.exe')
+                command=helper_command('native_timing.py','--owner',str(args.timing))
+            executable,*fields=command
             parameters=subprocess.list2cmdline(fields)
             shell=ctypes.windll.shell32.ShellExecuteW
             shell.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_int];shell.restype=ctypes.c_void_p
-            code=shell(None,'runas',str(pythonw),parameters,str(ROOT),0)
+            code=shell(None,'runas',executable,parameters,str(ROOT),0)
             if not code or code<=32:raise RuntimeError('Windows timing permission was not granted')
             atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message='Telemetry helper started.'))
         else:
             from auto_launch import shortcut_path
-            print(json.dumps(dict(installed=shortcut_path().exists(),watcher_running=instance_running('watcher'),app_running=native_running(),ready=native_ready(),game_pids=sorted(game_process_ids()),native_status=read_status())))
-        if args.install or args.uninstall:atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True))
+            from tools.setup_launch_trigger import trigger_installed
+            print(json.dumps(dict(installed=trigger_installed() or shortcut_path().exists(),trigger_installed=trigger_installed(),watcher_running=instance_running('watcher') or instance_running('watcher-active'),app_running=native_running(),ready=native_ready(),game_pids=sorted(game_process_ids()),native_status=read_status())))
+        if args.install or args.uninstall or args.install_trigger or args.uninstall_trigger:atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True))
     except Exception as exc:
         logging.exception('Native lifecycle action failed')
         atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=False,error=str(exc)))

@@ -24,7 +24,7 @@ def main():
     from app_lifecycle import SingleInstance
     from feature_modules import enabled
     from installation import PROFILE
-    from native_bridge import owner_alive
+    from app_lifecycle import owner_alive
     from telemetry_ipc import read_shared_json
     from hud_controller import game_window_rect
     import tkinter as tk

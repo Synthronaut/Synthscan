@@ -163,8 +163,8 @@ def main():
     from app_lifecycle import game_process_ids
     lock=SingleInstance('native-top-hud')
     if not lock.acquired:return
-    from native_control import DATA
-    from native_bridge import owner_alive
+    from installation import PROFILE as DATA
+    from app_lifecycle import owner_alive
     from telemetry_ipc import read_shared_json
     logging.basicConfig(filename=DATA/'top_hud.log',level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
     import ctypes,tkinter as tk,tkinter.font as tkfont

@@ -100,7 +100,11 @@ def main():
         run([MSVC/'bin/Hostx64/x64/link.exe','/nologo','/OUT:'+str(binary),'/SUBSYSTEM:WINDOWS','/OPT:REF','/Brepro',*objects,resource,
              OPENCV/'x64/vc16/lib/opencv_world4120.lib',*zstd_objects,
              'gdi32.lib','gdiplus.lib','user32.lib','comctl32.lib','dwmapi.lib','d3d11.lib','dxgi.lib',
-             'windowsapp.lib','runtimeobject.lib','comdlg32.lib','shell32.lib','ole32.lib','winhttp.lib','bcrypt.lib','advapi32.lib'])
+             'windowsapp.lib','runtimeobject.lib','comdlg32.lib','shell32.lib','ole32.lib','oleaut32.lib','taskschd.lib','winhttp.lib','bcrypt.lib','advapi32.lib'])
+        stale_helper = OUT / 'SynthScanHelper.exe'
+        if stale_helper.exists():
+            try: stale_helper.unlink()
+            except OSError: pass
         safe_copy(binary, OUT)
         safe_copy(OPENCV/'x64/vc16/bin/opencv_world4120.dll', OUT)
         for name in ['LICENSE','NOTICE.txt','THIRD-PARTY-NOTICES.txt']:

@@ -1,6 +1,6 @@
 """User-approved elevated FPS helper; exits with the native app, no game input."""
 import argparse,ctypes,time,logging
-from native_bridge import owner_alive
+from app_lifecycle import owner_alive
 from app_lifecycle import game_process_ids,SingleInstance,instance_running
 from frame_telemetry import PresentMonCollector
 from native_control import DATA

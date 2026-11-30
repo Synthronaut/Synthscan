@@ -45,6 +45,7 @@ namespace SynthScan {int workspacePreview(const std::filesystem::path& directory
 #include "BlueprintLibrary.h"
 #include "GameTexts.h"
 #include "DataBackup.h"
+#include "SynthPythonHost.h"
 
 namespace {
 
@@ -4105,6 +4106,48 @@ int runCraftTest() {
 } // namespace
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
+    {
+        int hostArgc = 0;
+        if (auto hostArgv = CommandLineToArgvW(GetCommandLineW(), &hostArgc)) {
+            if (hostArgc >= 4 && std::wstring_view(hostArgv[1]) == L"--py") {
+                const int code = SynthPythonHost::runEmbeddedPython(hostArgc - 2, hostArgv + 2);
+                LocalFree(hostArgv);
+                return code;
+            }
+            if (hostArgc == 7 && std::wstring_view(hostArgv[1]) == L"--watch-game") {
+                const int code = SynthPythonHost::watchGameLoop(hostArgv);
+                LocalFree(hostArgv);
+                return code;
+            }
+            if (hostArgc >= 2) {
+                const std::wstring_view first(hostArgv[1]);
+                if (first == L"--watch" || first == L"--watch-active" ||
+                    first == L"--install-trigger" || first == L"--uninstall-trigger" ||
+                    first == L"--launch-game") {
+                    std::filesystem::path py, workspace;
+                    const auto programDir = SCMiner::AppPaths::program();
+                    if (SynthPythonHost::resolveRuntimePaths(programDir, py, workspace)) {
+                        SetCurrentDirectoryW(workspace.c_str());
+                        std::wstring pyStr = py.wstring();
+                        std::wstring flagB = L"-B";
+                        std::wstring scriptStr = (workspace / L"native_control.py").wstring();
+                        std::vector<wchar_t*> pyArgv;
+                        pyArgv.push_back(pyStr.data());
+                        pyArgv.push_back(flagB.data());
+                        pyArgv.push_back(scriptStr.data());
+                        for (int k = 1; k < hostArgc; ++k) pyArgv.push_back(hostArgv[k]);
+                        const int code = SynthPythonHost::runEmbeddedPython(int(pyArgv.size()), pyArgv.data());
+                        LocalFree(hostArgv);
+                        return code;
+                    }
+                    LocalFree(hostArgv);
+                    return 1;
+                }
+            }
+            LocalFree(hostArgv);
+        }
+    }
+
 #ifdef SYNTHSCAN_NO_SCREEN_READING
     for(int i=1;i<__argc;i++)if(std::string(__argv[i])=="--selftest"||std::string(__argv[i])=="--test"){
         setupConsole(true);int failures=0;

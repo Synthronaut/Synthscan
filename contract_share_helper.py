@@ -13,8 +13,8 @@ def main():
         if not a.watch:send_signal('contract-share-show')
         return
     from installation import game_directory
-    from native_control import DATA
-    from native_bridge import owner_alive
+    from installation import PROFILE as DATA
+    from app_lifecycle import owner_alive
     from telemetry_ipc import read_shared_json,publish_json
     import tkinter as tk
     from tkinter import ttk

@@ -33,7 +33,7 @@ def verify(installer,validation=False,output=None):
             for number,selected in enumerate(sequences):
                 log=base/('install-'+str(number)+'.log')
                 process=subprocess.run([str(installer),'/CURRENTUSER','/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',
-                    '/DIR='+str(root),'/SYNTHSCANPROFILE='+str(profile),'/COMPONENTS=core,'+','.join(selected),'/TASKS=','/LOG='+str(log)],
+                    '/DIR='+str(root),'/SYNTHSCANPROFILE='+str(profile),'/TYPE='+('complete' if 'mining_recognition' in selected else 'standard'),'/TASKS=','/LOG='+str(log)],
                     env=env,timeout=360,creationflags=0x08000000)
                 if process.returncode:raise RuntimeError('Installer failed: '+str(process.returncode)+'\n'+log.read_text(encoding='utf-8',errors='replace')[-5000:])
                 token=(root/'active_version.txt').read_text().strip();active=root/'versions'/token

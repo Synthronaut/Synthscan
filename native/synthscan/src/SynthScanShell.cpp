@@ -36,11 +36,14 @@
 #include "AfkNudge.h"
 #include "resource.h"
 #include <commctrl.h>
+#include <tlhelp32.h>
 #include <commdlg.h>
 #include <uxtheme.h>
 #include <shellapi.h>
 #include <dwmapi.h>
 #include <gdiplus.h>
+#include <taskschd.h>
+#include <comdef.h>
 #include <opencv2/opencv.hpp>
 #include <chrono>
 #include <set>
@@ -67,7 +70,7 @@ bool manualHudPreview=false;
 std::string activityCommandId;
 std::string directoryRowId,directoryItemId,directoryRequestId,directoryText,libraryRevision,libraryLoadingRevision,relatedItemId;
 std::filesystem::file_time_type knickKnacksStamp{};
-bool knickKnacksLoaded=false;
+bool knickKnacksLoaded=false, libraryLoadPending=false;
 std::future<Json> libraryJob;
 int currentTab=0,hotkeyChoice=0,selected=-1;
 HudHotkeys::Config hudKeys;HudHotkeys::Gate hudKeyGate;HudHotkeys::Binding editedKeys[2];
@@ -102,7 +105,7 @@ std::vector<std::string> stringsNoticeOrder;
 bool stringsNoticesLoaded=false;
 bool stringsBalloon=false;
 NOTIFYICONDATAW tray{};
-bool userExitRequested=false;
+bool userExitRequested=false, automaticExitRequested=false;
 AfkNudge afk;
 AfkMousePulse afkPulse;
 HWND afkGame=nullptr;
@@ -310,13 +313,46 @@ std::string vehicleManufacturer(const Json& row){
 std::wstring text(HWND h){int n=GetWindowTextLengthW(h);std::wstring s(n+1,0);GetWindowTextW(h,s.data(),n+1);s.resize(n);return s;}
 std::wstring quoteArg(const std::wstring& s){std::wstring out=L"\"";size_t slash=0;for(auto c:s){if(c==L'\\'){slash++;continue;}if(c==L'"'){out.append(slash*2+1,L'\\');out+=c;}else{out.append(slash,L'\\');out+=c;}slash=0;}out.append(slash*2,L'\\');return out+L'"';}
 std::filesystem::path startupLink(){wchar_t appdata[32768];DWORD n=GetEnvironmentVariableW(L"APPDATA",appdata,32768);return n?std::filesystem::path(appdata)/L"Microsoft/Windows/Start Menu/Programs/Startup/SynthScan Game Watcher.lnk":std::filesystem::path();}
+bool launchTriggerInstalled(){
+    HRESULT com=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
+    const bool uninit=SUCCEEDED(com);
+    if(FAILED(com)&&com!=RPC_E_CHANGED_MODE)return false;
+    bool found=false;
+    ITaskService* service=nullptr;
+    if(SUCCEEDED(CoCreateInstance(CLSID_TaskScheduler,nullptr,CLSCTX_INPROC_SERVER,IID_ITaskService,reinterpret_cast<void**>(&service)))&&service){
+        if(SUCCEEDED(service->Connect(_variant_t(),_variant_t(),_variant_t(),_variant_t()))){
+            ITaskFolder* rootFolder=nullptr;
+            BSTR slash=SysAllocString(L"\\");
+            if(slash&&SUCCEEDED(service->GetFolder(slash,&rootFolder))&&rootFolder){
+                IRegisteredTask* task=nullptr;
+                BSTR taskName=SysAllocString(L"SynthScanGameTrigger");
+                if(taskName&&SUCCEEDED(rootFolder->GetTask(taskName,&task))&&task){
+                    found=true;
+                    task->Release();
+                }
+                if(taskName)SysFreeString(taskName);
+                rootFolder->Release();
+            }
+            if(slash)SysFreeString(slash);
+        }
+        service->Release();
+    }
+    if(uninit)CoUninitialize();
+    return found;
+}
+bool autoStartEnabled(){return launchTriggerInstalled()||std::filesystem::exists(startupLink());}
 bool spawnPython(const wchar_t* script,const std::vector<std::wstring>& args,HANDLE* result=nullptr){
     Json runtime=read(SCMiner::AppPaths::program()/L"native_runtime.json");
     auto py=wide(runtime.textOr("pythonw"));if(py.empty())return false;
-    std::wstring command=quoteArg(py)+L" -B "+quoteArg((root/script).wstring());for(auto& s:args)command+=L" "+quoteArg(s);
+    auto selfExe = SCMiner::AppPaths::program()/L"SynthScan.exe";
+    std::wstring command=quoteArg(selfExe.wstring())+L" --py "+quoteArg(py);
+    command += L" -B " + quoteArg((root/script).wstring());
+    for (const auto& arg : args) command += L" " + quoteArg(arg);
     STARTUPINFOW si{sizeof(si)};PROCESS_INFORMATION pi{};
-    if(!CreateProcessW(py.c_str(),command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW|BELOW_NORMAL_PRIORITY_CLASS,nullptr,root.c_str(),&si,&pi))return false;
-    CloseHandle(pi.hThread);if(job&&(std::wstring(script)==L"native_bridge.py"||std::wstring(script)==L"daylight_planner.py"||std::wstring(script)==L"daylight_service.py"))AssignProcessToJobObject(job,pi.hProcess);
+    if(!CreateProcessW(selfExe.c_str(),command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW|BELOW_NORMAL_PRIORITY_CLASS,nullptr,root.c_str(),&si,&pi))return false;
+    if (job && (std::wstring(script)==L"native_bridge.py" || std::wstring(script)==L"daylight_planner.py" || std::wstring(script)==L"daylight_service.py"))
+        AssignProcessToJobObject(job,pi.hProcess);
+    CloseHandle(pi.hThread);
     if(result)*result=pi.hProcess;else CloseHandle(pi.hProcess);return true;
 }
 void saveSettings(){settings=obj({{"scan_on_launch",boolean(scanOnLaunch)},{"show_hud",boolean(hudVisible)},{"session_strip",boolean(showSession)},{"snare_alerts",boolean(snareAlerts)},{"piracy_details",boolean(pirateDetails)},{"hud_mode",str(finder?"finder":hangars?"hangars":quest?"questing":pirate?"piracy":"mining")},{"mining_resume",boolean(miningResume)},{"mission_hud_tab",num(missionTab)},{"hud_locked",boolean(placementLocked)},{"activity_expanded",boolean(activityExpanded)},{"hotkey",num(hotkeyChoice)}});if(!write(data/L"native_settings.json",settings))note="Could not save HUD settings.";}
@@ -930,7 +966,7 @@ void rebuild(int tab){
         const bool activity=!availableHudModes().empty();
         int y=122;
         auto check=[&](const wchar_t* label,int id,bool value){auto h=control(L"BUTTON",label,BS_AUTOCHECKBOX,28,y,790,28,id);SendMessageW(h,BM_SETCHECK,value?BST_CHECKED:BST_UNCHECKED,0);y+=36;return h;};
-        autoCheck=check(L"Open SynthScan with RSI Launcher",301,std::filesystem::exists(startupLink()));
+        autoCheck=check(L"Open SynthScan with Star Citizen",301,autoStartEnabled());
         scanCheck=feature("mining_recognition")&&feature("mining_tools")?check(L"Start mining scans automatically with the game",302,scanOnLaunch):nullptr;
         hudCheck=activity?check(L"Show activity HUD",303,hudVisible):nullptr;
         sessionCheck=feature("server_hud")?check(L"Show the server information ribbon",304,showSession):nullptr;
@@ -1019,12 +1055,14 @@ void saveOptions(){
     bool wantHud=hudCheck?SendMessageW(hudCheck,BM_GETCHECK,0,0)==BST_CHECKED:hudVisible;
     bool wantAuto=SendMessageW(autoCheck,BM_GETCHECK,0,0)==BST_CHECKED;
     showHud(wantHud);applyHotkey();saveSettings();
-    const auto watcher=read(data/L"watcher_status.json");
-    const bool needsWatcher=wantAuto&&epoch()-watcher.numberOr("at")>10;
-    if((wantAuto!=std::filesystem::exists(startupLink())||needsWatcher)&&!testing){
+    const bool hasTrigger=launchTriggerInstalled();
+    const bool hasLegacy=std::filesystem::exists(startupLink());
+    const bool needsInstall=wantAuto&&!hasTrigger;
+    const bool needsUninstall=!wantAuto&&(hasTrigger||hasLegacy);
+    if((needsInstall||needsUninstall)&&!testing){
         if(controlProcess){note="A startup change is already running.";return;}
         if(!spawnPython(L"native_control.py",{wantAuto?L"--install":L"--uninstall"},&controlProcess))note="Could not start the startup helper.";
-        else{note="Applying startup registration…";controlCompleted="Startup registration updated.";}
+        else{note="Applying launch trigger…";controlCompleted="Launch trigger updated.";}
     }else note="Settings saved.";
     InvalidateRect(mining->windowHandle(),nullptr,FALSE);SetWindowTextW(status,wide(note).c_str());
 }
@@ -1147,6 +1185,9 @@ LRESULT CALLBACK panelProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     }
     return DefWindowProcW(hwnd,message,w,l);
 }
+bool needsItemCatalog() {
+    return SynthHome::visible() || finder || (panel && IsWindowVisible(panel) && currentTab == 0);
+}
 void publishNativeStatus(){
     if(!testing)missionHud=read(data/L"mission_hud.json",128*1024);
     RECT overlayRect{};if(mining)GetWindowRect(mining->windowHandle(),&overlayRect);
@@ -1160,7 +1201,7 @@ void publishNativeStatus(){
             {"reader_note",str(mining->contentsReadNote())}});
     }
 
-    if(!testing&&mining)write(data/L"native_status.json",obj({{"window_handle",num(double(reinterpret_cast<UINT_PTR>(mining->windowHandle())))},{"at",num(epoch())},{"pid",num(GetCurrentProcessId())},{"afk_jiggler",obj({{"armed",boolean(afk.armed)},{"status",str(afk.status)},{"nudges",num(afk.nudges)},{"interval_seconds",num(afk.intervalMilliseconds()/1000.0)},{"interval_min_seconds",num(AfkNudge::minInterval/1000)},{"interval_max_seconds",num(AfkNudge::maxInterval/1000)},{"next_in_seconds",num(afk.nextInSeconds)},{"first_pulse",boolean(afk.firstPulse())},{"pulse_active",boolean(afkPulse.active)},{"last_pulse_at",num(lastAfkPulseAt)},{"pulse_counts",num(15)}})},{"mining_scan",scan},{"scanner_active",boolean(!pirate&&!quest&&!hangars&&!finder&&text(GetDlgItem(mining->windowHandle(),1002))==L"Live on")},{"piracy_details",boolean(pirateDetails)},{"hud_mode",str(finder?"finder":hangars?"hangars":quest?"questing":pirate?"piracy":"mining")},{"mission_hud_tab",num(missionTab)},{"mission_hud_data_at",field(missionHud,"written_at")},{"mission_hud_last_completed_id",field(field(missionHud,"latest_completion"),"id")},{"hud_locked",boolean(placementLocked)},{"activity_expanded",boolean(activityExpanded)},{"activity_available",boolean(!availableHudModes().empty())},{"activity_command_id",str(activityCommandId)},{"hud_visible",boolean(IsWindowVisible(mining->windowHandle())!=FALSE)},{"overlay_mode",boolean(mining->isOverlayMode())},{"hud_topmost",boolean((GetWindowLongPtrW(mining->windowHandle(),GWL_EXSTYLE)&WS_EX_TOPMOST)!=0)},{"hud_position",obj({{"left",num(overlayRect.left)},{"top",num(overlayRect.top)},{"right",num(overlayRect.right)},{"bottom",num(overlayRect.bottom)}})},{"capture_privacy",CapturePrivacy::snapshot()},{"hotkey_registered",boolean(hotkeyOK)},{"hud_hotkeys",obj({{"enabled",boolean(hudKeys.enabled)},{"game_only",boolean(hudKeys.gameOnly)},{"active_scope",boolean(keyScopeActive)},{"toggle_registered",boolean(toggleKeyOK)},{"cycle_registered",boolean(cycleKeyOK)},{"error",str(keyError)},{"windows_messages",num(windowsKeyMessages)},{"polled_edges",num(polledKeyEdges)},{"toggle_presses",num(togglePresses)},{"cycle_presses",num(cyclePresses)},{"last_action_at",num(lastHudKeyAt)}})},{"bridge_age",num(lastStateAt?epoch()-lastStateAt:-1)}}));
+    if(!testing&&mining)write(data/L"native_status.json",obj({{"window_handle",num(double(reinterpret_cast<UINT_PTR>(mining->windowHandle())))},{"at",num(epoch())},{"pid",num(GetCurrentProcessId())},{"item_catalog_needed",boolean(needsItemCatalog())},{"afk_jiggler",obj({{"armed",boolean(afk.armed)},{"status",str(afk.status)},{"nudges",num(afk.nudges)},{"interval_seconds",num(afk.intervalMilliseconds()/1000.0)},{"interval_min_seconds",num(AfkNudge::minInterval/1000)},{"interval_max_seconds",num(AfkNudge::maxInterval/1000)},{"next_in_seconds",num(afk.nextInSeconds)},{"first_pulse",boolean(afk.firstPulse())},{"pulse_active",boolean(afkPulse.active)},{"last_pulse_at",num(lastAfkPulseAt)},{"pulse_counts",num(15)}})},{"mining_scan",scan},{"scanner_active",boolean(!pirate&&!quest&&!hangars&&!finder&&text(GetDlgItem(mining->windowHandle(),1002))==L"Live on")},{"piracy_details",boolean(pirateDetails)},{"hud_mode",str(finder?"finder":hangars?"hangars":quest?"questing":pirate?"piracy":"mining")},{"mission_hud_tab",num(missionTab)},{"mission_hud_data_at",field(missionHud,"written_at")},{"mission_hud_last_completed_id",field(field(missionHud,"latest_completion"),"id")},{"hud_locked",boolean(placementLocked)},{"activity_expanded",boolean(activityExpanded)},{"activity_available",boolean(!availableHudModes().empty())},{"activity_command_id",str(activityCommandId)},{"hud_visible",boolean(IsWindowVisible(mining->windowHandle())!=FALSE)},{"overlay_mode",boolean(mining->isOverlayMode())},{"hud_topmost",boolean((GetWindowLongPtrW(mining->windowHandle(),GWL_EXSTYLE)&WS_EX_TOPMOST)!=0)},{"hud_position",obj({{"left",num(overlayRect.left)},{"top",num(overlayRect.top)},{"right",num(overlayRect.right)},{"bottom",num(overlayRect.bottom)}})},{"capture_privacy",CapturePrivacy::snapshot()},{"hotkey_registered",boolean(hotkeyOK)},{"hud_hotkeys",obj({{"enabled",boolean(hudKeys.enabled)},{"game_only",boolean(hudKeys.gameOnly)},{"active_scope",boolean(keyScopeActive)},{"toggle_registered",boolean(toggleKeyOK)},{"cycle_registered",boolean(cycleKeyOK)},{"error",str(keyError)},{"windows_messages",num(windowsKeyMessages)},{"polled_edges",num(polledKeyEdges)},{"toggle_presses",num(togglePresses)},{"cycle_presses",num(cyclePresses)},{"last_action_at",num(lastHudKeyAt)}})},{"bridge_age",num(lastStateAt?epoch()-lastStateAt:-1)}}));
 }
 bool afkHeldInput(){
     for(int key=1;key<255;key++)if(GetAsyncKeyState(key)&0x8000)return true;
@@ -1242,9 +1283,18 @@ void pollItemDirectory(){
             if(SynthWebView::active()&&SynthHome::selectedPage()=="directory")SynthCompanion::nudgeRefresh();
         }}catch(...){note="Item catalog refresh failed; keeping the previous catalog.";}
     }
-    if(!revision.empty()&&revision!=libraryRevision&&!libraryJob.valid()){
-        libraryLoadingRevision=revision;auto path=data/L"workspace_library.json";
-        libraryJob=std::async(std::launch::async,[path](){auto next=read(path,64*1024*1024);SynthFinder::prepare(next);return next;});
+    if (needsItemCatalog() && !libraryJob.valid() && (libraryLoadPending || (!revision.empty() && revision != libraryRevision))) {
+        const bool initialLoad = libraryLoadPending;
+        libraryLoadPending = false;
+        libraryLoadingRevision = revision;
+        const auto path = data/L"workspace_library.json";
+        libraryJob = std::async(std::launch::async, [path, initialLoad]() {
+            auto next = read(path, 64*1024*1024);
+            if (initialLoad && field(next, "rows").items.empty())
+                next = read(SCMiner::AppPaths::program()/L"workspace_library.json", 64*1024*1024);
+            if (!field(next, "rows").items.empty()) SynthFinder::prepare(next);
+            return next;
+        });
     }
     if(panel&&IsWindowVisible(panel)&&currentTab==0&&selected>=0&&selected<int(visible.size())){
         auto result=read(data/L"item_directory_detail.json",512*1024);
@@ -1258,7 +1308,40 @@ void pollItemDirectory(){
         }
     }
 }
+bool automaticSessionEnded() {
+    static ULONGLONG nextPoll = 0, absentSince = 0;
+    if (!isAutomatic || testing || SynthHome::visible()) {
+        absentSince = 0;
+        return false;
+    }
+    const auto now = GetTickCount64();
+    if (now < nextPoll) return false;
+    nextPoll = now + 2000;
+    const auto snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) return false;
+    PROCESSENTRY32W process{sizeof(process)};
+    bool found = false;
+    auto more = Process32FirstW(snapshot, &process);
+    while (more && !found) {
+        found = _wcsicmp(process.szExeFile, L"StarCitizen.exe") == 0;
+        if (!found) more = Process32NextW(snapshot, &process);
+    }
+    const auto error = GetLastError();
+    CloseHandle(snapshot);
+    if (found || error != ERROR_NO_MORE_FILES) {
+        absentSince = 0;
+        return false;
+    }
+    if (!absentSince) absentSince = now;
+    return now - absentSince >= 10000;
+}
+
 void timer(){
+    if (mining && automaticSessionEnded()) {
+        automaticExitRequested = true;
+        PostMessageW(mining->windowHandle(), WM_CLOSE, 0, 0);
+        return;
+    }
     updateBoardHud();hangarDesktop=read(data/L"hangar_desktop.json",32768);
     SynthExecutiveHangar::update(boardHud,hangarDesktop,!boardPending.empty(),boardNote);
     static bool previousGame=false;bool game=SCMiner::ScreenCapture::gameWindow()!=nullptr;
@@ -1487,7 +1570,12 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
         int fallback=modes.empty()?-1:modes.front();pirate=fallback==1;quest=fallback==2;hangars=fallback==3;finder=fallback==4;
         if(modes.empty()){activityExpanded=false;miningResume=false;scanOnLaunch=false;}
     }
-    library=read(data/L"workspace_library.json",64*1024*1024);if(field(library,"rows").items.empty())library=read(SCMiner::AppPaths::program()/L"workspace_library.json");for(auto& value:read(data/L"workspace_favorites.json").items)favorites.insert(value.text);
+    libraryLoadPending = isAutomatic && !testing && !finder;
+    if (!libraryLoadPending) {
+        library=read(data/L"workspace_library.json",64*1024*1024);
+        if(field(library,"rows").items.empty())library=read(SCMiner::AppPaths::program()/L"workspace_library.json",64*1024*1024);
+    }
+    for(auto& value:read(data/L"workspace_favorites.json").items)favorites.insert(value.text);
     SynthHome::initialize(gui->windowHandle(),data,homeAction);
     gui->setOpenSettingsCallback([](){SynthHome::navigate("settings");});
     gui->setOpenOreCallback([](const std::string& mat){
@@ -1560,7 +1648,7 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             const std::string existingKey=SCMiner::UexKey::load();
             return obj({
                 {"general",obj({
-                    {"auto_start",boolean(std::filesystem::exists(startupLink()))},
+                    {"auto_start",boolean(autoStartEnabled())},
                     {"scan_on_launch",boolean(scanOnLaunch)},
                     {"show_hud",boolean(hudVisible)},
                     {"session_strip",boolean(showSession)},
@@ -1897,14 +1985,16 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             showSession=flag(cmd,"session_strip",showSession);
             snareAlerts=flag(cmd,"snare_alerts",snareAlerts);
             bool wantHud=flag(cmd,"show_hud",hudVisible);
-            bool wantAuto=flag(cmd,"auto_start",std::filesystem::exists(startupLink()));
+            bool wantAuto=flag(cmd,"auto_start",autoStartEnabled());
             showHud(wantHud);applyHotkey();saveSettings();
-            const auto watcher=read(data/L"watcher_status.json");
-            const bool needsWatcher=wantAuto&&epoch()-watcher.numberOr("at")>10;
-            if((wantAuto!=std::filesystem::exists(startupLink())||needsWatcher)&&!testing){
+            const bool hasTrigger=launchTriggerInstalled();
+            const bool hasLegacy=std::filesystem::exists(startupLink());
+            const bool needsInstall=wantAuto&&!hasTrigger;
+            const bool needsUninstall=!wantAuto&&(hasTrigger||hasLegacy);
+            if((needsInstall||needsUninstall)&&!testing){
                 if(controlProcess){settingsWebNote="A startup change is already running.";}
                 else if(!spawnPython(L"native_control.py",{wantAuto?L"--install":L"--uninstall"},&controlProcess)){settingsWebNote="Could not start the startup helper.";}
-                else{settingsWebNote="Applying startup registration…";controlCompleted="Startup registration updated.";}
+                else{settingsWebNote="Applying launch trigger…";controlCompleted="Launch trigger updated.";}
             }else{settingsWebNote="Startup & HUD settings saved.";}
             if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
             SynthCompanion::nudgeRefresh();return true;
@@ -2144,7 +2234,16 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
         }else{
             ShowWindow(gui->windowHandle(),SW_HIDE);
         }
-    }else if(!testing){ShowWindow(gui->windowHandle(),SW_HIDE);desktop();}
+    }else if(!testing){
+        ShowWindow(gui->windowHandle(),SW_HIDE);
+        desktop();
+        if(std::filesystem::exists(startupLink())&&!launchTriggerInstalled()&&!controlProcess){
+            if(spawnPython(L"native_control.py",{L"--install"},&controlProcess)){
+                settingsWebNote="Upgrading auto-launch to zero-background mode…";
+                controlCompleted="Zero-background launch trigger enabled.";
+            }
+        }
+    }
 }
 void workspace(int tab){
     if(!HudModules::workspaceAvailable(releaseConfig(),tab,SynthEdition::screenReading))return;
@@ -2558,7 +2657,7 @@ void drawSession(Gdiplus::Graphics& g,float width,float top,float height,float s
 }
 void markUserExit(){userExitRequested=true;}
 bool closeToTray(){
-    if(userExitRequested)return false;
+    if(userExitRequested || automaticExitRequested)return false;
     if(!testing)write(data/L"native_window_close.json",obj({{"at",num(epoch())},{"pid",num(GetCurrentProcessId())},{"action",str("hidden_to_tray")}}));
     setActivityExpanded(false);
     if(mining)ShowWindow(mining->windowHandle(),SW_HIDE);

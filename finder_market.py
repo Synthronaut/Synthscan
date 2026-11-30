@@ -96,10 +96,12 @@ def enrich_directory(value,market_rows,qualities=None):
             row['search']+=' '+market['name']
     for market in market_rows:
         if market['market_item_id'] not in used:value['rows'].append(market)
+    if qualities:
+        from material_qualities import index, normalized
+        quality_index = index(qualities)
     for row in value['rows']:
         if qualities:
-            from material_qualities import lookup
-            quality=lookup(qualities,row['name'])
+            quality=quality_index.get(normalized(row['name']))
             if quality:row.update(quality_values=quality['values'],quality_build=qualities['build'].get('RequestedP4ChangeNum'),quality_name=quality['name'])
         board=re.search(r'\bDCHS-0([1-7])\b',row['name'],re.I)
         if board:

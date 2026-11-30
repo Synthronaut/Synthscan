@@ -6,11 +6,28 @@ param(
     [string]$Version = "",
     [string]$KeyPath = "C:\Users\Dev\Documents\ssh-key-2026-05-16.key",
     [string]$Server = "ubuntu@158.101.88.35",
-    [string]$RemoteReleases = "/var/www/synthscan/releases/"
+    [string]$RemoteReleases = "/var/www/synthscan/releases/",
+    [switch]$WebsiteOnly
 )
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
+
+if ($WebsiteOnly) {
+    $page = Join-Path $PSScriptRoot "website\index.html"
+    $webRoot = "/var/www/synthscan"
+    $stagedPage = "$webRoot/.index-$([guid]::NewGuid().ToString('N')).html"
+    $expectedHash = (Get-FileHash -LiteralPath $page -Algorithm SHA256).Hash.ToLowerInvariant()
+
+    & scp -i $KeyPath -o BatchMode=yes -o StrictHostKeyChecking=yes $page "${Server}:${stagedPage}"
+    if ($LASTEXITCODE -ne 0) { throw "Website upload failed." }
+
+    & ssh -i $KeyPath -o BatchMode=yes -o StrictHostKeyChecking=yes $Server "echo '$expectedHash  $stagedPage' | sha256sum --check --status && chmod 644 '$stagedPage' && mv -f '$stagedPage' '$webRoot/index.html'"
+    if ($LASTEXITCODE -ne 0) { throw "Website verification or activation failed." }
+
+    Write-Host "Website published at https://synthscan.158-101-88-35.sslip.io/"
+    return
+}
 
 $verInfo = (python -B tools\compute_update_version.py | ConvertFrom-Json)
 if (-not $Version) {

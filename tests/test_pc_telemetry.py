@@ -140,9 +140,12 @@ class PcTelemetryTests(unittest.TestCase):
         self.assertGreater(sample['fps_1pct_low'], 50.0)
 
     def test_task_xml_escapes_paths_cleanly(self):
-        xml = build_task_xml(Path(r'C:\Python314\pythonw.exe'), Path(r'C:\SynthScan\tools\live_network_probe.py'), r'PC\Dev')
+        xml = build_task_xml(Path(r'C:\SynthScan\SynthScanHelper.exe'),
+                             [r'C:\Python314\pythonw.exe', '-B', r'C:\SynthScan Test\tools\live_network_probe.py', '--seconds', '0'],
+                             r'PC\Dev')
         self.assertIn('<RunLevel>HighestAvailable</RunLevel>', xml)
-        self.assertIn(r'<Arguments>"C:\SynthScan\tools\live_network_probe.py" --seconds 0</Arguments>', xml)
+        self.assertIn(r'<Command>C:\SynthScan\SynthScanHelper.exe</Command>', xml)
+        self.assertIn(r'<Arguments>C:\Python314\pythonw.exe -B "C:\SynthScan Test\tools\live_network_probe.py" --seconds 0</Arguments>', xml)
 
     def test_crash_parser_and_plain_language_explanations(self):
         binfo = parse_build_info(
