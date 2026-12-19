@@ -15,6 +15,7 @@ from feature_services import IdleProvider,IdleDiary,IdleNavigation,IdleQuests
 from session_timeline import timeline,export_timeline,date_bounds
 from telemetry_ipc import publish_json,read_shared_json
 from interdiction_watch import InterdictionJournal
+from sc_telemetry import GameTelemetryClient
 
 ROOT=Path(__file__).resolve().parent
 
@@ -27,7 +28,7 @@ def optional_state(path):
 def ribbon_snapshot(state):
     """Publish the small server ribbon before optional catalog/reputation work."""
     keys=('schema','written_at','owner_pid','game_pids','session_token','full_shard_id','joined_at',
-          'region','shard_name','game_shard_name','shard_name_source','hop','location','hud_state','shard_observation','sessions','interdictions','menu_status')
+          'region','shard_name','game_shard_name','shard_name_source','hop','location','hud_state','sc_telemetry','shard_observation','sessions','interdictions','menu_status')
     out={key:state[key] for key in keys if key in state}
     if isinstance(out.get('sessions'),list):
         out['sessions']=[{k:v for k,v in item.items() if k!='locations'} if isinstance(item,dict) else item for item in out['sessions'][:30]]
@@ -65,6 +66,8 @@ class SessionService:
         self.session_filters={};self.session_offset=0;self.last_game_running=None
         from session_overview import SessionOverview
         self.overview=SessionOverview(self.directory,self.reader.log_path)
+        self.sc_telemetry=GameTelemetryClient(self.directory) if game_log is None else None
+        if self.sc_telemetry is not None:self.sc_telemetry.start()
 
     def diary_inbox(self):
         folder=self.directory/'diary_inbox'
@@ -114,9 +117,17 @@ class SessionService:
         else:
             self.history.leave_current();self.sessions.end_session(reason='disconnected')
             hop='';name='Game closed' if not game_running else 'Main menu'
+        telem=self.sc_telemetry.snapshot(now) if game_running and getattr(self,'sc_telemetry',None) else {}
+        if token and telem.get('connected') and telem.get('shard_name') and r.full_shard_id:
+            self.history.observe_game_name(r.full_shard_id,telem['shard_name'],'sc_telemetry',telem['observed_at'])
         ping=read_network_ping(r,now) if token else None
         frames=read_client_fps(now) if game_running else None
+        if telem.get('connected'):
+            ts=telem['observed_at']
+            if 'ping_ms' in telem:ping={'ping_ms':telem['ping_ms'],'source':'sc_telemetry','observed_at':ts}
+            if 'client_fps' in telem:frames={'client_fps':telem['client_fps'],'source':'sc_telemetry','observed_at':ts}
         metrics=[]
+        if telem.get('connected') and 'server_fps' in telem:metrics.append(f"Server {telem['server_fps']:.1f} FPS")
         if frames:metrics.append(f"Player {frames['client_fps']:.0f} FPS")
         if ping:metrics.append(f"Net RTT {ping['ping_ms']:.1f} ms")
         region=translate_region(r.region_raw) if token else ''
@@ -135,8 +146,9 @@ class SessionService:
         offset=max(0,min(self.session_offset,max(0,((session_view['count']-1)//100)*100)))
         session_rows=session_view.pop('rows')[offset:offset+100]
         session_view.update(offset=offset,limit=100)
+        live_loc=(telem.get('location') if telem.get('connected') else '') or (r.location_hint if token else '')
         state=dict(schema=1,written_at=now,session_token=token,full_shard_id=r.full_shard_id if token else '',
-                   summary=summary,identity=identity,region=region,shard_name=name,hop=hop,location=r.location_hint if token else '',
+                   summary=summary,identity=identity,region=region,shard_name=name,hop=hop,location=live_loc,
                    metrics=metrics,cooldowns=self.history.active_cooldowns(r.full_shard_id) if token else [],
                    sessions=sessions[:100],session_count=len(sessions),session_rows=session_rows,session_log=session_view,plans=self.plans,note=self.note,
                    storage_warning=self.history.read_only or self.sessions.read_only)
@@ -158,6 +170,16 @@ class SessionService:
             if value:
                 state['hud_state'][key]=value[key]
                 state['hud_state']['metric_meta'][key]=dict(source=value['source'],observed_at=value['observed_at'])
+        if telem.get('connected'):
+            ts=telem['observed_at']
+            for k in ('server_fps','loss_pct','bwin_kbps','universe_time_unix_ms','shard_id','shard_name'):
+                if k in telem:
+                    state['hud_state'][k]=telem[k]
+                    if k in ('server_fps','loss_pct','bwin_kbps'):
+                        state['hud_state']['metric_meta'][k]=dict(source='sc_telemetry',observed_at=ts)
+            if telem.get('shard_name'):state['hud_state']['server_name']=telem['shard_name']
+            if telem.get('shard_id'):state['hud_state']['srv_id']=telem['shard_id']
+        if telem:state['sc_telemetry']=telem
         self.navigation_context=dict(session_token=token,full_shard_id=state['full_shard_id'],game_pids=list(self.game_pids))
         state['navigation']=self.navigation.tick(self.navigation_context)
         self.last_token=token

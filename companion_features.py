@@ -308,11 +308,21 @@ class CompanionStore:
                 if not isinstance(value.get('action_log'),list):value['action_log']=[]
                 if not isinstance(value.get('uex_state'),dict):value['uex_state']=dict(initialized=False,seen_notifications=[],negotiations={})
                 self.data=value
+                self.prune_notifications()
         except (OSError,ValueError,TypeError):self.read_only=True
+    def prune_notifications(self,now=None,max_age_sec=86400):
+        now=time.time() if now is None else now
+        cutoff=now-max_age_sec
+        notices=self.data.get('notifications') or []
+        kept=[n for n in notices if not (isinstance(n,dict) and n.get('kind')=='player_join' and float(n.get('at') or 0)<cutoff)]
+        if len(kept)!=len(notices):
+            self.data['notifications']=kept
+        return kept
     def save(self):
         if self.read_only or not publish_json(self.path,self.data):raise ValueError('Saved data is unavailable; original records were preserved.')
     def notice(self,kind,title,detail,url='',session_token=None,now=None,category=''):
         now=time.time() if now is None else now
+        self.prune_notifications(now)
         event=dict(id=uuid.uuid4().hex,kind=kind,title=title,detail=detail,url=url,category=category,at=now,session_token=session_token)
         self.data['notifications']=(self.data['notifications']+[event])[-100:]
         return event
@@ -1567,7 +1577,7 @@ class CompanionService:
                 is_org=is_org(tag_entry) if tag_entry else False,
             ))
         tagged={key:dict(tag,labels=tag_labels(tag.get('label','')),pending_match=key.startswith(HANDLE_TAG_PREFIX),is_friend=key in friends,in_party=key in party,on_shard=key in active,relationship='Party + Friend' if key in party and key in friends else 'Party' if key in party else 'Friend' if key in friends else 'Pending shard match' if key.startswith(HANDLE_TAG_PREFIX) else '—' if friends_known and party_known else 'Unknown') for key,tag in tags.items()}
-        notices=self.store.data['notifications']
+        notices=self.store.prune_notifications(now)
         watches=[{key:value for key,value in watch.items() if key not in ('seen','identity')} for watch in self.store.data['watches']]
         uex_key=load_uex_key(self.directory)
         view=dict(owner_pid=self.owner,written_at=now,revision=self.revision,session_token=self.session,rows=rows,search=search,action_limit=MAX_BATCH_REQUESTS,

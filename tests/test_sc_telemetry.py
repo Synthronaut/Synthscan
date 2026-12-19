@@ -1,0 +1,78 @@
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from companion_features import CompanionStore
+from sc_telemetry import extract_snapshot, load_passphrase, save_passphrase
+
+
+class _Msg:
+    def __init__(self, fields=None, **kwargs):
+        self._fields = set(fields or ())
+        for k, v in kwargs.items():
+            setattr(self, k, v)
+
+    def HasField(self, name):
+        return name in self._fields
+
+
+class ScTelemetryTests(unittest.TestCase):
+    def test_passphrase_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            save_passphrase(tmp, "juniper-tundra-triton")
+            self.assertEqual(load_passphrase(tmp), "juniper-tundra-triton")
+
+    def test_extract_snapshot_debug_and_actor(self):
+        frame = _Msg(
+            fields={"header", "game", "actor"},
+            header=_Msg(sequence=42, game_time_unix_ms=1700000000000),
+            game=_Msg(
+                fields={"debug"},
+                state=3,
+                menu_open=False,
+                game_mode="SC_Default",
+                debug=_Msg(
+                    fields={"shard_id", "shard_name", "network", "server"},
+                    fps=87.4,
+                    universe_time_unix_ms=1700000000000,
+                    shard_id="pub_use1b_1234",
+                    shard_name="us-east-1b-1234",
+                    network=_Msg(ping_ms=34.2, packet_loss_percent=0.5, bits_per_second_in=256000),
+                    server=_Msg(fps=29.8, hitch_count=1),
+                ),
+            ),
+            actor=_Msg(
+                state=_Msg(
+                    fields={"location"},
+                    player_name="SynthPilot",
+                    crime_stat=0,
+                    location=_Msg(name="Levski", law="Nyx"),
+                )
+            ),
+        )
+        snap = extract_snapshot(frame, observed_at=1000.0)
+        self.assertEqual(snap["server_fps"], 29.8)
+        self.assertEqual(snap["ping_ms"], 34.2)
+        self.assertEqual(snap["loss_pct"], 0.5)
+        self.assertEqual(snap["bwin_kbps"], 256.0)
+        self.assertEqual(snap["client_fps"], 87.4)
+        self.assertEqual(snap["shard_id"], "pub_use1b_1234")
+        self.assertEqual(snap["shard_name"], "us-east-1b-1234")
+        self.assertEqual(snap["location"], "Levski")
+        self.assertEqual(snap["jurisdiction"], "Nyx")
+
+    def test_prune_old_player_join_notices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = CompanionStore(Path(tmp) / "companion.json")
+            now = time.time()
+            store.notice("player_join", "Friend joined: Old", "detail", now=now - 90000)
+            store.notice("player_join", "Friend joined: Recent", "detail", now=now - 60)
+            store.notice("uex_buyer", "UEX Alert", "detail", now=now - 200000)
+            kept = store.prune_notifications(now=now)
+            titles = [n["title"] for n in kept]
+            self.assertEqual(titles, ["Friend joined: Recent", "UEX Alert"])
+
+
+if __name__ == "__main__":
+    unittest.main()

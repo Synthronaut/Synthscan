@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "source": "https://exec.xyxyll.com/",
-  "anchor_ms": 1793311269073,
-  "cycle_ms": 11100350,
+  "anchor_ms": 1794510100977,
+  "cycle_ms": 11100279,
   "segments": [
     {
       "start_ms": 0,
-      "end_ms": 720023,
+      "end_ms": 720019,
       "phase": "open",
       "lights": [
         "green",
@@ -17,8 +17,8 @@
       ]
     },
     {
-      "start_ms": 720023,
-      "end_ms": 1440046,
+      "start_ms": 720019,
+      "end_ms": 1440037,
       "phase": "open",
       "lights": [
         "green",
@@ -29,8 +29,8 @@
       ]
     },
     {
-      "start_ms": 1440046,
-      "end_ms": 2160069,
+      "start_ms": 1440037,
+      "end_ms": 2160055,
       "phase": "open",
       "lights": [
         "green",
@@ -41,8 +41,8 @@
       ]
     },
     {
-      "start_ms": 2160069,
-      "end_ms": 2880091,
+      "start_ms": 2160055,
+      "end_ms": 2880073,
       "phase": "open",
       "lights": [
         "green",
@@ -53,8 +53,8 @@
       ]
     },
     {
-      "start_ms": 2880091,
-      "end_ms": 3600114,
+      "start_ms": 2880073,
+      "end_ms": 3600091,
       "phase": "open",
       "lights": [
         "green",
@@ -65,8 +65,8 @@
       ]
     },
     {
-      "start_ms": 3600114,
-      "end_ms": 3900123,
+      "start_ms": 3600091,
+      "end_ms": 3900098,
       "phase": "reset",
       "lights": [
         "empty",
@@ -77,8 +77,8 @@
       ]
     },
     {
-      "start_ms": 3900123,
-      "end_ms": 5340169,
+      "start_ms": 3900098,
+      "end_ms": 5340135,
       "phase": "charging",
       "lights": [
         "red",
@@ -89,8 +89,8 @@
       ]
     },
     {
-      "start_ms": 5340169,
-      "end_ms": 6780214,
+      "start_ms": 5340135,
+      "end_ms": 6780171,
       "phase": "charging",
       "lights": [
         "green",
@@ -101,8 +101,8 @@
       ]
     },
     {
-      "start_ms": 6780214,
-      "end_ms": 8220260,
+      "start_ms": 6780171,
+      "end_ms": 8220207,
       "phase": "charging",
       "lights": [
         "green",
@@ -113,8 +113,8 @@
       ]
     },
     {
-      "start_ms": 8220260,
-      "end_ms": 9660305,
+      "start_ms": 8220207,
+      "end_ms": 9660243,
       "phase": "charging",
       "lights": [
         "green",
@@ -125,8 +125,8 @@
       ]
     },
     {
-      "start_ms": 9660305,
-      "end_ms": 11100350,
+      "start_ms": 9660243,
+      "end_ms": 11100279,
       "phase": "charging",
       "lights": [
         "green",
@@ -137,9 +137,9 @@
       ]
     }
   ],
-  "source_modified": "2026-10-29",
-  "source_version": "2.2.32",
-  "source_sha256": "638d398b7dbbce6621852b48d380ebcf1f63e9cd0c624177018c3fc9850a619c",
-  "patch": "4.10.2-LIVE",
-  "server_build": "12974691"
+  "source_modified": "2026-12-10",
+  "source_version": "2.2.35",
+  "source_sha256": "b7321f7a35c37db6e44f5df58ebd0d98c700a1f63999f7346ba8c809574bbef7",
+  "patch": "4.10.3-LIVE",
+  "server_build": "13190956"
 }
