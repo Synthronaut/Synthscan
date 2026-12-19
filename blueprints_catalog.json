@@ -16587,18 +16587,6 @@
     "locations": [],
     "missions": []
   },
-  "Carryable 2H CY CollectorMaterial 003": {
-    "name": "Carryable 2H CY CollectorMaterial 003",
-    "category": "Collector & Crafting",
-    "type_tag": "Material",
-    "cost": {
-      "Savrilium": 10.0,
-      "Widow": 8.0
-    },
-    "isReward": true,
-    "locations": [],
-    "missions": []
-  },
   "Carryable 2H CY CollectorMaterial 004": {
     "name": "Carryable 2H CY CollectorMaterial 004",
     "category": "Collector & Crafting",
@@ -16618,17 +16606,6 @@
     "cost": {
       "Savrilium": 10.0,
       "Widow": 8.0
-    },
-    "isReward": true,
-    "locations": [],
-    "missions": []
-  },
-  "Carryable 2H CY CollectorMaterial 006": {
-    "name": "Carryable 2H CY CollectorMaterial 006",
-    "category": "Collector & Crafting",
-    "type_tag": "Material",
-    "cost": {
-      "Elespo": 4.0
     },
     "isReward": true,
     "locations": [],
@@ -18344,6 +18321,29 @@
       "Titanium": 0.64,
       "Gold": 0.22,
       "Savrilium": 0.26
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Metamaterial Test #173": {
+    "name": "Metamaterial Test #173",
+    "category": "Collector & Crafting",
+    "type_tag": "Material",
+    "cost": {
+      "Savrilium": 10.0,
+      "Widow": 8.0
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Metamaterial Test #188": {
+    "name": "Metamaterial Test #188",
+    "category": "Collector & Crafting",
+    "type_tag": "Material",
+    "cost": {
+      "Elespo": 4.0
     },
     "isReward": true,
     "locations": [],

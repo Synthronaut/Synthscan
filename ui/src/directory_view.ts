@@ -555,7 +555,20 @@ export class DirectoryViewController {
           ${reqItems.length > 0 ? `
             <div class="ss-srv-subhead">REQUIRED TURN-IN ITEMS</div>
             <div class="ss-srv-loc-list">
-              ${reqItems.map((req) => `<div class="ss-srv-loc-chip"><strong>${esc(req.label || req.name)}</strong>${req.detail ? `<span>${esc(req.detail)}</span>` : ''}</div>`).join('')}
+              ${reqItems.map((req) => {
+                const reqName = String(req.name || req.label || '');
+                const metaRecipes: Record<string, string> = {
+                  'Metamaterial Test #146': 'Craft: 0.5 SCU Titanium + 0.5 SCU Aluminum',
+                  'Metamaterial Test #152': 'Craft: 0.5 SCU Titanium + 0.5 SCU Aluminum',
+                  'Metamaterial Test #173': 'Craft: 10 SCU Savrilium + 8 SCU Widow',
+                  'Metamaterial Test #188': 'Craft: 4 SCU Elespo',
+                };
+                const matchKey = Object.keys(metaRecipes).find((k) => reqName.toLowerCase().includes(k.toLowerCase()));
+                if (matchKey) {
+                  return `<button type="button" class="ss-srv-loc-chip is-clickable" data-bp-name="${esc(matchKey)}" title="Click to view ${esc(matchKey)} blueprint" onclick="window.dispatchEvent(new CustomEvent('synthscan:open-blueprint',{detail:{name:this.dataset.bpName}}))"><strong>${esc(req.label || req.name)}</strong><span>${esc(metaRecipes[matchKey])} · Click for blueprint</span></button>`;
+                }
+                return `<div class="ss-srv-loc-chip"><strong>${esc(req.label || req.name)}</strong>${req.detail ? `<span>${esc(req.detail)}</span>` : ''}</div>`;
+              }).join('')}
             </div>
           ` : ''}
           <div class="ss-muted-text">
