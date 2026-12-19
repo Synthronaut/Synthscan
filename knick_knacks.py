@@ -1320,9 +1320,11 @@ class KnickKnacksRunner:
             self.service.publish()
         return requested
 
-    def _run_refresh(self) -> None:
+    def _run_refresh(self, current_patch: str = '') -> None:
         try:
             next_state = self.service.refresh_sync()
+            if current_patch:
+                next_state['patch'] = current_patch
         except Exception as exc:
             sync_kind = 'offline' if 'expired' in str(exc).lower() or 'unavailable' in str(exc).lower() else 'error'
             sync_msg = f'Waiting for active Star Citizen session ({exc})'
@@ -1330,9 +1332,15 @@ class KnickKnacksRunner:
                 self.service._syncing = False
                 prev = dict(self.service.state)
                 has_cached = bool(prev.get('ships') or prev.get('items') or prev.get('account_items'))
+                prev_patch = str(prev.get('patch') or '')
+                patch_changed = bool(current_patch and prev_patch and prev_patch != current_patch)
                 prev['sync_status'] = sync_kind
                 prev['sync_message'] = sync_msg
-                if has_cached:
+                if patch_changed:
+                    prev['status'] = 'stale'
+                    prev['message'] = f'Outdated inventory from patch {prev_patch}; waiting for {current_patch} sync.'
+                    prev['stale'] = True
+                elif has_cached:
                     # Keep the last synced fleet & inventory visible on Home while offline or between logins.
                     prev['status'] = 'ok'
                 else:
@@ -1349,6 +1357,9 @@ class KnickKnacksRunner:
     def tick(self, current_patch: str = '') -> None:
         force = self._consume_commands()
         now = time.time()
+        prev_patch = str(self.service.state.get('patch') or '')
+        if current_patch and prev_patch != current_patch:
+            force = True
         if self._thread and self._thread.is_alive():
             if force:
                 self.service.publish()
@@ -1361,7 +1372,7 @@ class KnickKnacksRunner:
                 return
             self.service._syncing = True
         self.service.publish()
-        self._thread = threading.Thread(target=self._run_refresh, name='KnickKnacksSync', daemon=True)
+        self._thread = threading.Thread(target=self._run_refresh, args=(current_patch,), name='KnickKnacksSync', daemon=True)
         self._thread.start()
 
     def close(self) -> None:
