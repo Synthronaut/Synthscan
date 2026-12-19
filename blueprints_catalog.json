@@ -18348,5 +18348,53 @@
     "isReward": true,
     "locations": [],
     "missions": []
+  },
+  "Skarnov Rifle": {
+    "name": "Skarnov Rifle",
+    "category": "FPS Weapons",
+    "type_tag": "Weapon",
+    "cost": {
+      "Corundum": 0.04,
+      "Copper": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Skarnov \"Ferrite\" Rifle": {
+    "name": "Skarnov \"Ferrite\" Rifle",
+    "category": "FPS Weapons",
+    "type_tag": "Weapon",
+    "cost": {
+      "Corundum": 0.04,
+      "Copper": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Skarnov \"Relay\" Rifle": {
+    "name": "Skarnov \"Relay\" Rifle",
+    "category": "FPS Weapons",
+    "type_tag": "Weapon",
+    "cost": {
+      "Corundum": 0.04,
+      "Copper": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Skarnov \"Sparkplug\" Rifle": {
+    "name": "Skarnov \"Sparkplug\" Rifle",
+    "category": "FPS Weapons",
+    "type_tag": "Weapon",
+    "cost": {
+      "Corundum": 0.04,
+      "Copper": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
   }
 }
