@@ -8,6 +8,13 @@ import type {
 } from './bridge';
 import { PeriodicTableController } from './periodic_table_view';
 
+interface MetamaterialInfo {
+  name: string;
+  recipe: string;
+  source: string;
+  note?: string;
+}
+
 export type KnickViewTab = 'spare' | 'materials' | 'account' | 'ships';
 
 export type KnickCategoryFilter =
@@ -270,12 +277,90 @@ export class KnickKnacksViewController {
   private materialsPaneEl!: HTMLElement;
   private periodicCtrl!: PeriodicTableController;
 
+  private metamaterialCache: Map<string, MetamaterialInfo | null> = new Map();
+  private wikeloDataLoaded = false;
+
   constructor(
     private root: HTMLElement,
     private bridge: DesktopBridge,
     private hooks?: { onNotice?: (msg: string) => void },
   ) {
     this.mount();
+    this.loadMetamaterialData();
+  }
+
+  private async loadMetamaterialData(): Promise<void> {
+    try {
+      const response = await fetch('/data/wikelo_data.json');
+      const data = await response.json();
+      
+      // Build metamaterial cache from wikelo items
+      for (const item of data.items || []) {
+        if (item.reward && item.recipe) {
+          // Store each reward item that has a recipe
+          const rewards = item.reward.split(';').map((r: string) => r.trim());
+          for (const reward of rewards) {
+            if (this.isMetamaterial(reward)) {
+              this.metamaterialCache.set(reward, {
+                name: reward,
+                recipe: item.recipe,
+                source: 'Wikelo Emporium',
+                note: item.mission_name || undefined,
+              });
+            }
+          }
+        }
+      }
+      
+      this.wikeloDataLoaded = true;
+    } catch (error) {
+      console.warn('Failed to load metamaterial data:', error);
+    }
+  }
+
+  private isMetamaterial(name: string): boolean {
+    // Detect metamaterial patterns
+    return /DCHS-\d+|Polaris Bit|Comp-Board|Metamaterial/i.test(name);
+  }
+
+  private parseRecipeForMetamaterials(recipe: string): Array<{ text: string; isMetamaterial: boolean; name?: string }> {
+    const parts = recipe.split(';').map((p) => p.trim()).filter(Boolean);
+    const result: Array<{ text: string; isMetamaterial: boolean; name?: string }> = [];
+    
+    for (const part of parts) {
+      // Try to extract metamaterial name (handle patterns like "4x DCHS-05 Orbital Positioning Comp-Board")
+      const match = part.match(/(\d+x?\s+)?(.+)/);
+      if (match) {
+        const itemName = match[2].trim();
+        if (this.isMetamaterial(itemName)) {
+          result.push({ text: part, isMetamaterial: true, name: itemName });
+        } else {
+          result.push({ text: part, isMetamaterial: false });
+        }
+      } else {
+        result.push({ text: part, isMetamaterial: false });
+      }
+    }
+    
+    return result;
+  }
+
+  private getMetamaterialInfo(name: string): MetamaterialInfo | null {
+    if (this.metamaterialCache.has(name)) {
+      return this.metamaterialCache.get(name) || null;
+    }
+    
+    // If not in cache but looks like a metamaterial, return a placeholder
+    if (this.isMetamaterial(name)) {
+      return {
+        name,
+        recipe: 'Recipe not yet available',
+        source: 'Unknown',
+        note: 'This metamaterial recipe is not yet documented',
+      };
+    }
+    
+    return null;
   }
 
   private mount(): void {
@@ -366,7 +451,20 @@ export class KnickKnacksViewController {
     this.periodicCtrl = new PeriodicTableController(this.materialsPaneEl, this.bridge);
 
     this.tbodyEl.addEventListener('click', (ev) => {
-      const tr = (ev.target as HTMLElement | null)?.closest<HTMLTableRowElement>('tr[data-expand-key]');
+      const target = ev.target as HTMLElement | null;
+      
+      // Handle metamaterial chip clicks
+      const metaChip = target?.closest<HTMLElement>('.ss-kk-metamaterial-chip');
+      if (metaChip && metaChip.dataset.metamaterial) {
+        const key = `meta:${metaChip.dataset.metamaterial}`;
+        if (this.expandedKeys.has(key)) this.expandedKeys.delete(key);
+        else this.expandedKeys.add(key);
+        this.renderTable();
+        return;
+      }
+      
+      // Handle regular row expansion
+      const tr = target?.closest<HTMLTableRowElement>('tr[data-expand-key]');
       if (!tr || !tr.dataset.expandKey) return;
       const key = tr.dataset.expandKey;
       if (this.expandedKeys.has(key)) this.expandedKeys.delete(key);
@@ -1052,13 +1150,53 @@ export class KnickKnacksViewController {
       `);
 
       if (isExpanded && s.recipe) {
-        const parts = s.recipe.split(';').map((p) => p.trim()).filter(Boolean);
-        const chipsHtml = parts.map((p) => `<div class="ss-kk-tier-chip"><span class="ss-kk-tier-amt">${esc(p)}</span></div>`).join('');
+        const recipeParts = this.parseRecipeForMetamaterials(s.recipe);
+        const chipsHtml: string[] = [];
+        
+        for (const part of recipeParts) {
+          if (part.isMetamaterial && part.name) {
+            const metaKey = `meta:${part.name}`;
+            const isMetaExpanded = this.expandedKeys.has(metaKey);
+            const info = this.getMetamaterialInfo(part.name);
+            const chevron = `<span class="ss-kk-chevron" aria-hidden="true">${isMetaExpanded ? '▾' : '▸'}</span>`;
+            
+            // Create a summary note of what the metamaterial needs
+            let summaryNote = '';
+            if (info && info.recipe && info.recipe !== 'Recipe not yet available') {
+              const ingredients = info.recipe.split(';').slice(0, 3).map(i => i.trim()).join('; ');
+              summaryNote = ` <span class="ss-kk-meta-hint">(needs: ${esc(ingredients)}${info.recipe.split(';').length > 3 ? '…' : ''})</span>`;
+            }
+            
+            chipsHtml.push(`
+              <div class="ss-kk-tier-chip ss-kk-metamaterial-chip" data-metamaterial="${esc(part.name)}" role="button" tabindex="0" aria-expanded="${isMetaExpanded}">
+                ${chevron}<span class="ss-kk-tier-amt ss-kk-meta-name">${esc(part.text)}</span>${summaryNote}
+              </div>
+            `);
+            
+            // If expanded, show the full metamaterial recipe
+            if (isMetaExpanded && info) {
+              const metaIngredients = info.recipe.split(';').map((i) => i.trim()).filter(Boolean);
+              const metaIngredientsHtml = metaIngredients.map((ing) => 
+                `<div class="ss-kk-tier-chip ss-kk-meta-ingredient"><span class="ss-kk-tier-amt">${esc(ing)}</span></div>`
+              ).join('');
+              
+              chipsHtml.push(`
+                <div class="ss-kk-meta-detail">
+                  <div class="ss-kk-meta-detail-head">${esc(part.name)} Recipe (${esc(info.source)})</div>
+                  <div class="ss-kk-tier-grid">${metaIngredientsHtml}</div>
+                </div>
+              `);
+            }
+          } else {
+            chipsHtml.push(`<div class="ss-kk-tier-chip"><span class="ss-kk-tier-amt">${esc(part.text)}</span></div>`);
+          }
+        }
+        
         htmlParts.push(`
           <tr class="ss-kk-detail-row">
             <td colspan="5">
               <div class="ss-kk-detail-head">${esc(s.channel_label)} Acquisition Requirements</div>
-              <div class="ss-kk-tier-grid">${chipsHtml}</div>
+              <div class="ss-kk-tier-grid">${chipsHtml.join('')}</div>
             </td>
           </tr>
         `);
