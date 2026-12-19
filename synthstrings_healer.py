@@ -253,6 +253,9 @@ def _load_item_names(records_root, loc_map, bp_catalog_by_tag):
         if not name and tag in bp_catalog_by_tag:
             name = bp_catalog_by_tag[tag].get('name', '')
         if not name:
+            slug = tag.replace('BP_CRAFT_', '').strip().casefold()
+            name = _loc_text(loc_map, f'item_Name{slug}') or _loc_text(loc_map, f'item_Name_{slug}')
+        if not name:
             name = tag.replace('BP_CRAFT_', '').replace('_', ' ').strip()
         if item_type == 'WeaponGun' and size not in (None, ''):
             base = re.sub(r'\s*\(S\d+\)', '', name).strip()

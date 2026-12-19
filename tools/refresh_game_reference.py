@@ -95,7 +95,7 @@ def main():
         library = export_library(store,artwork,destination,manifest,vehicle_xml)
         from tools.export_crafting_stats import export as export_cstats
         cstats = export_cstats(store, recipes, manifest)
-        publish_catalogues(destination, {'crafting_stats.json': cstats})
+        (destination/'data'/'crafting_stats.json').write_text(json.dumps(cstats, indent=2), encoding='utf-8')
         def stable_game():
             if (game/'build_manifest.id').read_bytes() != original or (archive.stat().st_size,archive.stat().st_mtime_ns) != stamp:
                 raise RuntimeError('Game files changed during extraction; existing catalogs preserved')
