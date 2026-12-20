@@ -16,12 +16,27 @@ import time
 
 def atomic_json(path, data):
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + '.tmp')
+    max_attempts = 5
+    delay = 0.05
+    
     with temporary.open('w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2, allow_nan=False)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(temporary, path)
+    
+    # Retry os.replace with exponential backoff to handle Windows file locking
+    for attempt in range(max_attempts):
+        try:
+            os.replace(temporary, path)
+            return
+        except (PermissionError, OSError) as e:
+            if attempt == max_attempts - 1:
+                # Last attempt failed, clean up temp file and re-raise
+                temporary.unlink(missing_ok=True)
+                raise
+            time.sleep(delay * (2 ** attempt))
 
 
 def utcstamp(timestamp):

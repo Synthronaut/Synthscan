@@ -18,7 +18,14 @@ def atomic(path,raw,on_temp=None):
         with os.fdopen(fd,'wb') as stream:
             if on_temp:on_temp(Path(name),os.fstat(stream.fileno()).st_ino)
             stream.write(raw);stream.flush();os.fsync(stream.fileno())
-        os.replace(name,path)
+        # Retry os.replace with exponential backoff to handle Windows file locking
+        max_attempts=5;delay=0.05
+        for attempt in range(max_attempts):
+            try:
+                os.replace(name,path);return
+            except (PermissionError,OSError) as e:
+                if attempt==max_attempts-1:raise
+                time.sleep(delay*(2**attempt))
     finally:
         Path(name).unlink(missing_ok=True)
 def load(path,default=None):

@@ -143,10 +143,33 @@ def atomic_json(path, data):
             json.dump(data, s, indent=2, ensure_ascii=False)
             s.flush()
             os.fsync(s.fileno())
-        os.replace(name, path)
+        # Retry os.replace with exponential backoff to handle Windows file locking
+        max_attempts = 5
+        delay = 0.05
+        for attempt in range(max_attempts):
+            try:
+                os.replace(name, path)
+                return
+            except (PermissionError, OSError) as e:
+                if attempt == max_attempts - 1:
+                    raise
+                time.sleep(delay * (2 ** attempt))
     finally:
         if os.path.exists(name):
             os.unlink(name)
+
+
+def find_default_log_path():
+    """Locate the default Star Citizen Game.log path."""
+    from installation import game_directory
+    game_dir = game_directory(True)
+    if game_dir:
+        return Path(game_dir) / 'Game.log'
+    # Fallback to common default location
+    default = Path(r"C:\Program Files\Roberts Space Industries\StarCitizen\LIVE\Game.log")
+    if default.exists():
+        return default
+    return None
 
 
 class FlightTracker:
