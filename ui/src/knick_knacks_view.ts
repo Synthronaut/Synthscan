@@ -587,7 +587,7 @@ export class KnickKnacksViewController {
       this.statusBadgeEl.textContent = st.updated_at ? 'Saved inventory' : 'Sync unavailable';
     } else if (st?.status === 'ok') {
       this.statusBadgeEl.classList.add('ss-pill-ok');
-      this.statusBadgeEl.textContent = 'Live Sync';
+      this.statusBadgeEl.textContent = 'Last sync';
     } else if (!st || st.status === 'offline' || st.status === 'idle') {
       this.statusBadgeEl.classList.add('ss-pill-warn');
       this.statusBadgeEl.textContent = 'Sign In Needed';
@@ -597,6 +597,10 @@ export class KnickKnacksViewController {
     }
 
     this.metaEl.textContent = formatAge(st?.updated_at);
+    this.metaEl.title = st?.sync_message ?? '';
+    if (!syncing && /denied|permission/i.test(st?.sync_message ?? '')) {
+      this.metaEl.textContent += ' · Access denied';
+    }
 
     const isSpare = this.activeTab === 'spare';
     const isMaterials = this.activeTab === 'materials';
@@ -631,7 +635,7 @@ export class KnickKnacksViewController {
         '<th>Item</th><th>Category</th><th>Attribution</th><th>Status</th><th class="ss-kk-num-col">Qty</th>';
     } else {
       this.searchEl.placeholder = 'Search earned ships, pledged fleet, dealerships (New Deal, Astro Armada), Wikelo…';
-      this.excludedHintEl.textContent = 'Compares your live owned fleet (earned in-game + pledged) against earnable dealership, Wikelo & Executive Hangar ships';
+      this.excludedHintEl.textContent = 'Compares your saved fleet (earned in-game + pledged) against earnable dealership, Wikelo & Executive Hangar ships';
       this.colHeaderRowEl.innerHTML =
         '<th>Ship / Vehicle</th><th>Ownership</th><th>How to Earn / Dealer</th><th>Role</th><th class="ss-kk-num-col">aUEC / Qty</th>';
     }

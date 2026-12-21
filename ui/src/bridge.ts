@@ -756,6 +756,7 @@ export interface TelemetryState {
 }
 
 export interface KnickKnacksState {
+  sync_message?: string;
   sync_status?: string;
   inventory_owner?: string;
   recovery_waiting?: boolean;

@@ -540,6 +540,21 @@ void homeAction(const std::string& value){
     if(!mining)return;
     const auto& release=releaseConfig();
     if(!HudModules::actionAvailable(release,value,SynthEdition::screenReading))return;
+    if(value=="cockpit"){
+        if(testing)return;
+        static HANDLE instrument=nullptr;
+        if(instrument&&WaitForSingleObject(instrument,0)==WAIT_TIMEOUT){
+            if(HWND view=FindWindowW(nullptr,L"SynthScan — Cockpit MFD")){
+                ShowWindow(view,SW_RESTORE);
+                SetForegroundWindow(view);
+            }
+            return;
+        }
+        if(instrument){CloseHandle(instrument);instrument=nullptr;}
+        if(!spawnPython(L"cockpit_mfd.py",{data.wstring(),std::to_wstring(GetCurrentProcessId())},&instrument))
+            note="Unable to open the cockpit display.";
+        return;
+    }
     if(value=="modules"){
         if(!testing)spawnPython(L"module_ui.py",{});
         return;
@@ -593,7 +608,7 @@ void homeAction(const std::string& value){
     }else if(value=="mission_log"){
         if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,value);
         else SynthMissionLog::show(SynthHome::pageHost(),data);
-    }else if(value=="buyer_alerts"||value=="telemetry"){
+    }else if(value=="people"||value=="knick_knacks"||value=="buyer_alerts"||value=="telemetry"){
         SynthCompanion::show(SynthHome::pageHost(),data,value);
     }else if(value=="servers"||value=="settings"||value=="acceptance"||value=="directory"){
         if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,value);

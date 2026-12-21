@@ -316,6 +316,11 @@ def run(data_dir,owner,native=None):
             return status.get('pid') == owner and status.get('item_catalog_needed', True)
         item_directory=ItemDirectoryService(directory,owner,catalog_needed=catalog_needed)
         finder_market=FinderMarketService(directory,owner)
+    if enabled('people'):
+        from companion_features import CompanionRunner
+        extras.append(CompanionRunner(directory,owner))
+    from knick_knacks import KnickKnacksRunner
+    extras.append(KnickKnacksRunner(directory,owner))
     if enabled('hangars'):
         from feature_services import HangarRunner
         extras.append(HangarRunner(directory,owner))

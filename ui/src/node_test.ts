@@ -2,6 +2,7 @@ import { runPeopleRosterRegressionSuite } from './roster_suite';
 import { runDaylightParity, type ParityFixture } from './daylight_parity';
 import { runDaylightRegressionSuite } from './daylight_suite';
 import { runPiracyRegressionSuite } from './piracy_suite';
+import { runKnickKnacksRegressionSuite } from './knick_knacks_suite';
 import { runMissionRegressionSuite } from './mission_suite';
 import { runWorkspaceViewsRegressionSuite } from './workspace_views_suite';
 
@@ -429,6 +430,8 @@ async function main(): Promise<void> {
   console.log(JSON.stringify(piracyResult, null, 2));
   const missionResult = await runMissionRegressionSuite(doc.createElement('div') as unknown as HTMLElement);
   console.log(JSON.stringify(missionResult, null, 2));
+  const inventory = await runKnickKnacksRegressionSuite(doc.createElement('div') as unknown as HTMLElement);
+  console.log(JSON.stringify(inventory, null, 2));
   const workspaceViewsResult = await runWorkspaceViewsRegressionSuite(doc.createElement('div') as unknown as HTMLElement);
   console.log(JSON.stringify(workspaceViewsResult, null, 2));
 
@@ -439,6 +442,7 @@ async function main(): Promise<void> {
     !daylightResult.passed ||
     !piracyResult.passed ||
     !missionResult.passed ||
+    !inventory.passed ||
     !workspaceViewsResult.passed
   ) {
     const proc = (globalThis as { process?: { exit?: (code: number) => void } }).process;

@@ -4,6 +4,7 @@ Connects to the game client's local gRPC server (127.0.0.1:2942) when
 enabled with a passphrase and exposes the latest non-obvious server, network,
 shard, location, and session metrics for SynthScan's HUDs and services.
 """
+import base64
 import json
 import logging
 from pathlib import Path
@@ -39,6 +40,9 @@ def load_passphrase(data_dir=None):
             raw = json.loads(path.read_text(encoding="utf-8"))
             if not isinstance(raw, dict):
                 continue
+            if isinstance(raw.get("protected"), str):
+                from update_signing import protect
+                return protect(base64.b64decode(raw["protected"], validate=True), decrypt=True).decode("utf8")
             val = raw.get("passphrase") or raw.get("sc_telemetry_passphrase") or ""
             if isinstance(val, str) and val.strip():
                 return val.strip()
@@ -51,9 +55,80 @@ def save_passphrase(data_dir, passphrase):
     """Persist the Star Citizen Game Telemetry passphrase in the profile folder."""
     target = Path(data_dir) / "sc_telemetry.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"passphrase": str(passphrase or "").strip(), "updated_at": time.time()}
-    target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    from update_signing import protect
+    blob = protect(str(passphrase or "").strip().encode("utf8"), description="SynthScan local telemetry")
+    payload = {"protected": base64.b64encode(blob).decode("ascii"), "updated_at": time.time()}
+    temporary = target.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(target)
     return target
+
+
+def enum_label(message, field, prefix):
+    values = message.DESCRIPTOR.fields_by_name[field].enum_type.values_by_number
+    value = values.get(getattr(message, field))
+    return value.name.removeprefix(prefix).replace("_", " ") if value and value.number else ""
+
+
+def vehicle_readings(state):
+    values = {"name": state.name or state.class_name}
+    if state.HasField("health"):
+        values["health"] = state.health
+    if state.HasField("shields"):
+        values.update(shields=state.shields.level, faces=list(state.shields.faces))
+    if state.HasField("master_mode"):
+        values["mode"] = enum_label(state.master_mode, "mode", "VEHICLE_MASTER_MODE_")
+    if state.HasField("quantum_travel"):
+        qt = state.quantum_travel
+        values.update(quantum=enum_label(qt, "state", "QUANTUM_TRAVEL_STATE_"),
+                      destination=qt.destination.display_name, spool=qt.spool_ratio,
+                      calibration=qt.calibration_ratio)
+        for key in ("eta_seconds", "remaining_distance_m"):
+            if qt.HasField(key):
+                values[key] = getattr(qt, key)
+    if state.HasField("power"):
+        values["power"] = {f.name: getattr(state.power, f.name) for f in state.power.DESCRIPTOR.fields}
+    if state.HasField("annunciators"):
+        values["alerts"] = [field.name.upper() for field, value in state.annunciators.ListFields()
+                            if enum_label(state.annunciators, field.name, "ANNUNCIATOR_STATE_").startswith(("MAJOR", "MINOR"))]
+    flight = state.flight
+    if flight.HasField("state"):
+        values["landed"] = flight.state.is_landed
+        for key in ("gear", "vtol"):
+            if flight.state.HasField(key):
+                values[key] = enum_label(flight.state, key, "VEHICLE_COMPONENT_DEPLOYMENT_STATE_")
+    if flight.HasField("instruments"):
+        ins = flight.instruments
+        values.update(speed=ins.speed, hydrogen=ins.hydrogen_fuel, heading=ins.heading,
+                      vertical_speed=ins.vertical_speed_indicator)
+        for key in ("altitude", "quantum_fuel"):
+            if ins.HasField(key):
+                values[key] = getattr(ins, key)
+        if ins.HasField("boost"):
+            values["boost"] = ins.boost.reserves
+        if ins.HasField("g_meter"):
+            values["g_force"] = ins.g_meter.current
+    return values
+
+
+class StreamFrames:
+    """One accumulator per RPC. Contract details are sparse, even at 20 Hz."""
+    def __init__(self):
+        self.key = self.details = None
+
+    def read(self, frame, observed_at=None):
+        snap = extract_snapshot(frame, observed_at)
+        state = frame.actor.state
+        key = None
+        if state.HasField("tracked_contract"):
+            key = (state.player_name, snap.get("shard_id"), state.tracked_contract.revision)
+        if key != self.key or key is None:
+            self.key, self.details = key, None
+        if "contract" in snap:
+            self.details = snap["contract"]
+        elif self.details is not None:
+            snap["contract"] = self.details
+        return snap
 
 
 def extract_snapshot(frame, observed_at=None):
@@ -96,6 +171,8 @@ def extract_snapshot(frame, observed_at=None):
             if getattr(st, "locomotion", 0) and getattr(st, "uec_balance", -1) >= 0:
                 out["credit_balance"] = int(st.uec_balance)
         out["crime_stat"] = int(st.crime_stat)
+        if getattr(st, "crew_role", 0):
+            out["role"] = enum_label(st, "crew_role", "ACTOR_CREW_ROLE_")
         if st.HasField("location"):
             loc = st.location
             names = [place.display_name for place in loc.hierarchy if place.display_name]
@@ -107,19 +184,21 @@ def extract_snapshot(frame, observed_at=None):
             out["armistice_zone"] = loc.armistice_zone
         if st.HasField("tracked_contract") and st.tracked_contract.HasField("details"):
             details = st.tracked_contract.details
-            out["contract"] = dict(title=details.title, giver=details.giver_name,
+            out["contract"] = dict(definition_id=details.contract_id.lower(),
+                                   title=details.title, giver=details.giver_name,
                                    objective=details.current_objective.text,
                                    completed=details.objectives_completed, total=details.objectives_total)
+            if details.HasField("ends_at_unix_ms"):
+                out["contract"]["ends_at_unix_ms"] = details.ends_at_unix_ms
         if frame.actor.HasField("vitals"):
             vitals = frame.actor.vitals
+            if vitals.heart_rate:
+                out["heart_rate"] = vitals.heart_rate
             out["vitals"] = {key: dict(current=value.current, maximum=value.max)
                              for field, value in vitals.ListFields()
                              if (key := field.name) in ("health", "oxygen", "hunger", "thirst", "body_temperature")}
     if frame.HasField("vehicle") and frame.vehicle.HasField("state"):
-        vehicle = frame.vehicle.state
-        out["vehicle"] = dict(name=vehicle.name, health=vehicle.health)
-        if vehicle.HasField("shields"):
-            out["vehicle"]["shields"] = vehicle.shields.level
+        out["vehicle"] = vehicle_readings(frame.vehicle.state)
     return out
 
 
@@ -160,11 +239,32 @@ class GameTelemetryClient:
             snap = dict(self._latest)
             status = self._status
             error = self._error
-        if not snap or (now - float(snap.get("observed_at", 0))) > STALE_AFTER_SEC:
+        if not snap or not 0 <= now - float(snap.get("observed_at", 0)) <= STALE_AFTER_SEC:
             return {"connected": False, "status": status, "error": error}
         snap["connected"] = True
         snap["status"] = status
         return snap
+
+    def emotes(self, name=None):
+        """One user request. Query the current game's allowlist before any action."""
+        from sc.game.telemetry.v1 import api_pb2, api_pb2_grpc
+        with self._lock:
+            channel = self._channel
+            if self._status != "connected" or channel is None:
+                raise RuntimeError("Telemetry disconnected")
+        phrase = self._explicit_passphrase if self._explicit_passphrase is not None else load_passphrase(self.data_dir)
+        meta = [("authorization", f"Bearer {phrase}")]
+        stub = api_pb2_grpc.GameTelemetryServiceStub(channel)
+        response = stub.ListTriggerableActions(api_pb2.ListTriggerableActionsRequest(), metadata=meta, timeout=2)
+        allowed = sorted({a.action_name for a in response.actions if a.action_name and
+                          (a.category.casefold() in ('emote', 'emotes') or a.action_name.startswith('emote_'))})
+        if name is None:
+            return allowed
+        if name not in allowed:
+            raise ValueError("Unavailable emote")
+        request = api_pb2.TriggerGameActionRequest(action_name=name)
+        result = stub.TriggerGameAction(request, metadata=meta, timeout=2)
+        return enum_label(result, "status", "TRIGGER_GAME_ACTION_STATUS_") or "UNKNOWN"
 
     def _run(self):
         try:
@@ -198,10 +298,11 @@ class GameTelemetryClient:
                 with self._lock:
                     self._status = "connecting"
                     self._error = ""
+                stream = StreamFrames()
                 for frame in stub.TelemetryStream(api_pb2.TelemetryStreamRequest(), metadata=meta):
                     if self._stop.is_set():
                         break
-                    snap = extract_snapshot(frame)
+                    snap = stream.read(frame)
                     with self._lock:
                         self._latest = snap
                         self._status = "connected"

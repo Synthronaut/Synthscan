@@ -1453,6 +1453,7 @@ export class DesktopAppController {
     this.partyAutoShareCheckboxEl.addEventListener('change', () => {
       void this.bridge.sendCommand({
         action: 'set_auto_share_contracts',
+        confirmed: true,
         enabled: this.partyAutoShareCheckboxEl.checked,
       });
     });
@@ -1912,11 +1913,6 @@ export class DesktopAppController {
   }
 
   public setMode(mode: string): void {
-    // Citizens and Knick-Knacks were removed from the shipped product after
-    // the 5.0 service authorization break. Keep old navigation commands from
-    // reopening their stale views; saved records remain on disk for possible
-    // future recovery.
-    if (mode === 'people' || mode === 'knick_knacks') mode = 'home';
     this.activeMode = mode as typeof this.activeMode;
     this.peopleSectionEl.hidden = mode !== 'people';
     this.marketSectionEl.hidden = mode !== 'buyer_alerts';
@@ -1961,7 +1957,7 @@ export class DesktopAppController {
         titleEl.textContent = 'Mission & Wallet Log';
         subEl.textContent = 'Every contract, reputation shift and aUEC movement, grouped by play session.';
       } else if (mode === 'knick_knacks') {
-        titleEl.textContent = 'Knick-Knacks';
+        titleEl.textContent = 'Inventory';
         subEl.textContent = 'Spare ship components, crafting materials, Wikelo items, and Comp Boards across your Verse storage.';
       } else if (mode === 'telemetry') {
         titleEl.textContent = 'Hardware Monitor';
@@ -2719,7 +2715,7 @@ export class DesktopAppController {
     // Roster status text
     let rosterStatus = !hasSession
       ? 'Waiting for current shard'
-      : `${snap.players.length} reported shard members`;
+      : `${snap.players.length} reported server group members`;
     if (this.sourceIndex === 1) {
       const q = this.searchQuery.trim();
       rosterStatus = q

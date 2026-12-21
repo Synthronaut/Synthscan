@@ -775,7 +775,7 @@ void paint(HDC target=nullptr){
             words(g,L"Earned ships (LTP)",xCol3,fleetY+2.f,colTextW,20,12.5f,INK,true);
             float yFl=fleetY+24.f;
             if(!fleet.synced){
-                wrappedWords(g,L"Open Knick-Knacks while signed in to sync your earned ships, Exec Hangar & Wikelo fleet.",xCol3,yFl,colTextW,56,11,MUTED);
+                wrappedWords(g,L"Open Inventory to check your saved fleet or try a refresh.",xCol3,yFl,colTextW,56,11,MUTED);
             }else{
                 std::wstring breakdown=std::to_wstring(fleet.execEarned)+L"/8 Exec \u00B7 "+std::to_wstring(fleet.wikeloEarned)+L" Wikelo \u00B7 "+std::to_wstring(fleet.pledgedCount)+L" Pledged";
                 words(g,breakdown,xCol3,yFl,colTextW,17,10,ACCENT,true);
@@ -788,7 +788,7 @@ void paint(HDC target=nullptr){
                         words(g,fleet.recentShips[i],xCol3,yFl+20.f*float(i),colTextW,19,11.5f,INK);
                     }
                     int moreShips=std::max(0,fleet.earnedCount-int(std::min(size_t(sRoom),fleet.recentShips.size())));
-                    words(g,moreShips>0?(L"+ "+std::to_wstring(moreShips)+L" more \u00B7 open Fleet \u2197"):L"Open Knick-Knacks Fleet \u2197",xCol3,cardsTop+cardsH-20.f,colTextW,16,10,ACCENT);
+                    words(g,moreShips>0?(L"+ "+std::to_wstring(moreShips)+L" more \u00B7 open Fleet \u2197"):L"Open Inventory \u2197",xCol3,cardsTop+cardsH-20.f,colTextW,16,10,ACCENT);
                 }
             }
 
@@ -882,6 +882,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM w,LPARAM l){
                 }
                 if(available("mission_log")){navigate("mission_log");return 0;}
             }
+            if(lx>=x3&&lx<=x3+col3&&available("knick_knacks")){navigate("knick_knacks");return 0;}
             if(lx>=x1&&lx<=x1+col3){
                 if(ly<cardsTop+cardsH*0.48f&&available("hud_piracy")){navigate("hud_piracy");return 0;}
                 if(available("blueprints")){navigate("blueprints");return 0;}
@@ -959,12 +960,15 @@ void create(){
     // Keep stable control IDs for saved layouts. A label and its route are inseparable.
     add(100,L"Home","home",true);
     add(101,L"Item & Ship Finder","directory",true);
+    add(102,L"Citizens","people",true);
+    add(104,L"Inventory","knick_knacks",true);
     add(103,L"Mission & Wallet Log","mission_log",true);
     add(105,L"Server History","servers",true);
     add(106,L"Blueprint Library","blueprints",true);
     add(107,L"Mining Tools","planner",true);
     add(108,L"Executive Hangar","executive_hangar",true);
     add(109,L"Flight / Piracy","hud_piracy",true);
+    add(121,L"Cockpit MFD","cockpit",true);
     add(119,L"Hardware Monitor","telemetry",true);
     add(111,L"Day/Night Forecast","daylight",true);
     add(112,L"Automations","acceptance",true);
@@ -1052,6 +1056,8 @@ void selectPage(const std::string& name){
 }
 void navigate(const std::string& name){
     if(!available(name))return;
+    // A detached instrument never replaces the active page or its history.
+    if(name=="cockpit"){if(action)action(name);return;}
     const std::string destination=name;lastAction=destination;
     if(destination=="refinery")miningSubTab="refinery";
     else if(destination=="diary")miningSubTab="diary";
@@ -1085,7 +1091,7 @@ bool stepPageHistory(int delta){
         return true;
     }
     std::vector<std::string> navs;
-    for(const auto& b:buttons)if(b.navigation&&b.action!="exit"&&b.action!="modules"&&available(b.action))navs.push_back(b.action);
+    for(const auto& b:buttons)if(b.navigation&&b.action!="exit"&&b.action!="modules"&&b.action!="cockpit"&&available(b.action))navs.push_back(b.action);
     auto it=std::find(navs.begin(),navs.end(),activePage);
     if(it!=navs.end()){
         const int nextPos=int(it-navs.begin())+delta;
@@ -1295,6 +1301,9 @@ int paintCheck(const std::filesystem::path& output){
     };
     sidebarClean &= checkRoute(L"Blueprint Library","blueprints");
     sidebarClean &= checkRoute(L"Executive Hangar","executive_hangar");
+    sidebarClean &= checkRoute(L"Citizens","people");
+    sidebarClean &= checkRoute(L"Inventory","knick_knacks");
+    sidebarClean &= checkRoute(L"Cockpit MFD","cockpit");
     sidebarClean &= checkRoute(L"Hardware Monitor","telemetry");
     sidebarClean &= checkRoute(L"Server History","servers");
     sidebarClean &= checkRoute(L"Day/Night Forecast","daylight");

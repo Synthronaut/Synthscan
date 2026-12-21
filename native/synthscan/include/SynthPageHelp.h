@@ -31,7 +31,7 @@ inline const std::vector<PageHelp>& catalog() {
         {
             "people",
             L"Citizens",
-            L"See players on your current shard, manage your party, apply custom color tags, and read or translate live in-game chat channels.",
+            L"Review saved tags, friends and party members. The current server group appears when the game service permits a roster refresh.",
             {
                 L"Shift-click rows to multi-select players, then stage them in bulk for party invites, friend requests, or color tags.",
                 L"Right-click any player in the roster, party list, or chat feed for quick invite, friend, or tagging actions. Chat & invites run over CIG services (no game focus required).",
@@ -143,6 +143,15 @@ inline const std::vector<PageHelp>& catalog() {
             }
         },
         {
+            "cockpit",
+            L"Cockpit MFD",
+            L"Open a separate instrument panel for flight, shields, pilot vitals and the tracked contract.",
+            {
+                L"Enable Game Telemetry in Star Citizen and enter the passphrase in the panel.",
+                L"Pin keeps the display above other windows. Emotes require Game Telemetry Actions."
+            }
+        },
+        {
             "telemetry",
             L"Hardware Monitor",
             L"Real-time PC hardware gauges, frame pacing, network latency, and plain-language Star Citizen crash diagnostics.",
@@ -191,8 +200,8 @@ inline const std::vector<PageHelp>& catalog() {
         },
         {
             "knick_knacks",
-            L"Knick-Knacks",
-            L"Find spare, unequipped items across all station inventories, Persistent Hangars, and crates, or inspect permanent RSI Hangar & account-attributed items without launching the game.",
+            L"Inventory",
+            L"Browse the last saved storage and fleet snapshot. Refresh requires account access and a successful game service response.",
             {
                 L"Spare Storage hides items mounted on your ships, equipped on your character, and auto-generated medical respawn/prison starter gear.",
                 L"Use the Crafted tab to isolate crafted weapons, armor, and mining lasers, and click any material or crafted row to expand exact quality tiers and SCU amounts.",

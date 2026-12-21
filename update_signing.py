@@ -78,7 +78,7 @@ def signature(blob,payload,existing=None):
         api.BCryptCloseAlgorithmProvider(algorithm,0)
 
 
-def protect(raw,decrypt=False):
+def protect(raw,decrypt=False,description='SynthScan release signing key'):
     class Blob(ctypes.Structure):_fields_=[('size',w.DWORD),('data',ctypes.POINTER(ctypes.c_ubyte))]
     api=ctypes.WinDLL('crypt32',use_last_error=True);kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     source_buffer=ctypes.create_string_buffer(raw);source=Blob(len(raw),ctypes.cast(source_buffer,ctypes.POINTER(ctypes.c_ubyte)));target=Blob()
@@ -88,7 +88,7 @@ def protect(raw,decrypt=False):
         ok=fn(ctypes.byref(source),None,None,None,None,1,ctypes.byref(target))
     else:
         fn=api.CryptProtectData;fn.argtypes=[ctypes.POINTER(Blob),w.LPCWSTR,ctypes.c_void_p,ctypes.c_void_p,ctypes.c_void_p,w.DWORD,ctypes.POINTER(Blob)]
-        ok=fn(ctypes.byref(source),'SynthScan release signing key',None,None,None,1,ctypes.byref(target))
+        ok=fn(ctypes.byref(source),description,None,None,None,1,ctypes.byref(target))
     if not ok:raise ctypes.WinError(ctypes.get_last_error())
     try:return ctypes.string_at(target.data,target.size)
     finally:kernel.LocalFree(target.data)

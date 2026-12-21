@@ -254,6 +254,8 @@ bool allowedAction(const std::string& action) {
     static const std::set<std::string> allowed = {
         "search", "refresh_people", "refresh_market",
         "stage_people", "unstage_people", "clear_actions", "stage_tag",
+        "save_manual_tag", "remove_manual_tag", "toggle_tag_alert", "bulk_tag_manage",
+        "share_party_contracts", "set_auto_share_contracts", "open_blueprints_material",
         "tag", "tag_many", "mark_org", "import_org",
         "friend", "friend_many", "party", "party_many",
         "kick_party_member", "transfer_party_leader", "leave_party",
@@ -265,7 +267,7 @@ bool allowedAction(const std::string& action) {
         "daylight_preferences", "daylight_observe", "daylight_refresh", "daylight_copy_forecast",
         "piracy_toggle_wait", "piracy_reset_wait", "piracy_log_pull", "piracy_delete_pull",
         "mission_view", "mission_classify", "mission_export",
-        "knick_knacks_refresh",
+        "knick_knacks_refresh", "knick_knacks_set_target",
         "telemetry_setup_auto", "telemetry_start_session", "telemetry_snapshot", "telemetry_reset", "telemetry_export",
         "telemetry_set_pref", "telemetry_clear_crashes", "telemetry_rescan_crashes", "telemetry_stop_helper",
         "session_view", "session_export", "session_note", "server_rename", "server_cooldown",
@@ -284,7 +286,7 @@ bool validateCommandObject(const Json& command) {
     if (!allowedAction(action)) return false;
     if (action == "friend" || action == "friend_many" || action == "party" || action == "party_many" ||
         action == "kick_party_member" || action == "transfer_party_leader" || action == "leave_party" ||
-        action == "send_chat_message") {
+        action == "send_chat_message" || action == "share_party_contracts" || action == "set_auto_share_contracts") {
         if (!flag(command, "confirmed")) return false;
         if (action == "friend_many" || action == "party_many") {
             const auto& ids = field(command, "player_ids").items;

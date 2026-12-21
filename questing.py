@@ -453,7 +453,12 @@ class Questing:
         # Current points are the most useful number; don't truncate them behind
         # additional item rewards or split scenarios.
         lines=balances[:2]+lines
-        return dict(title=title, lines=lines[:8], count=len(active), source='Selected contract · not game tracking',
+        # These are observations, not the HUD tracking target. Keep instance IDs
+        # distinct even when multiple accepts use the same definition.
+        observations = [{k: m.get(k) or '' for k in ('id', 'definition_id', 'title', 'objective')}
+                        for m in active[-100:]]
+        return dict(title=title, lines=lines[:8], count=len(active), observations=observations,
+                    source='Selected contract · not game tracking',
                     footer=self.error or (f'Balances verified {max(0,int(now-self.read_at))}s ago' if verified else 'Balance refresh pending'),
                     warning='Configured rewards / split scenarios are estimates.', selected_id=selected.get('id',''), active_ids=[m['id'] for m in active])
 

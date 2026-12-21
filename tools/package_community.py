@@ -32,7 +32,7 @@ PRIVATE.update({'directory_vehicles.json','item_directory_request.json','item_di
 PRIVATE.update({'update_preferences.json','app_update_status.json','reference_source_status.json','reference_source_current.json',
     'mining_reference.json','mining_reference_status.json','signing-key.dpapi'})
 PRIVATE.update({'finder_market_index.json','finder_market_request.json','finder_market_detail.json','finder_market_cache'})
-PRIVATE.add('session_ribbon.json')
+PRIVATE.update({'session_ribbon.json','sc_telemetry.json','sc_telemetry.json.tmp'})
 PRIVATE.add('session_overview.json')
 PRIVATE.update({'mission_log.sqlite3','mission_log.sqlite3-wal','mission_log.sqlite3-shm','mission_log.sqlite3-journal',
                 'mission_evidence.jsonl','mission_log_view.json','mission_log_status.json','mission_log_commands',

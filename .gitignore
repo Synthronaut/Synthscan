@@ -25,6 +25,7 @@ compboard_inventory.sqlite3*
 /data/local_*.json
 /inventory.json
 /config.json
+/data/sc_telemetry.json*
 /blueprints_library.json
 /blueprints_favorites.json
 /crafting_recipes.json
