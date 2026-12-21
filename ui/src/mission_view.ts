@@ -226,8 +226,8 @@ export class MissionViewController {
         <div id="mission-panel-missions" class="ss-mission-subpanel">
           <div id="mission-kpis" class="ss-mission-kpis"></div>
           <details class="ss-card" id="mission-party">
-            <summary class="ss-section-heading" style="cursor:pointer">Party reward calculator</summary>
-            <p class="ss-hint-line">Use the number who accepted the shared contract. Enter one faction at a time. These estimates exclude bonuses, fees and other wallet activity.</p>
+            <summary class="ss-section-heading" style="cursor:pointer">Compare party reward scenarios</summary>
+            <p class="ss-hint-line">The 5.0 distribution rules are unverified. Compare equal shares with full rewards for each participant. Use one faction at a time.</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap">
               <label>Participants <input id="party-size" type="number" min="1" max="1000" value="2"></label>
               <label>Listed aUEC <input id="party-money" type="number" min="0" placeholder="Total"></label>
@@ -328,9 +328,9 @@ export class MissionViewController {
       const parts: string[] = [];
       if (Number.isInteger(count) && count >= 1 && count <= 1000) {
         if (Number.isSafeInteger(money) && money >= 0)
-          parts.push('Equal share ≈ ' + (money/count).toLocaleString(undefined,{maximumFractionDigits:2}) + ' aUEC each');
+          parts.push('aUEC per player · equal share ' + (money/count).toLocaleString(undefined,{maximumFractionDigits:2}) + ' · full ' + money.toLocaleString());
         if (Number.isSafeInteger(rep) && rep >= 0)
-          parts.push('Rep per player if split and rounded up ' + Math.ceil(rep/count) + ' · if paid in full ' + rep);
+          parts.push('Rep per player · equal share ' + (rep/count).toLocaleString(undefined,{maximumFractionDigits:2}) + ' · full ' + rep);
       }
       q('#party-result').textContent = parts.join(' · ') || 'Enter a participant count and a whole reward amount.';
     };

@@ -21,7 +21,7 @@ def hud_state(snapshot,owner,now):
                   connection_status='connected' if snapshot.get('session_token') else ('game_closed' if not snapshot.get('game_pids') else 'main_menu'))
     observation=snapshot.get('shard_observation') or {}
     source['shard_observation']=observation if snapshot.get('session_token') and observation.get('full_shard_id')==full else {}
-    for key,ttl in [('client_fps',2.9),('ping_ms',4.0),('shard_pop',6),('srv_pop',6)]:
+    for key,ttl in [('client_fps',2.9),('ping_ms',4.0)]:
         metadata=(source.get('metric_meta') or {}).get(key) or {}
         age=now-metadata.get('observed_at',0)
         if not -.25<=age<=ttl:source.pop(key,None)
@@ -76,9 +76,6 @@ class CalmRibbonTelemetry:
         is_connected = bool(token or out.get('last_known_identity'))
         session_key = (conn, token or out.get('full_shard_id'))
         if session_key != self._session_key:
-            for field in ('shard_pop','srv_pop'):
-                self._settled.pop(field,None)
-                self._seen_at.pop(field,None)
             was_connected = bool(self._session_key and (self._session_key[1] or self._session_key[0] == 'connected'))
             if conn in ('main_menu', 'game_closed', 'unavailable') and not is_connected:
                 self._settled.clear()

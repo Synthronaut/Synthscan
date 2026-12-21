@@ -21,7 +21,6 @@ class WindowTelemetryCapture:
         self.get_session_token = get_session_token
         self.interval = max(.5, float(interval))
         self.factory = factory
-        self._verify_target = factory is None
         self.hwnd = None
         self.controller = None
         self.capture = None
@@ -32,7 +31,7 @@ class WindowTelemetryCapture:
 
     def start(self, hwnd):
         self.stop()
-        if self._verify_target:
+        if self.factory is None:
             from capture_privacy import game_target,capture_allowed
             if not capture_allowed(game_target(hwnd)):raise RuntimeError('Game capture is paused or target is not StarCitizen.exe')
         if self.factory is None:
@@ -48,8 +47,8 @@ class WindowTelemetryCapture:
             now = time.monotonic()
             if generation != self._generation or now-self._last_frame < self.interval:
                 return
-            from capture_privacy import read_policy, capture_allowed, game_target
-            if read_policy().paused or (self._verify_target and not capture_allowed(game_target(hwnd))):
+            from capture_privacy import read_policy
+            if read_policy().paused:
                 with self._lock:self._latest=None
                 control.stop();return
             at, token = time.time(), self.get_session_token()

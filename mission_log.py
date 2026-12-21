@@ -164,8 +164,6 @@ def split_comparison(base, observed, participants=None):
         result['match'] = 'Matches full amount'
     elif participants and participants > 1 and close(observed, base / participants):
         result['match'] = f'Matches 1/{participants} split'
-    elif participants and participants > 1 and observed > 0 and observed == math.ceil(base / participants):
-        result['match'] = f'Matches 1/{participants} rounded up'
     elif observed == 0:
         result['match'] = 'No change observed'
     else:

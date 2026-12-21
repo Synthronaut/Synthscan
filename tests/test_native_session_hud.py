@@ -5,6 +5,15 @@ from native_session_hud import hud_state,RibbonSessionState,server_hud_enabled
 from native_bridge import ribbon_snapshot
 
 class NativeSessionHUDTests(unittest.TestCase):
+    def test_server_hud_has_no_screen_reader(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        for name in ('native_bridge.py', 'native_session_hud.py', 'tools/package_modules.py'):
+            text = (root/name).read_text(encoding='utf8')
+            for forbidden in ('RibbonPopulation', 'validated_displayinfo', 'window_telemetry_capture',
+                              'displayinfo_glyphs.npz', 'WindowTelemetryCapture'):
+                self.assertNotIn(forbidden, text, name)
+
     def test_popout_visibility_does_not_toggle_server_ribbon(self):
         for popout in (True,False,True,False):
             self.assertTrue(server_hud_enabled(dict(show_hud=popout,session_strip=True)))

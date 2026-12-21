@@ -101,7 +101,7 @@ export async function runMissionRegressionSuite(root: HTMLElement): Promise<Miss
   root.querySelector<HTMLInputElement>('#party-rep')!.value = '150';
   party.dispatchEvent(new Event('input', { bubbles:true }));
   const comparison = root.querySelector('#party-result')?.textContent ?? '';
-  checks.party_estimates = comparison.includes('38') && comparison.includes('150');
+  checks.party_estimates = comparison.includes((150/4).toLocaleString()) && comparison.includes('150');
 
   // Pure helpers.
   const grouped = groupBySession([entries[0], entries[1]] as never, sessions, 's2');

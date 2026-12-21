@@ -278,8 +278,6 @@ def run(data_dir,owner,native=None):
     service=SessionService(directory)
     service.navigation.start()
     quests=IdleQuests();blueprint_texts=IdleProvider();piracy=None
-    population = None
-    population_retry = 0
     if enabled('synthstrings') or enabled('missions'):
         from questing import Questing
         quests=Questing(directory,service.reader.log_path)
@@ -400,22 +398,6 @@ def run(data_dir,owner,native=None):
                 if ran_cmd:state=service.tick(bool(games))
                 state['game_pids']=sorted(games);state['owner_pid']=owner
                 hud_map=state.get('hud_state')
-                if enabled('server_hud') and enabled('mining_recognition') and time.time() >= population_retry:
-                    try:
-                        use_reader = (state.get('session_token') and
-                            optional_state(directory/'native_settings.json').get('session_strip',True) and
-                            optional_state(directory/'contract_share_preferences.json').get('displayinfo_level') == 3)
-                        if use_reader and population is None:
-                            from validated_displayinfo import RibbonPopulation
-                            population = RibbonPopulation()
-                        if population:
-                            population.update(state.get('session_token') if use_reader else None,hud_map,time.time())
-                    except Exception:
-                        logging.exception('DisplayInfo population reader paused')
-                        population_retry = time.time()+30
-                        if population:
-                            population.close()
-                            population = None
                 if isinstance(hud_map,dict):
                     if not telemetry.prefs.get('show_hud_fps',True):
                         hud_map.pop('client_fps',None)
@@ -599,7 +581,6 @@ def run(data_dir,owner,native=None):
         launcher_activity.close()
         strings_guard.close()
         send_signal('contract-share-stop')
-        if population:population.close()
         if piracy:piracy.close()
         finder_services.close()
         updates.close()
