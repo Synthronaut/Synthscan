@@ -1624,51 +1624,6 @@
       "other_components": "",
       "image_url": "",
       "image_credit": ""
-    },
-    {
-      "id": "ship_pitbull_stealth_bp",
-      "name": "Drake Pitbull (Stealth Blueprint)",
-      "mission_name": "Pitbull No Bark",
-      "description": "Wikelo know pitbull one time. Very loud. Even for Banu ears. Always barking. When Wikelo meet Drake Pitbull think I should make this one no bark. Extra stealth now. I can trade for the ship blueprint.",
-      "recipe": "1x Metamaterial Test #173",
-      "type": "Ship Blueprint",
-      "patch": "5.0"
-    },
-    {
-      "id": "ship_ironclad_base_bp",
-      "name": "Drake Ironclad (Blueprint)",
-      "mission_name": "Ironclad Work Harder",
-      "description": "Ironclad a good ship. But even good ship can be better. Wikelo know just how to make. Bring what Wikelo want and I trade better Ironclad blueprint to you.",
-      "recipe": "15x Metamaterial Test #146; 7x Metamaterial Test #173; 3x Metamaterial Test #188",
-      "type": "Ship Blueprint",
-      "patch": "5.0"
-    },
-    {
-      "id": "ship_ironclad_assault_bp",
-      "name": "Drake Ironclad Assault (Blueprint)",
-      "mission_name": "Ironclad Fight Better",
-      "description": "Ironclad a good ship. Assault fight very hard. Wikelo know how to make it fight harder. Wikelo very good at job. Bring me what I want and the blueprint can be for trade.",
-      "recipe": "12x Metamaterial Test #152; 7x Metamaterial Test #173; 10x Metamaterial Test #188",
-      "type": "Ship Blueprint",
-      "patch": "5.0"
-    },
-    {
-      "id": "ship_hammerhead_tiburon_bp",
-      "name": "Aegis Hammerhead Tiburon (Blueprint)",
-      "mission_name": "Tiburon? You want?",
-      "description": "Human company make new version of Hammerhead ship. Not sure what name Tiburon mean, but very impressive. Very big gun. Wikelo study very well. Know all about. Can give you blueprint of skin and make for you.   We can trade. Bring me and I give to you.",
-      "recipe": "11x Metamaterial Test #173; 11x Metamaterial Test #188",
-      "type": "Ship Blueprint",
-      "patch": "5.0"
-    },
-    {
-      "id": "ship_misc_starlite_bp",
-      "name": "MISC Starlite (Blueprint)",
-      "mission_name": "Starlite Shine Brighter",
-      "description": "When no fuel, MISC Starlite bring more. That is a very good thing. Big hero ship, yes? Wikelo make it help better. Big, big hero ship now. Give you blueprint for trade.",
-      "recipe": "1x Metamaterial Test #146; 1x Metamaterial Test #152",
-      "type": "Ship Blueprint",
-      "patch": "5.0"
     }
   ],
   "intro_mission": {

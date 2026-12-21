@@ -8,6 +8,8 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def seed():return json.loads((ROOT/'data/executive_hangar_schedule.json').read_text())
 
+def historical_seed():return json.loads((ROOT/'tests/hangar_4_10_2.json').read_text())
+
 def script_fixture():
     data=seed()
     online=[('12/65',['green']*5),('24/65',['green']*4+['empty']),('36/65',['green']*3+['empty']*2),('48/65',['green']*2+['empty']*3),('60/65',['green']+['empty']*4),('1',['empty']*5)]
@@ -21,10 +23,10 @@ class ExecutiveHangarTests(unittest.TestCase):
         mock.start();self.addCleanup(mock.stop)
     def test_literal_source_parser_reproduces_authors_published_model(self):
         parsed=parse_source(script_fixture(),'Star Citizen Patch 4.10.2-LIVE (Server Version 12974691)',now=1793491200)
-        expected=seed()
+        expected=historical_seed()
         for key in ['anchor_ms','cycle_ms','segments','source_modified','source_version','patch','server_build']:self.assertEqual(parsed[key],expected[key],key)
     def test_timezone_anchor_and_cycle_drift_are_preserved(self):
-        data=seed();self.assertEqual(data['anchor_ms'],1793311269073);self.assertEqual(data['cycle_ms'],11100350)
+        data=historical_seed();self.assertEqual(data['anchor_ms'],1793311269073);self.assertEqual(data['cycle_ms'],11100350)
         parsed=parse_source(script_fixture().replace('2026-10-29T18:01:09.073-04:00','2026-10-29T22:01:09.073Z'),now=1793491200)
         self.assertEqual(parsed['anchor_ms'],data['anchor_ms'])
     def test_all_light_transitions_use_correct_boundary_including_next_cycle(self):
@@ -36,12 +38,12 @@ class ExecutiveHangarTests(unittest.TestCase):
                 next_row=data['segments'][(i+1)%len(data['segments'])]
                 self.assertEqual(project(data,anchor+row['end_ms'])['lights'],next_row['lights'])
     def test_all_off_segment_retains_the_websites_online_end_countdown(self):
-        data=seed();view=project(data,data['anchor_ms']+3600114)
+        data=historical_seed();view=project(data,data['anchor_ms']+3600114)
         self.assertEqual(view['phase'],'reset');self.assertEqual(view['lights'],['empty']*5)
         self.assertEqual(view['remaining_ms'],300009);self.assertEqual(view['closes_ms'],data['anchor_ms']+3900123)
         self.assertEqual(view['next_open_ms'],data['anchor_ms']+11100350)
     def test_primary_timer_matches_65_minute_website_boundary_not_last_green_light(self):
-        data=seed();anchor=data['anchor_ms']
+        data=historical_seed();anchor=data['anchor_ms']
         start=project(data,anchor);self.assertEqual(start['remaining_ms'],3900123)
         self.assertEqual(countdown(start['remaining_ms'],round_up=False,with_hours=False),'65:00')
         self.assertEqual(countdown(project(data,anchor+20000)['remaining_ms'],round_up=False,with_hours=False),'64:40')

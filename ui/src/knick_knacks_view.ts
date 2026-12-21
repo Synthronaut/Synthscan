@@ -1,3 +1,4 @@
+import { metaCosts } from './metamaterials';
 import type {
   DesktopBridge,
   KnickAccountItem,
@@ -15,7 +16,7 @@ interface MetamaterialInfo {
   note?: string;
 }
 
-export type KnickViewTab = 'spare' | 'materials' | 'account' | 'ships';
+export type KnickViewTab = 'spare' | 'materials' | 'account' | 'ships' | 'recovery';
 
 export type KnickCategoryFilter =
   | 'all'
@@ -246,6 +247,8 @@ export function filterAndSortShips(
 export class KnickKnacksViewController {
   private state: KnickKnacksState | null = null;
   private activeTab: KnickViewTab = 'spare';
+  private recoveryFilter = 'All';
+  private showFirstSync = true;
   private query = '';
   private category: KnickCategoryFilter = 'all';
   private accountCategory: KnickAccountCategoryFilter = 'all';
@@ -278,43 +281,21 @@ export class KnickKnacksViewController {
   private periodicCtrl!: PeriodicTableController;
 
   private metamaterialCache: Map<string, MetamaterialInfo | null> = new Map();
-  private wikeloDataLoaded = false;
 
   constructor(
     private root: HTMLElement,
     private bridge: DesktopBridge,
     private hooks?: { onNotice?: (msg: string) => void },
   ) {
-    this.mount();
     this.loadMetamaterialData();
+    this.mount();
   }
 
-  private async loadMetamaterialData(): Promise<void> {
-    try {
-      const response = await fetch('/data/wikelo_data.json');
-      const data = await response.json();
-      
-      // Build metamaterial cache from wikelo items
-      for (const item of data.items || []) {
-        if (item.reward && item.recipe) {
-          // Store each reward item that has a recipe
-          const rewards = item.reward.split(';').map((r: string) => r.trim());
-          for (const reward of rewards) {
-            if (this.isMetamaterial(reward)) {
-              this.metamaterialCache.set(reward, {
-                name: reward,
-                recipe: item.recipe,
-                source: 'Wikelo Emporium',
-                note: item.mission_name || undefined,
-              });
-            }
-          }
-        }
-      }
-      
-      this.wikeloDataLoaded = true;
-    } catch (error) {
-      console.warn('Failed to load metamaterial data:', error);
+  private loadMetamaterialData(): void {
+    for (const [name, cost] of Object.entries(metaCosts)) {
+      this.metamaterialCache.set(name, {
+        name, recipe: cost(1), source: 'Star Citizen 5.0 crafting', note: 'Per unit',
+      });
     }
   }
 
@@ -502,6 +483,11 @@ export class KnickKnacksViewController {
     this.clearBtn.addEventListener('click', () => {
       this.query = '';
       this.searchEl.value = '';
+      if (this.activeTab === 'recovery') {
+        this.recoveryFilter = 'All';
+        this.renderRecovery();
+        return;
+      }
       if (this.activeTab === 'spare') {
         this.category = 'all';
         this.locationId = 'all';
@@ -563,11 +549,13 @@ export class KnickKnacksViewController {
     const matCount = this.periodicCtrl.getMaterialCount();
     const rsiCount = st?.account_counts?.rsi_hangar ?? (st?.account_items ?? []).filter((x) => x.source_kind === 'rsi_hangar').length;
     const shipCount = st?.ship_counts?.all ?? st?.ships?.length ?? 0;
+    const comparison = (this.showFirstSync && st?.first_recovery) || st?.recovery;
     const tabs: Array<{ key: KnickViewTab; label: string; count: number }> = [
       { key: 'spare', label: 'Spare Items', count: spareCount },
       { key: 'materials', label: 'Materials · Periodic Table', count: matCount },
       { key: 'account', label: 'Account Hangar (RSI)', count: rsiCount },
       { key: 'ships', label: 'Ships & Fleet', count: shipCount },
+      { key: 'recovery', label: 'Patch Recovery', count: comparison?.rows.filter(r => !r.flags.includes('Unchanged')).length ?? 0 },
     ];
     this.viewTabsEl.innerHTML = '';
     for (const t of tabs) {
@@ -594,6 +582,9 @@ export class KnickKnacksViewController {
     if (syncing) {
       this.statusBadgeEl.classList.add('ss-pill-warn');
       this.statusBadgeEl.textContent = 'Syncing';
+    } else if (st?.sync_status === 'error' || st?.sync_status === 'offline' || st?.status === 'stale') {
+      this.statusBadgeEl.classList.add('ss-pill-warn');
+      this.statusBadgeEl.textContent = st.updated_at ? 'Saved inventory' : 'Sync unavailable';
     } else if (st?.status === 'ok') {
       this.statusBadgeEl.classList.add('ss-pill-ok');
       this.statusBadgeEl.textContent = 'Live Sync';
@@ -613,11 +604,18 @@ export class KnickKnacksViewController {
     this.locationSelectEl.hidden = !isSpare;
     this.storageSelectEl.hidden = !isSpare;
     this.accountSourceSelectEl.hidden = !isAccount;
-    this.sortSelectEl.hidden = isMaterials;
+    this.sortSelectEl.hidden = isMaterials || this.activeTab === 'recovery';
     this.categoryBarEl.hidden = isMaterials;
     this.locationChipsEl.hidden = isMaterials || this.activeTab === 'ships';
     this.tableCardEl.hidden = isMaterials;
     this.materialsPaneEl.hidden = !isMaterials;
+    this.tableCardEl.classList.toggle('ss-recovery', this.activeTab === 'recovery');
+    if (this.activeTab === 'recovery') {
+      this.locationChipsEl.hidden = true;
+      this.searchEl.placeholder = 'Search items or locations across both inventories';
+      this.renderRecovery();
+      return;
+    }
 
     if (isSpare) {
       this.searchEl.placeholder = 'Search spare components, crafted weapons, Wikelo gear, Comp Boards, stations…';
@@ -861,7 +859,105 @@ export class KnickKnacksViewController {
     }
   }
 
+  private renderRecovery(): void {
+    const st = this.state;
+    const report = (this.showFirstSync && st?.first_recovery) || st?.recovery;
+    const stamp = (time: number) => new Date(time * 1000).toLocaleDateString();
+    this.colHeaderRowEl.innerHTML = '<th>Stored item</th><th>Before</th><th>After</th><th>Change</th><th>Review</th>';
+    this.statsEl.replaceChildren();
+    this.categoryBarEl.replaceChildren();
+    this.countEl.textContent = 'Patch Recovery';
+    this.excludedHintEl.textContent = 'Spare items only. Mounted and equipped gear is excluded.';
+    const notice = (msg: string) => {
+      this.tbodyEl.innerHTML = `<tr><td colspan="5" class="ss-recovery-note">${esc(msg)}</td></tr>`;
+    };
+    if (!report) {
+      notice(st?.recovery_waiting ? 'Waiting for the game version. Your earlier inventory is saved.'
+        : st?.inventory_owner ? 'Inventory saved. Your comparison will appear after the next patch sync.'
+        : st?.updated_at ? `Saved ${stamp(st.updated_at)} · ${st.total_quantity?.toLocaleString()} items. Waiting for a successful new sync. No losses calculated.`
+        : 'Sync your inventory to save a starting point for the next patch.');
+      return;
+    }
+    const key = `kk-recovery:${st.inventory_owner}:${report.before}:${report.toPatch}`;
+    this.countEl.textContent = `${report.fromPatch || 'Saved'} · ${stamp(report.before)} → ${report.toPatch} · ${stamp(report.after)}`;
+    if (report.legacy && localStorage.getItem(key + ':confirmed') !== 'yes') {
+      notice('The earlier inventory has no character ID. Compare only if both inventories belong to this character.');
+      const confirm = document.createElement('button');
+      confirm.className = 'ss-btn ss-btn-accent';
+      confirm.textContent = 'Same character · Compare';
+      confirm.onclick = () => {
+        localStorage.setItem(key + ':confirmed', 'yes');
+        this.renderRecovery();
+      };
+      this.categoryBarEl.append(confirm);
+      return;
+    }
+    if (st.first_recovery) {
+      const select = document.createElement('select');
+      select.className = 'ss-select ss-kk-select';
+      select.setAttribute('aria-label', 'Compare with post-patch inventory');
+      select.add(new Option('First sync after patch', 'first'));
+      select.add(new Option('Latest sync', 'latest'));
+      select.value = this.showFirstSync ? 'first' : 'latest';
+      select.onchange = () => {
+        this.showFirstSync = select.value === 'first';
+        this.recoveryFilter = 'All';
+        this.renderAll();
+      };
+      this.categoryBarEl.append(select);
+    }
+    const totals = report.rows.reduce((sum, row) => {
+      sum.before += row.before;
+      sum.after += row.after;
+      sum.short += Math.max(0, row.before - row.after);
+      return sum;
+    }, {before: 0, after: 0, short: 0});
+    this.statsEl.innerHTML = [['Before', totals.before], ['After', totals.after],
+      [report.unchecked.length ? 'Unverified decrease' : 'Missing units', totals.short]]
+      .map(([label, value]) => `<div class="ss-kk-stat"><span>${label}</span><strong class="ss-mono">${value.toLocaleString()}</strong></div>`).join('');
+    this.excludedHintEl.textContent = report.unchecked.length
+      ? 'Incomplete coverage. Unchecked locations include ' + report.unchecked.join(', ')
+      : 'Stored quantities only. Use, sales and equipping can explain decreases. Check item means an unresolved name.';
+    const marked = new Set<string>(JSON.parse(localStorage.getItem(key) || '[]'));
+    const rows = report.rows.map(r => ({ ...r, flags: marked.has(r.id) ? ['Flagged', ...r.flags.filter(f => f !== 'Unchanged')] : r.flags }));
+    const filters = ['All', 'Missing', 'Unverified', 'Check item', 'Flagged', 'Location', 'Quality', 'Added', 'Unchanged'];
+    const matches = (flags: string[], filter: string) => filter === 'All' || flags.includes(filter);
+    for (const filter of filters) {
+      const count = rows.filter(r => matches(r.flags, filter)).length;
+      if (!count && filter !== this.recoveryFilter) continue;
+      const button = document.createElement('button');
+      button.className = 'ss-kk-cat-btn' + (filter === this.recoveryFilter ? ' is-active' : '');
+      button.textContent = filter + ' · ' + count.toLocaleString();
+      button.setAttribute('aria-pressed', String(filter === this.recoveryFilter));
+      button.onclick = () => { this.recoveryFilter = filter; this.renderRecovery(); };
+      this.categoryBarEl.append(button);
+    }
+    const query = this.query.trim().toLowerCase();
+    const visible = rows.filter(r => matches(r.flags, this.recoveryFilter)
+      && [r.name, r.was, r.now].some(v => v.toLowerCase().includes(query)));
+    visible.sort((a, b) => filters.indexOf(a.flags[0]) - filters.indexOf(b.flags[0]) || a.name.localeCompare(b.name));
+    if (!visible.length) return notice('No matching items. Try another filter or clear your search.');
+    this.tbodyEl.innerHTML = visible.map(r => {
+      const delta = r.after - r.before;
+      const tone = r.flags.includes('Missing') ? 'bad' : r.flags.some(f => ['Unverified','Flagged','Check item'].includes(f)) ? 'warn' : '';
+      return `<tr><td><strong>${esc(r.name)}</strong><small>${esc(r.was || '—')}${r.was === r.now ? '' : ' → ' + esc(r.now || '—')}</small></td>
+        <td>${r.before.toLocaleString()}</td><td>${r.after.toLocaleString()}</td>
+        <td><strong>${delta > 0 ? '+' : ''}${delta}</strong></td>
+        <td><span class="ss-pill ss-pill-${tone}">${esc(r.flags.join(' · '))}</span>
+        ${r.after ? `<button class="ss-kk-cat-btn" data-flag="${esc(r.id)}" aria-pressed="${marked.has(r.id)}" aria-label="Flag ${esc(r.name)} as potentially broken">${marked.has(r.id) ? 'Unflag' : 'Flag broken'}</button>` : ''}</td></tr>`;
+    }).join('');
+    this.tbodyEl.querySelectorAll<HTMLButtonElement>('button[data-flag]').forEach(button => {
+      button.onclick = () => {
+        const id = button.dataset.flag!;
+        if (marked.has(id)) marked.delete(id); else marked.add(id);
+        localStorage.setItem(key, JSON.stringify([...marked]));
+        this.renderRecovery();
+      };
+    });
+  }
+
   private renderTable(): void {
+    if (this.activeTab === 'recovery') return this.renderRecovery();
     if (this.activeTab === 'materials') {
       this.periodicCtrl.setState(this.state, this.query);
       return;

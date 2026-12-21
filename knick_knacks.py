@@ -4,6 +4,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import base64
+import hashlib
 import json
 import re
 import struct
@@ -1081,6 +1082,112 @@ def set_synth_target(
     return {'cyan': cyan, 'red': red}
 
 
+def inventory_snapshot(state):
+    """Compact the last successful spare inventory, even after an offline retry."""
+    items = state.get('items') or []
+    if not items or not state.get('updated_at') or state.get('status') not in ('ok', 'stale'):
+        return None
+    groups = {}
+    locations = {}
+    total = 0
+    for item in items:
+        key = str(item['crc'])
+        qty = item['quantity']
+        if type(qty) is not int or qty <= 0:
+            raise ValueError('Invalid inventory quantity')
+        total += qty
+        loc = str(item['location_id'])
+        locations[loc] = item['location_name']
+        group = groups.setdefault(key, dict(name=item['name'], qty=0, places={}, quality={}))
+        group['qty'] += qty
+        places = group['places']
+        places[loc] = places.get(loc, 0) + qty
+        quality = group['quality']
+        if item.get('crafted_quality') is not None:
+            q = str(item['crafted_quality'])
+            quality[q] = quality.get(q, 0) + qty
+        for tier in item.get('quality_tiers') or ():
+            q = str(tier['quality'])
+            quality[q] = quality.get(q, 0) + tier['units']
+    if state.get('total_quantity', total) != total:
+        raise ValueError('Incomplete inventory totals')
+    return dict(at=state['updated_at'], patch=state.get('patch') or '', groups=groups,
+                locations=locations, total=total, owner=state.get('inventory_owner', ''))
+
+
+def inventory_changes(before, after, queried):
+    missing = sorted(set(before['locations']) - set(queried) - set(after['locations']))
+    def places(snapshot, item):
+        return ', '.join(f"{snapshot['locations'][k]} ×{n}" for k, n in sorted(item.get('places', {}).items()))
+    rows = []
+    for key in sorted(before['groups'].keys() | after['groups'].keys()):
+        old = before['groups'].get(key, {})
+        new = after['groups'].get(key, {})
+        name = (new or old)['name']
+        a, b = old.get('qty', 0), new.get('qty', 0)
+        flags = []
+        if new and (not name.strip() or re.search(r'unknown item|placeholder|^@|^undefined$', name, re.I)):
+            flags.append('Check item')
+        if b < a:
+            flags.append('Unverified' if missing else 'Missing')
+        elif b > a:
+            flags.append('Added')
+        if a and b:
+            if old['places'].keys() != new['places'].keys() or (a == b and old['places'] != new['places']):
+                flags.append('Location')
+            if a == b and old['quality'] != new['quality']:
+                flags.append('Quality')
+        rows.append(dict(id=key, name=name, before=a, after=b, flags=flags or ['Unchanged'],
+                         was=places(before, old), now=places(after, new)))
+    return dict(before=before['at'], after=after['at'], fromPatch=before['patch'],
+                toPatch=after['patch'], legacy=not before['owner'],
+                unchecked=[before['locations'][k] for k in missing], rows=rows)
+
+
+def record_inventory(directory, previous, current):
+    """Keep first and last reads per patch outside the replaceable UI cache."""
+    from refinery_orders import atomic_json
+    after = inventory_snapshot(current)
+    if not after or current.get('sync_status') in ('offline', 'error'):
+        raise ValueError('No successful inventory snapshot')
+    owner = after['owner']
+    if not re.fullmatch('[0-9a-f]{64}', owner):
+        raise ValueError('Missing character identity')
+    folder = Path(directory) / 'inventory_history' / owner
+    latest = folder / 'latest.json'
+    prior = json.loads(latest.read_text(encoding='utf-8')) if latest.exists() else inventory_snapshot(previous)
+    if prior and prior['owner'] and prior['owner'] != owner:
+        prior = None
+    if not after['patch']:
+        # A temporary lack of version information must not move a patch boundary.
+        current['recovery_waiting'] = True
+        if prior and not latest.exists():
+            atomic_json(latest, prior)
+        return
+    tag = hashlib.sha256(after['patch'].encode()).hexdigest()[:20]
+    baseline = folder / (tag + '-before.json')
+    first = folder / (tag + '-first.json')
+    if prior and prior['patch'] != after['patch'] and not baseline.exists():
+        atomic_json(baseline, prior)
+    if baseline.exists():
+        before = json.loads(baseline.read_text(encoding='utf-8'))
+        if before['owner'] in ('', owner):
+            current['recovery'] = inventory_changes(before, after, current['queried_locations'])
+    after['queried'] = current['queried_locations']
+    if first.exists() and current.get('recovery'):
+        initial = json.loads(first.read_text(encoding='utf-8'))
+        if initial['owner'] == owner and initial['at'] != after['at']:
+            current['first_recovery'] = inventory_changes(before, initial, initial.get('queried', []))
+    elif not first.exists():
+        atomic_json(first, after)
+    # Keep a partial read available for review without making it the next baseline.
+    if not current.get('recovery', {}).get('unchecked'):
+        atomic_json(latest, after)
+    elif prior and not latest.exists():
+        atomic_json(latest, prior)
+
+
+
 class KnickKnacksService:
     """Fetches and caches read-only live inventory snapshots for the signed-in account."""
 
@@ -1140,6 +1247,7 @@ class KnickKnacksService:
         edges: list[dict] = []
         snapshots: list[dict] = []
         after = ''
+        cursors = set()
         while True:
             rq = acct.message('sc.external.services.entitygraph.v1.EntityQueryRequest')
             rq.body.scope.type = 2
@@ -1162,8 +1270,11 @@ class KnickKnacksService:
             edges.extend(graph.get('edges') or ())
             snapshots.extend(body.get('snapshots') or ())
             pi = body.get('page_info') or {}
-            if not pi.get('has_next_page') or not pi.get('end_cursor'):
+            if not pi.get('has_next_page'):
                 break
+            if not pi.get('end_cursor') or pi['end_cursor'] in cursors:
+                raise ValueError('Incomplete inventory page. Keeping saved items.')
+            cursors.add(pi['end_cursor'])
             after = str(pi['end_cursor'])
         return nodes, edges, snapshots
 
@@ -1193,15 +1304,28 @@ class KnickKnacksService:
         snap_raw: list[dict] = []
         try:
             own_geid = acct.subject.rsplit(':', 1)[-1]
-            req = acct.message('sc.external.services.entitygraph.v1.GetInventoriesRequest')
-            req.body.owner_id = own_geid
-            invs_resp = acct.read('entitygraph', 'EntityGraphService', 'GetInventories', req)
+            prefix = 'sc.external.services.entitygraph.v1.'
+            try:
+                req = acct.message(prefix + 'GetInventoriesByHolderRequest')
+            except KeyError:
+                method = 'GetInventories'
+                req = acct.message(prefix + method + 'Request')
+                req.body.owner_id = own_geid
+            else:
+                method = 'GetInventoriesByHolder'
+                req.body.holder = int(own_geid)
+            invs_resp = acct.read('entitygraph', 'EntityGraphService', method, req)
             invs_dict = MessageToDict(invs_resp, preserving_proto_field_name=True)
-            inv_ids = [
-                str((inv.get('properties') or {}).get('inventory_properties', {}).get('id') or '')
-                for inv in ((invs_dict.get('body') or {}).get('inventories') or ())
-            ]
-            inv_ids = [i for i in inv_ids if i and ':Entitlement:' not in i]
+            inv_ids = set()
+            for inv in (invs_dict.get('body') or {}).get('inventories') or ():
+                props = inv.get('properties') or {}
+                iid = str((props.get('inventory_properties') or props).get('id') or '')
+                if not iid:
+                    raise ValueError('Unreadable inventory. Keeping saved items.')
+                if iid.startswith(own_geid + ':') and ':Entitlement:' not in iid:
+                    inv_ids.add(iid)
+            if not inv_ids:
+                raise ValueError('No personal storage returned. Keeping saved items.')
 
             all_raw: list[dict] = []
             mounted_total = 0
@@ -1219,6 +1343,8 @@ class KnickKnacksService:
             acct.close()
 
         items = aggregate_items(all_raw)
+        if not items:
+            raise ValueError('Empty inventory response. Keeping saved items.')
         account_items, account_counts = extract_entitlement_items(self.catalog, ent_raw, snap_raw)
         ships, ship_counts = build_fleet_summary(self.catalog, account_items)
         loc_map: dict[str, dict] = {}
@@ -1268,6 +1394,8 @@ class KnickKnacksService:
             'message': f'{len(items):,} spare stacks across {len(locs)} locations · {mounted_total:,} ship/equipped items excluded',
             'syncing': False,
             'updated_at': now_ts,
+            'inventory_owner': hashlib.sha256(acct.subject.encode()).hexdigest(),
+            'queried_locations': sorted({self.catalog.resolve_inventory_location(i)['location_id'] for i in inv_ids}),
             'mounted_excluded_count': mounted_total,
             'total_quantity': total_qty,
             'unique_items': len(items),
@@ -1291,6 +1419,7 @@ class KnickKnacksRunner:
         self.service = KnickKnacksService(self.directory)
         self.commands_dir = self.directory / 'knick_knacks_commands'
         self.due = 0.0
+        self.attempted_patch = None
         self._thread: threading.Thread | None = None
         self.service.publish()
 
@@ -1325,6 +1454,7 @@ class KnickKnacksRunner:
             next_state = self.service.refresh_sync()
             if current_patch:
                 next_state['patch'] = current_patch
+            record_inventory(self.directory, self.service.state, next_state)
         except Exception as exc:
             sync_kind = 'offline' if 'expired' in str(exc).lower() or 'unavailable' in str(exc).lower() else 'error'
             sync_msg = f'Waiting for active Star Citizen session ({exc})'
@@ -1358,7 +1488,7 @@ class KnickKnacksRunner:
         force = self._consume_commands()
         now = time.time()
         prev_patch = str(self.service.state.get('patch') or '')
-        if current_patch and prev_patch != current_patch:
+        if current_patch and prev_patch != current_patch and self.attempted_patch != current_patch:
             force = True
         if self._thread and self._thread.is_alive():
             if force:
@@ -1367,6 +1497,7 @@ class KnickKnacksRunner:
         if not force and now < self.due:
             return
         self.due = now + 300.0
+        self.attempted_patch = current_patch
         with self.service._lock:
             if self.service._syncing:
                 return

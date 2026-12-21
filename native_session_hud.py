@@ -417,7 +417,7 @@ def main():
             try:native=read_shared_json(DATA/'native_status.json')
             except (OSError,ValueError):native={}
             bounds=game_window_rect() or get_monitor_by_id(ribbon.game_monitor)
-            menu_overlay.update(ribbon.state,game_window_rect(),enabled=bool(settings.get('menu_friends_hud',True) and ribbon.enabled))
+            menu_overlay.update(ribbon.state,game_window_rect(),enabled=bool(settings.get('menu_friends_hud',False) and ribbon.enabled))
             activity.sync(ribbon,native,bounds)
             collapse.sync(ribbon,native,bounds)
             memory_recovery.sync(ribbon,bounds)

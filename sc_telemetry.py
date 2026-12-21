@@ -94,10 +94,29 @@ def extract_snapshot(frame, observed_at=None):
             out["player_name"] = str(st.player_name)
         out["crime_stat"] = int(st.crime_stat)
         if st.HasField("location"):
-            if st.location.name:
-                out["location"] = str(st.location.name)
-            if getattr(st.location, "law", ""):
-                out["jurisdiction"] = str(st.location.law)
+            loc = st.location
+            names = [place.display_name for place in loc.hierarchy if place.display_name]
+            if names:
+                out["location"] = names[-1]
+                out["location_path"] = names
+            if loc.jurisdiction.display_name:
+                out["jurisdiction"] = loc.jurisdiction.display_name
+            out["armistice_zone"] = loc.armistice_zone
+        if st.HasField("tracked_contract") and st.tracked_contract.HasField("details"):
+            details = st.tracked_contract.details
+            out["contract"] = dict(title=details.title, giver=details.giver_name,
+                                   objective=details.current_objective.text,
+                                   completed=details.objectives_completed, total=details.objectives_total)
+        if frame.actor.HasField("vitals"):
+            vitals = frame.actor.vitals
+            out["vitals"] = {key: dict(current=value.current, maximum=value.max)
+                             for field, value in vitals.ListFields()
+                             if (key := field.name) in ("health", "oxygen", "hunger", "thirst", "body_temperature")}
+    if frame.HasField("vehicle") and frame.vehicle.HasField("state"):
+        vehicle = frame.vehicle.state
+        out["vehicle"] = dict(name=vehicle.name, health=vehicle.health)
+        if vehicle.HasField("shields"):
+            out["vehicle"]["shields"] = vehicle.shields.level
     return out
 
 
@@ -114,6 +133,7 @@ class GameTelemetryClient:
         self._error = ""
         self._stop = threading.Event()
         self._thread = None
+        self._channel = None
 
     def start(self):
         if self._thread and self._thread.is_alive():
@@ -124,6 +144,10 @@ class GameTelemetryClient:
 
     def stop(self):
         self._stop.set()
+        with self._lock:
+            channel = self._channel
+        if channel is not None:
+            channel.close()
         if self._thread and self._thread.is_alive():
             self._thread.join(timeout=1.5)
 
@@ -162,6 +186,10 @@ class GameTelemetryClient:
             channel = None
             try:
                 channel = grpc.insecure_channel(self.endpoint)
+                with self._lock:
+                    self._channel = channel
+                if self._stop.is_set():
+                    break
                 stub = api_pb2_grpc.GameTelemetryServiceStub(channel)
                 meta = [("authorization", f"Bearer {phrase}")]
                 with self._lock:
@@ -185,6 +213,11 @@ class GameTelemetryClient:
                     self._status = "error"
                     self._error = str(exc)
             finally:
+                with self._lock:
+                    self._latest = {}
+                    self._channel = None
+                    if self._status == "connected":
+                        self._status = "waiting"
                 if channel is not None:
                     try:
                         channel.close()

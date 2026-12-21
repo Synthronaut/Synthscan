@@ -246,6 +246,7 @@ class SessionService:
 
     def close(self):
         self.navigation.close()
+        if getattr(self,'sc_telemetry',None):self.sc_telemetry.stop()
         if self.frame_collector:self.frame_collector.stop()
         self.sessions.flush()
         self.diary.close()

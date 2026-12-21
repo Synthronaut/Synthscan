@@ -60,7 +60,7 @@ def main():
     records, localizations = work/'records', work/'localization'
     log = []
     try:
-        filters = ['**/{crafting,mining,resourcetypedatabase,entities/scitem,entities/spaceships,scitemmanufacturer,ammoparams}/**',
+        filters = ['**/{crafting,damage,mining,resourcetypedatabase,entities/scitem,entities/spaceships,scitemmanufacturer,ammoparams}/**',
                    '**/{harvestable,entities/mineable,entities/ui}/**',
                    '**/{reputation,factions,missionbroker,missiondata,characternamedata,contracts,reputationvaluesettings,sreputationglobalcontextbbparams,journalentry,lawsystem}/**']
         for pattern in filters:

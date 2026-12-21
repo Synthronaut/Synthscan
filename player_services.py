@@ -61,6 +61,10 @@ def public_error(error):
             'INVALID_ARGUMENT':'The game service rejected this recipient or party state.'}.get(code,'The social request failed ('+code+'). No confirmation was received.' )
 
 
+class SocialAccessDenied(ValueError):
+    pass
+
+
 class PlayerClient:
     def __init__(self):
         from game_account import OwnAccount, _cached_descriptors
@@ -98,6 +102,8 @@ class PlayerClient:
         except Exception as error:
             context=dict(getattr(self,'_diagnostic_context',{}),route='/sc.external.services.'+domain+'.v1.'+service+'/'+method,elapsed_ms=round((time.monotonic()-started)*1000))
             evidence=save_social_error(getattr(self,'diagnostic_directory',None),error,**context)
+            if evidence.get('code') == 'PERMISSION_DENIED':
+                self.denied_routes = getattr(self, 'denied_routes', set()) | {method}
             try:error.social_diagnostic=evidence
             except Exception:pass
             raise
@@ -295,6 +301,8 @@ class PlayerClient:
                 ]
             except Exception:pass
         self.scope(context)
+        if {'ListContacts', 'ListGroups'} <= getattr(self, 'denied_routes', set()):
+            output['access_denied'] = True
         return output
 
     def invite_many(self,people,context,confirmed=False,previous=(),cancel=None,control=None,require_shard=True,operation='party',allow_friends=False):
@@ -653,6 +661,9 @@ def social_job(kind,context,**options):
     except (ValueError,FileNotFoundError) as error:
         if isinstance(error,FileNotFoundError):raise ValueError('Sign in to Star Citizen to use social tools.') from None
         raise ValueError(str(error)) from None
-    except Exception as error:raise ValueError(public_error(error)) from None
+    except Exception as error:
+        if getattr(error, 'social_diagnostic', {}).get('code') == 'PERMISSION_DENIED':
+            raise SocialAccessDenied('Star Citizen denied social access. Retry with Refresh.') from None
+        raise ValueError(public_error(error)) from None
     finally:
         if client is not None:client.close()

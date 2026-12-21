@@ -7804,3 +7804,14 @@ body,
   font-size: 13px;
   color: #eef3f7;
 }
+
+.ss-recovery .ss-kk-table :is(th,td):first-child { width: 39%; }
+.ss-recovery .ss-kk-table :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4)) {
+  width: 12%; text-align: right; font-variant-numeric: tabular-nums;
+}
+.ss-recovery .ss-kk-table :is(th,td):nth-child(5) { width: 25%; }
+.ss-recovery small { display: block; color: var(--ss-muted); margin-top: 4px; font-size: 12px; }
+.ss-recovery .ss-pill { white-space: normal; margin: 3px 6px 3px 0; }
+.ss-recovery .ss-kk-table .ss-recovery-note { padding: 32px 16px; text-align: center; }
+.ss-recovery .ss-kk-table-header { flex-wrap: wrap; }
+.ss-recovery .ss-kk-excluded-hint { white-space: normal; }

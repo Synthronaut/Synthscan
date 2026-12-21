@@ -1373,6 +1373,8 @@ class CompanionService:
                 elif kind=='relationships':
                     # A failed read invalidates that highlight independently.
                     self.relationships=result
+                    if result.get('access_denied'):
+                        self.relationships_due=now+300
                     log_changed=self._reconcile_handle_tags(result.get('friend_rows',[])+result.get('party_rows',[]),now)
                     avail=self.available_people()
                     def handle_for(uid):
@@ -1438,7 +1440,12 @@ class CompanionService:
                     if not self.store.read_only:self.store.save()
             except Exception as error:
                 message=str(error)[:240] if isinstance(error,ValueError) else 'Refresh unavailable. Previous data retained.'
-                if kind=='roster':self.roster_error=message;self.gate.reset()
+                if kind=='roster':
+                    from player_services import SocialAccessDenied
+                    self.roster_error=message
+                    self.gate.reset()
+                    if isinstance(error,SocialAccessDenied):
+                        self.roster_due=now+300
                 elif kind=='relationships':self.relationships={}
                 elif kind=='chat':self.chat_error=message
                 elif kind=='uex_notify':self.uex_notify_error=message
@@ -1455,7 +1462,7 @@ class CompanionService:
             self.changed()
         has_any_tags=any(bool(tag_labels(t.get('label',''))) or t.get('alert') for t in self.store.data['tags'].values()) or bool(self.store.data.get('org_handles'))
         want_people=people_visible or in_game_alerts or has_any_tags
-        roster_pending_initial=bool(self.session and want_people and self.roster_at==0)
+        roster_pending_initial=bool(self.session and want_people and self.roster_at==0 and not self.roster_error)
         if self.session and (people_visible or in_game_alerts or self.party_auto_share) and 'relationships' not in self.jobs and now>=self.relationships_due:
             rel_interval=15 if (self.awaiting_friend_response or self.awaiting_party_response) else 60
             self.jobs['relationships']=(self.pool.submit(self.social,'relationships',dict(self.context)),dict(self.context));self.relationships_due=now+rel_interval

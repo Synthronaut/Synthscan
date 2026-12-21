@@ -134,6 +134,7 @@ class OwnAccount:
             ('LedgerService', 'GetFunds'),
             ('BlueprintLibraryService', 'QueryBlueprintEntries'),
             ('EntityGraphService', 'GetInventories'),
+            ('EntityGraphService', 'GetInventoriesByHolder'),
             ('EntityGraphService', 'EntityQuery'),
             ('ExternalEntityDocumentService', 'Fetch'),
             ('ContactsService', 'ListContacts'),
@@ -177,6 +178,8 @@ class OwnAccount:
             own_geid = self.subject.rsplit(':', 1)[-1]
             if method == 'GetInventories' and request.body.owner_id != own_geid:
                 raise ValueError('Only own-character inventory list is allowed')
+            if method == 'GetInventoriesByHolder' and str(request.body.holder) != own_geid:
+                raise ValueError('Only own-character inventory list is allowed')
             if method == 'EntityQuery':
                 q = request.body.query
                 pf = q.filter.property_filter
@@ -185,6 +188,7 @@ class OwnAccount:
                     request.body.scope.type != 2
                     or not q.inventory_id.startswith(own_geid + ':')
                     or pf.property != 'owner_id'
+                    or pf.operator != 5
                     or len(vals) != 1
                     or vals[0].string_value != own_geid
                 ):

@@ -101,6 +101,12 @@ class MainMenuFeatureTests(unittest.TestCase):
             }
             ov.update(menu_state, bounds, enabled=True)
             self.assertTrue(ov.visible)
+            ov.update(dict(menu_state, connection_status='unavailable'), bounds, enabled=False)
+            self.assertFalse(ov.visible)
+            ov.update(menu_state, bounds, enabled=True)
+            ov.update(dict(menu_state, connection_status='unavailable'), bounds, enabled=True)
+            self.assertFalse(ov.visible)
+            ov.update(menu_state, bounds, enabled=True)
             ov.update(dict(menu_state, connection_status='connected'), bounds, enabled=True)
             self.assertFalse(ov.visible)
         finally:

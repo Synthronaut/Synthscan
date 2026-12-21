@@ -84,7 +84,7 @@ def build_all_wikelo_rows():
             f"Delivery: Station Freight Elevator\n"
             f"Prerequisite: Complete \"Wikelo Arrive to System\" contract in mobiGlas\n\n"
             f"Wikelo Dialogue:\n\"{desc}\"\n\n"
-            f"Source: starcitizen.tools/Wikelo · verified for Alpha 4.10.2"
+            f"Source: Star Citizen LIVE 5.0.0 · contract requirements (13468618)"
         )
 
         search_tokens = [
@@ -134,7 +134,7 @@ def build_all_wikelo_rows():
             "search": " ".join(dict.fromkeys(search_tokens)),
             "ship_overview": {
                 "source": "Wikelo Emporium",
-                "patch": "4.10.2",
+                "patch": "5.0.0",
                 "crew": "1–2" if not "Polaris" in name and not "Idris" in name else "6–14",
                 "concept": False,
                 "length": length,
@@ -144,7 +144,7 @@ def build_all_wikelo_rows():
             "ship_stats": {
                 "role": "Banu Barter Trade Vessel",
                 "size": 6 if "Capital" in hangar else 3 if "Medium" in hangar else 2 if "Small" in hangar else 1,
-                "patch": "sc-alpha-4.10.2"
+                "patch": "sc-alpha-5.0.0"
             },
             "wikelo_turnin": turnin_data,
             "hangar": hangar
@@ -153,6 +153,8 @@ def build_all_wikelo_rows():
 
     # 2. Weapons, Armor, and Gear (41 entries)
     for it in data.get('items', []):
+        if it.get('status') == 'unverified':
+            continue
         iid = it.get('id', 'item_unknown')
         cat = it.get('category', 'gear')
         raw_name = it.get('name', '')
@@ -186,7 +188,7 @@ def build_all_wikelo_rows():
             f"Delivery: Station Freight Elevator\n"
             f"Prerequisite: Complete \"Wikelo Arrive to System\" contract in mobiGlas\n\n"
             f"Wikelo Dialogue:\n\"{desc}\"\n\n"
-            f"Source: starcitizen.tools/Wikelo · verified for Alpha 4.10.2"
+            f"Source: Star Citizen LIVE 5.0.0 · contract requirements (13468618)"
         )
 
         search_tokens = [
@@ -244,7 +246,7 @@ def build_all_wikelo_rows():
             f"Receives: 1× {reward}\n"
             f"Location: Wikelo Emporium (Dasi / Selo / Kinga Station)\n\n"
             f"Wikelo Dialogue:\n\"{desc}\"\n\n"
-            f"Source: starcitizen.tools/Wikelo · verified for Alpha 4.10.2"
+            f"Source: Star Citizen LIVE 5.0.0 · contract requirements (13468618)"
         )
 
         search_tokens = [
@@ -293,7 +295,7 @@ def build_all_wikelo_rows():
             "Reward: Unlocks Wikelo Barter Network & Trading Contracts (+10 Rep)\n"
             "Location: Contract Manager (mobiGlas) -> Wikelo Emporium\n\n"
             f"Wikelo Dialogue:\n\"{intro.get('description', '')}\"\n\n"
-            "Source: starcitizen.tools/Wikelo · verified for Alpha 4.10.2"
+            "Source: starcitizen.tools/Wikelo · legacy reference"
         )
         row = {
             "id": "wikelo-intro-mission",

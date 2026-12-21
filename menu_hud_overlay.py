@@ -56,8 +56,6 @@ class MainMenuOverlay:
 
     def update(self, ribbon_state: dict, bounds: dict | None, *, enabled: bool = True) -> None:
         conn = str(ribbon_state.get('connection_status') or '')
-        if conn == 'unavailable' and self.visible and self._cached_menu is not None:
-            return
         menu = ribbon_state.get('menu_status') or {}
         should_show = bool(enabled and bounds and conn == 'main_menu' and isinstance(menu, dict))
         if not should_show:

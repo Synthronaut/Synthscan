@@ -23,6 +23,27 @@ class ScTelemetryTests(unittest.TestCase):
             save_passphrase(tmp, "juniper-tundra-triton")
             self.assertEqual(load_passphrase(tmp), "juniper-tundra-triton")
 
+    def test_live_schema(self):
+        from sc_telemetry import _ensure_grpc_paths
+        _ensure_grpc_paths()
+        from sc.game.telemetry.v1.api_pb2 import TelemetryStreamResponse
+        frame = TelemetryStreamResponse()
+        state = frame.actor.state
+        state.location.hierarchy.add(display_name="Nyx")
+        state.location.hierarchy.add(display_name="Levski")
+        state.location.jurisdiction.display_name = "Test"
+        state.tracked_contract.details.current_objective.text = "Deliver"
+        frame.actor.vitals.health.current = 78
+        frame.vehicle.state.shields.level = 0.5
+        snap = extract_snapshot(frame)
+        self.assertEqual(snap["location"], "Levski")
+        self.assertEqual(snap["jurisdiction"], "Test")
+        self.assertEqual(snap["vitals"]["health"]["current"], 78)
+        self.assertEqual(snap["contract"]["objective"], "Deliver")
+        self.assertEqual(snap["vehicle"]["shields"], 0.5)
+        state.location.Clear()
+        self.assertNotIn("location", extract_snapshot(frame))
+
     def test_extract_snapshot_debug_and_actor(self):
         frame = _Msg(
             fields={"header", "game", "actor"},
@@ -47,7 +68,8 @@ class ScTelemetryTests(unittest.TestCase):
                     fields={"location"},
                     player_name="SynthPilot",
                     crime_stat=0,
-                    location=_Msg(name="Levski", law="Nyx"),
+                    location=_Msg(hierarchy=[_Msg(display_name="Levski")],
+                                  jurisdiction=_Msg(display_name="Nyx"), armistice_zone=True),
                 )
             ),
         )

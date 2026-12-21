@@ -163,6 +163,8 @@ class HangarUpdateReliabilityTests(unittest.TestCase):
         self.addCleanup(service.close);return service
 
     def test_official_resets_refresh_when_timing_website_is_down(self):
+        self.schedule=json.loads((ROOT/'tests/hangar_4_10_2.json').read_text())
+        (self.directory/'executive_hangar_sync.json').write_text(json.dumps(self.schedule))
         failure=Mock(side_effect=OSError('offline'))
         reset=dict(self.reset,latest_reset_at=self.schedule['anchor_ms']/1000+60)
         service=self.service(failure,Mock(return_value=reset));service.tick(True,self.now)

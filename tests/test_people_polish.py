@@ -12,6 +12,24 @@ class PeoplePolishTests(unittest.TestCase):
     setUp=fixtures.QueueServiceTests.setUp
     tearDown=fixtures.QueueServiceTests.tearDown
     command=fixtures.QueueServiceTests.command
+    def test_access_denial_backs_off_and_manual_refresh_retries(self):
+        from player_services import SocialAccessDenied
+        service=self.service
+        service.roster=[]
+        service.tick(fixtures.CONTEXT,True,1001)
+        service.jobs['roster'][0].set_exception(SocialAccessDenied('Access denied'))
+        service.jobs['relationships'][0].set_result(dict(access_denied=True))
+        service.tick(fixtures.CONTEXT,True,1002)
+        self.assertEqual(service.roster_error,'Access denied')
+        self.assertEqual(service.roster_due,1302)
+        self.assertEqual(service.relationships_due,1302)
+        service.tick(fixtures.CONTEXT,True,1003)
+        self.assertNotIn('roster',service.jobs)
+        service.command(self.command('refresh_people'),1003)
+        service.tick(fixtures.CONTEXT,True,1004)
+        self.assertIn('roster',service.jobs)
+        self.assertIn('relationships',service.jobs)
+
     def friend_context(self):
         friend=dict(id=PLAYER_PREFIX+'900',handle='VerifiedElsewhere')
         self.service.relationships=dict(friends_at=1000,friends=[friend['id'],fixtures.PEOPLE[0]['id']],friend_rows=[friend],party_at=1000,party=[])

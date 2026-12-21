@@ -16,7 +16,7 @@ class HangarVerificationTests(unittest.TestCase):
     def setUp(self):
         self.folder=tempfile.TemporaryDirectory();self.addCleanup(self.folder.cleanup)
         self.directory=Path(self.folder.name);self.watch=HangarVerification(self.directory)
-        self.schedule=json.loads((ROOT/'data/executive_hangar_schedule.json').read_text())
+        self.schedule=json.loads((ROOT/'tests/hangar_4_10_2.json').read_text())
         self.now=1793491200
         mock=patch('executive_hangar.fetch_resets',return_value=dict(ok=True,checked_at=self.now,latest_reset_at=0))
         mock.start();self.addCleanup(mock.stop)

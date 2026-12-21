@@ -755,6 +755,15 @@ export interface TelemetryState {
 }
 
 export interface KnickKnacksState {
+  sync_status?: string;
+  inventory_owner?: string;
+  recovery_waiting?: boolean;
+  first_recovery?: KnickKnacksState['recovery'];
+  recovery?: {
+    before: number; after: number; fromPatch: string; toPatch: string;
+    legacy: boolean; unchecked: string[];
+    rows: Array<{ id: string; name: string; before: number; after: number; flags: string[]; was: string; now: string }>;
+  };
   schema?: number;
   status: string;
   message?: string;

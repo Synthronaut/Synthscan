@@ -65,7 +65,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+17.5% Dmg \u00b7 -20% RPM"
+      "summary": "+17.5% Dmg · -20% RPM"
     },
     {
       "name": "Sion \"Tweaker\" Compensator1",
@@ -82,7 +82,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+12.5% RPM \u00b7 +20% Spread \u00b7 -30% Recoil"
+      "summary": "+12.5% RPM · +20% Spread · -30% Recoil"
     },
     {
       "name": "Torrent Compensator1",
@@ -99,7 +99,7 @@
       "ads_mult": 1.15,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+7.5% RPM \u00b7 -20% Spread \u00b7 -30% Recoil"
+      "summary": "+7.5% RPM · -20% Spread · -30% Recoil"
     },
     {
       "name": "Vera Compensator1",
@@ -116,7 +116,7 @@
       "ads_mult": 1.2,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-35% Spread \u00b7 -34% VisRec \u00b7 +20% ADS"
+      "summary": "-35% Spread · -34% VisRec · +20% ADS"
     },
     {
       "name": "Emod Stabilizer1",
@@ -133,7 +133,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-30% Recoil \u00b7 +20% Noise"
+      "summary": "-30% Recoil · +20% Noise"
     },
     {
       "name": "Sion Compensator1",
@@ -150,7 +150,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-30% Recoil \u00b7 -30% VisRec \u00b7 +20% Noise"
+      "summary": "-30% Recoil · -30% VisRec · +20% Noise"
     },
     {
       "name": "Veil Flash Hider1",
@@ -184,7 +184,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+20% Spread \u00b7 -34% VisRec \u00b7 -34% Noise"
+      "summary": "+20% Spread · -34% VisRec · -34% Noise"
     },
     {
       "name": "Quell Suppressor1",
@@ -201,7 +201,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-5% RPM \u00b7 -25% VisRec \u00b7 -34% Noise"
+      "summary": "-5% RPM · -25% VisRec · -34% Noise"
     },
     {
       "name": "Tacit Suppressor1",
@@ -218,7 +218,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-8% Dmg \u00b7 -34% Noise"
+      "summary": "-8% Dmg · -34% Noise"
     },
     {
       "name": "Escalate Stabilizer1",
@@ -235,7 +235,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-10% Dmg \u00b7 +30% RPM \u00b7 -20% VisRec"
+      "summary": "-10% Dmg · +30% RPM · -20% VisRec"
     },
     {
       "name": "Emod \"Tweaker\" Stabilizer2",
@@ -252,7 +252,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+12.5% Dmg \u00b7 +25% Spread \u00b7 -15% Recoil"
+      "summary": "+12.5% Dmg · +25% Spread · -15% Recoil"
     },
     {
       "name": "Torrent Compensator2",
@@ -269,7 +269,7 @@
       "ads_mult": 1.15,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+5% Dmg \u00b7 +22.5% Spread \u00b7 -21.5% VisRec"
+      "summary": "+5% Dmg · +22.5% Spread · -21.5% VisRec"
     },
     {
       "name": "Vera Compensator2",
@@ -286,7 +286,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+6% RPM \u00b7 +40% Spread \u00b7 -30% VisRec"
+      "summary": "+6% RPM · +40% Spread · -30% VisRec"
     },
     {
       "name": "Stoic Suppressor2",
@@ -303,7 +303,7 @@
       "ads_mult": 1.125,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-12.5% Spread \u00b7 -34% VisRec \u00b7 +12.5% ADS"
+      "summary": "-12.5% Spread · -34% VisRec · +12.5% ADS"
     },
     {
       "name": "Emod Stabilizer2",
@@ -320,7 +320,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-30% Recoil \u00b7 +20% Noise"
+      "summary": "-30% Recoil · +20% Noise"
     },
     {
       "name": "Sion Compensator2",
@@ -337,7 +337,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-30% Recoil \u00b7 +20% Noise"
+      "summary": "-30% Recoil · +20% Noise"
     },
     {
       "name": "Veil Flash Hider2",
@@ -371,7 +371,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+7.5% Spread \u00b7 -22.5% VisRec \u00b7 -34% Noise"
+      "summary": "+7.5% Spread · -22.5% VisRec · -34% Noise"
     },
     {
       "name": "Stark Compensator2",
@@ -388,7 +388,7 @@
       "ads_mult": 1.075,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+15% Spread \u00b7 -35% VisRec \u00b7 +7.5% ADS"
+      "summary": "+15% Spread · -35% VisRec · +7.5% ADS"
     },
     {
       "name": "Escalate Stabilizer2",
@@ -405,7 +405,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-5% Dmg \u00b7 +10% RPM \u00b7 +20% Spread"
+      "summary": "-5% Dmg · +10% RPM · +20% Spread"
     },
     {
       "name": "Tacit Suppressor2",
@@ -422,7 +422,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-8% Dmg \u00b7 -60% Noise"
+      "summary": "-8% Dmg · -60% Noise"
     },
     {
       "name": "Sion \"Tweaker\" Compensator2",
@@ -439,7 +439,7 @@
       "ads_mult": 1.25,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-10% Dmg \u00b7 +25% Spread \u00b7 -70% Recoil"
+      "summary": "-10% Dmg · +25% Spread · -70% Recoil"
     },
     {
       "name": "Escalate Stabilizer3",
@@ -473,7 +473,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+7.5% Dmg \u00b7 +15% RPM \u00b7 +30% Spread"
+      "summary": "+7.5% Dmg · +15% RPM · +30% Spread"
     },
     {
       "name": "Vera Compensator3",
@@ -490,7 +490,7 @@
       "ads_mult": 0.65,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+15% RPM \u00b7 -10% Spread \u00b7 -35% ADS"
+      "summary": "+15% RPM · -10% Spread · -35% ADS"
     },
     {
       "name": "Torrent Compensator3",
@@ -507,7 +507,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-23% Spread \u00b7 -30% Recoil \u00b7 -30% VisRec"
+      "summary": "-23% Spread · -30% Recoil · -30% VisRec"
     },
     {
       "name": "Emod Stabilizer3",
@@ -524,7 +524,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-30% Recoil \u00b7 +20% Noise"
+      "summary": "-30% Recoil · +20% Noise"
     },
     {
       "name": "Sion Compensator3",
@@ -541,7 +541,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-30% Recoil \u00b7 +20% Noise"
+      "summary": "-30% Recoil · +20% Noise"
     },
     {
       "name": "Stoic Suppressor3",
@@ -558,7 +558,7 @@
       "ads_mult": 0.9,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-10% ADS \u00b7 -34% Noise"
+      "summary": "-10% ADS · -34% Noise"
     },
     {
       "name": "Veil Flash Hider3",
@@ -592,7 +592,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "+25% Spread \u00b7 -34% Noise"
+      "summary": "+25% Spread · -34% Noise"
     },
     {
       "name": "Tacit Suppressor3",
@@ -609,7 +609,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-8% Dmg \u00b7 -60% Noise"
+      "summary": "-8% Dmg · -60% Noise"
     },
     {
       "name": "250-E Laser Pointer",
@@ -677,7 +677,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "Light \u00b7 No stat \u0394"
+      "summary": "Light · No stat Δ"
     },
     {
       "name": "FieldLite Flashlight",
@@ -694,7 +694,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "Light \u00b7 No stat \u0394"
+      "summary": "Light · No stat Δ"
     },
     {
       "name": "FieldLite Flashlight Blue",
@@ -711,7 +711,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "Light \u00b7 No stat \u0394"
+      "summary": "Light · No stat Δ"
     },
     {
       "name": "FieldLite Flashlight Red",
@@ -728,7 +728,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "Light \u00b7 No stat \u0394"
+      "summary": "Light · No stat Δ"
     },
     {
       "name": "FieldLite Flashlight Yellow",
@@ -745,7 +745,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "Light \u00b7 No stat \u0394"
+      "summary": "Light · No stat Δ"
     },
     {
       "name": "Lux Flashlight",
@@ -762,7 +762,7 @@
       "ads_mult": 1.0,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "Light \u00b7 No stat \u0394"
+      "summary": "Light · No stat Δ"
     },
     {
       "name": "Delta (1x Reflex)",
@@ -796,7 +796,7 @@
       "ads_mult": 1.08,
       "zoom": 1.0,
       "second_zoom": 1.0,
-      "summary": "-34% VisRec \u00b7 +8% ADS"
+      "summary": "-34% VisRec · +8% ADS"
     },
     {
       "name": "Gamma (1x Holographic)",
@@ -830,7 +830,7 @@
       "ads_mult": 1.15,
       "zoom": 1.0,
       "second_zoom": 2.0,
-      "summary": "1x-2x \u00b7 +15% ADS"
+      "summary": "1x-2x · +15% ADS"
     },
     {
       "name": "RD-1 Jaeger (1x Red Dot)",
@@ -847,7 +847,7 @@
       "ads_mult": 1.05,
       "zoom": 1.0,
       "second_zoom": 3.0,
-      "summary": "1x-3x \u00b7 +5% ADS"
+      "summary": "1x-3x · +5% ADS"
     },
     {
       "name": "RF1 (1x Reflex)",
@@ -881,7 +881,7 @@
       "ads_mult": 1.05,
       "zoom": 1.5,
       "second_zoom": 3.0,
-      "summary": "1.5x-3x \u00b7 +5% ADS"
+      "summary": "1.5x-3x · +5% ADS"
     },
     {
       "name": "FocalWave-20 (2x Holographic)",
@@ -898,7 +898,7 @@
       "ads_mult": 1.08,
       "zoom": 2.0,
       "second_zoom": 1.0,
-      "summary": "2x \u00b7 -40% VisRec \u00b7 +8% ADS"
+      "summary": "2x · -40% VisRec · +8% ADS"
     },
     {
       "name": "Gamma Duo (2x Holographic)",
@@ -915,7 +915,7 @@
       "ads_mult": 1.15,
       "zoom": 2.0,
       "second_zoom": 3.0,
-      "summary": "2x-3x \u00b7 +15% ADS"
+      "summary": "2x-3x · +15% ADS"
     },
     {
       "name": "HG-2 Jaeger (2x Holographic)",
@@ -932,7 +932,7 @@
       "ads_mult": 1.05,
       "zoom": 2.0,
       "second_zoom": 4.0,
-      "summary": "2x-4x \u00b7 +5% ADS"
+      "summary": "2x-4x · +5% ADS"
     },
     {
       "name": "PT2 (2x Holographic)",
@@ -949,7 +949,7 @@
       "ads_mult": 1.15,
       "zoom": 2.0,
       "second_zoom": 3.0,
-      "summary": "2x-3x \u00b7 +15% ADS"
+      "summary": "2x-3x · +15% ADS"
     },
     {
       "name": "FocalWave-30 (3x Holographic)",
@@ -966,7 +966,7 @@
       "ads_mult": 1.08,
       "zoom": 3.0,
       "second_zoom": 1.0,
-      "summary": "3x \u00b7 -40% VisRec \u00b7 +8% ADS"
+      "summary": "3x · -40% VisRec · +8% ADS"
     },
     {
       "name": "Gamma Plus (3x Holographic)",
@@ -983,7 +983,7 @@
       "ads_mult": 1.15,
       "zoom": 3.0,
       "second_zoom": 3.0,
-      "summary": "3x \u00b7 +15% ADS"
+      "summary": "3x · +15% ADS"
     },
     {
       "name": "HG-3 Jaeger (3x Holographic)",
@@ -1000,7 +1000,7 @@
       "ads_mult": 1.05,
       "zoom": 3.0,
       "second_zoom": 4.5,
-      "summary": "3x-4.5x \u00b7 -50% VisRec \u00b7 +5% ADS"
+      "summary": "3x-4.5x · -50% VisRec · +5% ADS"
     },
     {
       "name": "PT3 (3x Holographic)",
@@ -1017,7 +1017,7 @@
       "ads_mult": 1.15,
       "zoom": 3.0,
       "second_zoom": 4.0,
-      "summary": "3x-4x \u00b7 +15% ADS"
+      "summary": "3x-4x · +15% ADS"
     },
     {
       "name": "TS-25 Basara (2.5x Telescopic)",
@@ -1034,7 +1034,7 @@
       "ads_mult": 1.05,
       "zoom": 2.0,
       "second_zoom": 5.0,
-      "summary": "2x-5x \u00b7 +5% ADS"
+      "summary": "2x-5x · +5% ADS"
     },
     {
       "name": "TS-35 Basara (3.5x Telescopic)",
@@ -1051,7 +1051,7 @@
       "ads_mult": 1.05,
       "zoom": 3.0,
       "second_zoom": 5.5,
-      "summary": "3x-5.5x \u00b7 +5% ADS"
+      "summary": "3x-5.5x · +5% ADS"
     },
     {
       "name": "EE04 (4x Telescopic)",
@@ -1068,7 +1068,7 @@
       "ads_mult": 1.25,
       "zoom": 4.0,
       "second_zoom": 6.0,
-      "summary": "4x-6x \u00b7 -50% VisRec \u00b7 +25% ADS"
+      "summary": "4x-6x · -50% VisRec · +25% ADS"
     },
     {
       "name": "Myers (4x Telescopic)",
@@ -1085,7 +1085,7 @@
       "ads_mult": 1.25,
       "zoom": 4.0,
       "second_zoom": 1.5,
-      "summary": "1.5x-4x \u00b7 -50% VisRec \u00b7 +25% ADS"
+      "summary": "1.5x-4x · -50% VisRec · +25% ADS"
     },
     {
       "name": "OT4-RF (4x Telescopic)",
@@ -1102,7 +1102,7 @@
       "ads_mult": 1.25,
       "zoom": 4.0,
       "second_zoom": 1.0,
-      "summary": "4x \u00b7 -56% VisRec \u00b7 +25% ADS"
+      "summary": "4x · -56% VisRec · +25% ADS"
     },
     {
       "name": "Tau Plus (4x Telescopic)",
@@ -1119,7 +1119,7 @@
       "ads_mult": 1.25,
       "zoom": 4.0,
       "second_zoom": 6.0,
-      "summary": "4x-6x \u00b7 -50% VisRec \u00b7 +25% ADS"
+      "summary": "4x-6x · -50% VisRec · +25% ADS"
     },
     {
       "name": "FarSight (8x Telescopic)",
@@ -1255,5419 +1255,5419 @@
       "ads_mult": 0.75,
       "zoom": 16.0,
       "second_zoom": 1.0,
-      "summary": "16x \u00b7 -25% ADS"
+      "summary": "16x · -25% ADS"
     }
   ],
   "blueprints": {
     "BUL-H4 Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
-      "damage_cap": 0.0,
+      "base_dr": 0.875,
+      "damage_cap": 45.0,
       "health": 0.0
     },
     "BUL-H4 Helmet Snow Camo": {
       "category": "armor",
-      "base_dr": 0.0,
-      "damage_cap": 0.0,
+      "base_dr": 0.875,
+      "damage_cap": 45.0,
       "health": 0.0
     },
     "BUL-H4 Armor": {
       "category": "armor",
-      "base_dr": 0.0,
-      "damage_cap": 0.0,
+      "base_dr": 0.875,
+      "damage_cap": 45.0,
       "health": 0.0
     },
     "BUL-H4 Armor Snow Camo": {
       "category": "armor",
-      "base_dr": 0.0,
-      "damage_cap": 0.0,
+      "base_dr": 0.875,
+      "damage_cap": 45.0,
       "health": 0.0
     },
     "ADP-mk4 Arms Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Core Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Helmet Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Legs Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Arms SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Core SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Helmet SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP-mk4 Legs SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Hurston Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Arms Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Hurston Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Core Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Hurston Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Balor HCH Helmet Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Hurston Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ADP Legs Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Armor Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Armor Arms Shadowflux": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms Hemlock Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms Daimyo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms Crimson Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms Delta Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms Hiro": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Arms Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Armor Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Armor Core Shadowflux": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core Hemlock Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core Daimyo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core Crimson Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core Delta Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core Hiro": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Core Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet Hemlock Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet Daimyo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet Crimson Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet Delta Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet Hiro": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Helmet Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Armor Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Armor Legs Shadowflux": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs Hemlock Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs Daimyo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs Crimson Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs Delta Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs Hiro": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monde Legs Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Arms Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Arms Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Arms (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Core Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Core Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Core (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Fortifier Helmet Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Fortifier Helmet Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Legs Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Citadel Legs Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms Sunchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms Hailstorm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms Charcoal": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Arms (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Sunchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Hailstorm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Charcoal": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Core (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet Sunchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet Hailstorm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet Charcoal": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Helmet (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs Sunchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs Hailstorm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs Charcoal": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Defiance Legs (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Overlord Arms Supernova": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Overlord Core Supernova": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Overlord Helmet Supernova": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Overlord Legs Supernova": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Monolith Helmet Shadowflux": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Field Recon Suit Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Field Recon Suit Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Field Recon Suit Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Field Recon Suit Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "FBL-8a Arms SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "FBL-8a Core SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "FBL-8a Helmet SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "FBL-8a Legs SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "CBH-3 Helmet Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "PAB-1 Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Carnifex Armor Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Carnifex Armor Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Arms Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Core Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Helmet Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Helmet Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Legs Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calico Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Shrike Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Talon Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Shrike Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Talon Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Shrike Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Talon Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Shrike Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aves Talon Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms Arctic": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms Autumn": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Core Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Core Arctic": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Core Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Core Autumn": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Helmet Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Helmet Arctic": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Helmet Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Helmet Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Helmet Autumn": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Legs Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Legs Arctic": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Legs Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Legs Autumn": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Arms SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Core SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Helmet SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkX Legs SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Covalex Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Cry-Astro Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Greycat Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Arms Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Covalex Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Cry-Astro Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Greycat Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core microTech Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Core Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Covalex Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Cry-Astro Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Greycat Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "G-2 Helmet Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Covalex Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Cry-Astro Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Greycat Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ORC-mkV Legs Crusader Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "The Butcher Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms Combustion": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms Nightveil": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms Earthshake": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms Turfwar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Arms Clanguard": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core Combustion": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core Nightveil": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core Earthshake": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core Turfwar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Core Clanguard": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet Combustion": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet Nightveil": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet Earthshake": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet Turfwar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Helmet Clanguard": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs Combustion": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs Nightveil": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs Earthshake": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs Turfwar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Testudo Legs Clanguard": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Arms Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Arms Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Core Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Core Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Helmet Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Helmet Firestarter": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Helmet Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Legs Tactical": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "DustUp Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "MacFlex Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "MacFlex Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Horizon Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "MacFlex Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Helmet White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Arms \"Rust Society\"": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Core \"Rust Society\"": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Helmet \"Rust Society\"": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Legs \"Rust Society\"": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Arms Smolder": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Arms Halcyon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Arms Mire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Arms Patina": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Arms Crush": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Arms Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Core Smolder": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Core Halcyon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Core Mire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Core Patina": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Core Crush": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Core Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Helmet Smolder": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Helmet Halcyon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Helmet Mire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Helmet Patina": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Helmet Crush": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Helmet Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Legs Smolder": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Legs Halcyon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Legs Mire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Legs Patina": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Legs Crush": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Corbel Legs Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms Sunstone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms Daystar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms Moonfall": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms Necropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms Metropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Arms Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core Sunstone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core Daystar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core Moonfall": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core Necropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core Metropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Core Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Helmet Sunstone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Helmet Daystar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Helmet Moonfall": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Helmet Metropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Helmet Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs Sunstone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs Daystar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs Moonfall": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs Necropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs Metropolis": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Palatino Legs Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Lynx Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Lynx Arms Cold Steel": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Lynx Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Lynx Core Cold Steel": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
-    "Oracle\u00a0Helmet": {
+    "Oracle Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Oracle Helmet Cold Steel": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
-    "Lynx\u00a0Legs": {
+    "Lynx Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Lynx Legs Cold Steel": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Red/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Yellow/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Yellow/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Grey/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Aqua/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Gold/Grey/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/White/Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Pink/Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms White/Silver/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Grey/Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Gold/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Silver/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Aqua/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Silver/Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Black/Silver/Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Arms Silver/Gold/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Red/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Yellow/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Yellow/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Grey/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Aqua/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Gold/Grey/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/White/Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Pink/Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core White/Silver/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Grey/Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Gold/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Silver/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Aqua/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Silver/Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Core Black/Silver/Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Red/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Yellow/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Yellow/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Grey/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Aqua/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Gold/Grey/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/White/Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Pink/Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet White/Silver/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Grey/Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Gold/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Silver/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Aqua/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Silver/Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Black/Silver/Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Silver/Gold/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Argus Helmet Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Red/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Yellow/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Yellow/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Grey/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Aqua/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Gold/Grey/Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/White/Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Pink/Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs White/Silver/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Grey/Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Gold/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Silver/Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Aqua/Silver": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Silver/Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Black/Silver/Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TrueDef-Pro Legs Silver/Gold/Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Novikov Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Novikov Exploration Suit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Pembroke Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Siebe Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Pembroke Exploration Suit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Manticore Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Dust Devil Armor Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Dust Devil Armor Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Dust Devil Armor Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Badami Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Microid Battle Suit Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Microid Battle Suit Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Microid Battle Suit Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Microid Battle Suit Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Piecemeal Armor Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Piecemeal Armor Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Piecemeal Armor Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Flight Suit WhiteHot": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Flight Suit BlackFire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Flight Suit BlueFlame": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Helmet WhiteHot": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Helmet BlackFire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Helmet BlueFlame": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Xanthule Flight Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Xanthule Flight Suit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Suit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Suit Dominion Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Suit Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Dominion Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Big Bite": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Blackbolt": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Thunderstruck": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Adrenaline": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Blue Skies": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Frostshock": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Green Streak": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Flight Helmet Airwolf": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Tailwind Helmet Raider Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Arms Storm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Arms Jet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet Jet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Arms Sand": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Arms Moss Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Arms Midnight Sun": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core Storm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core Jet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core Maroon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core Sand": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core Moss Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Core Midnight Sun": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet Storm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet Maroon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet Sand": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet Moss Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Helmet Midnight Sun": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs Storm": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs Jet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs Maroon": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs Sand": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs Moss Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Antium Legs Midnight Sun": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Arms Terracotta": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Arms Thule": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Arms Aftershock": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Arms Snowdrift": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Arms (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Core Terracotta": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Core Thule": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Core Aftershock": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Core Snowdrift": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Core (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet Terracotta": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet Thule": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet Aftershock": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet Snowdrift": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet Iceflow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Helmet Scorched-X": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs Terracotta": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs Thule": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs Aftershock": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs Snowdrift": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morozov-SH Legs (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Arden-SL Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Arden-SL Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Arden-SL Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Arden-SL Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Arms Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Core Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Orange": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Yellow": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Seagreen": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Blue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Purple": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Violet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs White": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Grey": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Black": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Dark Red": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Sienna": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Tan": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Dark Green": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Aqua": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Twilight": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Imperial": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Olive": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Inquisitor Legs Scorched": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Morningstar Helmet Icefall": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Arms Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Core Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Helmet Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Chiron Legs Purgatory Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Shooting Star": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Amber": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Neptune": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Lodestar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Onyx": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Calico": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Shire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Piston": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Helmet Levski Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Arms Amber": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Arms Neptune": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Arms Lodestar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Arms Shire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Arms Levski Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Core Amber": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Core Neptune": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Core Lodestar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Core Shire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Core Levski Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Legs Amber": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Legs Neptune": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Legs Lodestar": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Legs Shire": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Strata Legs Levski Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Flight Suit Mirai": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Neutrino Racing Helmet Mirai": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Stirling Exploration Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Stirling Exploration Suit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.4,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aril Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aril Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aril Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aril Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms Rogue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms Whiteout": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms Forest": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms ASD Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Arms Snow Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core Rogue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core Whiteout": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core Forest": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core ASD Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Core Snow Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet Rogue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet Whiteout": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet Forest": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet ASD Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Helmet Snow Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs Rogue": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs Whiteout": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs Desert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs Forest": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs ASD Edition": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Geist Armor Legs Snow Camo": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Tamarack Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Galena Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Tamarack Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Galena Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Tamarack Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Galena Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Tamarack Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Aztalan Galena Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.2,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Chairman's Club": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Canuto": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Lodestone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Wildwood": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Red Alert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Starchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Elysium": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Arms Hurston Dynamics Executive Security": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Chairman's Club": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Canuto": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Lodestone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Wildwood": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Red Alert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Starchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Elysium": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core (Modified)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Core Hurston Dynamics Executive Security": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Chairman's Club": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Canuto": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Lodestone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Wildwood": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Red Alert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Starchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Elysium": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Helmet Hurston Dynamics Executive Security": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Chairman's Club": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Canuto": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Lodestone": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Wildwood": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Red Alert": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Starchaser": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Elysium": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Artimex Legs Hurston Dynamics Executive Security": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.3,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "TCS-4 Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "FBL-8u Undersuit SecondWind": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "A23 Flight Helmet Woodland": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Levin Undersuit (Refurbished)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Markanda Undersuit (Refurbished)": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Deep-Space Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Lamont Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Scaleweave Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Sabine Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Calva Racing Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Beacon Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Undersuit Base": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Venture Undersuit \"Rust Society\"": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Odyssey II Undersuit Alpha": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Odyssey II Racing Helmet Alpha": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Second Life Undersuit": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "Why Not? Flight Helmet": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.15,
       "damage_cap": 0.0,
       "health": 0.0
     },
     "ForceFlex Undersuit Black/Gold": {
       "category": "armor",
-      "base_dr": 0.0,
+      "base_dr": 0.05,
       "damage_cap": 0.0,
       "health": 0.0
     },
