@@ -15,9 +15,6 @@ def render_original_bar(self):
         return
 
     s = dict(self.state)
-    for key in ("shard_pop", "srv_pop", "entities", "restarts"):
-        if s.get(key) is not None:
-            s[key] = int(s[key])
     game_running = s.get("connection_status") != "game_closed"
     shard_id = s.get("shard_id", "--") if game_running else "--"
     is_connected = bool(s.get("session_token") or s.get('last_known_identity'))
@@ -25,10 +22,6 @@ def render_original_bar(self):
     cfps = s.get("client_fps")
     ping = s.get("ping_ms") if is_connected else None
     packet_ping = (s.get("metric_meta", {}).get("ping_ms") or {}).get("source") == "game_udp_ping_pong"
-    rst = s.get("restarts") if is_connected else None
-    shard_pop = s.get("shard_pop") if is_connected else None
-    srv_pop = s.get("srv_pop") if is_connected else None
-    ent = s.get("entities") if is_connected else None
     srv_id = s.get("srv_id", "--")
     srv_name = s.get("server_name", "--")
     callsign = s.get("callsign", "AWAITING TELEMETRY") if is_connected else "MAIN MENU"
@@ -51,8 +44,8 @@ def render_original_bar(self):
     sfps_key = round(sfps, 1) if sfps is not None else None
 
     cache_key = (
-        game_running, is_connected, sfps_key, cfps_key, ping_key, packet_ping, rst, ent,
-        shard_pop, srv_pop, shard_id, srv_id, srv_name, callsign,
+        game_running, is_connected, sfps_key, cfps_key, ping_key, packet_ping,
+        shard_id, srv_id, srv_name, callsign,
         reg_raw, loc_display, self.bar_width,
         s.get("hop_status"), s.get("region_shards_seen"), s.get("health", {}).get("label"),
         (s.get('shard_observation') or {}).get('history_label'), s.get('feed_status'),
@@ -134,41 +127,6 @@ def render_original_bar(self):
         else:
             ping_col = "#ff2e55"
 
-    rst = s.get("restarts") if is_connected else None
-    if rst is None:
-        rst_txt = "--"
-        rst_col = "#64748b"
-    else:
-        rst_txt = str(rst)
-        rst_col = "#22c55e" if rst == 0 else ("#62ccff" if rst <= 2 else "#ff2e55")
-
-    # Live Server Population & Shard Population
-    shard_pop = s.get("shard_pop") if is_connected else None
-    srv_pop = s.get("srv_pop") if is_connected else None
-    if is_connected and (shard_pop is not None or srv_pop is not None):
-        if shard_pop is not None and srv_pop is not None:
-            pop_txt = f"{shard_pop} (SRV: {srv_pop})"
-        elif shard_pop is not None:
-            pop_txt = f"{shard_pop}"
-        else:
-            pop_txt = f"SRV: {srv_pop}"
-
-        if shard_pop is not None:
-            if shard_pop < 85:
-                pop_col = "#38bdf8"
-            elif shard_pop < 98:
-                pop_col = "#62ccff"
-            else:
-                pop_col = "#ef4444"
-        else:
-            pop_col = "#38bdf8"
-    else:
-        pop_txt = "--"
-        pop_col = "#64748b"
-
-    # Values have already passed the controller's session and freshness checks.
-    # Never revive an expired value directly from the log reader here.
-    ent_txt = f"{ent:,}" if ent is not None else "--"
 
     # Display server callsign, last shard, and region
     if is_connected:
@@ -392,17 +350,6 @@ def render_original_bar(self):
         bounds = c.bbox(value)
         x = max(val_x + 32, bounds[2]) if bounds else val_x + 32
 
-    # Segment POP: Population (Shard Population & Local Node Server Population)
-    if is_connected and pop_txt != "--":
-        _begin_segment()
-        pop_lbl = c.create_text(x, cy, text="POP:", anchor="w", fill="#64748b", font=font_std)
-        bbox = c.bbox(pop_lbl)
-        x = (bbox[2] + lbl_gap) if bbox else (x + 28)
-        val_x = x
-        pop_val = c.create_text(val_x, cy, text=pop_txt, anchor="w", fill=pop_col, font=font_std)
-        bbox = c.bbox(pop_val)
-        x = max(val_x + 88, bbox[2]) if bbox else (val_x + 88)
-
     # Segment E: Only a fresh measured ping, never a placeholder.
     if ping is not None:
         _begin_segment()
@@ -413,28 +360,6 @@ def render_original_bar(self):
         p_val = c.create_text(val_x, cy, text=ping_txt, anchor="w", fill=ping_col, font=font_std)
         bbox = c.bbox(p_val)
         x = max(val_x + 56, bbox[2]) if bbox else (val_x + 56)
-
-    # Segment F: Restarts (Color Coded)
-    if is_connected and rst_txt != "--":
-        _begin_segment()
-        rst_lbl = c.create_text(x, cy, text="RST:", anchor="w", fill="#64748b", font=font_std)
-        bbox = c.bbox(rst_lbl)
-        x = (bbox[2] + lbl_gap) if bbox else (x + 28)
-        val_x = x
-        rst_val = c.create_text(val_x, cy, text=rst_txt, anchor="w", fill=rst_col, font=font_std)
-        bbox = c.bbox(rst_val)
-        x = max(val_x + 22, bbox[2]) if bbox else (val_x + 22)
-
-    # Segment G: Fresh entities only, with no fallback to old log values.
-    if ent is not None:
-        _begin_segment()
-        e_lbl = c.create_text(x, cy, text="ENT:", anchor="w", fill="#64748b", font=font_std)
-        bbox = c.bbox(e_lbl)
-        x = (bbox[2] + lbl_gap) if bbox else (x + 28)
-        val_x = x
-        e_val = c.create_text(val_x, cy, text=ent_txt, anchor="w", fill="#cbd5e1", font=font_std)
-        bbox = c.bbox(e_val)
-        x = max(val_x + 60, bbox[2]) if bbox else (val_x + 60)
 
     # Logs provide a last-known location hint, not continuous player tracking.
     if is_connected and loc_txt not in ("--", "UNKNOWN", ""):

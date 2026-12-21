@@ -82,7 +82,7 @@ Type: files; Name: "{app}\launch_target.json"
 
 [Messages]
 #if Edition == "standard"
-WelcomeLabel2=Standard installs SynthScan without screen reading. Mining recognition, DisplayInfo readings and screen imports are not installed. Finder, People, reputation, log-based server information and manual planning remain available. Updates preserve Standard; adding screen reading requires explicitly installing Full.
+WelcomeLabel2=Standard installs SynthScan without screen reading. Mining recognition and screen imports are not installed. Generic DisplayInfo/population OCR is retired; Finder, People, reputation, log-based server information and manual planning remain available. Updates preserve Standard; adding mining OCR requires explicitly installing Full.
 #else
-WelcomeLabel2=Full includes local game-window screen reading for mining recognition, DisplayInfo readings and screen imports. Capture can be paused in Privacy & capture. Choose the separate Standard installer if you do not want screen-reading components installed.
+WelcomeLabel2=Full includes local game-window screen reading for mining recognition and screen imports. Generic DisplayInfo/population OCR is retired. Capture can be paused in Privacy & capture. Choose the separate Standard installer if you do not want screen-reading components installed.
 #endif

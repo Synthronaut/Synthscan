@@ -199,8 +199,8 @@ class HudMergeTests(unittest.TestCase):
                      "server_fps": 22, "ping_ms": 25, "entities": 12345, "shard_pop": 500})
         texts = self.rendered_text()
         self.assertIn("PING:", texts)
-        self.assertIn("ENT:", texts)
-        self.assertIn("12,345", texts)
+        self.assertNotIn("ENT:", texts)
+        self.assertNotIn("12,345", texts)
         self.assertIn("SRV FPS: 22.0", texts)
         self.hud.log_reader.entities = 12345
         self.now += 6

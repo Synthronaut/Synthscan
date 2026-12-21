@@ -42,7 +42,7 @@ RETIRED = {'notes'}  # Accept old saved selections without reinstalling retired 
 DEFAULTS = tuple(FEATURES)  # Complete mode: everything checked including OCR.
 NON_OCR_DEFAULTS = tuple(k for k in FEATURES if k != 'mining_recognition')  # No-OCR mode: everything except screen reading/OCR.
 NOTICES = {
-    'screen_reading': 'SCREEN READING · Captures the game window for local recognition. Screen frames are not uploaded. This is optional and adds capture/OCR components.',
+    'screen_reading': 'MINING OCR ONLY · Captures the game window only for local rock-signature recognition. No generic HUD, population or account data is read from pixels; frames are not uploaded.',
     'account': 'ACCOUNT ACCESS · Uses your locally signed-in game session for supported account requests. Never asks you to share a password or token.',
     'game_text': 'GAME TEXT · Changes the managed English localization file and language setting. Recovery copies stay in AppData. A game restart loads new labels.',
     'automated_input': 'AUTOMATED INPUT · Can send keys to the focused game when you enable the helper. Disabled by default.',

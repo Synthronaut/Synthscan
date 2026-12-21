@@ -3072,9 +3072,9 @@ class SynthScanApp:
         active = self.server_logger.get_active_session()
         if hasattr(self, "lbl_active_evidence"):
             state = self.top_hud.state
-            available = [key for key in ("server_fps", "ping_ms", "shard_pop", "srv_pop") if state.get(key) is not None]
+            available = [key for key in ("server_fps", "ping_ms") if state.get(key) is not None]
             status = state.get("health", {}).get("label", "")
-            detail = f"{status} · Live measurements: {len(available)}/4" if available else "No fresh performance or population readings · Return tracking remains active"
+            detail = f"{status} · Live measurements: {len(available)}/2" if available else "No fresh performance readings · Return tracking remains active"
             self.lbl_active_evidence.configure(text=detail if active else "Waiting for a game session")
         if active:
             self.lbl_active_status.configure(text="CONNECTED · METRICS REQUIRE A LIVE SOURCE", text_color=SC_TEXT_CYAN)
@@ -3228,8 +3228,6 @@ class SynthScanApp:
                 t_parts.append(f"SRV FPS: ~{tel['avg_sfps']:.1f}")
             if tel.get("avg_ping") is not None:
                 t_parts.append(f"PING: ~{tel['avg_ping']}ms")
-            if tel.get("restarts") is not None and tel["restarts"] > 0:
-                t_parts.append(f"RST: {tel['restarts']}")
             if t_parts and not (tel.get("sfps_samples") or tel.get("ping_samples")):
                 t_parts.insert(0, "LEGACY / UNVERIFIED")
             if t_parts:
@@ -3688,7 +3686,15 @@ class SynthScanApp:
             time.sleep(interval)
 
     def _hud_capture_loop(self):
-        """Optional pixel source, separate from mining OCR and never touching Tk."""
+        """Retired generic DisplayInfo capture.
+
+        Pixel capture is reserved for the mining recognizer. The former HUD
+        DisplayInfo worker produced population/debug values that are not an
+        authoritative 5.0 data source, so this thread intentionally idles.
+        """
+        self.telemetry_stop.wait()
+        return
+        """Legacy implementation retained below for source compatibility."""
         last_error = None
         failed_hwnd = None
         capture = WindowTelemetryCapture(lambda: self.top_hud.state.get("session_token"))

@@ -259,12 +259,11 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   const partyPrefCb = accSection.querySelector<HTMLInputElement>('[data-acc-pref="party_enabled"]')!;
   partyPrefCb.checked = true;
   partyPrefCb.dispatchEvent(new Event('change', { bubbles: true }));
-  accSection.querySelector<HTMLButtonElement>('[data-acc-di-level="3"]')?.click();
   checks.acceptance_renders_and_saves_prefs = Boolean(
     !accSection.hidden &&
       accSection.textContent?.includes('WATCHING') &&
       bridge.commands.some((c) => c.action === 'acceptance_save_prefs' && c.party_enabled === true && c.di_changed === false) &&
-      bridge.commands.some((c) => c.action === 'acceptance_save_prefs' && c.displayinfo_level === 3 && c.di_changed === true),
+      accSection.textContent?.includes('Generic r_DisplayInfo, population and HUD OCR are retired'),
   );
 
   // Switch to Rock Bookmarks

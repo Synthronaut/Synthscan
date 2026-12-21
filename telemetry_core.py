@@ -170,10 +170,10 @@ class IncrementalGameLog:
         self.location_hint = ""
         self.location_observed_at = None
         self.medical_imprint = ""
-        self.entities = None
         self.is_loading_screen = False
         self.gameplay_ready_at = None
         self._pu_spawn_emitted = False
+        self.entities = None
         self.observations.clear()
         if previous:
             self.events.append({"type": "left", "session": previous, "at": event_at if event_at is not None else time.time(), "reason": reason,
@@ -359,10 +359,6 @@ class IncrementalGameLog:
             self._observe("ping_ms", net.group(1), at)
             self._observe("loss_pct", net.group(2), at)
             self._observe("bwin_kbps", float(net.group(3)) * (1000 if net.group(4).upper() == "M" else 1), at)
-        population = re.search(r"Server:\s*([^,]+),\s*restarts\s+(\d+),\s*pop\.\s*\[shard\s+(\d+),\s*srv\s+(\d+)\]", line, re.I)
-        if population:
-            for key, value in zip(("restarts", "shard_pop", "srv_pop"), population.groups()[1:]):
-                self._observe(key, value, at)
 
     def _join(self, shard, at, line,time_source='game_log_timestamp'):
         full_id = shard.group(0).lower()
@@ -630,8 +626,6 @@ class EvidenceHealth:
             reasons.append(f"Game latency is high ({ping_ms:.0f} ms)")
             if status in ("UNKNOWN", "OBSERVED"):
                 status, label, color = "LATENCY", "NET: HIGH LATENCY", "#62ccff"
-        if restarts is not None and restarts > 0:
-            reasons.append(f"Game reports {int(restarts)} server restart(s); this alone does not predict another failure")
         should_voice = alert and now - self.last_voice_alert_ts >= 90
         if should_voice:
             self.last_voice_alert_ts = now

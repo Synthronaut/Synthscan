@@ -58,7 +58,7 @@ class RibbonSessionState:
 class CalmRibbonTelemetry:
     """Rate-limit and smooth fast-changing metrics so the ribbon never behaves like r_DisplayInfo."""
 
-    LIVE_KEYS = ('client_fps', 'ping_ms', 'server_fps', 'restarts', 'shard_pop', 'srv_pop', 'entities')
+    LIVE_KEYS = ('client_fps', 'ping_ms', 'server_fps')
     DEADBANDS = {'client_fps': 3.0, 'ping_ms': 3.0, 'server_fps': 1.0}
 
     def __init__(self, refresh_seconds=5.0, hold_seconds=9.0):

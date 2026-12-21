@@ -1,4 +1,8 @@
-"""DisplayInfo observations and persistent snare pull ledger for piracy & flight planning."""
+"""Log-backed snare pull ledger for piracy & flight planning.
+
+Population/debug DisplayInfo readings were removed in 5.0. This module keeps
+manual wait/pull history and never presents guessed population values.
+"""
 import json
 import math
 from pathlib import Path

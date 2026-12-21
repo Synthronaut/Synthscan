@@ -1974,7 +1974,7 @@ export class DesktopAppController {
         subEl.textContent = 'Your discoveries, journeys, confirmed hauls, and local share cards.';
       } else if (mode === 'acceptance') {
         titleEl.textContent = 'Automations';
-        subEl.textContent = 'Automatic acceptance, join chat toggle, status HUD alerts, and startup r_DisplayInfo.';
+        subEl.textContent = 'Automatic acceptance, join chat toggle, status HUD alerts, and mining-only OCR.';
       } else if (mode === 'bookmarks') {
         titleEl.textContent = 'Rock Bookmarks';
         subEl.textContent = 'Experimental player-operated rock return tests and /showlocation fixes.';

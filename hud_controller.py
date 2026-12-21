@@ -159,12 +159,10 @@ class TopTelemetryHUD:
                 "width": width, "height": min(380, rect["height"])}
 
     def parse_captured_image_background(self, image, session_token=None, observed_at=None):
-        """Optional debug-text decoder; called only by the dedicated capture worker."""
+        """Compatibility decoder; the generic capture worker is disabled in 5.0."""
         previous = self.bitmap_reader.parse_image(None)
         previous["shard_id"] = self.state.get("shard_id", "--")
         parsed = self.bitmap_reader.parse_image(image, previous)
-        # Recognition validates fields individually after checking row geometry.
-        # An obscured server name/restart count must not erase a readable ping.
         validated = parsed.pop("_validated_fields", ())
         for key in METRIC_LIMITS:
             if key not in validated:
@@ -218,17 +216,19 @@ class TopTelemetryHUD:
                 self.server_logger.end_session(reason="disconnected")
         else:
             for key, observation in reader.observations.items():
+                if key in ("shard_pop", "srv_pop", "restarts", "entities"):
+                    continue
                 self.metric_store.ingest({key: observation.value}, observation.source, observation.observed_at, token)
             if (parsed_state and parsed_state.get("_session_token") == token
                     and -1 <= now - parsed_state["_observed_at"] <= 5
                     and (self._server_identity is None or parsed_state["_observed_at"] >= self._server_identity[1])):
                 name = parsed_state.get("server_name")
                 if self._server_identity and name not in (None, "--", self._server_identity[0]):
-                    # An authority/server transition can happen inside one shard.
-                    # Do not carry the former node's FPS or population forward.
                     self.metric_store.observations.clear()
                     reader.observations.clear()
                     self.health_evaluator.stall_start_ts = None
+                # Compatibility data is accepted only for explicit callers;
+                # the generic capture worker is retired and never supplies it.
                 self.metric_store.ingest(parsed_state, "displayinfo_capture", parsed_state["_observed_at"], token)
                 if parsed_state.get("server_name") not in (None, "--"):
                     self._server_identity = (parsed_state["server_name"], parsed_state["_observed_at"])

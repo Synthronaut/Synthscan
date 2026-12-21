@@ -4,13 +4,6 @@ export interface AcceptanceViewCallbacks {
   onNotice?: (message: string) => void;
 }
 
-const DISPLAYINFO_OPTIONS: { level: number; title: string; subtitle: string }[] = [
-  { level: 0, title: 'Off (Default)', subtitle: 'Do not write r_DisplayInfo to user.cfg' },
-  { level: 1, title: 'r_DisplayInfo 1', subtitle: 'Compact FPS & server summary' },
-  { level: 2, title: 'r_DisplayInfo 2', subtitle: 'Expanded frame & performance stats' },
-  { level: 3, title: 'r_DisplayInfo 3', subtitle: 'Full performance, shard & network stats' },
-];
-
 function esc(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -68,22 +61,6 @@ export class AcceptanceViewController {
       this.savePrefs(payload);
     });
 
-    this.root.addEventListener('click', (ev) => {
-      const btn = (ev.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-acc-di-level]');
-      if (!btn) return;
-      const level = Math.max(0, Math.min(3, Number.parseInt(btn.dataset.accDiLevel ?? '0', 10) || 0));
-      const p = this.state?.prefs ?? {};
-      this.savePrefs({
-        enabled: Boolean(p.enabled),
-        party_enabled: Boolean(p.party_enabled),
-        friend_enabled: Boolean(p.friend_enabled),
-        hide_global_chat: Boolean(p.hide_global_chat),
-        hide_hud_alerts: Boolean(p.hide_hud_alerts),
-        displayinfo_level: level,
-        di_changed: true,
-      });
-    });
-
     this.renderBody();
   }
 
@@ -111,7 +88,6 @@ export class AcceptanceViewController {
     const st = this.state?.status ?? {};
     const fresh = Boolean(st.fresh);
     const armed = Boolean(st.armed);
-    const diLevel = Math.max(0, Math.min(3, Number(p.displayinfo_level ?? 0)));
 
     const pillClass = st.error
       ? 'is-warn'
@@ -200,18 +176,8 @@ export class AcceptanceViewController {
       </div>
 
       <div class="ss-card ss-set-card">
-        <div>
-          <div class="ss-section-heading">STARTUP TELEMETRY OVERLAY (<code>r_DisplayInfo</code> IN <code>user.cfg</code>)</div>
-          <p class="ss-muted-text">Applied automatically to Star Citizen's <code>user.cfg</code> for future launches.</p>
-        </div>
-        <div class="ss-acc-di-grid">
-          ${DISPLAYINFO_OPTIONS.map((opt) => `
-            <button type="button" class="ss-acc-di-card ${diLevel === opt.level ? 'is-selected' : ''}" data-acc-di-level="${opt.level}">
-              <strong>${esc(opt.title)}</strong>
-              <span>${esc(opt.subtitle)}</span>
-            </button>
-          `).join('')}
-        </div>
+        <div class="ss-section-heading">MINING OCR SCOPE</div>
+        <p class="ss-muted-text">Screen recognition is limited to mining rock signatures. Generic r_DisplayInfo, population and HUD OCR are retired for Star Citizen 5.0.</p>
       </div>
     `;
   }

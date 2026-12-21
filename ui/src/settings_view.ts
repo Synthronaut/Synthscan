@@ -582,7 +582,7 @@ export class SettingsViewController {
             ` : ''}
             <button type="button" class="ss-tile-btn" data-set-action="open_acceptance">
               <strong>Automations…</strong>
-              <span>Configure contract auto-accept, F12 global chat toggle, and r_DisplayInfo</span>
+              <span>Configure contract auto-accept, F12 global chat toggle, and mining-only OCR scope</span>
             </button>
           </div>
         </div>
