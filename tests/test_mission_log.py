@@ -167,6 +167,7 @@ class MissionLogTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.book.export(self.root/'profile/reputation_snapshot.json')
 
     def test_fraction_alone_does_not_invent_a_participant_count(self):
+        self.assertEqual(split_comparison(150,38,4)['match'],'Matches 1/4 rounded up')
         result=split_comparison(250, 50)
         self.assertIsNone(result['equal_split'])
         self.assertEqual(result['effective_divisor'], 5)

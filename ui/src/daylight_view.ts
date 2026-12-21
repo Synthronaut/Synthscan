@@ -8,6 +8,7 @@ import {
 } from './daylight_math';
 import type { DaylightState, DesktopBridge } from './bridge';
 import defaultCatalogueJson from './data/daylight_catalogue.json';
+import nyxSites from './data/nyx1.json';
 
 export type ArrivalMode = 'now' | 'minutes' | 'custom';
 
@@ -98,6 +99,14 @@ export class DaylightViewController {
   private observationTimeString = '';
 
   private currentCalibrationText = 'Community estimate · not calibrated';
+  private calibration: DaylightState['calibration'] = {};
+  private catalogueSignature = defaultCatalogueJson.signature;
+  private patch = '5.0.0';
+  private localNyx = false;
+
+  private nyxKey(): string {
+    return JSON.stringify(['nyx1', this.patch, this.selectedSiteName]);
+  }
   private syncStatusText = 'Catalogue ready';
 
   constructor(container: HTMLElement, bridge: DesktopBridge, options: DaylightViewOptions = {}) {
@@ -129,10 +138,19 @@ export class DaylightViewController {
   }
 
   private updateCatalogueData(bodies: BodyRecord[], sites: SiteRecord[]): void {
-    this.bodies = bodies;
-    this.sites = sites;
+    this.localNyx = !bodies.some(b => b.system === 'Nyx' && b.name === 'Nyx I');
+    this.bodies = [...bodies];
+    this.sites = [...sites];
+    if (this.localNyx) {
+      // Build 13468618. A zero period is a placeholder, never forecast as stationary.
+      this.bodies.push({system:'Nyx',name:'Nyx I',radius_km:1000,period_seconds:0,
+        center_km:[6469339.219763,-3794425.469167,0],quaternion:[1,0,0,0],
+        star_km:[0,0,0],star_radius_km:365600,correction_degrees:0});
+      for (const [name,coordinates_km] of Object.entries(nyxSites))
+        this.sites.push({name,coordinates_km,system:'Nyx',body:'Nyx I',kind:'Surface site'});
+    }
     this.bodyModels.clear();
-    for (const b of bodies) {
+    for (const b of this.bodies) {
       try {
         this.bodyModels.set(b.name, bodyFromRecord(b));
       } catch {
@@ -143,12 +161,15 @@ export class DaylightViewController {
 
   public updateFromDaylightState(state?: DaylightState): void {
     if (!state) return;
+    this.calibration = state.calibration ?? {};
+    this.catalogueSignature = state.catalogue?.signature ?? defaultCatalogueJson.signature;
+    this.patch = state.build?.patch || this.patch;
 
     if (state.catalogue?.bodies && state.catalogue?.sites) {
       this.updateCatalogueData(state.catalogue.bodies, state.catalogue.sites);
     }
 
-    if (state.preferences) {
+    if (state.preferences && !(this.localNyx && this.selectedBody === 'Nyx I')) {
       if (state.preferences.system && this.getAvailableSystems().includes(state.preferences.system)) {
         this.selectedSystem = state.preferences.system;
       }
@@ -304,7 +325,7 @@ export class DaylightViewController {
   }
 
   private recalculate(): void {
-    const bodyModel = this.bodyModels.get(this.selectedBody);
+    let bodyModel = this.bodyModels.get(this.selectedBody);
     const site = this.sites.find(
       (s) => s.system === this.selectedSystem && s.body === this.selectedBody && s.name === this.selectedSiteName,
     );
@@ -319,7 +340,28 @@ export class DaylightViewController {
     this.lastCalculatedAt = arrivalAt;
 
     try {
-      this.lastCalculationResult = forecast(bodyModel, site.coordinates_km, arrivalAt, 0.0, 3);
+      const calibration = this.calibration?.[this.selectedBody];
+      let offset = calibration?.phase_offset ?? 0;
+      this.currentCalibrationText = calibration?.quality ?? 'Community estimate · not calibrated';
+      if (this.localNyx && site.body === 'Nyx I') {
+        this.lastCalculationResult = null;
+        const obs = JSON.parse(globalThis.localStorage?.getItem(this.nyxKey()) || '{}');
+        if (!(obs.period >= 60 && obs.period <= 604800 && Math.abs(Date.now()/1000-obs.at) <= 604800)) {
+          const label = this.container.querySelector('#dl-calib-summary');
+          if (label) label.textContent = 'Nyx I · Timing not calibrated';
+          this.renderEmptyState('Nyx I · Rotation timing needs two consecutive sunrises or two consecutive sunsets at this location. Use Record Sunrise / Sunset below. ' +
+            (obs.at ? 'First observation saved. Record the next ' + (obs.kind === 'sunrise' ? 'sunrise' : 'sunset') + ' here.' : ''));
+          return;
+        }
+        bodyModel = {...bodyModel, period:obs.period};
+        const crossing = forecast(bodyModel,site.coordinates_km,obs.at);
+        if (crossing.continuous || crossing.half_day_angle === null) throw new Error('No crossing');
+        offset = (obs.kind === 'sunrise' ? 1 : -1)*crossing.half_day_angle-crossing.hour_angle;
+        this.currentCalibrationText = 'Nyx I · Local estimate from consecutive observations at this site';
+      }
+      const label = this.container.querySelector('#dl-calib-summary');
+      if (label) label.textContent = this.currentCalibrationText;
+      this.lastCalculationResult = forecast(bodyModel, site.coordinates_km, arrivalAt, offset, 3);
       this.renderActiveForecast(bodyModel, site, this.lastCalculationResult);
     } catch {
       this.lastCalculationResult = null;
@@ -497,15 +539,7 @@ export class DaylightViewController {
       `,
       )
       .join('');
-    const nyxPlaceholder = systems.includes('Nyx')
-      ? ''
-      : `
-        <button type="button" class="ss-system-pill is-placeholder" disabled aria-disabled="true" title="Nyx planets &amp; day/night cycles coming soon">
-          <span class="ss-sys-dot"></span>
-          Nyx <span class="ss-sys-soon">Soon</span>
-        </button>
-      `;
-    nav.innerHTML = activeButtons + nyxPlaceholder;
+    nav.innerHTML = activeButtons;
   }
 
   private populateBodySelect(): void {
@@ -532,12 +566,14 @@ export class DaylightViewController {
       for (const b of moonsAndOthers) {
         const periodHours = (Math.abs(b.period_seconds) / 3600).toFixed(1);
         const selAttr = b.name === this.selectedBody ? 'selected' : '';
-        html += `<option value="${b.name}" ${selAttr}>${b.name} (${periodHours}h rotation)</option>`;
+        const timing = this.localNyx && b.name === 'Nyx I' ? 'local observations' : periodHours+'h rotation';
+        html += `<option value="${b.name}" ${selAttr}>${b.name} (${timing})</option>`;
       }
       html += '</optgroup>';
     }
 
     sel.innerHTML = html;
+    sel.value = this.selectedBody;
   }
 
   private populateSiteSelect(): void {
@@ -831,6 +867,7 @@ export class DaylightViewController {
   }
 
   private savePreferences(): void {
+    if (this.localNyx && this.selectedBody === 'Nyx I') return;
     void this.bridge.sendCommand({
       action: 'daylight_preferences',
       system: this.selectedSystem,
@@ -903,7 +940,19 @@ export class DaylightViewController {
       return;
     }
 
-    const defaultSig = (defaultCatalogueJson as { signature?: string }).signature ?? '';
+    if (this.localNyx && this.selectedBody === 'Nyx I') {
+      const key = this.nyxKey();
+      const previous = JSON.parse(localStorage.getItem(key) || '{}');
+      const period = previous.kind === this.observationKind ? epochSeconds-previous.at : 0;
+      if (previous.at && period < 60 && previous.kind === this.observationKind) {
+        if (errorEl) { errorEl.textContent = 'Record the next crossing after the last saved time.'; errorEl.hidden = false; }
+        return;
+      }
+      localStorage.setItem(key,JSON.stringify({at:epochSeconds,kind:this.observationKind,period}));
+      this.closeObservationModal();
+      this.recalculate();
+      return;
+    }
 
     void this.bridge.sendCommand({
       action: 'daylight_observe',
@@ -912,7 +961,7 @@ export class DaylightViewController {
       site: this.selectedSiteName,
       kind: this.observationKind,
       observed_at: epochSeconds,
-      signature: defaultSig,
+      signature: this.catalogueSignature,
     });
 
     this.showToast(`Saved ${this.observationKind} observation for ${this.selectedBody}.`);
@@ -1176,7 +1225,7 @@ export class DaylightViewController {
       `Next Sunset: ${sunsetStr}`,
       `Upcoming Daylight Windows:`,
       windowsStr,
-      `Rotation: ${bodyModel ? (bodyModel.period / 3600).toFixed(2) : '?'} hours · Coordinates: [${site?.coordinates_km.map((c) => c.toFixed(0)).join(', ')}] km`,
+      `Rotation: ${(fc.period_seconds / 3600).toFixed(2)} hours · Coordinates: [${site?.coordinates_km.map((c) => c.toFixed(0)).join(', ')}] km`,
       `Calibration: ${this.currentCalibrationText}`,
     ].join('\n');
 

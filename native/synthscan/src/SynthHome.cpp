@@ -956,9 +956,20 @@ void create(){
         info.rcWork.left+(info.rcWork.right-info.rcWork.left-width)/2,info.rcWork.top+(info.rcWork.bottom-info.rcWork.top-height)/2,width,height,nullptr,nullptr,cls.hInstance,nullptr);
     BOOL dark=TRUE;DwmSetWindowAttribute(window,20,&dark,sizeof(dark));
     SynthPages::initialize(window);
-    const wchar_t* names[]={L"Home",L"Item & Ship Finder",L"Citizens",L"Mission & Wallet Log",L"Knick-Knacks",L"Server History",L"Blueprint Library",L"Mining Tools",L"Executive Hangar",L"Flight / Piracy",L"Hardware Monitor",L"Day/Night Forecast",L"Automations",L"Fate Roulette",L"Settings"};
-    const char* actions[]={"home","directory","mission_log","servers","blueprints","planner","executive_hangar","hud_piracy","telemetry","daylight","acceptance","roulette","settings"};
-    for(int i=0;i<int(sizeof(names)/sizeof(names[0]));i++){int cid=strcmp(actions[i],"settings")==0?114:strcmp(actions[i],"telemetry")==0?119:strcmp(actions[i],"roulette")==0?120:100+i;add(cid,names[i],actions[i],true);}
+    // Keep stable control IDs for saved layouts. A label and its route are inseparable.
+    add(100,L"Home","home",true);
+    add(101,L"Item & Ship Finder","directory",true);
+    add(103,L"Mission & Wallet Log","mission_log",true);
+    add(105,L"Server History","servers",true);
+    add(106,L"Blueprint Library","blueprints",true);
+    add(107,L"Mining Tools","planner",true);
+    add(108,L"Executive Hangar","executive_hangar",true);
+    add(109,L"Flight / Piracy","hud_piracy",true);
+    add(119,L"Hardware Monitor","telemetry",true);
+    add(111,L"Day/Night Forecast","daylight",true);
+    add(112,L"Automations","acceptance",true);
+    add(120,L"Fate Roulette","roulette",true);
+    add(114,L"Settings","settings",true);
     add(200,L"Mining HUD\nAutomatic scan reading","hud_mining",false);add(201,L"Finder HUD\nShops & player market","hud_finder",false);
     add(202,L"Missions HUD\nContracts & reputation","hud_missions",false);add(203,L"Hangars HUD\nContested-zone timing","hud_hangars",false);
     add(218,L"Current session  \u25BE","",false);
@@ -1151,7 +1162,8 @@ int paintCheck(const std::filesystem::path& output){
     Gdiplus::GdiplusStartupInput input;ULONG_PTR token=0;Gdiplus::GdiplusStartup(&token,&input,nullptr);
     HWND fixture=CreateWindowExW(WS_EX_NOACTIVATE,L"STATIC",L"Hidden paint check",WS_POPUP,-32000,-32000,10,10,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
     bool exitRouted=false;
-    initialize(fixture,output,[&](const std::string& command){exitRouted=command=="exit";});create();
+    std::string routed;
+    initialize(fixture,output,[&](const std::string& command){routed=command;exitRouted=command=="exit";});create();
     SetWindowPos(window,nullptr,-32000,-32000,1240,840,SWP_NOZORDER|SWP_NOACTIVATE);
     BITMAPINFO info{};info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);info.bmiHeader.biWidth=2048;info.bmiHeader.biHeight=-1024;info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;info.bmiHeader.biCompression=BI_RGB;
     HDC dc=CreateCompatibleDC(nullptr);void* pixels=nullptr;HBITMAP bitmap=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&pixels,nullptr,0);HGDIOBJ old=SelectObject(dc,bitmap);
@@ -1274,6 +1286,19 @@ int paintCheck(const std::filesystem::path& output){
     for(const auto& b:buttons)SetWindowSubclass(b.hwnd,count,99,reinterpret_cast<DWORD_PTR>(&notifications));
     for(int i=0;i<20;i++)layout();
     for(const auto& b:buttons)RemoveWindowSubclass(b.hwnd,count,99);
+    auto checkRoute=[&](const wchar_t* label,const char* expected){
+        const auto b=std::find_if(buttons.begin(),buttons.end(),[&](const auto& item){return item.label==label;});
+        if(b==buttons.end())return !available(expected);
+        routed.clear();
+        SendMessageW(window,WM_COMMAND,MAKEWPARAM(b->id,BN_CLICKED),LPARAM(b->hwnd));
+        return routed==expected;
+    };
+    sidebarClean &= checkRoute(L"Blueprint Library","blueprints");
+    sidebarClean &= checkRoute(L"Executive Hangar","executive_hangar");
+    sidebarClean &= checkRoute(L"Hardware Monitor","telemetry");
+    sidebarClean &= checkRoute(L"Server History","servers");
+    sidebarClean &= checkRoute(L"Day/Night Forecast","daylight");
+    sidebarClean &= checkRoute(L"Settings","settings");
     SendMessageW(window,WM_COMMAND,MAKEWPARAM(117,BN_CLICKED),0);
     bool composited=(GetWindowLongPtrW(window,GWL_EXSTYLE)&WS_EX_COMPOSITED)!=0;
     QueryPerformanceCounter(&finish);bool focus=foreground==GetForegroundWindow();

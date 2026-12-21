@@ -225,6 +225,16 @@ export class MissionViewController {
 
         <div id="mission-panel-missions" class="ss-mission-subpanel">
           <div id="mission-kpis" class="ss-mission-kpis"></div>
+          <details class="ss-card" id="mission-party">
+            <summary class="ss-section-heading" style="cursor:pointer">Party reward calculator</summary>
+            <p class="ss-hint-line">Use the number who accepted the shared contract. Enter one faction at a time. These estimates exclude bonuses, fees and other wallet activity.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <label>Participants <input id="party-size" type="number" min="1" max="1000" value="2"></label>
+              <label>Listed aUEC <input id="party-money" type="number" min="0" placeholder="Total"></label>
+              <label>Base reputation <input id="party-rep" type="number" min="0" placeholder="Per faction"></label>
+            </div>
+            <p><output id="party-result" aria-live="polite"></output></p>
+          </details>
 
           <div id="mission-promotions-banner" class="ss-mission-promotions-banner" style="display:none"></div>
 
@@ -311,6 +321,20 @@ export class MissionViewController {
     this.missionsPanelEl = q('#mission-panel-missions');
     this.walletPanelEl = q('#mission-panel-wallet');
     this.kpiEl = q('#mission-kpis');
+    const estimate = () => {
+      const count = q<HTMLInputElement>('#party-size').valueAsNumber;
+      const money = q<HTMLInputElement>('#party-money').valueAsNumber;
+      const rep = q<HTMLInputElement>('#party-rep').valueAsNumber;
+      const parts: string[] = [];
+      if (Number.isInteger(count) && count >= 1 && count <= 1000) {
+        if (Number.isSafeInteger(money) && money >= 0)
+          parts.push('Equal share ≈ ' + (money/count).toLocaleString(undefined,{maximumFractionDigits:2}) + ' aUEC each');
+        if (Number.isSafeInteger(rep) && rep >= 0)
+          parts.push('Rep per player if split and rounded up ' + Math.ceil(rep/count) + ' · if paid in full ' + rep);
+      }
+      q('#party-result').textContent = parts.join(' · ') || 'Enter a participant count and a whole reward amount.';
+    };
+    q('#mission-party').addEventListener('input', estimate);
     this.promotionsEl = q('#mission-promotions-banner');
     this.factionEl = q('#mission-factions');
     this.dailyEl = q('#mission-daily');

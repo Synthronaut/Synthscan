@@ -26,6 +26,25 @@ class LoggerTests(unittest.TestCase):
     def save(self, name, data):
         (self.root/name).write_text(json.dumps(data), encoding='utf-8')
 
+    def test_local_balance_tracks_net_change_without_account_rpc(self):
+        self.save('capture_privacy.json', dict(schema=1, account_access=True))
+        def sample(at, amount, token='first'):
+            self.save('session_state.json', dict(game_pids=[1], session_token=token,
+                sc_telemetry=dict(player_name='Test', observed_at=self.start+at,
+                                  credit_balance=amount, connected=True)))
+            self.logger.tick(self.start+at)
+        sample(5, 0)
+        self.logger.book.mission(dict(id='sample',at=self.start+9,status='Complete'),
+                                 session=self.logger.session)
+        sample(10, 31687)
+        sample(11, 90000, 'second')
+        sample(35, 90100, 'second')
+        view = self.logger.book.view()
+        self.assertEqual(view['rows'][0]['observed_money'],31687)
+        windows = [w for w in view['changes'] if w.get('source')=='sc_telemetry']
+        self.assertEqual(sorted(w['delta'] for w in windows),[100,31687])
+        self.assertEqual(sum(w['associated'] for w in windows),1)
+
     def test_disabled_account_collection_stops_new_samples_and_queries(self):
         self.save('capture_privacy.json', dict(schema=1, account_access=False))
         self.save('reputation_snapshot.json', reputation(1000, self.start+10))

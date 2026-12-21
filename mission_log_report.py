@@ -36,6 +36,8 @@ def mission_detail(row):
                       f"  Base source: {comparison['amount_source']}"])
     lines.append(f"Listed aUEC: {number(row['base_money'])}; equal split: {number(row['money_comparison']['equal_split'])}; wallet net: {number(row['observed_money'], True)}")
     for window in row['windows']:
+        if window.get('source') == 'sc_telemetry':
+            lines.append('Local game telemetry · net wallet change around this ending')
         lines.append(f"{window['kind']} {window['track']}: {number(window['before'])} → {number(window['after'])} ({number(window['delta'], True)}) | {clock(window['start'])}–{clock(window['end'])} | {window['reason']}")
     lines.extend(['', 'A balance window is a correlation, not a transaction receipt. Purchases, transfers, other rewards and penalties can affect it.',
                   'Unobserved changes stay unknown. Equal-split and full-reward matches are comparisons, not confirmed game rules.', f"Mission ID: {row['id']}"])

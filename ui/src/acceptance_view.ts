@@ -203,6 +203,7 @@ export class AcceptanceViewController {
         <div>
           <div class="ss-section-heading">STARTUP TELEMETRY OVERLAY (<code>r_DisplayInfo</code> IN <code>user.cfg</code>)</div>
           <p class="ss-muted-text">Applied automatically to Star Citizen's <code>user.cfg</code> for future launches.</p>
+          <p class="ss-muted-text" style="color:#efba70">Screen reading · Full edition only. Level 3 lets Server HUD read visible shard and server counts locally from the game window. Frames stay on this PC. Reading pauses on focus loss by default. Select Off to disable it.</p>
         </div>
         <div class="ss-acc-di-grid">
           ${DISPLAYINFO_OPTIONS.map((opt) => `

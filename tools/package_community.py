@@ -114,6 +114,8 @@ def stage_source(destination,edition="full"):
     shutil.copy2(ROOT/'docs/deployment-readiness-2026-11-09.md',destination/'docs/deployment-readiness-2026-11-09.md')
     if (ROOT/'docs/GEMINI-HANDOFF.md').exists():shutil.copy2(ROOT/'docs/GEMINI-HANDOFF.md',destination/'docs/GEMINI-HANDOFF.md')
     if (ROOT/'ui').exists():copy_tree(ROOT/'ui',destination/'ui')
+    if edition == 'full':
+        shutil.copy2(ROOT/'displayinfo_glyphs.npz',destination/'displayinfo_glyphs.npz')
     shutil.copy2(ROOT/'assets/snare_watch.wav',destination/'assets/snare_watch.wav')
     copy_tree(ROOT/'assets/branding',destination/'assets/branding')
     if (ROOT/'.github').exists():copy_tree(ROOT/'.github',destination/'.github')

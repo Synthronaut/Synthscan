@@ -83,9 +83,18 @@ def build(standard,full,output,url_base,key_file=None,sequence=None):
         if relative in ('release_integrity.json','release.json','edition.txt') or not production_file(relative):continue
         name=reverse.get(relative,'core');target=destinations[name]/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(standard/relative,target)
     # The completed native application performs recognition directly using its
-    # embedded model and shared OpenCV DLL. Legacy Python OCR/capture stacks are
-    # not part of this runtime: shipping a second reader adds size and attack
-    # surface without supplying an active feature.
+    # embedded model and shared OpenCV DLL. The optional DisplayInfo reader
+    # uses its own anchor atlas and recognition engine in the Full module.
+    reader_files = {'displayinfo_glyphs.npz','validated_displayinfo.py','displayinfo_reader.py',
+                    'window_telemetry_capture.py','capture_privacy.py'}
+    packages = {'cv2','windows_capture','rapidocr_onnxruntime','onnxruntime','PIL',
+                'pyclipper','scipy','scipy.libs','flatbuffers'}
+    for relative in sorted(full_files - standard_files):
+        if relative in reader_files or (relative.startswith('runtime/Lib/site-packages/')
+                and relative.split('/')[3] in packages):
+            target = destinations['mining_recognition']/relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(full/relative, target)
     for relative in sorted(REPLACEMENTS):
         if relative in ('release_integrity.json','release.json','edition.txt') or not production_file(relative):continue
         target=destinations['mining_recognition']/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(full/relative,target)

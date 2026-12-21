@@ -45,6 +45,56 @@ def numeric_token(text, kind):
     return value if 0 <= value <= limit else None
 
 
+class RibbonPopulation:
+    """One bounded OCR task. Never reuse results across a focus loss or hop."""
+    def __init__(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from window_telemetry_capture import WindowTelemetryCapture
+        self.token = None
+        self.capture = WindowTelemetryCapture(lambda:self.token, interval=2)
+        self.reader = ValidatedDisplayInfoReader()
+        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='population')
+        self.pending = self.sample = None
+        self.generation = 0
+
+    def reset(self):
+        self.token = self.sample = None
+        self.generation += 1
+        self.capture.stop()
+
+    def close(self):
+        self.reset()
+        self.pool.shutdown(wait=False, cancel_futures=True)
+
+    def update(self, token, hud, now):
+        from window_telemetry_capture import game_window_handle
+        hwnd = game_window_handle() if token else None
+        if self.token != token or self.capture.hwnd != hwnd or self.capture.finished:
+            self.reset()
+            if hwnd:
+                self.token = token
+                self.capture.start(hwnd)
+        if not hwnd:
+            return
+        if self.pending and self.pending[0].done():
+            future, at, generation = self.pending
+            self.pending = None
+            if generation == self.generation:
+                result = future.result()
+                if {'shard_pop','srv_pop'} <= set(result.get('_validated_fields',())):
+                    shard, server = result['shard_pop'], result['srv_pop']
+                    if 0 < server <= shard <= 100000:
+                        self.sample = (at,shard,server)
+        if not self.pending:
+            frame = self.capture.take_latest()
+            if frame and frame[2] == token and 0 <= now-frame[1] < 4:
+                self.pending = (self.pool.submit(self.reader.parse_image,frame[0]),frame[1],self.generation)
+        if self.sample and 0 <= now-self.sample[0] < 6:
+            for key, value in zip(('shard_pop','srv_pop'),self.sample[1:]):
+                hud[key] = value
+                hud['metric_meta'][key] = dict(source='displayinfo',observed_at=self.sample[0])
+
+
 class ValidatedDisplayInfoReader:
     def __init__(self, recognizer=None):
         self.anchors = FastDisplayInfoBitmapReader()

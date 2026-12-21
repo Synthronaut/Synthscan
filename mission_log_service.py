@@ -107,6 +107,7 @@ class Logger:
                 pass
         self.game_log = Path(game_log) if game_log else None
         self.character = ''
+        self.last_local_wallet = None
         self.session = ''
         self.started = 0
         self.next_catalog = 0
@@ -260,6 +261,23 @@ class Logger:
             with self.book.db:
                 self.book.set_meta('evidence_position', position)
 
+    def sample_local_wallet(self, context, now):
+        """Record local balances separately from authenticated ledger observations."""
+        t = context.get('sc_telemetry') or {}
+        at, amount = t.get('observed_at'), t.get('credit_balance')
+        token, player = context.get('session_token'), t.get('player_name')
+        if not (self.session and token and player and context.get('game_pids')
+                and t.get('connected') and type(amount) is int and amount >= 0
+                and isinstance(at, (int,float)) and at >= self.started and 0 <= now-at < 5):
+            return
+        key = 'local:' + hashlib.sha256(json.dumps([self.session,token,player]).encode()).hexdigest()
+        before = self.last_local_wallet
+        if before and before[0] == key and (at <= before[1] or
+                (amount == before[2] and at-before[1] < 10)):
+            return
+        self.book.local_balance(key, self.session, at, amount)
+        self.last_local_wallet = (key, at, amount)
+
     def ingest_service(self, value):
         if value.get('own_character_verified') is not True or not value.get('character_key'):
             return
@@ -406,7 +424,9 @@ class Logger:
                 if self.changed('session_overview.json'):
                     self.restore_sessions()
                 self.reconcile_sessions()
-                self.context(read(self.directory/'session_state.json'))
+                local = read(self.directory/'session_state.json')
+                self.context(local)
+                self.sample_local_wallet(local, now)
                 service = read(self.directory/'mission_service_snapshot.json')
                 if service and self.changed('mission_service_snapshot.json'):
                     self.ingest_service(service)

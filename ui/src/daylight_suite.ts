@@ -111,6 +111,9 @@ export async function runDaylightRegressionSuite(root: HTMLElement): Promise<Day
     failures.push(`Observation modal flow failed: opened=${modalOpened}, commandSent=${observationCommandSent}`);
   }
 
+  root.querySelector<HTMLButtonElement>('.ss-system-pill[data-sys="Nyx"]')?.click();
+  if (bodySelect?.value !== 'Nyx I' || !root.querySelector('#dl-display-area')?.textContent?.includes('two consecutive'))
+    failures.push('Nyx I must require observed timing before issuing a forecast: '+bodySelect?.value+' '+root.querySelector('#dl-display-area')?.textContent?.slice(0,120));
   controller.destroy();
 
   return {

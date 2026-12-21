@@ -101,6 +101,9 @@ class FakeElement {
     this.ownerDocument = doc;
   }
 
+  public get valueAsNumber(): number {
+    return this.value.trim() ? Number(this.value) : NaN;
+  }
   public get value(): string {
     if (this._value !== undefined) return this._value;
     if (this.tagName === 'SELECT') {

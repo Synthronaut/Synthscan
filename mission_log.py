@@ -164,6 +164,8 @@ def split_comparison(base, observed, participants=None):
         result['match'] = 'Matches full amount'
     elif participants and participants > 1 and close(observed, base / participants):
         result['match'] = f'Matches 1/{participants} split'
+    elif participants and participants > 1 and observed > 0 and observed == math.ceil(base / participants):
+        result['match'] = f'Matches 1/{participants} rounded up'
     elif observed == 0:
         result['match'] = 'No change observed'
     else:
@@ -294,6 +296,15 @@ class MissionLog:
                             (value['character'], value['read_at'], json.dumps(value, allow_nan=False)))
         return True
 
+    def local_balance(self, key, session, at, amount):
+        if not key.startswith('local:') or not session or not finite(at) or type(amount) is not int or amount < 0:
+            return
+        sample = dict(character=key, session=session, read_at=at, balances={'AUEC':amount},
+                      source='sc_telemetry')
+        with self.db:
+            self.db.execute('INSERT OR IGNORE INTO wallets VALUES(?,?,?)',
+                            (key, at, json.dumps(sample, allow_nan=False)))
+
     def participation(self, mission, character, at):
         count = mission.get('participants')
         if not character or not finite(at) or type(count) is not int or not 1 <= count <= 100:
@@ -354,7 +365,16 @@ class MissionLog:
                 candidates = []
                 other_endings = []
                 for m in missions:
-                    if m.get('character') != character or not m.get('ended_at'):
+                    if not m.get('ended_at'):
+                        continue
+                    if table == 'wallets' and sample.get('source') == 'sc_telemetry':
+                        if not sample.get('session') or m.get('ended_session', m.get('session')) != sample['session']:
+                            continue
+                        # Do not reach behind the first balance after a hop, or
+                        # attach an offline gap to a nearby valid completion.
+                        if at-before['read_at'] > 15 or m['ended_at'] < before['read_at']:
+                            continue
+                    elif m.get('character') != character:
                         continue
                     if not before['read_at']-grace <= m['ended_at'] <= at+grace:
                         continue
@@ -368,7 +388,7 @@ class MissionLog:
                     candidates.append(m['id'])
                 endings = list(dict.fromkeys(candidates+other_endings))
                 reason = ('Session boundary' if before.get('session') != sample.get('session') else
-                          'Long gap between reads' if at-before['read_at'] > max_gap else
+                          'Long gap between reads' if at-before['read_at'] > (15 if sample.get('source')=='sc_telemetry' else max_gap) else
                           'Overlapping mission endings' if len(endings) > 1 else
                           'Single non-completion in window' if other_endings else
                           'Single completion in window' if len(candidates) == 1 else 'Unmatched balance change')
@@ -378,6 +398,8 @@ class MissionLog:
                             track=key, before=left, after=right, delta=right-left,
                             missions=endings, other_endings=other_endings, reason=reason,
                             associated=len(endings) == 1 and reason in ('Single completion in window', 'Single non-completion in window'))
+                if sample.get('source') == 'sc_telemetry':
+                    item['source'] = 'sc_telemetry'
                 if table == 'reputation' and right > left:
                     try:
                         from reputation_ranks import detect_promotion
