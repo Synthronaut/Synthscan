@@ -63,7 +63,7 @@ export class PiracyViewController {
   // Local sub-navigation & interactive calculator state (Flight first, Piracy second)
   private subView: PiracySubView = 'flight';
   private selectedHullFocus = '';
-  private combatFilter: 'all' | 'kill' | 'loss' = 'all';
+  private combatFilter: 'all' | 'kill' | 'loss' | 'incident' = 'all';
 
   // Snare planner inputs
   private selectedLaneId = TRADE_LANE_PRESETS[0].id;
@@ -333,6 +333,7 @@ export class PiracyViewController {
                 <button type="button" class="ss-subtab-btn is-active" data-combat-filter="all">All</button>
                 <button type="button" class="ss-subtab-btn" data-combat-filter="kill">Kills</button>
                 <button type="button" class="ss-subtab-btn" data-combat-filter="loss">Losses</button>
+                <button type="button" class="ss-subtab-btn" data-combat-filter="incident">Incidents</button>
               </div>
             </div>
             <div class="ss-table-scroll ss-piracy-scroll">
@@ -591,7 +592,7 @@ export class PiracyViewController {
 
     for (const btn of this.combatFilterBtns) {
       btn.addEventListener('click', () => {
-        const next = (btn.dataset.combatFilter as 'all' | 'kill' | 'loss') || 'all';
+        const next = (btn.dataset.combatFilter as 'all' | 'kill' | 'loss' | 'incident') || 'all';
         this.combatFilter = next;
         for (const b of this.combatFilterBtns) {
           b.classList.toggle('is-active', b.dataset.combatFilter === next);
@@ -964,12 +965,14 @@ export class PiracyViewController {
     const kiaBreak = kiaCount > 0 ? ` (${kiaCount} Pilot K.I.A.)` : '';
     this.combatSummaryEl.textContent = `${totalKills} kills${killBreak} · ${totalLosses} losses${kiaBreak}`;
 
+    const incident = (ev: typeof entries[number]) =>
+      ev.kind === 'loss' && /^(hazard|(?:fatal )?collision|self[ -]?destruct)$/i.test(ev.reason || '');
     const rows = this.combatFilter === 'all'
       ? entries
-      : entries.filter((ev) => ev.kind === this.combatFilter);
+      : entries.filter((ev) => this.combatFilter === 'incident' ? incident(ev) : ev.kind === this.combatFilter);
 
     if (rows.length === 0) {
-      const label = this.combatFilter === 'kill' ? 'ship kills' : this.combatFilter === 'loss' ? 'ship losses' : 'ship combat events';
+      const label = this.combatFilter === 'kill' ? 'ship kills' : this.combatFilter === 'loss' ? 'ship losses' : this.combatFilter === 'incident' ? 'non-combat incidents' : 'ship combat events';
       this.combatTbodyEl.innerHTML = `<tr><td colspan="5" class="ss-muted-text">No ${label} logged yet. Destroyed targets and ship losses stream live from Game.log.</td></tr>`;
       return;
     }
@@ -979,19 +982,19 @@ export class PiracyViewController {
         const isKill = ev.kind === 'kill';
         const badgeCls = isKill ? 'ss-pill-ok' : 'ss-pill-bad';
         const eventLabel = isKill
-          ? (ev.target_kind === 'player' ? 'PLAYER KILL' : 'SHIP KILL')
-          : (ev.pilot_kia ? 'PILOT K.I.A.' : 'SHIP LOSS');
-        const cause = ev.reason || 'Combat';
+          ? (ev.target_kind === 'player' ? 'PLAYER SHIP' : 'SHIP KILL')
+          : incident(ev) ? (ev.pilot_kia ? 'INCIDENT · K.I.A.' : 'INCIDENT') : (ev.pilot_kia ? 'PILOT K.I.A.' : 'SHIP LOSS');
+        const cause = ev.reason || 'Unknown';
         let details = '';
         if (isKill) {
           const kindLabel = ev.target_kind === 'player' ? 'Player-owned hull' : 'AI target';
           details = ev.player_ship ? `${kindLabel} · from ${ev.player_ship}` : kindLabel;
         } else {
-          details = ev.killer && ev.killer !== 'Unknown' ? `By ${ev.killer}` : 'Hull destroyed';
+          details = ev.killer && !/^(none|unknown)$/i.test(ev.killer) ? `By ${ev.killer}` : 'Hull destroyed';
         }
         return `
           <tr>
-            <td class="ss-mono">${escapeHtml(ev.time)}</td>
+            <td class="ss-mono">${escapeHtml(ev.at ? new Date(ev.at*1000).toLocaleDateString() + ' ' + ev.time : ev.time)}</td>
             <td><span class="ss-outcome-pill ${badgeCls}">${escapeHtml(eventLabel)}</span></td>
             <td><strong>${escapeHtml(ev.ship)}</strong></td>
             <td class="ss-muted-text">${escapeHtml(cause)}</td>

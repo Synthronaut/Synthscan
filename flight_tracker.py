@@ -468,6 +468,10 @@ class FlightTracker:
         if '<[ActorState] Dead>' in line:
             m_actor = re.search(r"Actor\s+'([^']+)'\s+\[(\d+)\]", line)
             if m_actor:
+                if self.player_id and m_actor.group(2) != self.player_id:
+                    return
+                if not self.player_id and self.player_handle and m_actor.group(1).casefold() != self.player_handle.casefold():
+                    return
                 if not self.player_handle:
                     self.player_handle = m_actor.group(1)
                 if not self.player_id:
@@ -514,7 +518,7 @@ class FlightTracker:
 
     def _record_combat_event(self, ev):
         ev_id = ev.get('id')
-        if ev_id and any(x.get('id') == ev_id for x in self.combat_events[-25:]):
+        if ev_id and any(x.get('id') == ev_id for x in self.combat_events[-200:]):
             return
         # If a real <Vehicle Destroyed> loss arrives right after a <FatalCollision> fallback, upgrade it
         if ev.get('kind') == 'loss' and not str(ev_id).endswith(':fc:loss'):
@@ -675,5 +679,5 @@ class FlightTracker:
             'pilot_kia_count': pilot_kia_count,
             'fleet': sorted_fleet[:12],
             'recent': recent_formatted,
-            'combat_log': list(reversed(self.combat_events[-25:])),
+            'combat_log': list(reversed(self.combat_events[-200:])),
         }

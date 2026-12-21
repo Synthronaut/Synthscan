@@ -8,7 +8,7 @@
 namespace SCMiner {
 
 // ---------------------------------------------------------------------------
-// Signature model (Star Citizen 4.10, per-mineral signatures)
+// Signature model (per-mineral radar readings)
 //
 // Every signature stands on its own: one reading is ONE resource type times
 // the number of nodes in that one cluster. Signatures are never mixed and
@@ -88,7 +88,7 @@ inline const char* rarityName(Rarity rarity) {
     }
 }
 
-// Ship mining signatures (SCMDB, patch 4.9.0)
+// Ship mining signatures (Game2.dcb radar signatures, LIVE 13468618)
 inline const std::vector<MineralSignature> MINERAL_SIGNATURES = {
     // Legendary (max cluster: 2)
     {"Quantainium", 3170, Rarity::Legendary, SYS_ALL},

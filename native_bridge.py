@@ -126,6 +126,8 @@ class SessionService:
             ts=telem['observed_at']
             if 'ping_ms' in telem:ping={'ping_ms':telem['ping_ms'],'source':'sc_telemetry','observed_at':ts}
             if 'client_fps' in telem:frames={'client_fps':telem['client_fps'],'source':'sc_telemetry','observed_at':ts}
+        if token:
+            self.sessions.record_live_frame(telem, ping, r.joined_at, now)
         metrics=[]
         if telem.get('connected') and 'server_fps' in telem:metrics.append(f"Server {telem['server_fps']:.1f} FPS")
         if frames:metrics.append(f"Player {frames['client_fps']:.0f} FPS")

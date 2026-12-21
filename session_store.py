@@ -167,6 +167,26 @@ class ServerLogManager:
         locations.append({"name": name, "time": format_local_ts(utc_iso(at))[11:], "observed_at": utc_iso(at)})
         self._save()
 
+    def record_live_frame(self, frame, ping, joined, now):
+        """Keep each live sample once, without carrying a previous join across a hop."""
+        import math
+        def valid(value):
+            return type(value) in (float, int) and math.isfinite(value) and value >= 0
+        def current(at):
+            return valid(at) and valid(joined) and at >= joined and 0 <= now-at < 5
+        at = frame.get('observed_at')
+        fps = latency = None
+        if frame.get('connected') and current(at):
+            if valid(frame.get('server_fps')) and frame['server_fps'] > 0:
+                fps = frame['server_fps']
+            location = frame.get('location')
+            if isinstance(location, str) and location.strip():
+                self.record_location(location.strip(), observed_at=at)
+        if ping and current(ping.get('observed_at')) and valid(ping.get('ping_ms')):
+            latency = ping['ping_ms']
+        self.record_telemetry_sample(fps, latency, None, {
+            'server_fps': {'observed_at': at}, 'ping_ms': ping or {}})
+
     def record_telemetry_sample(self, sfps, ping, restarts, metadata=None):
         active = self.get_active_session()
         if not active:

@@ -142,8 +142,8 @@ export class DaylightViewController {
     this.bodies = [...bodies];
     this.sites = [...sites];
     if (this.localNyx) {
-      // Build 13468618. A zero period is a placeholder, never forecast as stationary.
-      this.bodies.push({system:'Nyx',name:'Nyx I',radius_km:1000,period_seconds:0,
+      // Build 13468618 geometry. Community rotation estimate requires an observed phase.
+      this.bodies.push({system:'Nyx',name:'Nyx I',radius_km:1000,period_seconds:7200,
         center_km:[6469339.219763,-3794425.469167,0],quaternion:[1,0,0,0],
         star_km:[0,0,0],star_radius_km:365600,correction_degrees:0});
       for (const [name,coordinates_km] of Object.entries(nyxSites))
@@ -345,19 +345,23 @@ export class DaylightViewController {
       this.currentCalibrationText = calibration?.quality ?? 'Community estimate · not calibrated';
       if (this.localNyx && site.body === 'Nyx I') {
         this.lastCalculationResult = null;
-        const obs = JSON.parse(globalThis.localStorage?.getItem(this.nyxKey()) || '{}');
-        if (!(obs.period >= 60 && obs.period <= 604800 && Math.abs(Date.now()/1000-obs.at) <= 604800)) {
+        const shared = JSON.stringify(['nyx1', this.patch]);
+        const saved = globalThis.localStorage?.getItem(shared);
+        const obs = JSON.parse(saved || globalThis.localStorage?.getItem(this.nyxKey()) || '{}');
+        const origin = saved ? this.sites.find(s => s.body === 'Nyx I' && s.name === obs.site) : site;
+        const age = Date.now()/1000 - obs.at;
+        if (!origin || !(age >= -300 && age <= 604800) || !['sunrise','sunset'].includes(obs.kind)) {
           const label = this.container.querySelector('#dl-calib-summary');
-          if (label) label.textContent = 'Nyx I · Timing not calibrated';
-          this.renderEmptyState('Nyx I · Rotation timing needs two consecutive sunrises or two consecutive sunsets at this location. Use Record Sunrise / Sunset below. ' +
-            (obs.at ? 'First observation saved. Record the next ' + (obs.kind === 'sunrise' ? 'sunrise' : 'sunset') + ' here.' : ''));
+          if (label) label.textContent = 'Nyx I · Estimated 2h rotation';
+          this.renderEmptyState('Record one sunrise or sunset at the selected site to estimate daylight across Nyx I for seven days.');
           return;
         }
-        bodyModel = {...bodyModel, period:obs.period};
-        const crossing = forecast(bodyModel,site.coordinates_km,obs.at);
+        const measured = obs.period >= 6900 && obs.period <= 7500;
+        if (measured) bodyModel = {...bodyModel, period:obs.period};
+        const crossing = forecast(bodyModel,origin.coordinates_km,obs.at);
         if (crossing.continuous || crossing.half_day_angle === null) throw new Error('No crossing');
         offset = (obs.kind === 'sunrise' ? 1 : -1)*crossing.half_day_angle-crossing.hour_angle;
-        this.currentCalibrationText = 'Nyx I · Local estimate from consecutive observations at this site';
+        this.currentCalibrationText = 'Nyx I · ' + (measured ? 'Observed rotation' : 'Estimated 2h rotation') + ' · Synced at ' + origin.name;
       }
       const label = this.container.querySelector('#dl-calib-summary');
       if (label) label.textContent = this.currentCalibrationText;
@@ -566,7 +570,7 @@ export class DaylightViewController {
       for (const b of moonsAndOthers) {
         const periodHours = (Math.abs(b.period_seconds) / 3600).toFixed(1);
         const selAttr = b.name === this.selectedBody ? 'selected' : '';
-        const timing = this.localNyx && b.name === 'Nyx I' ? 'local observations' : periodHours+'h rotation';
+        const timing = this.localNyx && b.name === 'Nyx I' ? '~2h rotation' : periodHours+'h rotation';
         html += `<option value="${b.name}" ${selAttr}>${b.name} (${timing})</option>`;
       }
       html += '</optgroup>';
@@ -948,7 +952,9 @@ export class DaylightViewController {
         if (errorEl) { errorEl.textContent = 'Record the next crossing after the last saved time.'; errorEl.hidden = false; }
         return;
       }
-      localStorage.setItem(key,JSON.stringify({at:epochSeconds,kind:this.observationKind,period}));
+      const observation = JSON.stringify({at:epochSeconds,kind:this.observationKind,period,site:this.selectedSiteName});
+      localStorage.setItem(key,observation);
+      localStorage.setItem(JSON.stringify(['nyx1', this.patch]),observation);
       this.closeObservationModal();
       this.recalculate();
       return;

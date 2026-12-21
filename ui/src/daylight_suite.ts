@@ -112,8 +112,25 @@ export async function runDaylightRegressionSuite(root: HTMLElement): Promise<Day
   }
 
   root.querySelector<HTMLButtonElement>('.ss-system-pill[data-sys="Nyx"]')?.click();
-  if (bodySelect?.value !== 'Nyx I' || !root.querySelector('#dl-display-area')?.textContent?.includes('two consecutive'))
+  if (bodySelect?.value !== 'Nyx I' || !root.querySelector('#dl-display-area')?.textContent?.includes('Record one sunrise'))
     failures.push('Nyx I must require observed timing before issuing a forecast: '+bodySelect?.value+' '+root.querySelector('#dl-display-area')?.textContent?.slice(0,120));
+  if (!globalThis.localStorage && siteSelect) {
+    const storage = new Map<string,string>();
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+      getItem:(k:string)=>storage.get(k), setItem:(k:string,v:string)=>storage.set(k,v)
+    }});
+    try {
+      observeBtn?.click();
+      saveBtn?.click();
+      const origin = siteSelect.value;
+      siteSelect.value = Object.keys((await import('./data/nyx1.json')).default).find(name=>name!==origin)!;
+      siteSelect.dispatchEvent(new Event('change', {bubbles:true}));
+      if (!origin || !root.querySelector('#dl-calib-summary')?.textContent?.includes('Synced at '+origin))
+        failures.push('Nyx I did not share an observed phase across sites');
+    } finally {
+      Reflect.deleteProperty(globalThis,'localStorage');
+    }
+  }
   controller.destroy();
 
   return {

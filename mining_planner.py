@@ -24,11 +24,17 @@ def primary_material(composition):
 
 class MiningPlanner:
     def __init__(self, path=None):
-        self.data = json.loads(Path(path or catalogue_path(output_root(), 'local_mining_catalog.json')).read_text(encoding='utf-8'))
-        self.compositions = self.data['compositions']
-        self.locations = self.data['locations']
         manifest = game_directory()/'build_manifest.id'
         current = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else None
+        source = Path(path or catalogue_path(output_root(), 'local_mining_catalog.json'))
+        bundled = Path(__file__).resolve().parent/'data/mining_presets.json'
+        if path is None and bundled.is_file() and current:
+            presets = json.loads(bundled.read_bytes())
+            if presets['provenance']['build']['BuildId'] == current['Data']['BuildId']:
+                source = bundled
+        self.data = json.loads(source.read_bytes())
+        self.compositions = self.data['compositions']
+        self.locations = self.data['locations']
         self.matches_installation = bool(current and current['Data']['BuildId']==self.data['provenance']['build']['BuildId'])
         self.materials = sorted({p['material'] for c in self.compositions.values() for p in c['parts']})
         self.canonical = {material_key(m): m for m in self.materials}

@@ -22,6 +22,10 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
       session_token: 'shard-pyro-1',
       game_running: true,
       flight: {
+        combat_log: [
+          {id:'1',at:100,time:'01:00',kind:'loss',reason:'Hazard',ship:'Origin 135c',killer:'none',pilot_kia:true},
+          {id:'2',at:200,time:'02:00',kind:'loss',reason:'Combat',ship:'Combat victim',killer:'NPC'},
+        ],
         state: 'IN_FLIGHT',
         active_ship: 'Drake Corsair',
         active_mfg: 'Drake',
@@ -118,6 +122,10 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
   const checks: Record<string, boolean> = {};
   const details: Record<string, string> = {};
 
+  root.querySelector<HTMLButtonElement>('button[data-combat-filter="incident"]')?.click();
+  const incidents = root.querySelector('#piracy-combat-tbody')?.innerHTML || '';
+  checks.incidents = incidents.includes('Origin 135c') && incidents.includes('Hazard') &&
+    !incidents.includes('Combat victim') && !incidents.includes('By none');
   const piracySection = root.querySelector('#ss-view-piracy') as HTMLElement | null;
   checks.mode_mounted_and_visible = Boolean(piracySection && !piracySection.hidden);
 
