@@ -314,7 +314,7 @@ std::string g_bridgeToken;
 double g_lastClientSeq = 0;
 unsigned g_rejectedMessages = 0;
 std::function<void(const Json&)> g_onCommand;
-std::string g_pendingMode = "people";
+std::string g_pendingMode = "home";
 Json g_pendingState;
 Json g_pendingMarketItems;
 Json g_pendingHome;
@@ -658,7 +658,7 @@ int preview(const std::filesystem::path& directory) {
     g_initialUrl = L"https://synthscan.local/index.html?suite=roster500";
 
     std::vector<Json> receivedCommands;
-    if (!attach(hostWindow, directory / L"wv2_profile", "people", [&](const Json& cmd) {
+    if (!attach(hostWindow, directory / L"wv2_profile", "home", [&](const Json& cmd) {
         receivedCommands.push_back(cmd);
     })) {
         DestroyWindow(hostWindow);
@@ -718,7 +718,7 @@ int preview(const std::filesystem::path& directory) {
         {"party_known", SynthScan::boolean(true)},
         {"status", str("WebView2 synthetic verification — zero live game queries")}
     });
-    pushSnapshot("people", state, arr(), obj({}));
+    pushSnapshot("home", state, arr(), obj({}));
     pumpUntil([]() { return false; }, 150);
 
     // 1. Test forged token rejection and unconfirmed social action rejection via ExecuteScript

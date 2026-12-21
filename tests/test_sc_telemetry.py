@@ -29,6 +29,13 @@ class ScTelemetryTests(unittest.TestCase):
         from sc.game.telemetry.v1.api_pb2 import TelemetryStreamResponse
         frame = TelemetryStreamResponse()
         state = frame.actor.state
+        state.uec_balance = 123456
+        self.assertNotIn('credit_balance', extract_snapshot(frame))
+        state.player_name = 'Test'
+        state.locomotion = 1
+        self.assertEqual(extract_snapshot(frame)['credit_balance'], 123456)
+        state.uec_balance = 0
+        self.assertEqual(extract_snapshot(frame)['credit_balance'], 0)
         state.location.hierarchy.add(display_name="Nyx")
         state.location.hierarchy.add(display_name="Levski")
         state.location.jurisdiction.display_name = "Test"

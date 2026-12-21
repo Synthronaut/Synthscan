@@ -130,3 +130,31 @@ class VerifiedFriendTransportTests(unittest.TestCase):
                 self.assertEqual(roster_calls[0]['known'],{PLAYER_PREFIX+'10':'Alpha',PLAYER_PREFIX+'20':'Bravo'})
             finally:
                 restarted.close()
+
+    def test_denied_roster_uses_only_same_session_cache(self):
+        c=object.__new__(PlayerClient)
+        c.server_member_ids=Mock(side_effect=PermissionError('denied'))
+        context=dict(full_shard_id='pub_use1b_100_042',session_token='session-a')
+        cached=[dict(id=PLAYER_PREFIX+'10',handle='Alpha',is_self=True,session_token='session-a')]
+        result=c.roster(context,cached_rows=cached)
+        self.assertTrue(result['stale'])
+        self.assertEqual(result['rows'][0]['handle'],'Alpha')
+
+    def test_denied_roster_never_uses_other_session_cache(self):
+        c=object.__new__(PlayerClient)
+        c.server_member_ids=Mock(side_effect=PermissionError('denied'))
+        context=dict(full_shard_id='pub_use1b_100_042',session_token='session-b')
+        cached=[dict(id=PLAYER_PREFIX+'10',handle='Alpha',session_token='session-a')]
+        with self.assertRaises(PermissionError): c.roster(context,cached_rows=cached)
+
+    def test_shard_roster_retries_unfiltered_group_read(self):
+        c=object.__new__(PlayerClient)
+        c.account=SimpleNamespace(subject=PLAYER_PREFIX+'1')
+        c.scope=Mock(); c.message=Mock(return_value=lambda: SimpleNamespace(filters=SimpleNamespace(types=[]),pagination=SimpleNamespace(first=0,after='')))
+        group=SimpleNamespace(type=2,name='pub_use1b_100_042',members=[SimpleNamespace(urn=PLAYER_PREFIX+'1'),SimpleNamespace(urn=PLAYER_PREFIX+'2')])
+        denied=PermissionError('filtered denied')
+        filtered_response=SimpleNamespace(groups=[],page_info=SimpleNamespace(has_next_page=False,end_cursor=''))
+        unfiltered_response=SimpleNamespace(groups=[group],page_info=SimpleNamespace(has_next_page=False,end_cursor=''))
+        c.call=Mock(side_effect=[denied,unfiltered_response])
+        self.assertEqual(c.server_member_ids(dict(full_shard_id='pub_use1b_100_042')), {PLAYER_PREFIX+'1',PLAYER_PREFIX+'2'})
+        self.assertEqual(c.call.call_count,2)

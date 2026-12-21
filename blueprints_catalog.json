@@ -7,7 +7,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Abrade Scraper Module": {
     "name": "Abrade Scraper Module",
@@ -17,7 +18,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Comer Scraper Module": {
     "name": "Comer Scraper Module",
@@ -27,7 +29,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Hart Scraper Module": {
     "name": "Hart Scraper Module",
@@ -37,7 +40,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Cinch Scraper Module": {
     "name": "Cinch Scraper Module",
@@ -47,7 +51,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "S00 Hofstede": {
     "name": "S00 Hofstede",
@@ -56,7 +61,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Lawson Mining Laser": {
     "name": "Lawson Mining Laser",
@@ -66,7 +72,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Marlin": {
     "name": "Marlin",
@@ -75,7 +82,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "RN-7s": {
     "name": "RN-7s",
@@ -84,7 +92,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Arbor MH1 Mining Laser": {
     "name": "Arbor MH1 Mining Laser",
@@ -94,7 +103,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Hofstede-S1 Mining Laser": {
     "name": "Hofstede-S1 Mining Laser",
@@ -104,7 +114,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Klein-S1 Mining Laser": {
     "name": "Klein-S1 Mining Laser",
@@ -114,7 +125,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Helix I Mining Laser": {
     "name": "Helix I Mining Laser",
@@ -124,7 +136,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Impact I Mining Laser": {
     "name": "Impact I Mining Laser",
@@ -134,7 +147,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "CF-117 Bulldog \"Hazard-Zone\" Repeater": {
     "name": "CF-117 Bulldog \"Hazard-Zone\" Repeater",
@@ -144,7 +158,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-227 Badger \"Hazard-Zone\" Repeater": {
     "name": "CF-227 Badger \"Hazard-Zone\" Repeater",
@@ -154,7 +169,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-337 Panther \"Hazard-Zone\" Repeater": {
     "name": "CF-337 Panther \"Hazard-Zone\" Repeater",
@@ -164,7 +180,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Pitman Mining Laser": {
     "name": "Pitman Mining Laser",
@@ -174,7 +191,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "S0 Helix": {
     "name": "S0 Helix",
@@ -183,7 +201,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Norfield": {
     "name": "Norfield",
@@ -192,7 +211,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Lindstrom": {
     "name": "Lindstrom",
@@ -201,7 +221,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Harkin": {
     "name": "Harkin",
@@ -210,7 +231,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Strata Helmet Levski Edition": {
     "name": "Strata Helmet Levski Edition",
@@ -220,7 +242,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Core Levski Edition": {
     "name": "Strata Core Levski Edition",
@@ -230,7 +253,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Arms Levski Edition": {
     "name": "Strata Arms Levski Edition",
@@ -240,7 +264,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Legs Levski Edition": {
     "name": "Strata Legs Levski Edition",
@@ -250,7 +275,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Backpack Levski Edition": {
     "name": "Strata Backpack Levski Edition",
@@ -260,7 +286,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Clearcut Module": {
     "name": "Clearcut Module",
@@ -269,7 +296,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "P8-SC SMG": {
     "name": "P8-SC SMG",
@@ -279,7 +307,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "C54 SMG": {
     "name": "C54 SMG",
@@ -289,7 +318,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "S71 Rifle": {
     "name": "S71 Rifle",
@@ -299,7 +329,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "ORC-mkX Arms Woodland": {
     "name": "ORC-mkX Arms Woodland",
@@ -309,7 +340,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ORC-mkX Legs Woodland": {
     "name": "ORC-mkX Legs Woodland",
@@ -319,7 +351,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ORC-mkX Core Woodland": {
     "name": "ORC-mkX Core Woodland",
@@ -329,7 +362,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ORC-mkX Helmet Woodland": {
     "name": "ORC-mkX Helmet Woodland",
@@ -339,37 +373,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "ORC-mkV Arms Woodland": {
-    "name": "ORC-mkV Arms Woodland",
-    "category": "Armor & Flight Suits",
-    "type_tag": "",
-    "cost": {
-      "Titanium": 0.6,
-      "Aluminum": 0.5,
-      "Tungsten": 0.3
-    }
-  },
-  "ORC-mkV Legs Woodland": {
-    "name": "ORC-mkV Legs Woodland",
-    "category": "Armor & Flight Suits",
-    "type_tag": "",
-    "cost": {
-      "Titanium": 0.6,
-      "Aluminum": 0.5,
-      "Tungsten": 0.3
-    }
-  },
-  "ORC-mkV Core Woodland": {
-    "name": "ORC-mkV Core Woodland",
-    "category": "Armor & Flight Suits",
-    "type_tag": "",
-    "cost": {
-      "Titanium": 0.6,
-      "Aluminum": 0.5,
-      "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "G-2 Helmet Woodland": {
     "name": "G-2 Helmet Woodland",
@@ -379,37 +384,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "P8-SC SMG Magazine": {
-    "name": "P8-SC SMG Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "45 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "C54 SMG Magazine": {
-    "name": "C54 SMG Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "50 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "S71 Rifle Magazine": {
-    "name": "S71 Rifle Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "30 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "VK-00": {
     "name": "VK-00",
@@ -418,7 +394,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Siren": {
     "name": "Siren",
@@ -427,7 +404,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "XL-1": {
     "name": "XL-1",
@@ -436,7 +414,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Yeager": {
     "name": "Yeager",
@@ -445,7 +424,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Balandin": {
     "name": "Balandin",
@@ -454,7 +434,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "TS-2": {
     "name": "TS-2",
@@ -463,7 +444,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Palisade": {
     "name": "Palisade",
@@ -472,7 +454,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Rampart": {
     "name": "Rampart",
@@ -481,7 +464,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Parapet": {
     "name": "Parapet",
@@ -490,7 +474,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Fierell Cascade": {
     "name": "Fierell Cascade",
@@ -499,7 +484,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "UltraFlux": {
     "name": "UltraFlux",
@@ -508,7 +494,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "MegaFlux": {
     "name": "MegaFlux",
@@ -517,7 +504,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "C-788 Cannon": {
     "name": "C-788 Cannon",
@@ -527,7 +515,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Tigerstrike T-19P": {
     "name": "Tigerstrike T-19P",
@@ -536,7 +525,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Revenant Gatling": {
     "name": "Revenant Gatling",
@@ -546,7 +536,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Draugar Gatling": {
     "name": "Draugar Gatling",
@@ -556,7 +547,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Shimmer": {
     "name": "Shimmer",
@@ -565,7 +557,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Obscura": {
     "name": "Obscura",
@@ -574,7 +567,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "M3A Cannon": {
     "name": "M3A Cannon",
@@ -584,7 +578,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "M4A Cannon": {
     "name": "M4A Cannon",
@@ -594,7 +589,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "M5A Cannon": {
     "name": "M5A Cannon",
@@ -604,7 +600,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "SonicLite": {
     "name": "SonicLite",
@@ -613,7 +610,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Cirrus": {
     "name": "Cirrus",
@@ -622,7 +620,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Lightstrike I Cannon": {
     "name": "Lightstrike I Cannon",
@@ -632,7 +631,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Lightstrike II Cannon": {
     "name": "Lightstrike II Cannon",
@@ -642,7 +642,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Lightstrike III Cannon": {
     "name": "Lightstrike III Cannon",
@@ -652,7 +653,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Colossus": {
     "name": "Colossus",
@@ -662,7 +664,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Huracan": {
     "name": "Huracan",
@@ -672,7 +675,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Agni": {
     "name": "Agni",
@@ -682,7 +686,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Defiant": {
     "name": "Defiant",
@@ -692,7 +697,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Endurance": {
     "name": "Endurance",
@@ -701,7 +707,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Sedulity": {
     "name": "Sedulity",
@@ -711,7 +718,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Parallax Energy Assault Rifle": {
     "name": "Parallax Energy Assault Rifle",
@@ -721,7 +729,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Antium Arms": {
     "name": "Antium Arms",
@@ -731,7 +740,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Core": {
     "name": "Antium Core",
@@ -741,7 +751,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Legs": {
     "name": "Antium Legs",
@@ -751,7 +762,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Helmet": {
     "name": "Antium Helmet",
@@ -761,17 +773,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Parallax Rifle Battery": {
-    "name": "Parallax Rifle Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "80 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Frost-Star SL": {
     "name": "Frost-Star SL",
@@ -780,7 +783,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Fridan": {
     "name": "Fridan",
@@ -789,7 +793,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Tepilo": {
     "name": "Tepilo",
@@ -798,7 +803,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Frost-Star": {
     "name": "Frost-Star",
@@ -807,7 +813,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "ArcticStorm": {
     "name": "ArcticStorm",
@@ -816,7 +823,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Berian": {
     "name": "Berian",
@@ -825,7 +833,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Gelid": {
     "name": "Gelid",
@@ -834,7 +843,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Frost-Star EX": {
     "name": "Frost-Star EX",
@@ -843,7 +853,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "ColdSnap": {
     "name": "ColdSnap",
@@ -852,7 +863,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Aufeis": {
     "name": "Aufeis",
@@ -861,7 +873,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Graupel": {
     "name": "Graupel",
@@ -870,7 +883,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Frost-Star XL": {
     "name": "Frost-Star XL",
@@ -879,7 +893,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FrostBurn": {
     "name": "FrostBurn",
@@ -888,7 +903,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Draug": {
     "name": "Draug",
@@ -897,7 +913,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Elsen": {
     "name": "Elsen",
@@ -906,7 +923,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Kragen": {
     "name": "Kragen",
@@ -915,7 +933,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "IonWave": {
     "name": "IonWave",
@@ -924,7 +943,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Radix": {
     "name": "Radix",
@@ -933,7 +953,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "IonBurst": {
     "name": "IonBurst",
@@ -942,7 +963,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "PowerBolt": {
     "name": "PowerBolt",
@@ -951,7 +973,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "LightBlossom": {
     "name": "LightBlossom",
@@ -960,7 +983,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "MagnaBloom": {
     "name": "MagnaBloom",
@@ -970,7 +994,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "FullForce": {
     "name": "FullForce",
@@ -979,7 +1004,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "IonSurge": {
     "name": "IonSurge",
@@ -988,7 +1014,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "DayBreak": {
     "name": "DayBreak",
@@ -997,7 +1024,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Radiance": {
     "name": "Radiance",
@@ -1006,7 +1034,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FullForce Pro": {
     "name": "FullForce Pro",
@@ -1015,7 +1044,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "IonSurge Pro": {
     "name": "IonSurge Pro",
@@ -1024,7 +1054,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Celestial": {
     "name": "Celestial",
@@ -1033,7 +1064,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "NewDawn": {
     "name": "NewDawn",
@@ -1042,16 +1074,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
-  },
-  "7SA": {
-    "name": "7SA",
-    "category": "General Equipment",
-    "type_tag": "Shield",
-    "cost": {
-      "Titanium": 0.5,
-      "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "INK": {
     "name": "INK",
@@ -1060,7 +1084,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "7MA 'Lorica'": {
     "name": "7MA 'Lorica'",
@@ -1069,7 +1094,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "RPEL": {
     "name": "RPEL",
@@ -1078,7 +1104,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "7CA 'Nargun'": {
     "name": "7CA 'Nargun'",
@@ -1087,7 +1114,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "HAVEN": {
     "name": "HAVEN",
@@ -1096,7 +1124,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "CF-117 Bulldog Repeater": {
     "name": "CF-117 Bulldog Repeater",
@@ -1106,7 +1135,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-227 Badger Repeater": {
     "name": "CF-227 Badger Repeater",
@@ -1116,7 +1146,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-337 Panther Repeater": {
     "name": "CF-337 Panther Repeater",
@@ -1126,7 +1157,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-447 Rhino Repeater": {
     "name": "CF-447 Rhino Repeater",
@@ -1136,7 +1168,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-557 Galdereen Repeater": {
     "name": "CF-557 Galdereen Repeater",
@@ -1146,7 +1179,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "CF-667 Mammoth Repeater": {
     "name": "CF-667 Mammoth Repeater",
@@ -1156,7 +1190,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "V60-26": {
     "name": "V60-26",
@@ -1165,7 +1200,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Glacier": {
     "name": "Glacier",
@@ -1174,7 +1210,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Avalanche": {
     "name": "Avalanche",
@@ -1183,7 +1220,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Blizzard": {
     "name": "Blizzard",
@@ -1192,7 +1230,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "DR Model-XJ1 Repeater": {
     "name": "DR Model-XJ1 Repeater",
@@ -1202,7 +1241,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "DR Model-XJ2 Repeater": {
     "name": "DR Model-XJ2 Repeater",
@@ -1212,7 +1252,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "DR Model-XJ3 Repeater": {
     "name": "DR Model-XJ3 Repeater",
@@ -1222,7 +1263,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Attrition-4 Repeater": {
     "name": "Attrition-4 Repeater",
@@ -1232,7 +1274,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Attrition-5 Repeater": {
     "name": "Attrition-5 Repeater",
@@ -1242,7 +1285,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Attrition-6 Repeater": {
     "name": "Attrition-6 Repeater",
@@ -1252,7 +1296,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "FR-86": {
     "name": "FR-86",
@@ -1261,7 +1306,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Sens": {
     "name": "Sens",
@@ -1270,7 +1316,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Tige": {
     "name": "Tige",
@@ -1279,7 +1326,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Parallax \"Shock Trooper\" Energy Assault Rifle": {
     "name": "Parallax \"Shock Trooper\" Energy Assault Rifle",
@@ -1289,7 +1337,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Antium Arms Storm": {
     "name": "Antium Arms Storm",
@@ -1299,7 +1348,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Core Storm": {
     "name": "Antium Core Storm",
@@ -1309,7 +1359,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Legs Storm": {
     "name": "Antium Legs Storm",
@@ -1319,7 +1370,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Helmet Storm": {
     "name": "Antium Helmet Storm",
@@ -1329,7 +1381,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Helmet Jet": {
     "name": "Antium Helmet Jet",
@@ -1339,7 +1392,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Core Maroon": {
     "name": "Antium Core Maroon",
@@ -1349,7 +1403,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Legs Maroon": {
     "name": "Antium Legs Maroon",
@@ -1359,7 +1414,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Helmet Maroon": {
     "name": "Antium Helmet Maroon",
@@ -1369,7 +1425,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Helmet Moss Camo": {
     "name": "Antium Helmet Moss Camo",
@@ -1379,7 +1436,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Arms Moss Camo": {
     "name": "Antium Arms Moss Camo",
@@ -1389,7 +1447,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Core Moss Camo": {
     "name": "Antium Core Moss Camo",
@@ -1399,7 +1458,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Legs Moss Camo": {
     "name": "Antium Legs Moss Camo",
@@ -1409,7 +1469,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Parallax \"Sanguine\" Energy Assault Rifle": {
     "name": "Parallax \"Sanguine\" Energy Assault Rifle",
@@ -1419,7 +1480,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Antium Arms Sand": {
     "name": "Antium Arms Sand",
@@ -1429,7 +1491,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Core Sand": {
     "name": "Antium Core Sand",
@@ -1439,7 +1502,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Legs Sand": {
     "name": "Antium Legs Sand",
@@ -1449,7 +1513,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Helmet Sand": {
     "name": "Antium Helmet Sand",
@@ -1459,7 +1524,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Parallax \"Sunstone\" Energy Assault Rifle": {
     "name": "Parallax \"Sunstone\" Energy Assault Rifle",
@@ -1469,7 +1535,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Antium Arms Jet": {
     "name": "Antium Arms Jet",
@@ -1479,7 +1546,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Core Jet": {
     "name": "Antium Core Jet",
@@ -1489,7 +1557,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Antium Legs Jet": {
     "name": "Antium Legs Jet",
@@ -1499,7 +1568,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Cryo-Star SL": {
     "name": "Cryo-Star SL",
@@ -1509,7 +1579,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Winter-Star SL": {
     "name": "Winter-Star SL",
@@ -1518,7 +1589,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Kelvid": {
     "name": "Kelvid",
@@ -1527,7 +1599,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Cryo-Star": {
     "name": "Cryo-Star",
@@ -1537,7 +1610,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Winter-Star": {
     "name": "Winter-Star",
@@ -1546,7 +1620,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "BlastChill": {
     "name": "BlastChill",
@@ -1555,7 +1630,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FlashFreeze": {
     "name": "FlashFreeze",
@@ -1564,7 +1640,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Endo": {
     "name": "Endo",
@@ -1573,7 +1650,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Cryo-Star EX": {
     "name": "Cryo-Star EX",
@@ -1583,7 +1661,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Winter-Star EX": {
     "name": "Winter-Star EX",
@@ -1592,7 +1671,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FullFrost": {
     "name": "FullFrost",
@@ -1601,7 +1681,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "WhiteOut": {
     "name": "WhiteOut",
@@ -1610,7 +1691,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Taiga": {
     "name": "Taiga",
@@ -1619,7 +1701,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Cryo-Star XL": {
     "name": "Cryo-Star XL",
@@ -1629,7 +1712,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Winter-Star XL": {
     "name": "Winter-Star XL",
@@ -1638,7 +1722,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "ColdSurge": {
     "name": "ColdSurge",
@@ -1647,7 +1732,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FrostBite": {
     "name": "FrostBite",
@@ -1656,7 +1742,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "DuraJet": {
     "name": "DuraJet",
@@ -1665,7 +1752,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "ZapJet": {
     "name": "ZapJet",
@@ -1674,7 +1762,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "WhiteRose": {
     "name": "WhiteRose",
@@ -1683,7 +1772,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "SparkJet": {
     "name": "SparkJet",
@@ -1692,7 +1782,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Lotus": {
     "name": "Lotus",
@@ -1701,7 +1792,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "SparkJet Pro": {
     "name": "SparkJet Pro",
@@ -1710,7 +1802,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "TigerLilly": {
     "name": "TigerLilly",
@@ -1719,7 +1812,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "PIN": {
     "name": "PIN",
@@ -1728,7 +1822,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "5SA 'Rhada'": {
     "name": "5SA 'Rhada'",
@@ -1737,16 +1832,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
-  },
-  "6SA": {
-    "name": "6SA",
-    "category": "General Equipment",
-    "type_tag": "Shield",
-    "cost": {
-      "Titanium": 0.5,
-      "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "HEX": {
     "name": "HEX",
@@ -1755,7 +1842,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "WEB": {
     "name": "WEB",
@@ -1764,7 +1852,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "5MA 'Chimalli'": {
     "name": "5MA 'Chimalli'",
@@ -1773,7 +1862,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "6MA 'Kozane'": {
     "name": "6MA 'Kozane'",
@@ -1782,7 +1872,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "BLOC": {
     "name": "BLOC",
@@ -1791,7 +1882,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "STOP": {
     "name": "STOP",
@@ -1800,7 +1892,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "5CA 'Akura'": {
     "name": "5CA 'Akura'",
@@ -1809,7 +1902,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "6CA 'Bila'": {
     "name": "6CA 'Bila'",
@@ -1818,7 +1912,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "ARMOR": {
     "name": "ARMOR",
@@ -1827,7 +1922,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "GUARD": {
     "name": "GUARD",
@@ -1836,7 +1932,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Tarantula GT-870 Mark 1 Cannon": {
     "name": "Tarantula GT-870 Mark 1 Cannon",
@@ -1846,7 +1943,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Tarantula GT-870 Mark 2 Cannon": {
     "name": "Tarantula GT-870 Mark 2 Cannon",
@@ -1856,7 +1954,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Tarantula GT-870 Mark 3 Cannon": {
     "name": "Tarantula GT-870 Mark 3 Cannon",
@@ -1866,7 +1965,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "YellowJacket GT-210 Gatling": {
     "name": "YellowJacket GT-210 Gatling",
@@ -1876,7 +1976,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Scorpion GT-215 Gatling": {
     "name": "Scorpion GT-215 Gatling",
@@ -1886,7 +1987,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Mantis GT-220 Gatling": {
     "name": "Mantis GT-220 Gatling",
@@ -1896,7 +1998,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "V880": {
     "name": "V880",
@@ -1905,7 +2008,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "AD4B Ballistic Gatling": {
     "name": "AD4B Ballistic Gatling",
@@ -1915,7 +2019,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "AD5B Ballistic Gatling": {
     "name": "AD5B Ballistic Gatling",
@@ -1925,7 +2030,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "AD6B Ballistic Gatling": {
     "name": "AD6B Ballistic Gatling",
@@ -1935,7 +2041,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "V801-11": {
     "name": "V801-11",
@@ -1944,7 +2051,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "V801-12": {
     "name": "V801-12",
@@ -1953,37 +2061,41 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
-  "SW16BR1 \u201cBuzzsaw\u201d Repeater": {
-    "name": "SW16BR1 \u201cBuzzsaw\u201d Repeater",
+  "SW16BR1 “Buzzsaw” Repeater": {
+    "name": "SW16BR1 “Buzzsaw” Repeater",
     "category": "Ship Weapons",
     "type_tag": "",
     "cost": {
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
-  "SW16BR2 \u201cSawbuck\u201d Repeater": {
-    "name": "SW16BR2 \u201cSawbuck\u201d Repeater",
+  "SW16BR2 “Sawbuck” Repeater": {
+    "name": "SW16BR2 “Sawbuck” Repeater",
     "category": "Ship Weapons",
     "type_tag": "",
     "cost": {
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
-  "SW16BR3 \u201cShredder\u201d Repeater": {
-    "name": "SW16BR3 \u201cShredder\u201d Repeater",
+  "SW16BR3 “Shredder” Repeater": {
+    "name": "SW16BR3 “Shredder” Repeater",
     "category": "Ship Weapons",
     "type_tag": "",
     "cost": {
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Vigilance": {
     "name": "Vigilance",
@@ -1992,7 +2104,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Devoue": {
     "name": "Devoue",
@@ -2001,7 +2114,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Atzkav Sniper Rifle": {
     "name": "Atzkav Sniper Rifle",
@@ -2011,7 +2125,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Atzkav \"Igniter\" Sniper Rifle": {
     "name": "Atzkav \"Igniter\" Sniper Rifle",
@@ -2021,7 +2136,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Atzkav \"Mirage\" Sniper Rifle": {
     "name": "Atzkav \"Mirage\" Sniper Rifle",
@@ -2031,7 +2147,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Calico Arms Tactical": {
     "name": "Calico Arms Tactical",
@@ -2041,7 +2158,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Calico Core Tactical": {
     "name": "Calico Core Tactical",
@@ -2051,7 +2169,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Calico Legs Tactical": {
     "name": "Calico Legs Tactical",
@@ -2061,7 +2180,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Calico Helmet Tactical": {
     "name": "Calico Helmet Tactical",
@@ -2071,17 +2191,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Atzkav Sniper Rifle Battery": {
-    "name": "Atzkav Sniper Rifle Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "8 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "R97 Shotgun": {
     "name": "R97 Shotgun",
@@ -2091,7 +2202,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Monde Arms": {
     "name": "Monde Arms",
@@ -2101,7 +2213,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Core": {
     "name": "Monde Core",
@@ -2111,7 +2224,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Legs": {
     "name": "Monde Legs",
@@ -2121,7 +2235,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Helmet": {
     "name": "Monde Helmet",
@@ -2131,7 +2246,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Arms Hiro": {
     "name": "Monde Arms Hiro",
@@ -2141,7 +2257,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Core Hiro": {
     "name": "Monde Core Hiro",
@@ -2151,7 +2268,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Legs Hiro": {
     "name": "Monde Legs Hiro",
@@ -2161,7 +2279,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Helmet Hiro": {
     "name": "Monde Helmet Hiro",
@@ -2171,17 +2290,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "R97 Shotgun Magazine": {
-    "name": "R97 Shotgun Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "18 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Fresnel \"Rockfall\" Energy LMG": {
     "name": "Fresnel \"Rockfall\" Energy LMG",
@@ -2190,7 +2300,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Zenith \"Landslide\" Laser Sniper Rifle": {
     "name": "Zenith \"Landslide\" Laser Sniper Rifle",
@@ -2200,7 +2311,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Arms": {
     "name": "Geist Armor Arms",
@@ -2210,7 +2322,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Core": {
     "name": "Geist Armor Core",
@@ -2220,7 +2333,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Legs": {
     "name": "Geist Armor Legs",
@@ -2230,7 +2344,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Helmet": {
     "name": "Geist Armor Helmet",
@@ -2240,7 +2355,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Arms Patina": {
     "name": "Corbel Arms Patina",
@@ -2250,7 +2366,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Core Patina": {
     "name": "Corbel Core Patina",
@@ -2260,7 +2377,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Legs Patina": {
     "name": "Corbel Legs Patina",
@@ -2270,7 +2388,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Helmet Patina": {
     "name": "Corbel Helmet Patina",
@@ -2280,17 +2399,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Fresnel Energy LMG Battery": {
-    "name": "Fresnel Energy LMG Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "165 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Novikov Backpack Patina": {
     "name": "Novikov Backpack Patina",
@@ -2300,7 +2410,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Zenith \"Thunderstrike\" Laser Sniper Rifle": {
     "name": "Zenith \"Thunderstrike\" Laser Sniper Rifle",
@@ -2310,7 +2421,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Helmet Desert": {
     "name": "Geist Armor Helmet Desert",
@@ -2320,7 +2432,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Arms Desert": {
     "name": "Geist Armor Arms Desert",
@@ -2330,7 +2443,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Core Desert": {
     "name": "Geist Armor Core Desert",
@@ -2340,7 +2454,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Legs Desert": {
     "name": "Geist Armor Legs Desert",
@@ -2350,7 +2465,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Arms Whiteout": {
     "name": "Geist Armor Arms Whiteout",
@@ -2360,7 +2476,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Core Whiteout": {
     "name": "Geist Armor Core Whiteout",
@@ -2370,7 +2487,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Legs Whiteout": {
     "name": "Geist Armor Legs Whiteout",
@@ -2380,7 +2498,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Geist Armor Helmet Whiteout": {
     "name": "Geist Armor Helmet Whiteout",
@@ -2390,7 +2509,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Arms Halcyon": {
     "name": "Corbel Arms Halcyon",
@@ -2400,7 +2520,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Core Halcyon": {
     "name": "Corbel Core Halcyon",
@@ -2410,7 +2531,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Legs Halcyon": {
     "name": "Corbel Legs Halcyon",
@@ -2420,7 +2542,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Corbel Helmet Halcyon": {
     "name": "Corbel Helmet Halcyon",
@@ -2430,17 +2553,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Zenith Laser Sniper Rifle Battery": {
-    "name": "Zenith Laser Sniper Rifle Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "22 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Novikov Backpack Halcyon": {
     "name": "Novikov Backpack Halcyon",
@@ -2450,7 +2564,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Pulse Laser Pistol": {
     "name": "Pulse Laser Pistol",
@@ -2460,7 +2575,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Testudo Arms Earthshake": {
     "name": "Testudo Arms Earthshake",
@@ -2470,7 +2586,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Core Earthshake": {
     "name": "Testudo Core Earthshake",
@@ -2480,7 +2597,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Legs Earthshake": {
     "name": "Testudo Legs Earthshake",
@@ -2490,7 +2608,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Helmet Earthshake": {
     "name": "Testudo Helmet Earthshake",
@@ -2500,17 +2619,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Pulse Laser Pistol Battery": {
-    "name": "Pulse Laser Pistol Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "60 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Testudo Backpack Earthshake": {
     "name": "Testudo Backpack Earthshake",
@@ -2520,7 +2630,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Quartz \"Lumen\" Energy SMG": {
     "name": "Quartz \"Lumen\" Energy SMG",
@@ -2530,7 +2641,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Testudo Arms Nightveil": {
     "name": "Testudo Arms Nightveil",
@@ -2540,7 +2652,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Core Nightveil": {
     "name": "Testudo Core Nightveil",
@@ -2550,7 +2663,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Legs Nightveil": {
     "name": "Testudo Legs Nightveil",
@@ -2560,7 +2674,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Helmet Nightveil": {
     "name": "Testudo Helmet Nightveil",
@@ -2570,7 +2685,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Quartz \"Deadfall\" Energy SMG": {
     "name": "Quartz \"Deadfall\" Energy SMG",
@@ -2580,7 +2696,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Testudo Arms Turfwar": {
     "name": "Testudo Arms Turfwar",
@@ -2590,7 +2707,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Core Turfwar": {
     "name": "Testudo Core Turfwar",
@@ -2600,7 +2718,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Legs Turfwar": {
     "name": "Testudo Legs Turfwar",
@@ -2610,7 +2729,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Helmet Turfwar": {
     "name": "Testudo Helmet Turfwar",
@@ -2620,17 +2740,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Quartz Energy SMG Battery": {
-    "name": "Quartz Energy SMG Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "45 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Testudo Backpack Turfwar": {
     "name": "Testudo Backpack Turfwar",
@@ -2640,7 +2751,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Backpack Nightveil": {
     "name": "Testudo Backpack Nightveil",
@@ -2650,7 +2762,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Pulse \"Rouge\" Pistol": {
     "name": "Pulse \"Rouge\" Pistol",
@@ -2660,7 +2773,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Testudo Arms Combustion": {
     "name": "Testudo Arms Combustion",
@@ -2670,7 +2784,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Core Combustion": {
     "name": "Testudo Core Combustion",
@@ -2680,7 +2795,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Legs Combustion": {
     "name": "Testudo Legs Combustion",
@@ -2690,7 +2806,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Helmet Combustion": {
     "name": "Testudo Helmet Combustion",
@@ -2700,7 +2817,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Testudo Backpack Combustion": {
     "name": "Testudo Backpack Combustion",
@@ -2710,7 +2828,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Spectre": {
     "name": "Spectre",
@@ -2719,7 +2838,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Zephyr": {
     "name": "Zephyr",
@@ -2728,7 +2848,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Bolt": {
     "name": "Bolt",
@@ -2737,7 +2858,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Spicule": {
     "name": "Spicule",
@@ -2746,7 +2868,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Guardian": {
     "name": "Guardian",
@@ -2755,7 +2878,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Citadel": {
     "name": "Citadel",
@@ -2764,7 +2888,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Barbican": {
     "name": "Barbican",
@@ -2773,7 +2898,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "TH-01 Propulsor": {
     "name": "TH-01 Propulsor",
@@ -2783,7 +2909,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Pulse \"Blacklist\" Pistol": {
     "name": "Pulse \"Blacklist\" Pistol",
@@ -2793,7 +2920,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Quartz Energy SMG": {
     "name": "Quartz Energy SMG",
@@ -2803,7 +2931,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Quartz \"Black Op\" Energy SMG": {
     "name": "Quartz \"Black Op\" Energy SMG",
@@ -2813,7 +2942,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arclight \"Herrero\" Pistol": {
     "name": "Arclight \"Herrero\" Pistol",
@@ -2823,7 +2953,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arclight \"Desert Shadow\" Pistol": {
     "name": "Arclight \"Desert Shadow\" Pistol",
@@ -2833,7 +2964,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Pembroke Exploration Suit": {
     "name": "Pembroke Exploration Suit",
@@ -2843,7 +2975,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Pembroke Helmet": {
     "name": "Pembroke Helmet",
@@ -2853,7 +2986,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Novikov Exploration Suit": {
     "name": "Novikov Exploration Suit",
@@ -2863,7 +2997,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Novikov Helmet": {
     "name": "Novikov Helmet",
@@ -2873,17 +3008,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Arclight Pistol Battery": {
-    "name": "Arclight Pistol Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "30 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arclight \"Midnight\" Pistol": {
     "name": "Arclight \"Midnight\" Pistol",
@@ -2893,7 +3019,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Strata Arms": {
     "name": "Strata Arms",
@@ -2903,7 +3030,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Core": {
     "name": "Strata Core",
@@ -2913,7 +3041,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Legs": {
     "name": "Strata Legs",
@@ -2923,7 +3052,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Strata Helmet Shooting Star": {
     "name": "Strata Helmet Shooting Star",
@@ -2933,7 +3063,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Arclight \"Stormfall\" Pistol": {
     "name": "Arclight \"Stormfall\" Pistol",
@@ -2943,7 +3074,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arclight Pistol": {
     "name": "Arclight Pistol",
@@ -2953,7 +3085,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Venture Arms Base": {
     "name": "Venture Arms Base",
@@ -2963,7 +3096,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Venture Core Base": {
     "name": "Venture Core Base",
@@ -2973,7 +3107,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Venture Legs Base": {
     "name": "Venture Legs Base",
@@ -2983,7 +3118,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Horizon Helmet Base": {
     "name": "Horizon Helmet Base",
@@ -2993,7 +3129,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Arclight \"Nightstalker\" Pistol": {
     "name": "Arclight \"Nightstalker\" Pistol",
@@ -3003,7 +3140,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Aril Arms": {
     "name": "Aril Arms",
@@ -3013,7 +3151,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aril Core": {
     "name": "Aril Core",
@@ -3023,7 +3162,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aril Legs": {
     "name": "Aril Legs",
@@ -3033,7 +3173,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aril Helmet": {
     "name": "Aril Helmet",
@@ -3043,7 +3184,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Arclight \"Warhawk\" Pistol": {
     "name": "Arclight \"Warhawk\" Pistol",
@@ -3053,7 +3195,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arbor MHV Mining Laser": {
     "name": "Arbor MHV Mining Laser",
@@ -3063,7 +3206,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Surveyor-Go": {
     "name": "Surveyor-Go",
@@ -3072,7 +3216,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Surveyor-Lite": {
     "name": "Surveyor-Lite",
@@ -3081,7 +3226,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Surveyor": {
     "name": "Surveyor",
@@ -3090,7 +3236,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Surveyor-Max": {
     "name": "Surveyor-Max",
@@ -3099,7 +3246,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Lancet MH1 Mining Laser": {
     "name": "Lancet MH1 Mining Laser",
@@ -3109,7 +3257,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "BroadSpec-Go": {
     "name": "BroadSpec-Go",
@@ -3118,7 +3267,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "BroadSpec": {
     "name": "BroadSpec",
@@ -3127,7 +3277,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "BroadSpec-Max": {
     "name": "BroadSpec-Max",
@@ -3136,7 +3287,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Arbor MH2 Mining Laser": {
     "name": "Arbor MH2 Mining Laser",
@@ -3146,7 +3298,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Lancet MH2 Mining Laser": {
     "name": "Lancet MH2 Mining Laser",
@@ -3156,7 +3309,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Hofstede-S2 Mining Laser": {
     "name": "Hofstede-S2 Mining Laser",
@@ -3166,7 +3320,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Klein-S2 Mining Laser": {
     "name": "Klein-S2 Mining Laser",
@@ -3176,7 +3331,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Helix II Mining Laser": {
     "name": "Helix II Mining Laser",
@@ -3186,7 +3342,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "Impact II Mining Laser": {
     "name": "Impact II Mining Laser",
@@ -3196,7 +3353,8 @@
       "Titanium": 1.2,
       "Silicon": 0.8,
       "Quantainium": 0.25
-    }
+    },
+    "isReward": true
   },
   "FullSpec-Go": {
     "name": "FullSpec-Go",
@@ -3205,7 +3363,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FullSpec": {
     "name": "FullSpec",
@@ -3214,7 +3373,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "FullSpec-Max": {
     "name": "FullSpec-Max",
@@ -3223,7 +3383,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "F55 \"Shadowflux\" LMG": {
     "name": "F55 \"Shadowflux\" LMG",
@@ -3232,7 +3393,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Metamaterial Test #146": {
     "name": "Metamaterial Test #146",
@@ -3241,7 +3403,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Killshot \"Dominion Camo\" Rifle": {
     "name": "Killshot \"Dominion Camo\" Rifle",
@@ -3251,7 +3414,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Vendetta \"Snow Camo\" HMG": {
     "name": "Vendetta \"Snow Camo\" HMG",
@@ -3260,7 +3424,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Metamaterial Test #152": {
     "name": "Metamaterial Test #152",
@@ -3269,7 +3434,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Bendix": {
     "name": "Bendix",
@@ -3278,7 +3444,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Torrez": {
     "name": "Torrez",
@@ -3287,7 +3454,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Ezra": {
     "name": "Ezra",
@@ -3296,7 +3464,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Palatino Arms Sunstone": {
     "name": "Palatino Arms Sunstone",
@@ -3306,7 +3475,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Core Sunstone": {
     "name": "Palatino Core Sunstone",
@@ -3316,7 +3486,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Legs Sunstone": {
     "name": "Palatino Legs Sunstone",
@@ -3326,7 +3497,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Helmet Sunstone": {
     "name": "Palatino Helmet Sunstone",
@@ -3336,7 +3508,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Arms Metropolis": {
     "name": "Palatino Arms Metropolis",
@@ -3346,7 +3519,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Core Metropolis": {
     "name": "Palatino Core Metropolis",
@@ -3356,7 +3530,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Legs Metropolis": {
     "name": "Palatino Legs Metropolis",
@@ -3366,7 +3541,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Helmet Metropolis": {
     "name": "Palatino Helmet Metropolis",
@@ -3376,7 +3552,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Arms Daystar": {
     "name": "Palatino Arms Daystar",
@@ -3386,7 +3563,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Core Daystar": {
     "name": "Palatino Core Daystar",
@@ -3396,7 +3574,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Legs Daystar": {
     "name": "Palatino Legs Daystar",
@@ -3406,7 +3585,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Palatino Helmet Daystar": {
     "name": "Palatino Helmet Daystar",
@@ -3416,7 +3596,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Lumin V SMG": {
     "name": "Lumin V SMG",
@@ -3426,7 +3607,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arrowhead Sniper Rifle": {
     "name": "Arrowhead Sniper Rifle",
@@ -3436,7 +3618,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Aves Arms": {
     "name": "Aves Arms",
@@ -3446,7 +3629,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Core": {
     "name": "Aves Core",
@@ -3456,7 +3640,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Legs": {
     "name": "Aves Legs",
@@ -3466,7 +3651,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Helmet": {
     "name": "Aves Helmet",
@@ -3476,7 +3662,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Shrike Core": {
     "name": "Aves Shrike Core",
@@ -3486,7 +3673,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Shrike Arms": {
     "name": "Aves Shrike Arms",
@@ -3496,7 +3684,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Shrike Legs": {
     "name": "Aves Shrike Legs",
@@ -3506,7 +3695,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Aves Shrike Helmet": {
     "name": "Aves Shrike Helmet",
@@ -3516,27 +3706,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Lumin V SMG Battery": {
-    "name": "Lumin V SMG Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "45 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "Arrowhead Sniper Rifle Battery": {
-    "name": "Arrowhead Sniper Rifle Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "16 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Karna \"Brimstone\" Rifle": {
     "name": "Karna \"Brimstone\" Rifle",
@@ -3546,7 +3717,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Artimex Core Lodestone": {
     "name": "Artimex Core Lodestone",
@@ -3556,7 +3728,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Arms Lodestone": {
     "name": "Artimex Arms Lodestone",
@@ -3566,7 +3739,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Legs Lodestone": {
     "name": "Artimex Legs Lodestone",
@@ -3576,7 +3750,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Helmet Lodestone": {
     "name": "Artimex Helmet Lodestone",
@@ -3586,17 +3761,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Karna Rifle Battery": {
-    "name": "Karna Rifle Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "35 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Karna \"Fate\" Rifle": {
     "name": "Karna \"Fate\" Rifle",
@@ -3606,7 +3772,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Artimex Core": {
     "name": "Artimex Core",
@@ -3616,7 +3783,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Arms": {
     "name": "Artimex Arms",
@@ -3626,7 +3794,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "FS-9 LMG": {
     "name": "FS-9 LMG",
@@ -3635,7 +3804,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "BR-2 Shotgun": {
     "name": "BR-2 Shotgun",
@@ -3645,7 +3815,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Gallant Rifle": {
     "name": "Gallant Rifle",
@@ -3655,7 +3826,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "ADP Arms Woodland": {
     "name": "ADP Arms Woodland",
@@ -3665,7 +3837,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ADP Core": {
     "name": "ADP Core",
@@ -3675,7 +3848,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ADP Legs Woodland": {
     "name": "ADP Legs Woodland",
@@ -3685,7 +3859,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Balor HCH Helmet": {
     "name": "Balor HCH Helmet",
@@ -3695,7 +3870,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ADP-mk4 Arms Woodland": {
     "name": "ADP-mk4 Arms Woodland",
@@ -3705,7 +3881,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ADP-mk4 Legs Woodland": {
     "name": "ADP-mk4 Legs Woodland",
@@ -3715,7 +3892,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ADP-mk4 Core Woodland": {
     "name": "ADP-mk4 Core Woodland",
@@ -3725,7 +3903,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "ADP-mk4 Helmet Woodland": {
     "name": "ADP-mk4 Helmet Woodland",
@@ -3735,37 +3914,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "FS-9 Magazine": {
-    "name": "FS-9 Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "75 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "BR-2 Shotgun Magazine": {
-    "name": "BR-2 Shotgun Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "12 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "Gallant Rifle Battery": {
-    "name": "Gallant Rifle Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "45 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "P6-LR Sniper Rifle": {
     "name": "P6-LR Sniper Rifle",
@@ -3775,7 +3925,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "A03 Sniper Rifle": {
     "name": "A03 Sniper Rifle",
@@ -3785,7 +3936,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "CBH-3 Helmet Base": {
     "name": "CBH-3 Helmet Base",
@@ -3795,37 +3947,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "PAB-1 Arms Woodland": {
-    "name": "PAB-1 Arms Woodland",
-    "category": "Armor & Flight Suits",
-    "type_tag": "",
-    "cost": {
-      "Titanium": 0.6,
-      "Aluminum": 0.5,
-      "Tungsten": 0.3
-    }
-  },
-  "PAB-1 Core Woodland": {
-    "name": "PAB-1 Core Woodland",
-    "category": "Armor & Flight Suits",
-    "type_tag": "",
-    "cost": {
-      "Titanium": 0.6,
-      "Aluminum": 0.5,
-      "Tungsten": 0.3
-    }
-  },
-  "PAB-1 Legs Woodland": {
-    "name": "PAB-1 Legs Woodland",
-    "category": "Armor & Flight Suits",
-    "type_tag": "",
-    "cost": {
-      "Titanium": 0.6,
-      "Aluminum": 0.5,
-      "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "TrueDef-Pro Arms Base": {
     "name": "TrueDef-Pro Arms Base",
@@ -3835,7 +3958,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "TrueDef-Pro Core Base": {
     "name": "TrueDef-Pro Core Base",
@@ -3845,7 +3969,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Argus Helmet Base": {
     "name": "Argus Helmet Base",
@@ -3855,7 +3980,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "TrueDef-Pro Legs Base": {
     "name": "TrueDef-Pro Legs Base",
@@ -3865,27 +3991,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "A03 Sniper Rifle Magazine": {
-    "name": "A03 Sniper Rifle Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "15 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "P6-LR Magazine": {
-    "name": "P6-LR Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "8 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Karna Rifle": {
     "name": "Karna Rifle",
@@ -3895,7 +4002,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Artimex Legs": {
     "name": "Artimex Legs",
@@ -3905,7 +4013,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Helmet": {
     "name": "Artimex Helmet",
@@ -3915,7 +4024,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Core Canuto": {
     "name": "Artimex Core Canuto",
@@ -3925,7 +4035,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Arms Canuto": {
     "name": "Artimex Arms Canuto",
@@ -3935,7 +4046,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Legs Canuto": {
     "name": "Artimex Legs Canuto",
@@ -3945,7 +4057,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Helmet Canuto": {
     "name": "Artimex Helmet Canuto",
@@ -3955,7 +4068,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Karna \"Rager\" Rifle": {
     "name": "Karna \"Rager\" Rifle",
@@ -3965,7 +4079,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Artimex Core Wildwood": {
     "name": "Artimex Core Wildwood",
@@ -3975,7 +4090,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Arms Wildwood": {
     "name": "Artimex Arms Wildwood",
@@ -3985,7 +4101,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Legs Wildwood": {
     "name": "Artimex Legs Wildwood",
@@ -3995,7 +4112,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Artimex Helmet Wildwood": {
     "name": "Artimex Helmet Wildwood",
@@ -4005,7 +4123,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Yubarev Pistol": {
     "name": "Yubarev Pistol",
@@ -4015,7 +4134,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Yubarev \"Mirage\" Pistol": {
     "name": "Yubarev \"Mirage\" Pistol",
@@ -4025,7 +4145,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Yubarev \"Igniter\" Pistol": {
     "name": "Yubarev \"Igniter\" Pistol",
@@ -4035,7 +4156,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "DustUp Arms Tactical": {
     "name": "DustUp Arms Tactical",
@@ -4045,7 +4167,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "DustUp Core Tactical": {
     "name": "DustUp Core Tactical",
@@ -4055,7 +4178,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "DustUp Legs Tactical": {
     "name": "DustUp Legs Tactical",
@@ -4065,7 +4189,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "DustUp Helmet Tactical": {
     "name": "DustUp Helmet Tactical",
@@ -4075,17 +4200,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Yubarev Pistol Battery": {
-    "name": "Yubarev Pistol Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "10 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Ravager-212 Twin Shotgun": {
     "name": "Ravager-212 Twin Shotgun",
@@ -4095,7 +4211,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Ripper \"Sunblock\" SMG": {
     "name": "Ripper \"Sunblock\" SMG",
@@ -4105,7 +4222,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Dust Devil Armor Arms": {
     "name": "Dust Devil Armor Arms",
@@ -4115,7 +4233,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Dust Devil Armor Core": {
     "name": "Dust Devil Armor Core",
@@ -4125,7 +4244,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Dust Devil Armor Legs": {
     "name": "Dust Devil Armor Legs",
@@ -4135,7 +4255,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Manticore Helmet": {
     "name": "Manticore Helmet",
@@ -4145,27 +4266,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Ravager-212 Twin Shotgun Magazine": {
-    "name": "Ravager-212 Twin Shotgun Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "16 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "Deadrig Shotgun Magazine": {
-    "name": "Deadrig Shotgun Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "8 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Scalpel Sniper Rifle": {
     "name": "Scalpel Sniper Rifle",
@@ -4175,7 +4277,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Coda Pistol": {
     "name": "Coda Pistol",
@@ -4185,7 +4288,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Coda \"Nighthawk\" Pistol": {
     "name": "Coda \"Nighthawk\" Pistol",
@@ -4195,7 +4299,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Coda \"Big Boss\" Pistol": {
     "name": "Coda \"Big Boss\" Pistol",
@@ -4205,7 +4310,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Arms": {
     "name": "Morozov-SH Arms",
@@ -4215,7 +4321,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Core": {
     "name": "Morozov-SH Core",
@@ -4225,7 +4332,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Legs": {
     "name": "Morozov-SH Legs",
@@ -4235,7 +4343,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Helmet": {
     "name": "Morozov-SH Helmet",
@@ -4245,27 +4354,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Scalpel Sniper Rifle Magazine": {
-    "name": "Scalpel Sniper Rifle Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "12 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "Coda Pistol Magazine": {
-    "name": "Coda Pistol Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "6 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Devastator Shotgun": {
     "name": "Devastator Shotgun",
@@ -4275,7 +4365,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Devastator \"Warhawk\" Shotgun": {
     "name": "Devastator \"Warhawk\" Shotgun",
@@ -4285,7 +4376,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Devastator \"Midnight\" Shotgun": {
     "name": "Devastator \"Midnight\" Shotgun",
@@ -4295,7 +4387,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Core Thule": {
     "name": "Morozov-SH Core Thule",
@@ -4305,7 +4398,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Arms Thule": {
     "name": "Morozov-SH Arms Thule",
@@ -4315,7 +4409,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Legs Thule": {
     "name": "Morozov-SH Legs Thule",
@@ -4325,7 +4420,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morozov-SH Helmet Thule": {
     "name": "Morozov-SH Helmet Thule",
@@ -4335,17 +4431,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Devastator Shotgun Battery": {
-    "name": "Devastator Shotgun Battery",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "12 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "9-Series Longsword Cannon": {
     "name": "9-Series Longsword Cannon",
@@ -4355,7 +4442,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "10-Series Greatsword Cannon": {
     "name": "10-Series Greatsword Cannon",
@@ -4365,7 +4453,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "11-Series Broadsword Cannon": {
     "name": "11-Series Broadsword Cannon",
@@ -4375,7 +4464,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Sledge I Mass Driver Cannon": {
     "name": "Sledge I Mass Driver Cannon",
@@ -4385,7 +4475,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Strife Mass Driver Cannon": {
     "name": "Strife Mass Driver Cannon",
@@ -4395,7 +4486,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Sledge II Mass Driver Cannon": {
     "name": "Sledge II Mass Driver Cannon",
@@ -4405,7 +4497,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Sledge III Mass Driver Cannon": {
     "name": "Sledge III Mass Driver Cannon",
@@ -4415,7 +4508,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "HeatSafe": {
     "name": "HeatSafe",
@@ -4424,7 +4518,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "HeatSink": {
     "name": "HeatSink",
@@ -4433,7 +4528,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Dominance-1 Scattergun": {
     "name": "Dominance-1 Scattergun",
@@ -4443,7 +4539,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Dominance-2 Scattergun": {
     "name": "Dominance-2 Scattergun",
@@ -4453,7 +4550,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "Dominance-3 Scattergun": {
     "name": "Dominance-3 Scattergun",
@@ -4463,7 +4561,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "VaporBlock": {
     "name": "VaporBlock",
@@ -4472,7 +4571,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "IceBox": {
     "name": "IceBox",
@@ -4481,7 +4581,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "NN-13 Cannon": {
     "name": "NN-13 Cannon",
@@ -4491,7 +4592,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "NN-14 Cannon": {
     "name": "NN-14 Cannon",
@@ -4501,7 +4603,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "NN-15 Cannon": {
     "name": "NN-15 Cannon",
@@ -4511,7 +4614,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "SnowBlind": {
     "name": "SnowBlind",
@@ -4520,7 +4624,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "NightFall": {
     "name": "NightFall",
@@ -4529,7 +4634,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "M6A Cannon": {
     "name": "M6A Cannon",
@@ -4539,7 +4645,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "M7A Cannon": {
     "name": "M7A Cannon",
@@ -4549,7 +4656,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "M8A Cannon": {
     "name": "M8A Cannon",
@@ -4559,17 +4667,8 @@
       "Titanium": 0.8,
       "Copper": 0.5,
       "Iron": 0.6
-    }
-  },
-  "Singe Cannon": {
-    "name": "Singe Cannon",
-    "category": "Ship Weapons",
-    "type_tag": "S1",
-    "cost": {
-      "Titanium": 0.8,
-      "Copper": 0.5,
-      "Iron": 0.6
-    }
+    },
+    "isReward": true
   },
   "H4-PBF Ammo Carrier": {
     "name": "H4-PBF Ammo Carrier",
@@ -4578,7 +4677,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "BUL-H4 Helmet": {
     "name": "BUL-H4 Helmet",
@@ -4588,7 +4688,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "BUL-H4 Armor": {
     "name": "BUL-H4 Armor",
@@ -4597,7 +4698,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Custodian SMG": {
     "name": "Custodian SMG",
@@ -4607,7 +4709,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Custodian \"Midnight\" SMG": {
     "name": "Custodian \"Midnight\" SMG",
@@ -4617,7 +4720,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Custodian \"Scorched\" SMG": {
     "name": "Custodian \"Scorched\" SMG",
@@ -4627,7 +4731,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Arden-SL Arms": {
     "name": "Arden-SL Arms",
@@ -4637,7 +4742,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Arden-SL Core": {
     "name": "Arden-SL Core",
@@ -4647,7 +4753,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Arden-SL Legs": {
     "name": "Arden-SL Legs",
@@ -4657,7 +4764,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Arden-SL Helmet": {
     "name": "Arden-SL Helmet",
@@ -4667,17 +4775,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Custodian SMG Magazine": {
-    "name": "Custodian SMG Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "60 cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Inquisitor Core Black": {
     "name": "Inquisitor Core Black",
@@ -4687,7 +4786,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Inquisitor Arms Black": {
     "name": "Inquisitor Arms Black",
@@ -4697,7 +4797,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Inquisitor Legs Black": {
     "name": "Inquisitor Legs Black",
@@ -4707,7 +4808,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Morningstar Helmet Icefall": {
     "name": "Morningstar Helmet Icefall",
@@ -4717,7 +4819,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Inquisitor Core Grey": {
     "name": "Inquisitor Core Grey",
@@ -4727,7 +4830,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Inquisitor Arms Grey": {
     "name": "Inquisitor Arms Grey",
@@ -4737,7 +4841,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Inquisitor Legs Grey": {
     "name": "Inquisitor Legs Grey",
@@ -4747,7 +4852,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "R97 \"Kismet\" Shotgun": {
     "name": "R97 \"Kismet\" Shotgun",
@@ -4757,7 +4863,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "R97 \"Righteous\" Shotgun": {
     "name": "R97 \"Righteous\" Shotgun",
@@ -4767,7 +4874,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Monde Arms Delta Camo": {
     "name": "Monde Arms Delta Camo",
@@ -4777,7 +4885,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Legs Delta Camo": {
     "name": "Monde Legs Delta Camo",
@@ -4787,7 +4896,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Core Delta Camo": {
     "name": "Monde Core Delta Camo",
@@ -4797,7 +4907,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Helmet Delta Camo": {
     "name": "Monde Helmet Delta Camo",
@@ -4807,7 +4918,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Helmet Hemlock Camo": {
     "name": "Monde Helmet Hemlock Camo",
@@ -4817,7 +4929,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Legs Hemlock Camo": {
     "name": "Monde Legs Hemlock Camo",
@@ -4827,7 +4940,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Core Hemlock Camo": {
     "name": "Monde Core Hemlock Camo",
@@ -4837,7 +4951,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Monde Arms Hemlock Camo": {
     "name": "Monde Arms Hemlock Camo",
@@ -4847,7 +4962,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Pulverizer LMG": {
     "name": "Pulverizer LMG",
@@ -4856,7 +4972,8 @@
     "cost": {
       "Titanium": 0.5,
       "Aluminum": 0.5
-    }
+    },
+    "isReward": true
   },
   "Tripledown Pistol": {
     "name": "Tripledown Pistol",
@@ -4866,7 +4983,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Citadel Arms Base": {
     "name": "Citadel Arms Base",
@@ -4876,7 +4994,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Citadel Legs Base": {
     "name": "Citadel Legs Base",
@@ -4886,7 +5005,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Citadel Core Base": {
     "name": "Citadel Core Base",
@@ -4896,7 +5016,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Fortifier Helmet Base": {
     "name": "Fortifier Helmet Base",
@@ -4906,7 +5027,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Carnifex Armor Core": {
     "name": "Carnifex Armor Core",
@@ -4916,7 +5038,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Carnifex Armor Legs": {
     "name": "Carnifex Armor Legs",
@@ -4926,27 +5049,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Pulverizer LMG Magazine": {
-    "name": "Pulverizer LMG Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "120 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
-  },
-  "Tripledown Pistol Magazine": {
-    "name": "Tripledown Pistol Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "12 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Killshot Rifle": {
     "name": "Killshot Rifle",
@@ -4956,7 +5060,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Deadrig Shotgun": {
     "name": "Deadrig Shotgun",
@@ -4966,7 +5071,8 @@
       "Iron": 0.4,
       "Copper": 0.3,
       "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "Overlord Arms Supernova": {
     "name": "Overlord Arms Supernova",
@@ -4976,7 +5082,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Overlord Core Supernova": {
     "name": "Overlord Core Supernova",
@@ -4986,7 +5093,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Overlord Legs Supernova": {
     "name": "Overlord Legs Supernova",
@@ -4996,7 +5104,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Overlord Helmet Supernova": {
     "name": "Overlord Helmet Supernova",
@@ -5006,7 +5115,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Piecemeal Armor Arms": {
     "name": "Piecemeal Armor Arms",
@@ -5016,7 +5126,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Piecemeal Armor Core": {
     "name": "Piecemeal Armor Core",
@@ -5026,7 +5137,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Piecemeal Armor Legs": {
     "name": "Piecemeal Armor Legs",
@@ -5036,7 +5148,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
+    },
+    "isReward": true
   },
   "Badami Helmet": {
     "name": "Badami Helmet",
@@ -5046,17 +5159,8 @@
       "Titanium": 0.6,
       "Aluminum": 0.5,
       "Tungsten": 0.3
-    }
-  },
-  "Killshot Rifle Magazine": {
-    "name": "Killshot Rifle Magazine",
-    "category": "FPS Weapons & Gear",
-    "type_tag": "45 Cap",
-    "cost": {
-      "Iron": 0.4,
-      "Copper": 0.3,
-      "Agricium": 0.1
-    }
+    },
+    "isReward": true
   },
   "FS-9 Magazine (75 cap)": {
     "name": "FS-9 Magazine (75 cap)",
@@ -5205,7 +5309,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_lmg_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_lmg_ballistic_01_mag",
+    "isReward": true
   },
   "P8-AR Rifle Magazine (15 Cap)": {
     "name": "P8-AR Rifle Magazine (15 Cap)",
@@ -5231,7 +5336,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_rifle_ballistic_02_mag_civilian"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_rifle_ballistic_02_mag_civilian",
+    "isReward": true
   },
   "P8-SC SMG Magazine (45 cap)": {
     "name": "P8-SC SMG Magazine (45 cap)",
@@ -5297,7 +5403,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_smg_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_smg_ballistic_01_mag",
+    "isReward": true
   },
   "P6-LR Magazine (8 cap)": {
     "name": "P6-LR Magazine (8 cap)",
@@ -5411,7 +5518,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_sniper_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_sniper_ballistic_01_mag",
+    "isReward": true
   },
   "F55 LMG Magazine (150 cap)": {
     "name": "F55 LMG Magazine (150 cap)",
@@ -5432,7 +5540,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_lmg_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_lmg_ballistic_01_mag",
+    "isReward": true
   },
   "S71 Rifle Magazine (30 cap)": {
     "name": "S71 Rifle Magazine (30 cap)",
@@ -5498,7 +5607,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_rifle_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_rifle_ballistic_01_mag",
+    "isReward": true
   },
   "C54 SMG Magazine (50 cap)": {
     "name": "C54 SMG Magazine (50 cap)",
@@ -5564,7 +5674,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_smg_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_smg_ballistic_01_mag",
+    "isReward": true
   },
   "A03 Sniper Rifle Magazine (15 cap)": {
     "name": "A03 Sniper Rifle Magazine (15 cap)",
@@ -5678,7 +5789,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_sniper_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_sniper_ballistic_01_mag",
+    "isReward": true
   },
   "Coda Pistol Magazine (6 cap)": {
     "name": "Coda Pistol Magazine (6 cap)",
@@ -5791,7 +5903,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_pistol_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_pistol_ballistic_01_mag",
+    "isReward": true
   },
   "Scalpel Sniper Rifle Magazine (12 cap)": {
     "name": "Scalpel Sniper Rifle Magazine (12 cap)",
@@ -5904,7 +6017,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_sniper_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_sniper_ballistic_01_mag",
+    "isReward": true
   },
   "Pulverizer LMG Magazine (120 Cap)": {
     "name": "Pulverizer LMG Magazine (120 Cap)",
@@ -5930,7 +6044,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_lmg_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_lmg_ballistic_01_mag",
+    "isReward": true
   },
   "Killshot Rifle Magazine (45 Cap)": {
     "name": "Killshot Rifle Magazine (45 Cap)",
@@ -5956,7 +6071,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_rifle_multi_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_rifle_multi_01_mag",
+    "isReward": true
   },
   "Yubarev Pistol Battery (10 cap)": {
     "name": "Yubarev Pistol Battery (10 cap)",
@@ -6105,7 +6221,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_pistol_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_pistol_energy_01_mag",
+    "isReward": true
   },
   "Skarnov Rifle Battery (30 cap)": {
     "name": "Skarnov Rifle Battery (30 cap)",
@@ -6126,7 +6243,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_rifle_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_rifle_energy_01_mag",
+    "isReward": true
   },
   "Atzkav Sniper Rifle Battery (8 cap)": {
     "name": "Atzkav Sniper Rifle Battery (8 cap)",
@@ -6362,7 +6480,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_sniper_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_sniper_energy_01_mag",
+    "isReward": true
   },
   "Parallax Rifle Battery (80 Cap)": {
     "name": "Parallax Rifle Battery (80 Cap)",
@@ -6628,7 +6747,7 @@
         ]
       },
       {
-        "mission": "Foxwellenforcement: Orange Level Contract: Protect Our Client\u2019s Interests",
+        "mission": "Foxwellenforcement: Orange Level Contract: Protect Our Client’s Interests",
         "chance": 1,
         "locations": [
           "stanton2",
@@ -6688,7 +6807,7 @@
         ]
       },
       {
-        "mission": "Foxwellenforcement: Orange Level Contract: Protect Our Client\u2019s Interests",
+        "mission": "Foxwellenforcement: Orange Level Contract: Protect Our Client’s Interests",
         "chance": 1,
         "locations": [
           "pyro_region B",
@@ -6808,7 +6927,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_rifle_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_rifle_energy_01_mag",
+    "isReward": true
   },
   "Zenith Laser Sniper Rifle Battery (22 Cap)": {
     "name": "Zenith Laser Sniper Rifle Battery (22 Cap)",
@@ -6844,7 +6964,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_sniper_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_sniper_energy_01_mag",
+    "isReward": true
   },
   "Arclight Pistol Battery (30 cap)": {
     "name": "Arclight Pistol Battery (30 cap)",
@@ -7415,7 +7536,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_pistol_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_pistol_energy_01_mag",
+    "isReward": true
   },
   "Gallant Rifle Battery (45 cap)": {
     "name": "Gallant Rifle Battery (45 cap)",
@@ -7564,7 +7686,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_rifle_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_rifle_energy_01_mag",
+    "isReward": true
   },
   "Lumin V SMG Battery (45 cap)": {
     "name": "Lumin V SMG Battery (45 cap)",
@@ -7695,7 +7818,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_smg_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_smg_energy_01_mag",
+    "isReward": true
   },
   "Arrowhead Sniper Rifle Battery (16 cap)": {
     "name": "Arrowhead Sniper Rifle Battery (16 cap)",
@@ -7816,7 +7940,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_sniper_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_sniper_energy_01_mag",
+    "isReward": true
   },
   "Custodian SMG Magazine (60 cap)": {
     "name": "Custodian SMG Magazine (60 cap)",
@@ -7837,7 +7962,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_smg_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_smg_energy_01_mag",
+    "isReward": true
   },
   "Fresnel Energy LMG Battery (165 Cap)": {
     "name": "Fresnel Energy LMG Battery (165 Cap)",
@@ -7883,7 +8009,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01_mag",
+    "isReward": true
   },
   "Pulse Laser Pistol Battery (60 Cap)": {
     "name": "Pulse Laser Pistol Battery (60 Cap)",
@@ -7954,7 +8081,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_pistol_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_pistol_energy_01_mag",
+    "isReward": true
   },
   "Quartz Energy SMG Battery (45 cap)": {
     "name": "Quartz Energy SMG Battery (45 cap)",
@@ -8000,7 +8128,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_smg_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_smg_energy_01_mag",
+    "isReward": true
   },
   "Karna Rifle Battery (35 cap)": {
     "name": "Karna Rifle Battery (35 cap)",
@@ -8223,7 +8352,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_rifle_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_rifle_energy_01_mag",
+    "isReward": true
   },
   "Devastator Shotgun Battery (12 cap)": {
     "name": "Devastator Shotgun Battery (12 cap)",
@@ -8316,7 +8446,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_shotgun_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_shotgun_energy_01_mag",
+    "isReward": true
   },
   "Prism Laser Shotgun Battery (20 cap)": {
     "name": "Prism Laser Shotgun Battery (20 cap)",
@@ -8337,7 +8468,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_mag",
+    "isReward": true
   },
   "BR-2 Shotgun Magazine (12 cap)": {
     "name": "BR-2 Shotgun Magazine (12 cap)",
@@ -8486,7 +8618,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_shotgun_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_shotgun_ballistic_01_mag",
+    "isReward": true
   },
   "R97 Shotgun Magazine (18 cap)": {
     "name": "R97 Shotgun Magazine (18 cap)",
@@ -8676,7 +8809,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_shotgun_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_shotgun_ballistic_01_mag",
+    "isReward": true
   },
   "Ravager-212 Twin Shotgun Magazine (16 cap)": {
     "name": "Ravager-212 Twin Shotgun Magazine (16 cap)",
@@ -8720,7 +8854,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_shotgun_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_shotgun_ballistic_01_mag",
+    "isReward": true
   },
   "Tripledown Pistol Magazine (12 Cap)": {
     "name": "Tripledown Pistol Magazine (12 Cap)",
@@ -8746,7 +8881,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_pistol_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_pistol_ballistic_01_mag",
+    "isReward": true
   },
   "Deadrig Shotgun Magazine (8 cap)": {
     "name": "Deadrig Shotgun Magazine (8 cap)",
@@ -8800,7 +8936,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_shotgun_ballistic_01_mag"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_none_shotgun_ballistic_01_mag",
+    "isReward": true
   },
   "H4-PBF Ammo Carrier Snow Camo": {
     "name": "H4-PBF Ammo Carrier Snow Camo",
@@ -8821,7 +8958,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_combat_superheavy_backpack_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_combat_superheavy_backpack_01_03_01",
+    "isReward": true
   },
   "BUL-H4 Helmet Snow Camo": {
     "name": "BUL-H4 Helmet Snow Camo",
@@ -8842,7 +8980,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_combat_superheavy_helmet_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_combat_superheavy_helmet_01_03_01",
+    "isReward": true
   },
   "BUL-H4 Armor Snow Camo": {
     "name": "BUL-H4 Armor Snow Camo",
@@ -8863,7 +9002,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_combat_superheavy_suit_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_combat_superheavy_suit_01_03_01",
+    "isReward": true
   },
   "Chiron Backpack Purgatory Camo": {
     "name": "Chiron Backpack Purgatory Camo",
@@ -8884,7 +9024,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_backpack_01_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_backpack_01_05_01",
+    "isReward": true
   },
   "Bellator Jacket": {
     "name": "Bellator Jacket",
@@ -8905,7 +9046,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_jacket_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_jacket_01_01_01",
+    "isReward": true
   },
   "Bellator Trousers": {
     "name": "Bellator Trousers",
@@ -8926,7 +9068,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_pants_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_pants_01_01_01",
+    "isReward": true
   },
   "Bellator Shirt and Waistcoat": {
     "name": "Bellator Shirt and Waistcoat",
@@ -8947,7 +9090,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_shirt_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_shirt_02_01_01",
+    "isReward": true
   },
   "Spettro Shoes": {
     "name": "Spettro Shoes",
@@ -8968,7 +9112,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_shoes_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_hdtc_shoes_01_01_01",
+    "isReward": true
   },
   "Monolith Armor Arms Shadowflux": {
     "name": "Monolith Armor Arms Shadowflux",
@@ -8989,7 +9134,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_01_04_01",
+    "isReward": true
   },
   "Monde Arms Daimyo": {
     "name": "Monde Arms Daimyo",
@@ -9017,7 +9163,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_02_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_02_05_01",
+    "isReward": true
   },
   "Monde Arms Crimson Camo": {
     "name": "Monde Arms Crimson Camo",
@@ -9045,7 +9192,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_02_06_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_02_06_01",
+    "isReward": true
   },
   "Monde Arms Purgatory Camo": {
     "name": "Monde Arms Purgatory Camo",
@@ -9066,7 +9214,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_02_09_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_arms_02_09_01",
+    "isReward": true
   },
   "Monolith Backpack Shadowflux": {
     "name": "Monolith Backpack Shadowflux",
@@ -9087,7 +9236,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_backpack_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_backpack_01_04_01",
+    "isReward": true
   },
   "Monolith Armor Core Shadowflux": {
     "name": "Monolith Armor Core Shadowflux",
@@ -9108,7 +9258,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_01_04_01",
+    "isReward": true
   },
   "Monde Core Daimyo": {
     "name": "Monde Core Daimyo",
@@ -9136,7 +9287,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_02_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_02_05_01",
+    "isReward": true
   },
   "Monde Core Crimson Camo": {
     "name": "Monde Core Crimson Camo",
@@ -9164,7 +9316,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_02_06_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_02_06_01",
+    "isReward": true
   },
   "Monde Core Purgatory Camo": {
     "name": "Monde Core Purgatory Camo",
@@ -9185,7 +9338,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_02_09_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_core_02_09_01",
+    "isReward": true
   },
   "Monde Helmet Daimyo": {
     "name": "Monde Helmet Daimyo",
@@ -9213,7 +9367,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_helmet_02_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_helmet_02_05_01",
+    "isReward": true
   },
   "Monde Helmet Crimson Camo": {
     "name": "Monde Helmet Crimson Camo",
@@ -9241,7 +9396,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_helmet_02_06_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_helmet_02_06_01",
+    "isReward": true
   },
   "Monde Helmet Purgatory Camo": {
     "name": "Monde Helmet Purgatory Camo",
@@ -9262,7 +9418,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_helmet_02_09_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_helmet_02_09_01",
+    "isReward": true
   },
   "Monolith Armor Legs Shadowflux": {
     "name": "Monolith Armor Legs Shadowflux",
@@ -9283,7 +9440,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_01_04_01",
+    "isReward": true
   },
   "Monde Legs Daimyo": {
     "name": "Monde Legs Daimyo",
@@ -9311,7 +9469,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_02_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_02_05_01",
+    "isReward": true
   },
   "Monde Legs Crimson Camo": {
     "name": "Monde Legs Crimson Camo",
@@ -9339,7 +9498,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_02_06_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_02_06_01",
+    "isReward": true
   },
   "Monde Legs Purgatory Camo": {
     "name": "Monde Legs Purgatory Camo",
@@ -9360,7 +9520,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_02_09_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_heavy_legs_02_09_01",
+    "isReward": true
   },
   "Palatino Backpack Raider Camo": {
     "name": "Palatino Backpack Raider Camo",
@@ -9381,7 +9542,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_backpack_01_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_backpack_01_05_01",
+    "isReward": true
   },
   "Defiance Arms Tactical": {
     "name": "Defiance Arms Tactical",
@@ -9402,7 +9564,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_arms_01_01_01",
+    "isReward": true
   },
   "Defiance Core Tactical": {
     "name": "Defiance Core Tactical",
@@ -9423,7 +9586,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_core_01_01_01",
+    "isReward": true
   },
   "Defiance Helmet Tactical": {
     "name": "Defiance Helmet Tactical",
@@ -9444,7 +9608,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_helmet_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_helmet_01_01_01",
+    "isReward": true
   },
   "Defiance Legs Tactical": {
     "name": "Defiance Legs Tactical",
@@ -9465,7 +9630,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_slaver_armor_heavy_legs_01_01_01",
+    "isReward": true
   },
   "Warden Backpack Purgatory Camo": {
     "name": "Warden Backpack Purgatory Camo",
@@ -9486,7 +9652,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_combat_heavy_backpack_01_12_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_combat_heavy_backpack_01_12_01",
+    "isReward": true
   },
   "Monolith Helmet Shadowflux": {
     "name": "Monolith Helmet Shadowflux",
@@ -9507,7 +9674,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.kap_combat_heavy_helmet_01_04_01"
+    "record_name": "CraftingBlueprintRecord.kap_combat_heavy_helmet_01_04_01",
+    "isReward": true
   },
   "PAB-1 Arms": {
     "name": "PAB-1 Arms",
@@ -9621,7 +9789,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_light_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_light_arms_01_01_01",
+    "isReward": true
   },
   "PAB-1 Core": {
     "name": "PAB-1 Core",
@@ -9735,7 +9904,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_light_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_light_core_01_01_01",
+    "isReward": true
   },
   "PAB-1 Legs": {
     "name": "PAB-1 Legs",
@@ -9849,7 +10019,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_light_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_light_legs_01_01_01",
+    "isReward": true
   },
   "ORC-mkV Arms": {
     "name": "ORC-mkV Arms",
@@ -9915,7 +10086,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_medium_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_medium_arms_01_01_01",
+    "isReward": true
   },
   "ORC-mkV Core": {
     "name": "ORC-mkV Core",
@@ -9981,7 +10153,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_medium_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_medium_core_01_01_01",
+    "isReward": true
   },
   "ORC-mkV Legs": {
     "name": "ORC-mkV Legs",
@@ -10047,7 +10220,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_medium_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_cds_legacy_armor_medium_legs_01_01_01",
+    "isReward": true
   },
   "Testudo Arms": {
     "name": "Testudo Arms",
@@ -10068,7 +10242,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_arms_01_01_01",
+    "isReward": true
   },
   "Testudo Arms Purgatory Camo": {
     "name": "Testudo Arms Purgatory Camo",
@@ -10089,7 +10264,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_arms_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_arms_01_02_01",
+    "isReward": true
   },
   "Testudo Arms Clanguard": {
     "name": "Testudo Arms Clanguard",
@@ -10110,7 +10286,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_arms_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_arms_02_01_01",
+    "isReward": true
   },
   "Testudo Backpack": {
     "name": "Testudo Backpack",
@@ -10131,7 +10308,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_backpack_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_backpack_01_01_01",
+    "isReward": true
   },
   "Testudo Backpack Purgatory Camo": {
     "name": "Testudo Backpack Purgatory Camo",
@@ -10152,7 +10330,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_backpack_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_backpack_01_02_01",
+    "isReward": true
   },
   "Testudo Core": {
     "name": "Testudo Core",
@@ -10173,7 +10352,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_core_01_01_01",
+    "isReward": true
   },
   "Testudo Core Purgatory Camo": {
     "name": "Testudo Core Purgatory Camo",
@@ -10194,7 +10374,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_core_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_core_01_02_01",
+    "isReward": true
   },
   "Testudo Core Clanguard": {
     "name": "Testudo Core Clanguard",
@@ -10215,7 +10396,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_core_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_core_02_01_01",
+    "isReward": true
   },
   "Testudo Helmet": {
     "name": "Testudo Helmet",
@@ -10236,7 +10418,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_helmet_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_helmet_01_01_01",
+    "isReward": true
   },
   "Testudo Helmet Purgatory Camo": {
     "name": "Testudo Helmet Purgatory Camo",
@@ -10257,7 +10440,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_helmet_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_helmet_01_02_01",
+    "isReward": true
   },
   "Testudo Helmet Clanguard": {
     "name": "Testudo Helmet Clanguard",
@@ -10278,7 +10462,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_helmet_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_helmet_02_01_01",
+    "isReward": true
   },
   "Testudo Legs": {
     "name": "Testudo Legs",
@@ -10299,7 +10484,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_legs_01_01_01",
+    "isReward": true
   },
   "Testudo Legs Purgatory Camo": {
     "name": "Testudo Legs Purgatory Camo",
@@ -10320,7 +10506,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_legs_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_legs_01_02_01",
+    "isReward": true
   },
   "Testudo Legs Clanguard": {
     "name": "Testudo Legs Clanguard",
@@ -10341,7 +10528,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_legs_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_combat_medium_legs_02_01_01",
+    "isReward": true
   },
   "Corbel Arms Smolder": {
     "name": "Corbel Arms Smolder",
@@ -10367,7 +10555,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_arms_01_01_01",
+    "isReward": true
   },
   "Corbel Arms Mire": {
     "name": "Corbel Arms Mire",
@@ -10393,7 +10582,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_arms_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_arms_01_01_16",
+    "isReward": true
   },
   "Corbel Arms Raider Camo": {
     "name": "Corbel Arms Raider Camo",
@@ -10414,7 +10604,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_arms_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_arms_01_03_01",
+    "isReward": true
   },
   "Corbel Core Smolder": {
     "name": "Corbel Core Smolder",
@@ -10440,7 +10631,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_core_01_01_01",
+    "isReward": true
   },
   "Corbel Core Mire": {
     "name": "Corbel Core Mire",
@@ -10466,7 +10658,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_core_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_core_01_01_16",
+    "isReward": true
   },
   "Corbel Core Raider Camo": {
     "name": "Corbel Core Raider Camo",
@@ -10487,7 +10680,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_core_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_core_01_03_01",
+    "isReward": true
   },
   "Corbel Helmet Smolder": {
     "name": "Corbel Helmet Smolder",
@@ -10513,7 +10707,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_helmet_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_helmet_01_01_01",
+    "isReward": true
   },
   "Corbel Helmet Mire": {
     "name": "Corbel Helmet Mire",
@@ -10539,7 +10734,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_helmet_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_helmet_01_01_16",
+    "isReward": true
   },
   "Corbel Helmet Raider Camo": {
     "name": "Corbel Helmet Raider Camo",
@@ -10560,7 +10756,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_helmet_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_helmet_01_03_01",
+    "isReward": true
   },
   "Corbel Legs Smolder": {
     "name": "Corbel Legs Smolder",
@@ -10586,7 +10783,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_legs_01_01_01",
+    "isReward": true
   },
   "Corbel Legs Mire": {
     "name": "Corbel Legs Mire",
@@ -10612,7 +10810,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_legs_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_legs_01_01_16",
+    "isReward": true
   },
   "Corbel Legs Raider Camo": {
     "name": "Corbel Legs Raider Camo",
@@ -10633,7 +10832,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_legs_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_omc_utility_heavy_legs_01_03_01",
+    "isReward": true
   },
   "Palatino Arms": {
     "name": "Palatino Arms",
@@ -10659,7 +10859,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_arms_01_01_01",
+    "isReward": true
   },
   "Palatino Arms Moonfall": {
     "name": "Palatino Arms Moonfall",
@@ -10685,7 +10886,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_arms_01_01_10"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_arms_01_01_10",
+    "isReward": true
   },
   "Palatino Arms Raider Camo": {
     "name": "Palatino Arms Raider Camo",
@@ -10706,7 +10908,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_arms_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_arms_01_04_01",
+    "isReward": true
   },
   "Palatino Core": {
     "name": "Palatino Core",
@@ -10732,7 +10935,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_core_01_01_01",
+    "isReward": true
   },
   "Palatino Core Moonfall": {
     "name": "Palatino Core Moonfall",
@@ -10758,7 +10962,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_core_01_01_10"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_core_01_01_10",
+    "isReward": true
   },
   "Palatino Core Raider Camo": {
     "name": "Palatino Core Raider Camo",
@@ -10779,7 +10984,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_core_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_core_01_04_01",
+    "isReward": true
   },
   "Palatino Helmet": {
     "name": "Palatino Helmet",
@@ -10805,7 +11011,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_helmet_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_helmet_01_01_01",
+    "isReward": true
   },
   "Palatino Helmet Moonfall": {
     "name": "Palatino Helmet Moonfall",
@@ -10831,7 +11038,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_helmet_01_01_10"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_helmet_01_01_10",
+    "isReward": true
   },
   "Palatino Helmet Raider Camo": {
     "name": "Palatino Helmet Raider Camo",
@@ -10852,7 +11060,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_helmet_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_helmet_01_04_01",
+    "isReward": true
   },
   "Palatino Legs": {
     "name": "Palatino Legs",
@@ -10878,7 +11087,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_legs_01_01_01",
+    "isReward": true
   },
   "Palatino Legs Moonfall": {
     "name": "Palatino Legs Moonfall",
@@ -10904,7 +11114,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_legs_01_01_10"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_legs_01_01_10",
+    "isReward": true
   },
   "Palatino Legs Raider Camo": {
     "name": "Palatino Legs Raider Camo",
@@ -10925,7 +11136,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_legs_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_utility_heavy_legs_01_04_01",
+    "isReward": true
   },
   "Lynx Arms": {
     "name": "Lynx Arms",
@@ -10946,7 +11158,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_arms_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_arms_01_01_01",
+    "isReward": true
   },
   "Lynx Core": {
     "name": "Lynx Core",
@@ -10967,10 +11180,11 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_core_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_core_01_01_01",
+    "isReward": true
   },
-  "Oracle\u00a0Helmet": {
-    "name": "Oracle\u00a0Helmet",
+  "Oracle Helmet": {
+    "name": "Oracle Helmet",
     "category": "FPSArmours",
     "type_tag": "",
     "cost": {},
@@ -10988,10 +11202,11 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_helmet_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_helmet_01_01_01",
+    "isReward": true
   },
-  "Lynx\u00a0Legs": {
-    "name": "Lynx\u00a0Legs",
+  "Lynx Legs": {
+    "name": "Lynx Legs",
     "category": "FPSArmours",
     "type_tag": "",
     "cost": {},
@@ -11009,7 +11224,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_legs_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_outlaw_legacy_armor_light_legs_01_01_01",
+    "isReward": true
   },
   "Novikov Backpack Smolder": {
     "name": "Novikov Backpack Smolder",
@@ -11035,7 +11251,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_env_heavy_backpack_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_env_heavy_backpack_01_02_01",
+    "isReward": true
   },
   "Novikov Backpack Mire": {
     "name": "Novikov Backpack Mire",
@@ -11061,7 +11278,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_env_heavy_backpack_01_02_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_env_heavy_backpack_01_02_16",
+    "isReward": true
   },
   "Siebe Helmet": {
     "name": "Siebe Helmet",
@@ -11082,7 +11300,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_utility_heavy_helmet_03_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_utility_heavy_helmet_03_01_01",
+    "isReward": true
   },
   "Neutrino Racing Flight Suit WhiteHot": {
     "name": "Neutrino Racing Flight Suit WhiteHot",
@@ -11103,7 +11322,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_01_07_02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_01_07_02",
+    "isReward": true
   },
   "Neutrino Racing Flight Suit BlackFire": {
     "name": "Neutrino Racing Flight Suit BlackFire",
@@ -11124,7 +11344,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_01_07_12"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_01_07_12",
+    "isReward": true
   },
   "Neutrino Racing Flight Suit BlueFlame": {
     "name": "Neutrino Racing Flight Suit BlueFlame",
@@ -11145,7 +11366,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_01_07_18"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_01_07_18",
+    "isReward": true
   },
   "Neutrino Racing Helmet WhiteHot": {
     "name": "Neutrino Racing Helmet WhiteHot",
@@ -11166,7 +11388,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_helmet_01_07_02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_helmet_01_07_02",
+    "isReward": true
   },
   "Neutrino Racing Helmet BlackFire": {
     "name": "Neutrino Racing Helmet BlackFire",
@@ -11187,7 +11410,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_helmet_01_07_12"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_helmet_01_07_12",
+    "isReward": true
   },
   "Neutrino Racing Helmet BlueFlame": {
     "name": "Neutrino Racing Helmet BlueFlame",
@@ -11208,7 +11432,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_helmet_01_07_18"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_mrai_flightsuit_helmet_01_07_18",
+    "isReward": true
   },
   "Tailwind Flight Suit": {
     "name": "Tailwind Flight Suit",
@@ -11234,7 +11459,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_01_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_01_01_01",
+    "isReward": true
   },
   "Tailwind Flight Suit Dominion Camo": {
     "name": "Tailwind Flight Suit Dominion Camo",
@@ -11255,7 +11481,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_01_02_01",
+    "isReward": true
   },
   "Tailwind Flight Suit Raider Camo": {
     "name": "Tailwind Flight Suit Raider Camo",
@@ -11276,7 +11503,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_01_03_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Dominion Camo": {
     "name": "Tailwind Flight Helmet Dominion Camo",
@@ -11297,7 +11525,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_02_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_02_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Big Bite": {
     "name": "Tailwind Flight Helmet Big Bite",
@@ -11318,7 +11547,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_03_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_03_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Blackbolt": {
     "name": "Tailwind Flight Helmet Blackbolt",
@@ -11339,7 +11569,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_04_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Thunderstruck": {
     "name": "Tailwind Flight Helmet Thunderstruck",
@@ -11360,7 +11591,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_05_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Adrenaline": {
     "name": "Tailwind Flight Helmet Adrenaline",
@@ -11381,7 +11613,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_06_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_06_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Blue Skies": {
     "name": "Tailwind Flight Helmet Blue Skies",
@@ -11402,7 +11635,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_07_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_07_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Frostshock": {
     "name": "Tailwind Flight Helmet Frostshock",
@@ -11423,7 +11657,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_08_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_08_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Green Streak": {
     "name": "Tailwind Flight Helmet Green Streak",
@@ -11444,7 +11679,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_09_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_09_01",
+    "isReward": true
   },
   "Tailwind Flight Helmet Airwolf": {
     "name": "Tailwind Flight Helmet Airwolf",
@@ -11465,7 +11701,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_10_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_10_01",
+    "isReward": true
   },
   "Tailwind Helmet Raider Camo": {
     "name": "Tailwind Helmet Raider Camo",
@@ -11486,7 +11723,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_11_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_flightsuit_helmet_01_11_01",
+    "isReward": true
   },
   "Antium Arms Maroon": {
     "name": "Antium Arms Maroon",
@@ -11773,7 +12011,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_specialist_heavy_arms_01_01_13"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_specialist_heavy_arms_01_01_13",
+    "isReward": true
   },
   "Chiron Arms Purgatory Camo": {
     "name": "Chiron Arms Purgatory Camo",
@@ -11794,7 +12033,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_arms_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_arms_01_04_01",
+    "isReward": true
   },
   "Chiron Core Purgatory Camo": {
     "name": "Chiron Core Purgatory Camo",
@@ -11815,7 +12055,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_core_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_core_01_04_01",
+    "isReward": true
   },
   "Chiron Helmet Purgatory Camo": {
     "name": "Chiron Helmet Purgatory Camo",
@@ -11836,7 +12077,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_helmet_01_05_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_helmet_01_05_01",
+    "isReward": true
   },
   "Chiron Legs Purgatory Camo": {
     "name": "Chiron Legs Purgatory Camo",
@@ -11857,7 +12099,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_legs_01_04_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_vgl_utility_light_legs_01_04_01",
+    "isReward": true
   },
   "Stirling Exploration Suit": {
     "name": "Stirling Exploration Suit",
@@ -11878,7 +12121,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_utility_heavy_suit_03_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_clda_utility_heavy_suit_03_01_01",
+    "isReward": true
   },
   "Geist Armor Arms Rogue": {
     "name": "Geist Armor Arms Rogue",
@@ -11904,7 +12148,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_arms_01_01_02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_arms_01_01_02",
+    "isReward": true
   },
   "Geist Armor Arms Forest": {
     "name": "Geist Armor Arms Forest",
@@ -11930,7 +12175,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_arms_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_arms_01_01_16",
+    "isReward": true
   },
   "Geist Armor Arms ASD Edition": {
     "name": "Geist Armor Arms ASD Edition",
@@ -11956,7 +12202,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_arms_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_arms_02_01_01",
+    "isReward": true
   },
   "Geist Armor Core Rogue": {
     "name": "Geist Armor Core Rogue",
@@ -11982,7 +12229,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_core_01_01_02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_core_01_01_02",
+    "isReward": true
   },
   "Geist Armor Core Forest": {
     "name": "Geist Armor Core Forest",
@@ -12008,7 +12256,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_core_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_core_01_01_16",
+    "isReward": true
   },
   "Geist Armor Core ASD Edition": {
     "name": "Geist Armor Core ASD Edition",
@@ -12034,7 +12283,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_core_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_core_02_01_01",
+    "isReward": true
   },
   "Geist Armor Helmet Rogue": {
     "name": "Geist Armor Helmet Rogue",
@@ -12060,7 +12310,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_helmet_01_01_02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_helmet_01_01_02",
+    "isReward": true
   },
   "Geist Armor Helmet Forest": {
     "name": "Geist Armor Helmet Forest",
@@ -12086,7 +12337,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_helmet_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_helmet_01_01_16",
+    "isReward": true
   },
   "Geist Armor Helmet ASD Edition": {
     "name": "Geist Armor Helmet ASD Edition",
@@ -12112,7 +12364,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_helmet_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_helmet_02_01_01",
+    "isReward": true
   },
   "Geist Armor Legs Rogue": {
     "name": "Geist Armor Legs Rogue",
@@ -12138,7 +12391,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_legs_01_01_02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_legs_01_01_02",
+    "isReward": true
   },
   "Geist Armor Legs Forest": {
     "name": "Geist Armor Legs Forest",
@@ -12164,7 +12418,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_legs_01_01_16"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_legs_01_01_16",
+    "isReward": true
   },
   "Geist Armor Legs ASD Edition": {
     "name": "Geist Armor Legs ASD Edition",
@@ -12190,7 +12445,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_legs_02_01_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_kap_combat_light_legs_02_01_01",
+    "isReward": true
   },
   "Artimex Arms (Modified)": {
     "name": "Artimex Arms (Modified)",
@@ -12248,7 +12504,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_specialist_medium_arms_01_9tails_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_specialist_medium_arms_01_9tails_01",
+    "isReward": true
   },
   "Artimex Core (Modified)": {
     "name": "Artimex Core (Modified)",
@@ -12306,7 +12563,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_specialist_medium_core_01_9tails_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_qrt_specialist_medium_core_01_9tails_01",
+    "isReward": true
   },
   "Novian Crossbow": {
     "name": "Novian Crossbow",
@@ -12327,7 +12585,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01",
+    "isReward": true
   },
   "Novian Nighthunter Crossbow": {
     "name": "Novian Nighthunter Crossbow",
@@ -12348,7 +12607,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01_tint01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01_tint01",
+    "isReward": true
   },
   "Novian Ghostmaker Crossbow": {
     "name": "Novian Ghostmaker Crossbow",
@@ -12369,7 +12629,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01_tint02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01_tint02",
+    "isReward": true
   },
   "Novian Wildshot Crossbow": {
     "name": "Novian Wildshot Crossbow",
@@ -12390,7 +12651,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01_tint03"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_utfl_crossbow_ballistic_01_tint03",
+    "isReward": true
   },
   "F55 LMG": {
     "name": "F55 LMG",
@@ -12411,7 +12673,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_lmg_ballistic_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_lmg_ballistic_01",
+    "isReward": true
   },
   "Demeco Purgatory Camo LMG": {
     "name": "Demeco Purgatory Camo LMG",
@@ -12432,7 +12695,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_lmg_energy_01_mr01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_klwe_lmg_energy_01_mr01",
+    "isReward": true
   },
   "Fresnel Energy LMG": {
     "name": "Fresnel Energy LMG",
@@ -12458,7 +12722,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01",
+    "isReward": true
   },
   "Fresnel Molten Energy LMG": {
     "name": "Fresnel Molten Energy LMG",
@@ -12484,7 +12749,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01_tint01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01_tint01",
+    "isReward": true
   },
   "Fresnel Icebox Energy LMG": {
     "name": "Fresnel Icebox Energy LMG",
@@ -12510,7 +12776,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01_tint02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_lmg_energy_01_tint02",
+    "isReward": true
   },
   "LH86 Pistol": {
     "name": "LH86 Pistol",
@@ -12531,7 +12798,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_pistol_ballistic_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_pistol_ballistic_01",
+    "isReward": true
   },
   "P8-AR Rifle": {
     "name": "P8-AR Rifle",
@@ -12557,7 +12825,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_rifle_ballistic_02_civilian"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_rifle_ballistic_02_civilian",
+    "isReward": true
   },
   "CQ7 Rifle": {
     "name": "CQ7 Rifle",
@@ -12578,7 +12847,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_rifle_ballistic_03"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_rifle_ballistic_03",
+    "isReward": true
   },
   "S71 Purgatory Camo Rifle": {
     "name": "S71 Purgatory Camo Rifle",
@@ -12599,7 +12869,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_rifle_ballistic_01_mr01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_rifle_ballistic_01_mr01",
+    "isReward": true
   },
   "Karna Valor Rifle": {
     "name": "Karna Valor Rifle",
@@ -12657,7 +12928,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_rifle_energy_01_blue_gold"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ksar_rifle_energy_01_blue_gold",
+    "isReward": true
   },
   "Skarnov Raider Camo Rifle": {
     "name": "Skarnov Raider Camo Rifle",
@@ -12678,7 +12950,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_rifle_energy_01_mr01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_lbco_rifle_energy_01_mr01",
+    "isReward": true
   },
   "BR-2 Purgatory Camo Shotgun": {
     "name": "BR-2 Purgatory Camo Shotgun",
@@ -12699,7 +12972,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_shotgun_ballistic_01_mr01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_behr_shotgun_ballistic_01_mr01",
+    "isReward": true
   },
   "R97 Scorched Shotgun": {
     "name": "R97 Scorched Shotgun",
@@ -12727,7 +13001,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_shotgun_ballistic_01_firerats01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_gmni_shotgun_ballistic_01_firerats01",
+    "isReward": true
   },
   "Prism Laser Shotgun": {
     "name": "Prism Laser Shotgun",
@@ -12748,7 +13023,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01",
+    "isReward": true
   },
   "Prism Bonedust Laser Shotgun": {
     "name": "Prism Bonedust Laser Shotgun",
@@ -12769,7 +13045,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_tint01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_tint01",
+    "isReward": true
   },
   "Prism Deep Sea Laser Shotgun": {
     "name": "Prism Deep Sea Laser Shotgun",
@@ -12790,7 +13067,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_tint02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_tint02",
+    "isReward": true
   },
   "Prism Firesteel Laser Shotgun": {
     "name": "Prism Firesteel Laser Shotgun",
@@ -12811,7 +13089,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_tint03"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_shotgun_energy_01_tint03",
+    "isReward": true
   },
   "Zenith Laser Sniper Rifle": {
     "name": "Zenith Laser Sniper Rifle",
@@ -12837,7 +13116,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_sniper_energy_01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_sniper_energy_01",
+    "isReward": true
   },
   "Zenith Darkwave Laser Sniper Rifle": {
     "name": "Zenith Darkwave Laser Sniper Rifle",
@@ -12863,7 +13143,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_sniper_energy_01_tint01"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_volt_sniper_energy_01_tint01",
+    "isReward": true
   },
   "GOLEM MC-4 Ore Pod": {
     "name": "GOLEM MC-4 Ore Pod",
@@ -12884,7 +13165,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Cargo_ShipMining_Pod_Golem_BTGL"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Cargo_ShipMining_Pod_Golem_BTGL",
+    "isReward": true
   },
   "MISC Enhanced Ore Pod": {
     "name": "MISC Enhanced Ore Pod",
@@ -12905,7 +13187,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Cargo_ShipMining_Pod_MoleProspector_BTGL"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Cargo_ShipMining_Pod_MoleProspector_BTGL",
+    "isReward": true
   },
   "Deluge Module": {
     "name": "Deluge Module",
@@ -12926,7 +13209,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Mining_Modules_Passive_Deluge"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Mining_Modules_Passive_Deluge",
+    "isReward": true
   },
   "Overrun Module": {
     "name": "Overrun Module",
@@ -12947,7 +13231,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Mining_Modules_Passive_Overrun"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_Mining_Modules_Passive_Overrun",
+    "isReward": true
   },
   "Polar": {
     "name": "Polar",
@@ -12968,7 +13253,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_COOL_AEGS_S01_Polar_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_COOL_AEGS_S01_Polar_SCItem",
+    "isReward": true
   },
   "Permafrost": {
     "name": "Permafrost",
@@ -12989,7 +13275,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_COOL_AEGS_S02_Permafrost_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_COOL_AEGS_S02_Permafrost_SCItem",
+    "isReward": true
   },
   "Tempest": {
     "name": "Tempest",
@@ -13010,7 +13297,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_COOL_AEGS_S03_Tempest_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_COOL_AEGS_S03_Tempest_SCItem",
+    "isReward": true
   },
   "QuadraCell": {
     "name": "QuadraCell",
@@ -13031,7 +13319,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S01_Quadracell_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S01_Quadracell_SCItem",
+    "isReward": true
   },
   "Bolide": {
     "name": "Bolide",
@@ -13057,7 +13346,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S02_Bolide_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S02_Bolide_SCItem",
+    "isReward": true
   },
   "QuadraCell MT": {
     "name": "QuadraCell MT",
@@ -13078,7 +13368,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S02_QuadracellMT_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S02_QuadracellMT_SCItem",
+    "isReward": true
   },
   "Fulgur": {
     "name": "Fulgur",
@@ -13104,7 +13395,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S03_Fulgur_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S03_Fulgur_SCItem",
+    "isReward": true
   },
   "QuadraCell MX": {
     "name": "QuadraCell MX",
@@ -13125,7 +13417,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S03_QuadracellMX_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AEGS_S03_QuadracellMX_SCItem",
+    "isReward": true
   },
   "DynaFlux": {
     "name": "DynaFlux",
@@ -13151,7 +13444,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S01_DynaFlux_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S01_DynaFlux_SCItem",
+    "isReward": true
   },
   "JS-300": {
     "name": "JS-300",
@@ -13172,7 +13466,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S01_JS300_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S01_JS300_SCItem",
+    "isReward": true
   },
   "JS-400": {
     "name": "JS-400",
@@ -13193,7 +13488,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S02_JS400_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S02_JS400_SCItem",
+    "isReward": true
   },
   "JS-500": {
     "name": "JS-500",
@@ -13214,7 +13510,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S03_JS500_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_AMRS_S03_JS500_SCItem",
+    "isReward": true
   },
   "DeltaMax": {
     "name": "DeltaMax",
@@ -13250,7 +13547,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S01_DeltaMax_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S01_DeltaMax_SCItem",
+    "isReward": true
   },
   "Slipstream": {
     "name": "Slipstream",
@@ -13281,7 +13579,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S01_Slipstream_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S01_Slipstream_SCItem",
+    "isReward": true
   },
   "Eclipse": {
     "name": "Eclipse",
@@ -13312,7 +13611,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S02_Eclipse_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S02_Eclipse_SCItem",
+    "isReward": true
   },
   "GammaMax": {
     "name": "GammaMax",
@@ -13348,7 +13648,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S02_GammaMax_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_POWR_TYDT_S02_GammaMax_SCItem",
+    "isReward": true
   },
   "Mirage": {
     "name": "Mirage",
@@ -13379,7 +13680,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S01_Mirage_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S01_Mirage_SCItem",
+    "isReward": true
   },
   "Veil": {
     "name": "Veil",
@@ -13415,7 +13717,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S01_Veil_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S01_Veil_SCItem",
+    "isReward": true
   },
   "Sheut": {
     "name": "Sheut",
@@ -13451,7 +13754,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S02_Sheut_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S02_Sheut_SCItem",
+    "isReward": true
   },
   "Umbra": {
     "name": "Umbra",
@@ -13482,7 +13786,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S02_Umbra_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_ASAS_S02_Umbra_SCItem",
+    "isReward": true
   },
   "6SA 'Arbiter'": {
     "name": "6SA 'Arbiter'",
@@ -13558,7 +13863,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_BEHR_S01_6SA_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_BEHR_S01_6SA_SCItem",
+    "isReward": true
   },
   "7SA 'Concord'": {
     "name": "7SA 'Concord'",
@@ -13634,7 +13940,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_BEHR_S01_7SA_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_BEHR_S01_7SA_SCItem",
+    "isReward": true
   },
   "ForceWall": {
     "name": "ForceWall",
@@ -13655,7 +13962,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S01_ForceWall_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S01_ForceWall_SCItem",
+    "isReward": true
   },
   "FR-66": {
     "name": "FR-66",
@@ -13676,7 +13984,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S01_FR66_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S01_FR66_SCItem",
+    "isReward": true
   },
   "CoverAll": {
     "name": "CoverAll",
@@ -13697,7 +14006,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S02_CoverAll_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S02_CoverAll_SCItem",
+    "isReward": true
   },
   "FR-76": {
     "name": "FR-76",
@@ -13718,7 +14028,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S02_FR76_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S02_FR76_SCItem",
+    "isReward": true
   },
   "FullBlock": {
     "name": "FullBlock",
@@ -13739,7 +14050,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S03_FullBlock_SCItem"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_SHLD_GODI_S03_FullBlock_SCItem",
+    "isReward": true
   },
   "Singe Cannon (S1)": {
     "name": "Singe Cannon (S1)",
@@ -13839,7 +14151,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BANU_TachyonCannon_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BANU_TachyonCannon_S1",
+    "isReward": true
   },
   "Singe Cannon (S2)": {
     "name": "Singe Cannon (S2)",
@@ -13939,7 +14252,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BANU_TachyonCannon_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BANU_TachyonCannon_S2",
+    "isReward": true
   },
   "Singe Cannon (S3)": {
     "name": "Singe Cannon (S3)",
@@ -14039,7 +14353,8 @@
         ]
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BANU_TachyonCannon_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BANU_TachyonCannon_S3",
+    "isReward": true
   },
   "NDB-26 Repeater": {
     "name": "NDB-26 Repeater",
@@ -14060,7 +14375,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_MXOX_NeutronRepeater_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_MXOX_NeutronRepeater_S1",
+    "isReward": true
   },
   "NDB-28 Repeater": {
     "name": "NDB-28 Repeater",
@@ -14081,7 +14397,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_MXOX_NeutronRepeater_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_MXOX_NeutronRepeater_S2",
+    "isReward": true
   },
   "NDB-30 Repeater": {
     "name": "NDB-30 Repeater",
@@ -14102,7 +14419,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_MXOX_NeutronRepeater_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_MXOX_NeutronRepeater_S3",
+    "isReward": true
   },
   "Deadbolt I Cannon": {
     "name": "Deadbolt I Cannon",
@@ -14123,7 +14441,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S1",
+    "isReward": true
   },
   "Deadbolt II Cannon": {
     "name": "Deadbolt II Cannon",
@@ -14144,7 +14463,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S2",
+    "isReward": true
   },
   "Deadbolt III Cannon": {
     "name": "Deadbolt III Cannon",
@@ -14165,7 +14485,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S3",
+    "isReward": true
   },
   "Deadbolt IV Cannon": {
     "name": "Deadbolt IV Cannon",
@@ -14186,7 +14507,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S4"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S4",
+    "isReward": true
   },
   "Deadbolt V Cannon": {
     "name": "Deadbolt V Cannon",
@@ -14207,7 +14529,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S5"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S5",
+    "isReward": true
   },
   "Deadbolt VI Cannon": {
     "name": "Deadbolt VI Cannon",
@@ -14228,7 +14551,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S6"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_BallisticCannon_S6",
+    "isReward": true
   },
   "Havoc Scattergun": {
     "name": "Havoc Scattergun",
@@ -14259,10 +14583,11 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_APAR_BallisticScatterGun_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_APAR_BallisticScatterGun_S1",
+    "isReward": true
   },
-  "Hellion\u00a0Scattergun": {
-    "name": "Hellion\u00a0Scattergun",
+  "Hellion Scattergun": {
+    "name": "Hellion Scattergun",
     "category": "Veh. Weapons S2",
     "type_tag": "",
     "cost": {},
@@ -14290,7 +14615,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_APAR_BallisticScatterGun_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_APAR_BallisticScatterGun_S2",
+    "isReward": true
   },
   "Predator Scattergun": {
     "name": "Predator Scattergun",
@@ -14321,7 +14647,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_APAR_BallisticScatterGun_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_APAR_BallisticScatterGun_S3",
+    "isReward": true
   },
   "Suckerpunch Cannon": {
     "name": "Suckerpunch Cannon",
@@ -14357,7 +14684,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_JOKR_DistortionCannon_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_JOKR_DistortionCannon_S1",
+    "isReward": true
   },
   "Suckerpunch-L Cannon": {
     "name": "Suckerpunch-L Cannon",
@@ -14393,7 +14721,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_JOKR_DistortionCannon_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_JOKR_DistortionCannon_S2",
+    "isReward": true
   },
   "Suckerpunch-XL Cannon": {
     "name": "Suckerpunch-XL Cannon",
@@ -14429,7 +14758,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_JOKR_DistortionCannon_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_JOKR_DistortionCannon_S3",
+    "isReward": true
   },
   "Omnisky III Cannon": {
     "name": "Omnisky III Cannon",
@@ -14450,7 +14780,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S1",
+    "isReward": true
   },
   "Omnisky VI Cannon": {
     "name": "Omnisky VI Cannon",
@@ -14471,7 +14802,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S2",
+    "isReward": true
   },
   "Omnisky IX Cannon": {
     "name": "Omnisky IX Cannon",
@@ -14492,7 +14824,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S3",
+    "isReward": true
   },
   "Omnisky XII Cannon": {
     "name": "Omnisky XII Cannon",
@@ -14513,7 +14846,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S4"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S4",
+    "isReward": true
   },
   "Omnisky XV Cannon": {
     "name": "Omnisky XV Cannon",
@@ -14534,7 +14868,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S5"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S5",
+    "isReward": true
   },
   "Omnisky XVIII Cannon": {
     "name": "Omnisky XVIII Cannon",
@@ -14555,7 +14890,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S6"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_AMRS_LaserCannon_S6",
+    "isReward": true
   },
   "M3A Cannon Raider Camo": {
     "name": "M3A Cannon Raider Camo",
@@ -14576,7 +14912,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BEHR_LaserCannon_S1_mr02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BEHR_LaserCannon_S1_mr02",
+    "isReward": true
   },
   "M4A Cannon Raider Camo": {
     "name": "M4A Cannon Raider Camo",
@@ -14597,7 +14934,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BEHR_LaserCannon_S2_mr02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BEHR_LaserCannon_S2_mr02",
+    "isReward": true
   },
   "M5A Cannon Raider Camo": {
     "name": "M5A Cannon Raider Camo",
@@ -14618,7 +14956,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BEHR_LaserCannon_S3_mr02"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_BEHR_LaserCannon_S3_mr02",
+    "isReward": true
   },
   "Lightstrike IV Cannon": {
     "name": "Lightstrike IV Cannon",
@@ -14649,7 +14988,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_LaserCannon_S4"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_LaserCannon_S4",
+    "isReward": true
   },
   "Lightstrike V Cannon": {
     "name": "Lightstrike V Cannon",
@@ -14680,7 +15020,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_LaserCannon_S5"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_LaserCannon_S5",
+    "isReward": true
   },
   "Lightstrike VI Cannon": {
     "name": "Lightstrike VI Cannon",
@@ -14711,7 +15052,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_LaserCannon_S6"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_ESPR_LaserCannon_S6",
+    "isReward": true
   },
   "Quarreler Cannon": {
     "name": "Quarreler Cannon",
@@ -14742,7 +15084,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRIG_LaserCannon_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRIG_LaserCannon_S3",
+    "isReward": true
   },
   "FL-11 Cannon": {
     "name": "FL-11 Cannon",
@@ -14778,7 +15121,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRON_LaserCannon_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRON_LaserCannon_S1",
+    "isReward": true
   },
   "FL-22 Cannon": {
     "name": "FL-22 Cannon",
@@ -14814,7 +15158,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRON_LaserCannon_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRON_LaserCannon_S2",
+    "isReward": true
   },
   "FL-33 Cannon": {
     "name": "FL-33 Cannon",
@@ -14850,7 +15195,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRON_LaserCannon_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_KRON_LaserCannon_S3",
+    "isReward": true
   },
   "Attrition-1 Repeater": {
     "name": "Attrition-1 Repeater",
@@ -14871,7 +15217,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_HRST_LaserRepeater_S1"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_HRST_LaserRepeater_S1",
+    "isReward": true
   },
   "Attrition-2 Repeater": {
     "name": "Attrition-2 Repeater",
@@ -14892,7 +15239,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_HRST_LaserRepeater_S2"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_HRST_LaserRepeater_S2",
+    "isReward": true
   },
   "Attrition-3 Repeater": {
     "name": "Attrition-3 Repeater",
@@ -14913,7 +15261,8 @@
         "locations": []
       }
     ],
-    "record_name": "CraftingBlueprintRecord.BP_CRAFT_HRST_LaserRepeater_S3"
+    "record_name": "CraftingBlueprintRecord.BP_CRAFT_HRST_LaserRepeater_S3",
+    "isReward": true
   },
   "P4-AR Magazine (40 cap)": {
     "name": "P4-AR Magazine (40 cap)",
@@ -16258,8 +16607,8 @@
     "locations": [],
     "missions": []
   },
-  "LH86\u00a0\"Voyager\" Pistol": {
-    "name": "LH86\u00a0\"Voyager\" Pistol",
+  "LH86 \"Voyager\" Pistol": {
+    "name": "LH86 \"Voyager\" Pistol",
     "category": "FPS Weapons",
     "type_tag": "Weapon",
     "cost": {
@@ -16575,8 +16924,8 @@
     "locations": [],
     "missions": []
   },
-  "Arrowhead\u00a0\"Voyager\" Sniper Rifle": {
-    "name": "Arrowhead\u00a0\"Voyager\" Sniper Rifle",
+  "Arrowhead \"Voyager\" Sniper Rifle": {
+    "name": "Arrowhead \"Voyager\" Sniper Rifle",
     "category": "FPS Weapons",
     "type_tag": "Weapon",
     "cost": {
@@ -18344,6 +18693,205 @@
     "type_tag": "Material",
     "cost": {
       "Elespo": 4.0
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Venture Core \"Rust Society\"": {
+    "name": "Venture Core \"Rust Society\"",
+    "category": "Armor & Flight Suits",
+    "type_tag": "",
+    "cost": {
+      "Taranite": 0.04,
+      "Aslarite": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Multi-Location Demolition Run",
+      "Return Stolen Goods to Owner"
+    ]
+  },
+  "Venture Arms \"Rust Society\"": {
+    "name": "Venture Arms \"Rust Society\"",
+    "category": "Armor & Flight Suits",
+    "type_tag": "",
+    "cost": {
+      "Taranite": 0.02,
+      "Aslarite": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Multi-Location Demolition Run",
+      "Return Stolen Goods to Owner"
+    ]
+  },
+  "Venture Legs \"Rust Society\"": {
+    "name": "Venture Legs \"Rust Society\"",
+    "category": "Armor & Flight Suits",
+    "type_tag": "",
+    "cost": {
+      "Taranite": 0.03,
+      "Aslarite": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Multi-Location Demolition Run",
+      "Return Stolen Goods to Owner"
+    ]
+  },
+  "Venture Helmet \"Rust Society\"": {
+    "name": "Venture Helmet \"Rust Society\"",
+    "category": "Armor & Flight Suits",
+    "type_tag": "",
+    "cost": {
+      "Taranite": 0.02,
+      "Aslarite": 0.01
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Multi-Location Demolition Run",
+      "Return Stolen Goods to Owner"
+    ]
+  },
+  "Venture Undersuit \"Rust Society\"": {
+    "name": "Venture Undersuit \"Rust Society\"",
+    "category": "Armor & Flight Suits",
+    "type_tag": "",
+    "cost": {
+      "Silicon": 0.06
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Multi-Location Demolition Run",
+      "Return Stolen Goods to Owner"
+    ]
+  },
+  "FSK-8 \"Ghost\" Combat Knife": {
+    "name": "FSK-8 \"Ghost\" Combat Knife",
+    "category": "FPS Weapons & Gear",
+    "type_tag": "",
+    "cost": {
+      "Savrilium": 0.05,
+      "Ouratite": 0.02
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Multi-Location Demolition Run",
+      "Return Stolen Goods to Owner"
+    ]
+  },
+  "ParaMed Refill": {
+    "name": "ParaMed Refill",
+    "category": "General Equipment",
+    "type_tag": "Medical",
+    "cost": {},
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Track Down Target"
+    ]
+  },
+  "Waveshift": {
+    "name": "Waveshift",
+    "category": "Ship & Industrial",
+    "type_tag": "Mining Gadget",
+    "cost": {
+      "Recycled Material Composite": 0.1,
+      "Copper": 0.1
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Salvaged Quantum Drive Pick-Up"
+    ]
+  },
+  "BoreMax": {
+    "name": "BoreMax",
+    "category": "Ship & Industrial",
+    "type_tag": "Mining Gadget",
+    "cost": {
+      "Recycled Material Composite": 0.1,
+      "Copper": 0.1
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Okunis": {
+    "name": "Okunis",
+    "category": "Ship & Industrial",
+    "type_tag": "Mining Gadget",
+    "cost": {
+      "Recycled Material Composite": 0.1,
+      "Copper": 0.1
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Stalwart": {
+    "name": "Stalwart",
+    "category": "Ship & Industrial",
+    "type_tag": "Mining Gadget",
+    "cost": {
+      "Recycled Material Composite": 0.1,
+      "Copper": 0.1
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "Sabir": {
+    "name": "Sabir",
+    "category": "Ship & Industrial",
+    "type_tag": "Mining Gadget",
+    "cost": {
+      "Recycled Material Composite": 0.1,
+      "Copper": 0.1
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Med. Purchase Order: Ship Mined Materials"
+    ]
+  },
+  "OptiMax": {
+    "name": "OptiMax",
+    "category": "Ship & Industrial",
+    "type_tag": "Mining Gadget",
+    "cost": {
+      "Recycled Material Composite": 0.1,
+      "Copper": 0.1
+    },
+    "isReward": true,
+    "locations": [],
+    "missions": []
+  },
+  "LifeGuard Refill": {
+    "name": "LifeGuard Refill",
+    "category": "General Equipment",
+    "type_tag": "Medical",
+    "cost": {},
+    "isReward": true,
+    "locations": [],
+    "missions": [
+      "Generator Demolition Contract"
+    ]
+  },
+  "FarSight (8x Telescopic)": {
+    "name": "FarSight (8x Telescopic)",
+    "category": "Equipment & Gear",
+    "type_tag": "Item",
+    "cost": {
+      "Quartz": 0.13,
+      "Hephaestanite": 0.12
     },
     "isReward": true,
     "locations": [],

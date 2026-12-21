@@ -721,7 +721,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
 }
 void prewarm(HWND parent,const std::filesystem::path& directory){
     if(inPreview||page||!SynthWebView::available())return;
-    folder=directory;mode="people";
+    folder=directory;mode="home";
     WNDCLASSW cls{};cls.lpfnWndProc=procedure;cls.hInstance=GetModuleHandleW(nullptr);cls.lpszClassName=L"SynthScanCompanion";cls.hCursor=LoadCursor(nullptr,IDC_ARROW);cls.hbrBackground=background;RegisterClassW(&cls);
     font=CreateFontW(-14,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
     page=CreateWindowExW(WS_EX_CONTROLPARENT,cls.lpszClassName,L"SynthScan companion",WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS,0,0,860,700,parent,nullptr,cls.hInstance,nullptr);
@@ -759,7 +759,7 @@ int stylePreview(const std::filesystem::path& output){
         SynthGlass::panel(g,{14,14,196,812},false,false,18);
         SynthGlass::rounded(g,{31,33,36,36},Gdiplus::Color(255,35,52,64),11);SynthGlass::icon(g,"directory",{38,40,22,22});SynthGlass::text(g,L"SynthScan",{79,33,120,35},20,SynthGlass::Ink,true);
         SynthGlass::text(g,L"YOUR VERSE, CONNECTED",{33,79,170,20},9,SynthGlass::Muted);
-        const std::vector<std::pair<std::wstring,std::string>> nav={{L"Home","home"},{L"Item & Ship Finder","directory"},{L"Citizens","people"},{L"Server History","servers"},{L"Blueprint Library","blueprints"},{L"Mining Tools","planner"},{L"Refinery","refinery"},{L"Flight / Piracy","hud_piracy"},{L"Day/Night Forecast","daylight"},{L"Automations","acceptance"},{L"Fate Roulette","roulette"},{L"Settings","settings"}};
+        const std::vector<std::pair<std::wstring,std::string>> nav={{L"Home","home"},{L"Item & Ship Finder","directory"},{L"Server History","servers"},{L"Blueprint Library","blueprints"},{L"Mining Tools","planner"},{L"Refinery","refinery"},{L"Flight / Piracy","hud_piracy"},{L"Day/Night Forecast","daylight"},{L"Automations","acceptance"},{L"Fate Roulette","roulette"},{L"Settings","settings"}};
         float ny=120;for(const auto& n:nav){bool on=n.second=="people";if(on)SynthGlass::panel(g,{24,ny,176,37},true,false,10);SynthGlass::icon(g,n.second,{37,ny+10,17,17},on?SynthGlass::Accent:SynthGlass::Muted);SynthGlass::text(g,n.first,{66,ny,128,37},11.5f,on?SynthGlass::Ink:SynthGlass::Muted,on);ny+=45;}
         SynthGlass::text(g,L"Citizens",{242,30,600,45},30,SynthGlass::Ink,true);SynthGlass::text(g,L"A familiar face in a very large universe.",{243,79,700,24},13,SynthGlass::Muted);
         SynthGlass::panel(g,{242,123,561,38},false,false,10);SynthGlass::icon(g,"search",{255,133,18,18});SynthGlass::text(g,L"Filter this list by handle or tag",{285,123,500,38},13,SynthGlass::Muted);

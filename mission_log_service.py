@@ -494,6 +494,13 @@ class Logger:
         try:
             from mission_analytics import analyze
             value['analytics'] = analyze(full, self.catalog.get('_names', {}), now)
+            telemetry = context.get('sc_telemetry') or {}
+            balance = telemetry.get('credit_balance')
+            observed = telemetry.get('observed_at')
+            if (context.get('game_pids') and telemetry.get('connected')
+                    and type(balance) is int and balance >= 0
+                    and isinstance(observed, (int, float)) and 0 <= now-observed < 5):
+                value['analytics']['telemetry_balance'] = dict(at=observed, auec=balance)
         except (ImportError, KeyError, TypeError, ValueError):
             value['analytics'] = {}
         for key in ('rows', 'changes', 'mission_names'):

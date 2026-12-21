@@ -462,12 +462,14 @@ export class MissionViewController {
   private renderKpis(): void {
     const t = this.state.analytics?.totals;
     const bh = this.state.analytics?.balance_history ?? [];
-    const currentBalance = bh.length ? bh[bh.length - 1].auec : null;
+    const live = this.state.analytics?.telemetry_balance;
+    const currentBalance = live?.auec ?? (bh.length ? bh[bh.length - 1].auec : null);
+    const balanceLabel = live ? 'BALANCE AT ' + new Date(live.at * 1000).toLocaleTimeString() : 'LAST RECORDED BALANCE';
     const net = t?.net ?? 0;
     const tile = (label: string, value: string, cls = '') =>
       `<div class="ss-kpi-tile"><span class="ss-stat-label">${escapeHtml(label)}</span><strong class="ss-kpi-num ${cls}">${escapeHtml(value)}</strong></div>`;
     this.kpiEl.innerHTML = [
-      currentBalance !== null ? tile('CURRENT BALANCE', formatAuecPlain(currentBalance) + ' aUEC', 'ss-text-ok') : '',
+      currentBalance !== null ? tile(balanceLabel, formatAuecPlain(currentBalance) + ' aUEC', 'ss-text-ok') : '',
       tile('NET aUEC (OBSERVED)', formatAuecSigned(net), net > 0 ? 'ss-text-ok' : net < 0 ? 'ss-text-bad' : ''),
       tile('GAINS', formatAuecPlain(t?.gains ?? 0), 'ss-text-ok'),
       tile('SPENT', formatAuecPlain(t?.losses ?? 0), 'ss-text-bad'),

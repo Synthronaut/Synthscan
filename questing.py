@@ -334,8 +334,19 @@ class Questing:
         from game_account import OwnAccount
         client=OwnAccount()
         try:
-            # Balance refresh must not depend on mission/catalog availability.
-            snapshot=own_reputation(client)
+            # Each account RPC is independently optional. Patch 5.0 can deny
+            # one or all external services; local Game.log mission history and
+            # extracted catalogs must still publish instead of being discarded
+            # because a live account endpoint failed.
+            errors=[]
+            try:
+                snapshot=own_reputation(client)
+            except Exception as exc:
+                snapshot=dict(schema=1,source='authenticated_reputation_service',read_at=time.time(),
+                              character_key=hashlib.sha256(client.subject.encode()).hexdigest(),
+                              own_character_verified=False,complete=False,records=[],
+                              reputation_error='Reputation read unavailable ('+type(exc).__name__+')')
+                errors.append(snapshot['reputation_error'])
             for rec in snapshot.get('records') or []:
                 ent = str(rec.get('entity') or '')
                 geid = ent.rsplit(':', 1)[-1] if ':' in ent else ent
@@ -344,7 +355,6 @@ class Questing:
                 scope_info = self.scopes.get(rec.get('scope') or '')
                 if isinstance(scope_info, dict) and scope_info.get('display_name') and not rec.get('scope_display'):
                     rec['scope_display'] = scope_info['display_name']
-            errors=[]
             if not self.catalog:
                 try:self.load_catalog()
                 except Exception as exc:errors.append('Reward catalog unavailable ('+type(exc).__name__+')')
@@ -354,13 +364,17 @@ class Questing:
             snapshot['mission_read_at'] = time.time()
             snapshot['mission_error'] = '; '.join(errors)
             try: snapshot['wallet'] = own_wallet(client)
-            except Exception as exc: snapshot['wallet_error'] = 'Wallet read unavailable ('+type(exc).__name__+')'
+            except Exception as exc:
+                snapshot['wallet_error'] = 'Wallet read unavailable ('+type(exc).__name__+')'
+                errors.append(snapshot['wallet_error'])
             try:
                 if self.blueprint_guid_names is None:
                     self.blueprint_guid_names = load_blueprint_guid_map()
                 self._last_blueprints = own_blueprints(client, self.blueprint_guid_names)
-            except Exception:
+            except Exception as exc:
                 self._last_blueprints = None
+                snapshot['blueprint_error'] = 'Blueprint library read unavailable ('+type(exc).__name__+')'
+                errors.append(snapshot['blueprint_error'])
             return missions, snapshot, '; '.join(errors)
         finally: client.close()
 
@@ -372,7 +386,7 @@ class Questing:
         if self.future and self.future.done():
             try:
                 self.service, snapshot, mission_error = self.future.result()
-                if not publish_json(self.directory/'reputation_snapshot.json', snapshot):
+                if not snapshot.get('reputation_error') and not publish_json(self.directory/'reputation_snapshot.json', snapshot):
                     raise OSError('Could not publish refreshed reputation')
                 if isinstance(self._last_blueprints, dict):
                     publish_json(self.directory/'blueprint_library_snapshot.json', self._last_blueprints)

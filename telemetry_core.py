@@ -147,6 +147,7 @@ class IncrementalGameLog:
         self._generation = 0
         self.player_name = ""
         self.events = []
+        self._contract_titles = {}
         self.observations = {}
         self.reset()
         self.poll()
@@ -180,6 +181,7 @@ class IncrementalGameLog:
 
     def rewind(self):
         """The process stopped. A later launch may rewrite the same file in place."""
+        self._contract_titles.clear()
         self.last_pos = 0
         self._pending = b""
         self._file_identity = None
@@ -192,6 +194,7 @@ class IncrementalGameLog:
             identity = (stat.st_dev, stat.st_ino)
             if self._file_identity is not None and (identity != self._file_identity or stat.st_size < self.last_pos):
                 self.reset("log_restarted")
+                self._contract_titles.clear()
                 self.player_name = ""
                 self.last_pos = 0
                 self._pending = b""
@@ -206,6 +209,7 @@ class IncrementalGameLog:
         except FileNotFoundError:
             if self._file_identity is not None:
                 self.reset("log_unavailable")
+                self._contract_titles.clear()
                 self.last_pos = 0
                 self._pending = b""
                 self._file_identity = None
@@ -231,6 +235,19 @@ class IncrementalGameLog:
 
     def _parse_line(self, line):
         self.events.extend(play_events(line))
+        if 'Contract Accepted:' in line or '<EndMission>' in line:
+            from questing import mission_event
+            mission = mission_event(line)
+            if mission and mission.get('status') == 'Accepted':
+                self._contract_titles[mission['id']] = re.sub(
+                    r'\s*\[(?:\d+ Rep|BP|ALL BP).*$', '', mission['title']).strip()
+            elif mission and '<EndMission>' in line:
+                title = self._contract_titles.pop(mission['id'], None)
+                ended = re.match(r'<([^>]+)>', line)
+                when = timestamp(ended[1]) if ended else None
+                if title and when and mission['status'] == 'Complete':
+                    self.events.append(dict(type='contract_completed', name=title,
+                        at=when, mission_id=mission['id'], id=mission['id']))
         tm = re.match(r"<([^>]+)>", line)
         at = timestamp(tm.group(1)) if tm else None
         time_source='game_log_timestamp' if at is not None else 'observation'

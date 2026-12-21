@@ -92,6 +92,9 @@ def extract_snapshot(frame, observed_at=None):
         st = frame.actor.state
         if st.player_name:
             out["player_name"] = str(st.player_name)
+            # Proto3 scalar defaults on an empty/menu actor are not wallet samples.
+            if getattr(st, "locomotion", 0) and getattr(st, "uec_balance", -1) >= 0:
+                out["credit_balance"] = int(st.uec_balance)
         out["crime_stat"] = int(st.crime_stat)
         if st.HasField("location"):
             loc = st.location

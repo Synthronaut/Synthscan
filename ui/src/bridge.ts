@@ -395,6 +395,7 @@ export interface MissionAnalyticsState {
   sessions?: { id: string; started_at?: number; ended_at?: number | null; net: number | null; completed: number }[];
   top_missions?: { title: string; faction: string; auec: number; at: number }[];
   balance_history?: { at: number; auec: number }[];
+  telemetry_balance?: { at: number; auec: number };
   promotions?: MissionAnalyticsPromotion[];
   note?: string;
 }
@@ -1260,6 +1261,7 @@ export interface PeopleSnapshot {
   roster_at?: number;
   roster_loading?: boolean;
   roster_error?: string;
+  roster_stale?: boolean;
   friends_known?: boolean;
   friends_at?: number;
   friend_names_error?: string;

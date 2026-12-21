@@ -42,7 +42,7 @@ export class DesktopAppController {
   private unsubscribe: (() => void) | null = null;
 
   private snapshot: PeopleSnapshot | null = null;
-  private activeMode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks' | 'telemetry' | 'servers' | 'diary' | 'acceptance' | 'bookmarks' | 'directory' | 'executive_hangar' | 'roulette' = 'people';
+  private activeMode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks' | 'telemetry' | 'servers' | 'diary' | 'acceptance' | 'bookmarks' | 'directory' | 'executive_hangar' | 'roulette' = 'home';
   private sourceIndex = 0; // 0: Shard, 1: Search, 2: Tagged, 3: Friends
   private taggedOnly = false;
   private searchQuery = '';
@@ -1911,8 +1911,13 @@ export class DesktopAppController {
     menu.style.top = `${posY}px`;
   }
 
-  public setMode(mode: 'people' | 'buyer_alerts' | 'home' | 'settings' | 'daylight' | 'hud_piracy' | 'mission_log' | 'knick_knacks' | 'telemetry' | 'servers' | 'diary' | 'acceptance' | 'bookmarks' | 'directory' | 'executive_hangar' | 'roulette'): void {
-    this.activeMode = mode;
+  public setMode(mode: string): void {
+    // Citizens and Knick-Knacks were removed from the shipped product after
+    // the 5.0 service authorization break. Keep old navigation commands from
+    // reopening their stale views; saved records remain on disk for possible
+    // future recovery.
+    if (mode === 'people' || mode === 'knick_knacks') mode = 'home';
+    this.activeMode = mode as typeof this.activeMode;
     this.peopleSectionEl.hidden = mode !== 'people';
     this.marketSectionEl.hidden = mode !== 'buyer_alerts';
     this.homeSectionEl.hidden = mode !== 'home';
@@ -2729,6 +2734,9 @@ export class DesktopAppController {
     }
     if (snap.roster_loading && this.sourceIndex === 0) {
       rosterStatus += ' · refreshing';
+    }
+    if (snap.roster_stale && this.sourceIndex !== 1) {
+      rosterStatus += ' · Showing the last roster for this session while live refresh is denied';
     }
     if (snap.roster_error && this.sourceIndex !== 1) {
       rosterStatus += ` · ${snap.roster_error}`;

@@ -886,7 +886,6 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM w,LPARAM l){
                 if(ly<cardsTop+cardsH*0.48f&&available("hud_piracy")){navigate("hud_piracy");return 0;}
                 if(available("blueprints")){navigate("blueprints");return 0;}
             }
-            if(lx>=x3&&lx<=x3+col3&&available("knick_knacks")){navigate("knick_knacks");return 0;}
         }
     }
     if(message==WM_MOUSEMOVE){
@@ -958,7 +957,7 @@ void create(){
     BOOL dark=TRUE;DwmSetWindowAttribute(window,20,&dark,sizeof(dark));
     SynthPages::initialize(window);
     const wchar_t* names[]={L"Home",L"Item & Ship Finder",L"Citizens",L"Mission & Wallet Log",L"Knick-Knacks",L"Server History",L"Blueprint Library",L"Mining Tools",L"Executive Hangar",L"Flight / Piracy",L"Hardware Monitor",L"Day/Night Forecast",L"Automations",L"Fate Roulette",L"Settings"};
-    const char* actions[]={"home","directory","people","mission_log","knick_knacks","servers","blueprints","planner","executive_hangar","hud_piracy","telemetry","daylight","acceptance","roulette","settings"};
+    const char* actions[]={"home","directory","mission_log","servers","blueprints","planner","executive_hangar","hud_piracy","telemetry","daylight","acceptance","roulette","settings"};
     for(int i=0;i<int(sizeof(names)/sizeof(names[0]));i++){int cid=strcmp(actions[i],"settings")==0?114:strcmp(actions[i],"telemetry")==0?119:strcmp(actions[i],"roulette")==0?120:100+i;add(cid,names[i],actions[i],true);}
     add(200,L"Mining HUD\nAutomatic scan reading","hud_mining",false);add(201,L"Finder HUD\nShops & player market","hud_finder",false);
     add(202,L"Missions HUD\nContracts & reputation","hud_missions",false);add(203,L"Hangars HUD\nContested-zone timing","hud_hangars",false);

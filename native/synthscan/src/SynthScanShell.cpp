@@ -593,7 +593,7 @@ void homeAction(const std::string& value){
     }else if(value=="mission_log"){
         if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,value);
         else SynthMissionLog::show(SynthHome::pageHost(),data);
-    }else if(value=="people"||value=="buyer_alerts"||value=="knick_knacks"||value=="telemetry"){
+    }else if(value=="buyer_alerts"||value=="telemetry"){
         SynthCompanion::show(SynthHome::pageHost(),data,value);
     }else if(value=="servers"||value=="settings"||value=="acceptance"||value=="directory"){
         if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,value);

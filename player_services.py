@@ -128,19 +128,32 @@ class PlayerClient:
         return dict(rows=rows,limited=response.page_info.has_next_page,observed_at=time.time())
 
     def server_member_ids(self,context):
-        self.scope(context);groups=[];cursor=''
-        for _ in range(4):
-            request=self.message('social','ListGroupsRequest')();request.filters.types.append(2);request.pagination.first=20
-            if cursor:request.pagination.after=cursor
-            response=self.call('social','SocialService','ListGroups',request)
-            pattern=r'(?<![a-z0-9_])'+re.escape(context['full_shard_id'].casefold())+r'(?![a-z0-9_])'
-            groups.extend(g for g in response.groups if g.type==2 and re.search(pattern,g.name.casefold())
-                          and any(m.urn==self.account.subject for m in g.members))
-            if not response.page_info.has_next_page:break
-            next_cursor=response.page_info.end_cursor
-            if not next_cursor or next_cursor==cursor:raise ValueError('Incomplete shard group response.')
-            cursor=next_cursor
-        else:raise ValueError('Shard group result limit reached.')
+        self.scope(context)
+        pattern=r'(?<![a-z0-9_])'+re.escape(context['full_shard_id'].casefold())+r'(?![a-z0-9_])'
+        def fetch_groups(filtered):
+            groups=[];cursor=''
+            for _ in range(4):
+                request=self.message('social','ListGroupsRequest')()
+                if filtered:request.filters.types.append(2)
+                request.pagination.first=20
+                if cursor:request.pagination.after=cursor
+                response=self.call('social','SocialService','ListGroups',request)
+                groups.extend(response.groups)
+                if not response.page_info.has_next_page:break
+                next_cursor=response.page_info.end_cursor
+                if not next_cursor or next_cursor==cursor:raise ValueError('Incomplete shard group response.')
+                cursor=next_cursor
+            else:raise ValueError('Shard group result limit reached.')
+            return groups
+        try:
+            candidates=fetch_groups(True)
+        except Exception as first_error:
+            # 5.0 deployments have denied the type-2 filter while still
+            # allowing the same read without a filter. Try that documented
+            # request shape before declaring the roster unavailable.
+            candidates=fetch_groups(False)
+        groups=[g for g in candidates if g.type==2 and re.search(pattern,g.name.casefold())
+                and any(m.urn==self.account.subject for m in g.members)]
         if len(groups)!=1:raise ValueError('Current shard member group is not available yet.')
         urns={m.urn for m in groups[0].members}
         if not 0<len(urns)<=4096 or any(not u.startswith(PLAYER_PREFIX) or not u[len(PLAYER_PREFIX):].isdigit() for u in urns):
@@ -155,8 +168,28 @@ class PlayerClient:
         if any(n.geid not in batch for n in result.names):raise ValueError('Unexpected player-name response.')
         return [(PLAYER_PREFIX+str(row.geid),row.name.strip()) for row in result.names if row.name.strip()]
 
-    def roster(self,context,known=None):
-        urns=self.server_member_ids(context);known=known or {}
+    def roster(self,context,known=None,cached_rows=None):
+        known=known or {}
+        cached_rows=[dict(row) for row in (cached_rows or ()) if isinstance(row,dict)]
+        try:
+            urns=self.server_member_ids(context)
+        except Exception as error:
+            # Patch 5.0 can deny the roster RPC even while the authenticated
+            # session is still valid.  Keep the last roster visible only when
+            # it belongs to this exact shard/session; never manufacture rows
+            # from handles or silently present an old shard as current.
+            expected_session=str(context.get('session_token') or '')
+            same_session=bool(cached_rows and expected_session) and all(
+                str(row.get('session_token') or '') == expected_session
+                for row in cached_rows
+            )
+            if same_session and all(row.get('id') and row.get('handle') for row in cached_rows):
+                return dict(rows=[{k:v for k,v in row.items() if k in ('id','handle','is_self')}
+                                  for row in cached_rows],
+                            observed_at=time.time(),full_shard_id=context['full_shard_id'],
+                            session_token=context['session_token'],stale=True,
+                            coverage='Cached current-session roster; live roster refresh was denied')
+            raise
         names={u:known[u] for u in urns if known.get(u)}
         missing=sorted(int(u[len(PLAYER_PREFIX):]) for u in urns if u not in names)
         batches=[missing[start:start+256] for start in range(0,len(missing),256)]
@@ -644,7 +677,7 @@ def social_job(kind,context,**options):
     client=None
     try:
         client=PlayerClient()
-        if kind=='roster':return client.roster(context,options.get('known'))
+        if kind=='roster':return client.roster(context,options.get('known'),options.get('cached_rows'))
         if kind=='search':return client.search(options['query'],context)
         if kind=='relationships':return client.relationships(context)
         if kind in ('party_many','friend_many'):return client.invite_many(options['people'],context,options.get('confirmed'),options.get('previous',()),options.get('cancel'),options.get('control'),options.get('require_shard',True),'friend' if kind=='friend_many' else 'party',options.get('allow_friends',False))

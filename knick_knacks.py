@@ -1188,6 +1188,14 @@ def record_inventory(directory, previous, current):
 
 
 
+def cached_entitlements_for_owner(previous, owner):
+    """Keep cached entitlement data only when it belongs to this character."""
+    if previous.get('inventory_owner') != owner:
+        previous = {}
+    return (previous.get('account_items', []), previous.get('account_counts', {}),
+            previous.get('ships', []), previous.get('ship_counts', {}))
+
+
 class KnickKnacksService:
     """Fetches and caches read-only live inventory snapshots for the signed-in account."""
 
@@ -1241,6 +1249,20 @@ class KnickKnacksService:
             self.state = payload
         publish_json(self.state_path, payload)
 
+    @staticmethod
+    def _read_inventory(acct, method, request):
+        try:
+            return acct.read('entitygraph', 'EntityGraphService', method, request)
+        except Exception as exc:
+            code = getattr(exc, 'code', None)
+            try:
+                name = code().name if callable(code) else ''
+            except Exception:
+                name = ''
+            if name == 'PERMISSION_DENIED':
+                raise PermissionError(f'Inventory service denied {method}; saved inventory preserved') from exc
+            raise
+
     def _query_inventory(self, acct, own_geid: str, inventory_id: str) -> tuple[list[dict], list[dict], list[dict]]:
         from google.protobuf.json_format import MessageToDict
         nodes: list[dict] = []
@@ -1262,7 +1284,7 @@ class KnickKnacksService:
             rq.body.query.pagination.first = 200
             if after:
                 rq.body.query.pagination.after = after
-            res = acct.read('entitygraph', 'EntityGraphService', 'EntityQuery', rq)
+            res = self._read_inventory(acct, 'EntityQuery', rq)
             d = MessageToDict(res, preserving_proto_field_name=True)
             body = d.get('body') or {}
             graph = body.get('results') or {}
@@ -1278,7 +1300,7 @@ class KnickKnacksService:
             after = str(pi['end_cursor'])
         return nodes, edges, snapshots
 
-    def _query_entitlements(self, acct) -> tuple[list[dict], list[dict]]:
+    def _query_entitlements(self, acct) -> tuple[list[dict] | None, list[dict] | None]:
         from google.protobuf.json_format import MessageToDict
         ents: list[dict] = []
         snaps: list[dict] = []
@@ -1292,7 +1314,9 @@ class KnickKnacksService:
                 d = MessageToDict(chunk, preserving_proto_field_name=True)
                 snaps.extend(d.get('results') or ())
         except Exception:
-            return [], []
+            # Failure is not an empty account. Preserve the last saved account
+            # and fleet data when the storage read itself can still succeed.
+            return None, None
         return ents, snaps
 
     def refresh_sync(self) -> dict:
@@ -1314,7 +1338,7 @@ class KnickKnacksService:
             else:
                 method = 'GetInventoriesByHolder'
                 req.body.holder = int(own_geid)
-            invs_resp = acct.read('entitygraph', 'EntityGraphService', method, req)
+            invs_resp = self._read_inventory(acct, method, req)
             invs_dict = MessageToDict(invs_resp, preserving_proto_field_name=True)
             inv_ids = set()
             for inv in (invs_dict.get('body') or {}).get('inventories') or ():
@@ -1345,8 +1369,16 @@ class KnickKnacksService:
         items = aggregate_items(all_raw)
         if not items:
             raise ValueError('Empty inventory response. Keeping saved items.')
-        account_items, account_counts = extract_entitlement_items(self.catalog, ent_raw, snap_raw)
-        ships, ship_counts = build_fleet_summary(self.catalog, account_items)
+        if ent_raw is None or snap_raw is None:
+            with self._lock:
+                previous = dict(self.state)
+            owner = hashlib.sha256(acct.subject.encode()).hexdigest()
+            account_items, account_counts, ships, ship_counts = cached_entitlements_for_owner(previous, owner)
+            account_sync_status = 'unavailable'
+        else:
+            account_items, account_counts = extract_entitlement_items(self.catalog, ent_raw, snap_raw)
+            ships, ship_counts = build_fleet_summary(self.catalog, account_items)
+            account_sync_status = 'ok'
         loc_map: dict[str, dict] = {}
         cat_counts: dict[str, int] = {
             'all': 0,
@@ -1403,6 +1435,7 @@ class KnickKnacksService:
             'category_counts': cat_counts,
             'items': items,
             'account_counts': account_counts,
+            'account_sync_status': account_sync_status,
             'account_items': account_items,
             'ship_counts': ship_counts,
             'ships': ships,
@@ -1463,12 +1496,13 @@ class KnickKnacksRunner:
                 prev = dict(self.service.state)
                 has_cached = bool(prev.get('ships') or prev.get('items') or prev.get('account_items'))
                 prev_patch = str(prev.get('patch') or '')
-                patch_changed = bool(current_patch and prev_patch and prev_patch != current_patch)
+                patch_changed = bool(has_cached and current_patch and prev_patch != current_patch)
                 prev['sync_status'] = sync_kind
                 prev['sync_message'] = sync_msg
                 if patch_changed:
                     prev['status'] = 'stale'
-                    prev['message'] = f'Outdated inventory from patch {prev_patch}; waiting for {current_patch} sync.'
+                    source_patch = prev_patch or 'an unknown patch'
+                    prev['message'] = f'Saved inventory from {source_patch}; waiting for {current_patch} sync.'
                     prev['stale'] = True
                 elif has_cached:
                     # Keep the last synced fleet & inventory visible on Home while offline or between logins.

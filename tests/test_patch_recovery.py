@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from game_account import OwnAccount
-from knick_knacks import inventory_changes, inventory_snapshot, record_inventory
+from knick_knacks import KnickKnacksRunner, KnickKnacksService, cached_entitlements_for_owner, inventory_changes, inventory_snapshot, record_inventory
 
 
 def item(crc, count, loc='A', name='Shield', quality=None):
@@ -19,6 +19,56 @@ def state(version, when, *items, owner='a' * 64):
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_cached_entitlements_are_never_reused_for_another_owner(self):
+        previous = {'inventory_owner': 'owner-a', 'account_items': [{'name': 'Saved item'}],
+                    'account_counts': {'items': 1}, 'ships': [{'name': 'Saved ship'}], 'ship_counts': {'ships': 1}}
+        self.assertEqual(cached_entitlements_for_owner(previous, 'owner-a')[0], previous['account_items'])
+        self.assertEqual(cached_entitlements_for_owner(previous, 'owner-b'), ([], {}, [], {}))
+        self.assertEqual(cached_entitlements_for_owner({}, 'owner-a'), ([], {}, [], {}))
+
+    def test_failed_entitlement_read_is_not_reported_as_empty_account(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            service = KnickKnacksService(tmp)
+            account = SimpleNamespace(message=unittest.mock.Mock(side_effect=RuntimeError('denied')))
+            self.assertEqual(service._query_entitlements(account), (None, None))
+
+    def test_inventory_permission_error_identifies_denied_method(self):
+        class Denied(Exception):
+            def code(self):
+                return SimpleNamespace(name='PERMISSION_DENIED')
+        acct = SimpleNamespace(read=unittest.mock.Mock(side_effect=Denied('private details')))
+        with self.assertRaisesRegex(PermissionError, 'denied GetInventoriesByHolder') as caught:
+            KnickKnacksService._read_inventory(acct, 'GetInventoriesByHolder', object())
+        self.assertNotIn('private details', str(caught.exception))
+
+    def test_failed_sync_marks_legacy_snapshot_stale_without_losing_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = KnickKnacksRunner(tmp)
+            old = dict(status='ok', updated_at=1, items=[item(1, 8)], ships=[], account_items=[])
+            runner.service.state = old
+            with patch.object(runner.service, 'refresh_sync', side_effect=RuntimeError('access denied')):
+                runner._run_refresh('5.0')
+            saved = runner.service.state
+            self.assertEqual(saved['status'], 'stale')
+            self.assertEqual(saved['sync_status'], 'error')
+            self.assertEqual(saved['items'], old['items'])
+            self.assertIn('unknown patch', saved['message'])
+
+    def test_failed_first_sync_does_not_claim_a_saved_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = KnickKnacksRunner(tmp)
+            with patch.object(runner.service, 'refresh_sync', side_effect=PermissionError('denied')):
+                runner._run_refresh('5.0')
+            self.assertEqual(runner.service.state['status'], 'error')
+            self.assertEqual(runner.service.state['items'], [])
+
+    def test_inventory_read_preserves_unrelated_errors(self):
+        error = ValueError('invalid response')
+        acct = SimpleNamespace(read=unittest.mock.Mock(side_effect=error))
+        with self.assertRaises(ValueError) as caught:
+            KnickKnacksService._read_inventory(acct, 'EntityQuery', object())
+        self.assertIs(caught.exception, error)
+
     def test_global_counts_and_review(self):
         old = inventory_snapshot(state('4', 1, item(1, 2), item(1, 1, 'B'), item(2, 4),
                                        item(3, 1), item(4, 1, quality=700)))

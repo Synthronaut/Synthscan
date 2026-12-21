@@ -10,6 +10,45 @@ ACCEPT='<SHUDEvent_OnNotification> Added notification "Contract Accepted:  Deliv
 END='<EndMission> Ending mission for player. MissionId['+MID+'] CompletionType[Abandon] Reason[Player left]'
 
 class QuestingTest(unittest.TestCase):
+    def test_recap_uses_paired_end_without_completion_notification(self):
+        from telemetry_core import IncrementalGameLog
+        with TemporaryDirectory() as directory:
+            log = IncrementalGameLog(Path(directory)/'Game.log')
+            def send(line):
+                log.feed(('<2026-12-21T07:00:01.000Z> '+line+'\n').encode())
+            complete = END.replace('Abandon', 'Complete')
+            send(ACCEPT)
+            send(END)
+            send(complete)
+            self.assertFalse(log.events)
+            send(ACCEPT)
+            send(ACCEPT)
+            send(complete)
+            send(complete)
+            self.assertEqual([(e['mission_id'],e['name']) for e in log.events], [(MID,'Deliver Things')])
+
+    def test_account_rbac_denials_preserve_local_snapshot_shape(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as d:
+            q=Questing(d,Path(d)/'missing.log')
+            try:
+                denied=PermissionError('RBAC denied')
+                with patch('game_account.OwnAccount') as account, \
+                     patch('questing.own_reputation',side_effect=denied), \
+                     patch('questing.own_missions',side_effect=denied), \
+                     patch('questing.own_wallet',side_effect=denied), \
+                     patch('questing.own_blueprints',side_effect=denied):
+                    account.return_value.subject='urn:sc:global:player:geid:123'
+                    missions,snapshot,error=q.query()
+                self.assertEqual(missions,[])
+                self.assertFalse(snapshot['own_character_verified'])
+                self.assertEqual(snapshot['records'],[])
+                self.assertIn('Reputation read unavailable',error)
+                self.assertIn('Wallet read unavailable',error)
+                self.assertIn('Blueprint library read unavailable',error)
+                account.return_value.close.assert_called_once()
+            finally:q.close()
+
     def test_reputation_survives_catalog_and_mission_failures(self):
         from unittest.mock import patch
         with TemporaryDirectory() as d:

@@ -542,7 +542,7 @@ class CompanionService:
         self.pool=pool or ThreadPoolExecutor(max_workers=4,thread_name_prefix='companion')
         self.context={};self.session=None;self.roster=[];self.search=[];self.roster_at=0;self.roster_due=0
         self.known_handles={};self._warm_resume=None;self._cold_wait=0;self._load_startup_cache()
-        self.roster_error='';self.action_status='Select a player to tag, add as a friend, or invite.'
+        self.roster_error='';self.roster_stale=False;self.action_status='Select a player to tag, add as a friend, or invite.'
         if len(self.store.data['actions'])>MAX_BATCH_REQUESTS and not self.store.read_only:
             self.store.data['actions']=self.store.data['actions'][:MAX_BATCH_REQUESTS];self.store.save()
             self.action_status=f'Action list limited to the first {MAX_BATCH_REQUESTS} saved players. Review the list before sending.'
@@ -1264,7 +1264,7 @@ class CompanionService:
                 self.roster=[dict(r) for r in warm[2]];self.roster_at=warm[1];self.gate.observe(self.roster,now)
             else:
                 self.roster=[];self.roster_at=0;self.gate.reset()
-            self.search=[];self.roster_due=0;self.roster_error='';self.relationships={};self.relationships_due=0;self.invited=self.invite_history.ids(token);self.friend_requested=self.friend_history.ids(token);self.batch_results=[];self.invite_queue=None
+            self.search=[];self.roster_due=0;self.roster_error='';self.roster_stale=False;self.relationships={};self.relationships_due=0;self.invited=self.invite_history.ids(token);self.friend_requested=self.friend_history.ids(token);self.batch_results=[];self.invite_queue=None
             self.known_friends=None;self.known_party=None;self.pending_friend_out=set();self.pending_party_out=set();self.pending_friend_known=False;self.pending_party_known=False;self.awaiting_friend_response=set();self.awaiting_party_response=set()
             self.chat_channels=[];self.chat_messages=[];self.chat_at=0;self.chat_due=0;self.chat_error=''
             self.changed()
@@ -1309,7 +1309,7 @@ class CompanionService:
                     if kind=='action':self.action_status='Session changed while sending. Check in-game before retrying.'
                     continue
                 elif kind=='roster':
-                    self.roster=result['rows'];self.roster_at=result['observed_at'];self.roster_error=''
+                    self.roster=result['rows'];self.roster_at=result['observed_at'];self.roster_error='';self.roster_stale=bool(result.get('stale'))
                     for p in self.roster:
                         if p.get('id') and p.get('handle'):self.known_handles[str(p['id'])]=str(p['handle'])
                     active={p['id'] for p in self.roster};old=len(self.store.data['actions'])
@@ -1470,7 +1470,8 @@ class CompanionService:
             known=dict(self.known_handles)
             for p in self.roster:
                 if p.get('id') and p.get('handle'):known[p['id']]=p['handle']
-            self.jobs['roster']=(self.pool.submit(self.social,'roster',dict(self.context),known=known),dict(self.context));self.roster_due=now+ROSTER_INTERVAL
+            cached_rows=[dict(p,session_token=self.context.get('session_token')) for p in self.roster]
+            self.jobs['roster']=(self.pool.submit(self.social,'roster',dict(self.context),known=known,cached_rows=cached_rows),dict(self.context));self.roster_due=now+ROSTER_INTERVAL
         if self.session and people_visible and self.chat_active and 'chat' not in self.jobs and now>=self.chat_due:
             known={p['id']:p['handle'] for p in self.available_people().values() if p.get('id') and p.get('handle')}
             self.jobs['chat']=(self.pool.submit(self.social,'chat_snapshot',dict(self.context),known=known,translator=self.translator,auto_translate=self.chat_auto_translate),dict(self.context));self.chat_due=now+4
@@ -1588,7 +1589,7 @@ class CompanionService:
         watches=[{key:value for key,value in watch.items() if key not in ('seen','identity')} for watch in self.store.data['watches']]
         uex_key=load_uex_key(self.directory)
         view=dict(owner_pid=self.owner,written_at=now,revision=self.revision,session_token=self.session,rows=rows,search=search,action_limit=MAX_BATCH_REQUESTS,
-            search_query=self.search_query,search_limited=self.search_limited,roster_at=self.roster_at,roster_error=self.roster_error,
+            search_query=self.search_query,search_limited=self.search_limited,roster_at=self.roster_at,roster_error=self.roster_error,roster_stale=self.roster_stale,
             roster_loading='roster' in self.jobs,status=self.action_status,read_only=self.store.read_only,
             watches=watches,tags=tagged,notifications=list(reversed(notices[-40:])),market_interval=MARKET_INTERVAL,
             uex_connected=bool(uex_key),uex_key_tail=(uex_key[-4:] if len(uex_key)>=4 else ''),uex_notify_error=self.uex_notify_error,

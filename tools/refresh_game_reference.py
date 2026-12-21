@@ -95,7 +95,6 @@ def main():
         library = export_library(store,artwork,destination,manifest,vehicle_xml)
         from tools.export_crafting_stats import export as export_cstats
         cstats = export_cstats(store, recipes, manifest)
-        (destination/'data'/'crafting_stats.json').write_text(json.dumps(cstats, indent=2), encoding='utf-8')
         def stable_game():
             if (game/'build_manifest.id').read_bytes() != original or (archive.stat().st_size,archive.stat().st_mtime_ns) != stamp:
                 raise RuntimeError('Game files changed during extraction; existing catalogs preserved')
@@ -113,6 +112,10 @@ def main():
         publish_catalogues(destination,dict(zip(
             ('local_game_catalog.json','local_mining_catalog.json','local_game_library.json'),
             (recipes,mining,library))),build,stable_game)
+        # Preserve the previous stats if extraction, validation, or catalogue
+        # publication fails; they must not be replaced by a partial refresh.
+        from telemetry_core import atomic_json
+        atomic_json(destination/'data'/'crafting_stats.json', cstats)
         print(f"Published build {manifest['Data']['RequestedP4ChangeNum']}: {recipes['native_provenance']['enriched_entries']} verified input sets, {len(mining['locations'])} mining presets, {len(library['entries'])} library records. Restart SynthScan to load.")
     finally:
         (work/'refresh_log.json').write_text(json.dumps(log,indent=2),encoding='utf-8')
