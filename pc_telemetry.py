@@ -980,13 +980,13 @@ class TelemetryMonitor:
             config_id = str(ctx.get('configuration_id') or '')
             if not config_id:
                 crash_at = float(entry.get('at') or 0)
-                match = next((row for row in reversed(self.ledger.data['configurations'])
+                match = next((row for row in reversed(self.ledger.data.get('configurations', []))
                               if float(row.get('started_at') or 0) <= crash_at
                               and (row.get('ended_at') is None or crash_at <= float(row['ended_at']))), None)
                 config_id = str(match.get('id') or '') if match else ''
             if config_id:
                 crash_counts[config_id] += 1
-        for config in comparison['configurations']:
+        for config in comparison.get('configurations', []):
             config['crashes'] = crash_counts.get(config['id'], 0)
             config['exposure_hours'] = round(float(config.get('duration_s') or 0) / 3600.0, 2)
             config['crashes_per_hour'] = round(config['crashes'] / config['exposure_hours'], 2) if config['exposure_hours'] >= 1 else None
