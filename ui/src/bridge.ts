@@ -867,6 +867,48 @@ export interface ServersWorkspaceState {
     filters?: { query?: string; region?: string; date_from?: string; date_to?: string };
   };
   session_rows?: ServerHistoryRow[];
+  sc_telemetry?: GameTelemetrySnapshot;
+}
+
+export interface GameTelemetrySnapshot {
+  connected?: boolean;
+  status?: string;
+  observed_at?: number;
+  player_name?: string;
+  role?: string;
+  credit_balance?: number;
+  crime_stat?: number;
+  jurisdiction?: string;
+  armistice_zone?: boolean;
+  vitals?: Record<string, { current?: number; maximum?: number }>;
+  heart_rate?: number;
+  contract?: {
+    title?: string;
+    giver?: string;
+    objective?: string;
+    completed?: number;
+    total?: number;
+  };
+  vehicle?: {
+    name?: string;
+    health?: number;
+    shields?: { level?: number; faces?: number[] };
+    mode?: string;
+    quantum?: string;
+    destination?: string;
+    spool?: number;
+    calibration?: number;
+    speed?: number;
+    hydrogen?: number;
+    heading?: number;
+    vertical_speed?: number;
+    altitude?: number;
+    quantum_fuel?: number;
+    landed?: boolean;
+    gear?: string;
+    vtol?: string;
+    alerts?: string[];
+  };
 }
 
 export type DiaryEntryKind = 'scanned' | 'mined' | 'haul' | 'refined' | 'sale' | 'trip';

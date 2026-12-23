@@ -19,6 +19,18 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
         region: 'US East',
         location: 'ORISON',
         joined_at: Date.now() / 1000 - 300,
+        sc_telemetry: {
+          connected: true,
+          observed_at: Date.now() / 1000,
+          player_name: 'Pilot <North>',
+          role: 'Pilot',
+          credit_balance: 12450,
+          crime_stat: 0,
+          jurisdiction: 'Stanton',
+          vitals: { health: { current: 100, maximum: 100 } },
+          vehicle: { name: 'Aegis Avenger', mode: 'NAV', speed: 142, altitude: 850 },
+          contract: { title: 'Recover Supplies', objective: 'Reach the wreck', completed: 1, total: 3 },
+        },
         hop: '1st join',
         cooldowns: [{ label: 'Hangar Sweep', remaining: '42m' }],
         shard_observation: { visits: 3, first_recorded_local: '2026-11-20 10:00:00', explanation: 'Local PC observation' },
@@ -83,6 +95,14 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       srvSection.textContent?.includes('LIVE SHARD CONNECTION') &&
       srvSection.textContent?.includes('ORISON') &&
       srvSection.textContent?.includes('SnarePilot'),
+  );
+  checks.live_telemetry_vehicle_and_contract_rendered = Boolean(
+    srvSection.textContent?.includes('Aegis Avenger') &&
+    srvSection.textContent?.includes('Recover Supplies'),
+  );
+  checks.live_telemetry_escapes_player_text = Boolean(
+    srvSection.querySelector('#ss-srv-telemetry')?.innerHTML.includes('Pilot &lt;North&gt;') &&
+    !srvSection.querySelector('north'),
   );
 
   // Save edited session note & rename shard

@@ -6097,6 +6097,56 @@ body,
   font-size: 13px;
 }
 
+.ss-srv-live-telemetry {
+  margin-top: 12px;
+  gap: 10px;
+}
+
+.ss-srv-telemetry-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ss-srv-telemetry-label {
+  color: var(--ss-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ss-srv-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 7px;
+}
+
+.ss-srv-telemetry-grid > div,
+.ss-srv-telemetry-contract {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(27, 36, 51, 0.7);
+}
+
+.ss-srv-telemetry-grid span,
+.ss-srv-telemetry-contract > span {
+  color: var(--ss-muted);
+  font-size: 10.5px;
+  text-transform: capitalize;
+}
+
+.ss-srv-telemetry-grid strong,
+.ss-srv-telemetry-contract > strong {
+  overflow-wrap: anywhere;
+  color: #eef3f7;
+  font-size: 12px;
+}
+
 @media (max-width: 680px) {
   .ss-srv-fps-grid {
     grid-template-columns: 1fr;

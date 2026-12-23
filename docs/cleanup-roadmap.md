@@ -69,5 +69,7 @@ does not change the hosted release or the committed project sources.
 - [Feature guide](feature-details.md): player-facing behavior and limitations.
 - [Feature modules](modules.md): install choices and capabilities.
 - [5.0 data-path audit](../PROJECT_5_0_DEPRECATION_AUDIT.md): source decisions.
+- [Feature capability audit](capability-audit.md): provisional feature-by-feature
+  review and next evidence needed.
 - [Release runbook](UPDATING_AND_RELEASES.md): data and publishing procedure.
 - [Design standards](../DESIGN.md): required interface and setup standards.
