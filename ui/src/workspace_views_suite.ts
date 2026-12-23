@@ -11,6 +11,10 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
     session: 'test-session',
     players: [],
     mode: 'servers',
+    notifications: [
+      { id: 'tagged-1', kind: 'player_join', category: 'tagged', title: 'Tagged citizen joined: Pilot <North>', detail: 'Join alert · Avoid', at: Date.now() / 1000 },
+      { id: 'uex-1', kind: 'uex_message', category: 'uex', title: 'UEX Message · Ouratite', detail: 'New offer received', at: Date.now() / 1000 },
+    ],
     sc_telemetry: {
       connected: true,
       observed_at: Date.now() / 1000,
@@ -110,6 +114,13 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
     !srvSection.textContent?.includes('Pilot <North>') &&
     !srvSection.textContent?.includes('Aegis Avenger') &&
     !srvSection.textContent?.includes('Recover Supplies'),
+  );
+  const buyerNotices = root.querySelector<HTMLElement>('#market-notices-tbody');
+  const taggedNotices = root.querySelector<HTMLElement>('#people-tagged-notices');
+  checks.buyer_alerts_and_citizen_alerts_are_separated = Boolean(
+    buyerNotices?.textContent?.includes('UEX Message') &&
+    !buyerNotices?.textContent?.includes('Tagged citizen') &&
+    taggedNotices?.textContent?.includes('Tagged citizen joined'),
   );
 
   // Save edited session note & rename shard

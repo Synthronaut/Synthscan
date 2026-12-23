@@ -24,6 +24,7 @@ The API is versioned and may change between game releases.
 - [Feature guide](docs/feature-details.md)
 - [Optional feature modules](docs/modules.md)
 - [Feature and 5.0 capability audit](docs/capability-audit.md)
+- [Page-by-page product audit](docs/page-audit.md)
 - [Star Citizen 5.0 data-path audit](PROJECT_5_0_DEPRECATION_AUDIT.md)
 - [Cleanup roadmap](docs/cleanup-roadmap.md)
 - [Build instructions](BUILDING.md)

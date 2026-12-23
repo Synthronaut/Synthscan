@@ -114,6 +114,8 @@ export interface MarketCatalogItem {
 
 export interface CompanionNotice {
   id?: string;
+  kind?: string;
+  category?: string;
   title: string;
   detail: string;
   at: number;

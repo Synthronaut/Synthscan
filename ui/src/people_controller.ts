@@ -469,6 +469,14 @@ export class DesktopAppController {
                 </div>
                 <div id="queue-status-text" class="ss-queue-summary">Party invitations: idle · 0.09–0.99s paced gap</div>
               </div>
+
+              <div class="ss-card ss-people-alerts-pane">
+                <div class="ss-pane-meta">
+                  <span class="ss-status-line">Tagged citizen appearances</span>
+                  <span class="ss-hint-line">Players with Join alerts who appeared in a reported shard roster</span>
+                </div>
+                <div id="people-tagged-notices" class="ss-people-tagged-notices"></div>
+              </div>
             </div>
           </div>
 
@@ -645,8 +653,8 @@ export class DesktopAppController {
           <div class="ss-card ss-market-card">
             <div class="ss-toolbar-row ss-space-between" style="padding:10px 12px;background:rgba(15,18,26,0.75);border:1px solid rgba(56,189,248,0.22);border-radius:10px;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
               <div>
-                <div style="font-weight:700;font-size:13px;color:#eef2f7;">UEX Live Message &amp; Server HUD Notifications</div>
-                <div id="market-uex-status" class="ss-hint-line">Connect your 40-char UEX Secret Key (uexcorp.space/api/my-apps) to receive live UEX negotiation messages &amp; notifications on the in-game Server HUD.</div>
+                <div style="font-weight:700;font-size:13px;color:#eef2f7;">UEX connection &amp; marketplace messages</div>
+                <div id="market-uex-status" class="ss-hint-line">Connect your UEX key to check marketplace messages and receive buyer-watch updates. This is separate from citizen appearance alerts.</div>
               </div>
               <div class="ss-toolbar-row" style="gap:8px;">
                 <input id="market-uex-key-input" class="ss-input ss-input-md" type="password" maxlength="40" placeholder="40-char UEX Secret Key" autocomplete="off" />
@@ -2200,6 +2208,7 @@ export class DesktopAppController {
     this.renderTagManager();
     this.renderChat();
     this.renderActionLog();
+    this.renderTaggedCitizenNotices();
     if (snap.last_dictated_text && this.chatSendInputEl) {
       this.chatSendInputEl.value = snap.last_dictated_text;
     }
@@ -2867,6 +2876,22 @@ export class DesktopAppController {
         `;
       })
       .join('');
+  }
+
+  private renderTaggedCitizenNotices(): void {
+    const host = this.root.querySelector<HTMLElement>('#people-tagged-notices');
+    if (!host) return;
+    const notices = (this.snapshot?.notifications ?? []).filter(
+      (notice) => notice.category === 'tagged' || notice.kind === 'player_join',
+    );
+    host.innerHTML = notices.length
+      ? notices.slice(0, 8).map((notice) => `
+          <div class="ss-people-tagged-notice">
+            <strong>${this.escapeHtml(notice.title)}</strong>
+            <span>${this.escapeHtml(notice.detail)}</span>
+            <small>${notice.at ? new Date(notice.at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</small>
+          </div>`).join('')
+      : '<div class="ss-muted-text">No tagged citizen appearances recorded in this session.</div>';
   }
 
   private getEditableTagPresets(): string[] {
@@ -3678,10 +3703,10 @@ export class DesktopAppController {
       if (snap.uex_connected) {
         const tail = snap.uex_key_tail ? ` (…${snap.uex_key_tail})` : '';
         const err = snap.uex_notify_error ? ` · ${snap.uex_notify_error}` : '';
-        uexStatusEl.textContent = `Connected to UEX${tail} · polling live marketplace negotiations & notifications every 60s${err}`;
+        uexStatusEl.textContent = `Connected to UEX${tail} · checking marketplace messages every 60s${err}`;
         uexStatusEl.style.color = '#34d399';
       } else {
-        uexStatusEl.textContent = 'Connect your 40-char UEX Secret Key (uexcorp.space/api/my-apps) to receive live UEX negotiation messages & notifications on the in-game Server HUD.';
+        uexStatusEl.textContent = 'Connect your UEX key to check marketplace messages. Buyer watches refresh on their 30-minute schedule.';
         uexStatusEl.style.color = '';
       }
     }
@@ -3726,10 +3751,12 @@ export class DesktopAppController {
 
     this.marketNoticesHeadingEl.textContent = this.showMatches
       ? 'Current matching buy requests — select one to open its UEX advertisement'
-      : 'Recent HUD notices — buyer matches and tagged-player appearances';
+      : 'Recent UEX buyer and marketplace notices';
     this.marketShowMatchesBtn.textContent = this.showMatches ? 'Show notices' : 'Show matches';
 
-    let notices: CompanionNotice[] = snap.notifications ?? [];
+    let notices: CompanionNotice[] = (snap.notifications ?? []).filter(
+      (notice) => notice.category === 'uex' || notice.kind === 'buyer_match' || notice.kind === 'uex_notice' || notice.kind === 'uex_message',
+    );
     if (this.showMatches) {
       const activeWatch = watches.find((w) => w.id === this.selectedWatchId);
       notices = (activeWatch?.matches ?? []).map((m) => ({
