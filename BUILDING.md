@@ -37,6 +37,14 @@ the complete release ZIP is an alternative.
 The legacy `Windows community build` workflow performs these steps on demand and uploads
 the resulting ZIP/checksum and guided installer as workflow artifacts. Build the
 installer locally with `python tools/build_installer.py --payload out/SynthScan-Windows-x64 --output out/installer`.
+
+The hash-pinned Python runtime locks are generated from
+`requirements-standard.in` and `requirements-release.in` with pip-tools:
+`python -m piptools compile --upgrade --generate-hashes --output-file requirements-release.lock requirements-release.in`
+and the corresponding Standard command. Review Python advisories with
+`pip-audit -r requirements-release.lock` before accepting a refresh. The desktop
+UI dependencies are exact-pinned in `ui/package.json`; refresh them with npm,
+then run the UI build, suite, and `npm audit`.
 The Inno Setup compiler is downloaded from its pinned official release and hash-checked.
 To sign the ZIP, run `python tools/sign_release.py --archive out/SynthScan-Windows-x64.zip
 --url https://github.com/Synthronaut/Synthscan/releases/download/v0.1.0-alpha.9/SynthScan-Windows-x64.zip

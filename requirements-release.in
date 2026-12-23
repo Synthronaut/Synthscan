@@ -1,0 +1,24 @@
+# Runtime dependency roots for Full builds. Keep all roots explicit so a
+# lock refresh covers every package shipped in the Full payload.
+customtkinter
+darkdetect
+flatbuffers
+grpcio
+mss
+numpy
+onnxruntime
+opencv-python
+packaging
+pillow
+protobuf
+pyclipper
+pystray
+PyYAML
+# 1.4.4 is not available for CPython 3.14; retain latest supported build.
+rapidocr-onnxruntime==1.2.3
+resvg-py
+scipy
+shapely
+six
+typing-extensions
+windows-capture

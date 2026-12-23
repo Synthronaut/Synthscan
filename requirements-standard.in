@@ -1,0 +1,11 @@
+# Runtime dependency roots for Standard builds. Keep all roots explicit so a
+# lock refresh covers every package shipped in the Standard payload.
+grpcio
+numpy
+packaging
+protobuf
+PyYAML
+resvg-py
+shapely
+six
+typing-extensions

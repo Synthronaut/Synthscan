@@ -93,7 +93,7 @@ export async function runMissionRegressionSuite(root: HTMLElement): Promise<Miss
   walletTabBtn.click();
   const switchedToWallet = Boolean(missionsPanel.hidden && !walletPanel.hidden);
   missionsTabBtn.click();
-  checks.subtabs_switch_cleanly = defaultMissionsTab && switchedToWallet && !missionsPanel.hidden && walletPanel.hidden;
+  checks.subtabs_switch_cleanly = Boolean(defaultMissionsTab && switchedToWallet && !missionsPanel.hidden && walletPanel.hidden);
 
   const party = root.querySelector<HTMLInputElement>('#party-size')!;
   party.value = '4';
