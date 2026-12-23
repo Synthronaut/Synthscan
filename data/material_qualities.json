@@ -1,16 +1,16 @@
 {
   "schema": 1,
   "build": {
-    "Branch": "sc-alpha-4.10.2",
-    "BuildDateStamp": "Mon Oct 12 2026",
-    "BuildId": "2cae0dfc-a941-4dcc-b82a-543b08b52d97",
-    "BuildTimeStamp": "02:20:01 PM CST",
+    "Branch": "sc-alpha-5.0.0",
+    "BuildDateStamp": "Fri Dec 18 2026",
+    "BuildId": "d3a8a3b1-7ae2-45b7-a0e7-771fe5ae2de2",
+    "BuildTimeStamp": "05:20:24 PM CST",
     "Config": "shipping",
     "Platform": "pc",
-    "RequestedP4ChangeNum": "12913470",
+    "RequestedP4ChangeNum": "13468618",
     "Shelved_Change": "",
     "Tag": "public",
-    "Version": "4.10.197.2878"
+    "Version": "5.0.205.33738"
   },
   "source": "Installed Game2.dcb quality quantization; localized through ResourceType links",
   "materials": [
@@ -73,7 +73,8 @@
         }
       ],
       "resource_ids": [
-        "fc1ec740-3047-48d8-81f0-396f4c9a90ef"
+        "fc1ec740-3047-48d8-81f0-396f4c9a90ef",
+        "dc6fbcbb-5990-4ed5-82ee-93152dab7845"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_agricium.json",
       "sha256": "be38afd802197ca8326ed2bd0098dd492ef2802581d0e7ab0d0f80821b24d732"
@@ -137,7 +138,8 @@
         }
       ],
       "resource_ids": [
-        "e30bdd32-8fd5-44b8-9994-5fd253a16c37"
+        "e30bdd32-8fd5-44b8-9994-5fd253a16c37",
+        "48c7080a-bbef-43d2-901a-698321ed4340"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_aluminum.json",
       "sha256": "4a5ac1d8d8e7765a5d4cd758e2205ca65569f8849a34329e8943fe8388cc2cba"
@@ -328,70 +330,6 @@
       "sha256": "38b8c49a912b5964c712b07fc6a4334f0ed4e6dbb225af99aef39c729675731e"
     },
     {
-      "name": "Aslarite",
-      "aliases": [
-        "Aslarite",
-        "Aslarite (Raw)"
-      ],
-      "values": [
-        287,
-        575,
-        602,
-        741,
-        854,
-        927,
-        963,
-        1000
-      ],
-      "bands": [
-        {
-          "start": 0,
-          "end": 399,
-          "value": 287
-        },
-        {
-          "start": 400,
-          "end": 599,
-          "value": 575
-        },
-        {
-          "start": 600,
-          "end": 699,
-          "value": 602
-        },
-        {
-          "start": 700,
-          "end": 799,
-          "value": 741
-        },
-        {
-          "start": 800,
-          "end": 899,
-          "value": 854
-        },
-        {
-          "start": 900,
-          "end": 949,
-          "value": 927
-        },
-        {
-          "start": 950,
-          "end": 998,
-          "value": 963
-        },
-        {
-          "start": 999,
-          "end": 1000,
-          "value": 1000
-        }
-      ],
-      "resource_ids": [
-        "f0c1f30b-001c-4a80-ac20-27df27183056"
-      ],
-      "source": "libs/foundry/records/crafting/qualityquantization/quantization_aslarite.json",
-      "sha256": "c2a0788ce2707c951835ff5eb71dfcfd188d10567a144600ddecae642281b044"
-    },
-    {
       "name": "Beradom",
       "aliases": [
         "Beradom"
@@ -457,8 +395,76 @@
     {
       "name": "Beryl",
       "aliases": [
+        "Aslarite",
+        "Aslarite (Raw)",
         "Beryl",
         "Beryl (Raw)"
+      ],
+      "values": [
+        287,
+        575,
+        602,
+        741,
+        854,
+        927,
+        963,
+        1000
+      ],
+      "bands": [
+        {
+          "start": 0,
+          "end": 399,
+          "value": 287
+        },
+        {
+          "start": 400,
+          "end": 599,
+          "value": 575
+        },
+        {
+          "start": 600,
+          "end": 699,
+          "value": 602
+        },
+        {
+          "start": 700,
+          "end": 799,
+          "value": 741
+        },
+        {
+          "start": 800,
+          "end": 899,
+          "value": 854
+        },
+        {
+          "start": 900,
+          "end": 949,
+          "value": 927
+        },
+        {
+          "start": 950,
+          "end": 998,
+          "value": 963
+        },
+        {
+          "start": 999,
+          "end": 1000,
+          "value": 1000
+        }
+      ],
+      "resource_ids": [
+        "f0c1f30b-001c-4a80-ac20-27df27183056",
+        "fde0cd65-8827-4b23-804d-cc8845dfa7ac",
+        "eb503701-389a-48a1-af28-eb7374009d5d",
+        "93c8b7df-d6ac-4b4f-a115-b0e3afc238b8"
+      ],
+      "source": "libs/foundry/records/crafting/qualityquantization/quantization_aslarite.json",
+      "sha256": "c2a0788ce2707c951835ff5eb71dfcfd188d10567a144600ddecae642281b044"
+    },
+    {
+      "name": "Beryl",
+      "aliases": [
+        "Beryl"
       ],
       "values": [
         324,
@@ -512,9 +518,7 @@
           "value": 1000
         }
       ],
-      "resource_ids": [
-        "eb503701-389a-48a1-af28-eb7374009d5d"
-      ],
+      "resource_ids": [],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_beryl.json",
       "sha256": "51eafa5f87541262561a4ea5d46a5a0bee84d4c29ea9926661cfaa234bd5bfc4"
     },
@@ -577,7 +581,8 @@
         }
       ],
       "resource_ids": [
-        "3848c27d-49cc-4fdb-9a18-e93770bc8bc2"
+        "3848c27d-49cc-4fdb-9a18-e93770bc8bc2",
+        "999e3149-fd10-49ac-914f-8911e61c6122"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_bexalite.json",
       "sha256": "f4463571d2a72dc1f06cce4c2e4d16855fc7210392dfeac28387d865a1ccb264"
@@ -702,7 +707,8 @@
         }
       ],
       "resource_ids": [
-        "728a3d7e-9567-4e1c-87fd-2bd45b458aa6"
+        "728a3d7e-9567-4e1c-87fd-2bd45b458aa6",
+        "33bff393-42f1-4f70-85a1-71e695ed2a5a"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_borase.json",
       "sha256": "3bc80c32cf4a8f81b843e0ab111c7c0244296786f2b88e1c5eddf1717aa575de"
@@ -831,7 +837,8 @@
         }
       ],
       "resource_ids": [
-        "d4ba4af8-80f1-4a8a-b8cd-5ba7e37c005c"
+        "d4ba4af8-80f1-4a8a-b8cd-5ba7e37c005c",
+        "a789f57a-e12b-4bcd-8132-e0c03d84fc89"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_copper.json",
       "sha256": "d0cd1a831047c209abc8ac35169872c8627223d9453f528b2cd76ddbf87e951f"
@@ -895,7 +902,8 @@
         }
       ],
       "resource_ids": [
-        "4ceb21c5-48f8-418a-8188-0b0196c33505"
+        "4ceb21c5-48f8-418a-8188-0b0196c33505",
+        "4236c16b-c47f-4083-9e26-4313733f2326"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_corundum.json",
       "sha256": "0d4b5a7c3815883c13742a2b5e7cfb3fe3fb88f28d413c23b6cf7be9572eee11"
@@ -1456,7 +1464,8 @@
         }
       ],
       "resource_ids": [
-        "57aba429-cf97-4fdd-8042-94b1d643f5bd"
+        "57aba429-cf97-4fdd-8042-94b1d643f5bd",
+        "21825507-7923-4683-9bf3-9cfe316940e3"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_gold.json",
       "sha256": "8c02c2c8d17450a0d0618614c5cdd95959649078688130c750ba7d920868172b"
@@ -1705,7 +1714,8 @@
         }
       ],
       "resource_ids": [
-        "cad319d9-e0e5-420d-bbfd-dd62a0362d05"
+        "cad319d9-e0e5-420d-bbfd-dd62a0362d05",
+        "61189578-ed7a-4491-9774-37ae2f82b8b0"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_hephaestanite.json",
       "sha256": "acd18b8e7fd65a6d93eab9b75ae109cfeac30c670b56d6b93dfb82e925d5985c"
@@ -1769,7 +1779,8 @@
         }
       ],
       "resource_ids": [
-        "32c57a12-5de5-49b1-827a-9fd80278fbc4"
+        "32c57a12-5de5-49b1-827a-9fd80278fbc4",
+        "f386a33c-ac9a-400a-a7b8-fe1fc7c8d270"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_iron.json",
       "sha256": "34e94f0e49f76d627cdac2ce99884edd0a14fa28c7b9673d4b34c9d849bcca83"
@@ -2085,7 +2096,8 @@
         }
       ],
       "resource_ids": [
-        "7b7178c1-b0f0-4760-89de-9a3e3851e7a8"
+        "7b7178c1-b0f0-4760-89de-9a3e3851e7a8",
+        "7f4599b0-a2b2-4178-8c7e-13292054ab20"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_laranite.json",
       "sha256": "1efe0d3335c4225de6e065f622eb66c4031c55458051e2c7ab93f4df460440d7"
@@ -2149,7 +2161,8 @@
         }
       ],
       "resource_ids": [
-        "87327e0c-86a7-4c6b-82c3-d0c8fe6bf15f"
+        "87327e0c-86a7-4c6b-82c3-d0c8fe6bf15f",
+        "392b4dca-449a-4d4d-8fef-beab024d9ee7"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_lindinium.json",
       "sha256": "9222eb56c7eb644db7b648e11b4db44f6bc96ef5fc734e1d4e6c4c274be97361"
@@ -2525,6 +2538,7 @@
         }
       ],
       "resource_ids": [
+        "f9f3251a-8e48-408a-b957-f1e3d5d3e213",
         "d9653427-af7f-4fea-bbd6-ae89393524b7"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_rawice.json",
@@ -2650,7 +2664,8 @@
         }
       ],
       "resource_ids": [
-        "501d9b2e-136c-483b-a4d9-282fe6a5d37a"
+        "501d9b2e-136c-483b-a4d9-282fe6a5d37a",
+        "bde5a2c8-2ef4-46ac-9403-2fcb79e4016c"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_quantainium.json",
       "sha256": "a2ae3ac5f765276fe48ce7da85877ff1aab0c727dad1d61897ddca7fb0f2150e"
@@ -2714,7 +2729,8 @@
         }
       ],
       "resource_ids": [
-        "8569b931-06bb-4d86-9f24-5e303e2ff3ee"
+        "8569b931-06bb-4d86-9f24-5e303e2ff3ee",
+        "35121003-f1af-481a-b16f-7f48d8af0efb"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_quartz.json",
       "sha256": "a392b17f1c4b584b5ad71b44515ad6a7f6b1e4d389fee3409bc448e483e4c98e"
@@ -2961,7 +2977,8 @@
         }
       ],
       "resource_ids": [
-        "c3697191-8ad0-43a9-af7a-29c0ad58de34"
+        "c3697191-8ad0-43a9-af7a-29c0ad58de34",
+        "86d00bd8-08f7-4231-b375-a609803fc46d"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_riccite.json",
       "sha256": "2c8c39e269a61d9186f82ee1392bfa3201ecf7d7706dfb6a472e930156fd7b52"
@@ -3152,7 +3169,8 @@
         }
       ],
       "resource_ids": [
-        "d76ea7ef-5116-488c-93d3-71e02bada13d"
+        "d76ea7ef-5116-488c-93d3-71e02bada13d",
+        "4a47cad8-0271-4048-b19b-d9b52521fc20"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_savrilium.json",
       "sha256": "4d7a9a2349582c32c3ae10a89c06b296bfcff95bf5cf4584f85157a2ddfb35b6"
@@ -3341,7 +3359,8 @@
         }
       ],
       "resource_ids": [
-        "32bafbd4-c52a-476d-b31c-97c4b3102471"
+        "32bafbd4-c52a-476d-b31c-97c4b3102471",
+        "8cd317a3-df9b-4315-8ac3-0f1fca42dfd4"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_stileron.json",
       "sha256": "6a08a5b99d6d1fbede99d591e71d232fbf84844e92ed5c5fa60c2b53e7c6de47"
@@ -3466,7 +3485,8 @@
         }
       ],
       "resource_ids": [
-        "b6175879-fc61-4600-b4a9-1e15f2c2ddd5"
+        "b6175879-fc61-4600-b4a9-1e15f2c2ddd5",
+        "06cafea0-49fe-4dce-b0f0-dc583316c66d"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_taranite.json",
       "sha256": "e84435035ceb591ee380c70003eae2e2de8c6cee9842910ecf6a32532e0dcc4f"
@@ -3530,7 +3550,8 @@
         }
       ],
       "resource_ids": [
-        "551cf88d-c09f-46e3-99b3-66c60bb65af1"
+        "551cf88d-c09f-46e3-99b3-66c60bb65af1",
+        "1b4c4042-5fdc-4b52-bec4-07085cb3520a"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_tin.json",
       "sha256": "7276b948e2b456e4a6c4b101b34dc275f9119d4bc31e939fe95a742b773dd4c1"
@@ -3594,7 +3615,8 @@
         }
       ],
       "resource_ids": [
-        "64978449-1d87-4a16-ba55-4b5f94fee217"
+        "64978449-1d87-4a16-ba55-4b5f94fee217",
+        "07570c9f-fdf6-4bca-a56b-c42809ec0e01"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_titanium.json",
       "sha256": "24e1cc357701cf2695376e9b18b903b48e3a52a02e28fd2d3a327c1ec9db3a5b"
@@ -3658,7 +3680,8 @@
         }
       ],
       "resource_ids": [
-        "48b9b7ba-cd5e-458b-bb91-9b43eb46c568"
+        "48b9b7ba-cd5e-458b-bb91-9b43eb46c568",
+        "75b37a54-45c9-4f27-ac09-9830f092dd86"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_torite.json",
       "sha256": "e7b7d8dbfdbd0448030b6e64695bdf6b9c8ba996dc872104878444f41ced6572"
@@ -3722,7 +3745,8 @@
         }
       ],
       "resource_ids": [
-        "addc9aa4-5d2d-4c0d-b01b-ad2b2e50a5d6"
+        "addc9aa4-5d2d-4c0d-b01b-ad2b2e50a5d6",
+        "60f116f4-c02a-45b2-9ded-333747795124"
       ],
       "source": "libs/foundry/records/crafting/qualityquantization/quantization_tungsten.json",
       "sha256": "f9cf84cba92669fd45c518404c1df2b917fd14ab0adda6d1ec172b27fd3cdb6a"

@@ -40,15 +40,15 @@ struct RefiningMethod {
 };
 
 inline const RefiningMethod REFINING_METHODS[] = {
-    {"DINYX_SOLVENTATION", "Dinyx Solventation", "Low Speed // High Cost // High Yield", 1.0f, 12.0f, 1.0f},
-    {"FERRON_EXCHANGE", "Ferron Exchange", "Low Speed // Low Cost // Moderate Yield", 1.0f, 4.0f, 2.0f},
-    {"PYROMETRIC_CHROMALYSIS", "Pyrometric Chromalysis", "Very Low Speed // Low Cost // High Yield", 1.0f, 2.0f, 6.0f},
-    {"THERMONATIC_DEPOSITION", "Thermonatic Deposition", "High Speed // High Cost // Moderate Yield", 0.85f, 3.0f, 1.0f},
-    {"ELECTROSTAROLYSIS", "Electrostarolysis", "Moderate Speed // Low Cost // Low Yield", 0.85f, 1.0f, 2.0f},
-    {"GASKIN_PROCESS", "Gaskin Process", "Low Speed // Moderate Cost // High Yield", 0.85f, 0.5f, 6.0f},
-    {"KAZEN_WINNOWING", "Kazen Winnowing", "Moderate Speed // Moderate Cost // Moderate Yield", 0.7f, 0.75f, 1.0f},
-    {"CORMACK", "Cormack Method", "High Speed // Moderate Cost // Low Yield", 0.7f, 0.25f, 2.0f},
-    {"XCR_REACTION", "XCR Reaction", "High Speed // High Cost // Low Yield", 0.7f, 0.125f, 6.0f},
+    {"DINYX_SOLVENTATION", "Dinyx Solventation", "High Yield // Low Cost // Slowest", 1.0f, 12.0f, 1.0f},
+    {"FERRON_EXCHANGE", "Ferron Exchange", "High Yield // Moderate Cost // Very Slow", 1.0f, 4.0f, 2.0f},
+    {"PYROMETRIC_CHROMALYSIS", "Pyrometric Chromalysis", "High Yield // High Cost // Slightly Fast", 1.0f, 2.0f, 6.0f},
+    {"THERMONATIC_DEPOSITION", "Thermonatic Deposition", "Moderate Yield // Low Cost // Slow", 0.85f, 3.0f, 1.0f},
+    {"ELECTROSTAROLYSIS", "Electrostarolysis", "Moderate Yield // Moderate Cost // Moderate Speed", 0.85f, 1.0f, 2.0f},
+    {"GASKIN_PROCESS", "Gaskin Process", "Moderate Yield // High Cost // Fast", 0.85f, 0.5f, 6.0f},
+    {"KAZEN_WINNOWING", "Kazen Winnowing", "Low Yield // Low Cost // Slightly Slow", 0.7f, 0.75f, 1.0f},
+    {"CORMACK", "Cormack Method", "Low Yield // Moderate Cost // Very Fast", 0.7f, 0.25f, 2.0f},
+    {"XCR_REACTION", "XCR Reaction", "Low Yield // High Cost // Fastest", 0.7f, 0.125f, 6.0f},
 };
 inline constexpr int REFINING_METHOD_COUNT = 9;
 

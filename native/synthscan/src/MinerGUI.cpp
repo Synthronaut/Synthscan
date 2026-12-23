@@ -1823,7 +1823,7 @@ void MinerGUI::setGadgetPlaced(const MiningGadget* gadget, const std::string& ro
         placed_.gadget = gadget;
         // "MineableRock_AsteroidLegendary_Savrilium", "MineableRock_Asteroid
         // Uncommon_Torite_RCD_Large", "MineableRock_FPS_Hadanite": the third
-        // word is the ore, in all 110 rock classes of 4.10
+        // word is the ore, in all 110 current game records
         if (rockClass.rfind("MineableRock_", 0) == 0) {
             const size_t kind = rockClass.find('_', 13);
             if (kind != std::string::npos) {
@@ -3385,10 +3385,10 @@ void MinerGUI::drawHeader(Gdiplus::Graphics& g, int cw) {
     oneLine.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
     if (shipLabel_.empty()) {
         Gdiplus::RectF subRect(subX, (float)scale(36), subRight - subX, scaleF(14));
-        g.DrawString(L"Mining companion  ·  Star Citizen 4.10", -1, &subFont, subRect, &oneLine,
+        g.DrawString(L"Mining companion  ·  Star Citizen 5.0", -1, &subFont, subRect, &oneLine,
                      &dimBrush);
     } else {
-        const wchar_t* lead = L"Star Citizen 4.10  ·";
+        const wchar_t* lead = L"Star Citizen 5.0  ·";
         g.DrawString(lead, -1, &subFont, Gdiplus::PointF(subX, (float)scale(36)), &dimBrush);
         Gdiplus::RectF used;
         g.MeasureString(lead, -1, &subFont, Gdiplus::PointF(0, 0), &used);
@@ -6041,7 +6041,7 @@ int MinerGUI::drawRockAdvice(Gdiplus::Graphics& g, int cw, int yPos) {
     right.SetAlignment(Gdiplus::StringAlignmentFar);
 
     g.DrawString(L"GADGET", -1, &labelFont, Gdiplus::PointF(M, y), &faintBrush);
-    g.DrawString(L"one per rock  ·  click to fit, click again to take it off", -1, &smallFont,
+    g.DrawString(L"one per rock  ·  click to fit  ·  no placement in EVA", -1, &smallFont,
                  Gdiplus::RectF(M, y - scaleF(1), w, scaleF(14)), &right, &faintBrush);
     y += scaleF(18);
 
@@ -16328,13 +16328,13 @@ void MinerGUI::paintPlanner(HDC hdc) {
         // and the card end the page on their own
         const float fy = (float)planH - scaleF(20);
         Gdiplus::RectF fr(M, fy, (float)cw - 2 * M, scaleF(16));
-        g.DrawString(L"game data 4.10", -1, &subFont, fr, &rightAlign, &faintBrush);
+        g.DrawString(L"5.0 game weights  ·  curated location labels", -1, &subFont, fr, &rightAlign, &faintBrush);
         // ...and before it the way to Report to UEX, a link as the main
         // window's tip jar is one
         float footerRoom = (float)cw - M;
         if (uexEnabled_) {
             Gdiplus::RectF dataW, linkW;
-            g.MeasureString(L"game data 4.10", -1, &subFont, Gdiplus::PointF(0, 0), &dataW);
+            g.MeasureString(L"5.0 game weights  ·  curated location labels", -1, &subFont, Gdiplus::PointF(0, 0), &dataW);
             const std::wstring link = uexAccount_.on              ? L"UEX account \u00B7 reporting on"
                                       : uexAccount_.keyEnd.empty() ? L"Connect UEX"
                                                                    : L"UEX account";
@@ -19511,7 +19511,7 @@ void MinerGUI::paintRefinery(HDC hdc) {
                      L"bill and time measured for aluminium, other ores scaled to it",
                      -1, &subFont, Gdiplus::PointF(M, fy), &faintBrush);
         Gdiplus::RectF fr(M, fy, (float)cw - 2 * M, scaleF(16));
-        g.DrawString(L"game data 4.10", -1, &subFont, fr, &rightAlign, &faintBrush);
+        g.DrawString(L"5.0 methods · estimates marked", -1, &subFont, fr, &rightAlign, &faintBrush);
 
         const Gdiplus::RectF help(M+scaleF(304),scaleF(13),scaleF(20),scaleF(20));
         Gdiplus::Pen infoPen(COL_TEXT_DIM);g.DrawEllipse(&infoPen,help);g.DrawString(L"i",-1,&subFont,help,&centred,&dimBrush);

@@ -1,15 +1,15 @@
 {
   "build": {
-    "Branch": "sc-alpha-4.10.2",
-    "BuildDateStamp": "Mon Oct 12 2026",
-    "BuildId": "2cae0dfc-a941-4dcc-b82a-543b08b52d97",
-    "BuildTimeStamp": "02:20:01 PM CST",
+    "Branch": "sc-alpha-5.0.0",
+    "BuildDateStamp": "Fri Dec 18 2026",
+    "BuildId": "d3a8a3b1-7ae2-45b7-a0e7-771fe5ae2de2",
+    "BuildTimeStamp": "05:20:24 PM CST",
     "Config": "shipping",
     "Platform": "pc",
-    "RequestedP4ChangeNum": "12913470",
+    "RequestedP4ChangeNum": "13468618",
     "Shelved_Change": "",
     "Tag": "public",
-    "Version": "4.10.197.2878"
+    "Version": "5.0.205.33738"
   },
   "records": {
     "libs/foundry/records/crafting/qualityquantization/quantization_aphorite.json": "6f7351f012b0ed98459fde7dd3b44e6e57cc4c1aa579f528aae519cb5e57e94a",

@@ -644,7 +644,7 @@ inline std::vector<const MiningGadget*> rankFor(MiningGoal goal) {
 //
 //   Prospector  one S1 head, swappable
 //   MOLE        three S2 heads, swappable, each with its own modules
-//   Golem       one swappable S1 head; Pitman is its default, not a fixed mount
+//   Golem       one built-in Pitman S1 head; its modules can still be changed
 //
 // A ship not listed here still works: pass the size and count directly.
 // ---------------------------------------------------------------------------
@@ -659,17 +659,13 @@ struct MiningShip {
 inline const MiningShip MINING_SHIPS[] = {
     {"prospector", "MISC Prospector", 1, 1, nullptr},
     {"mole",       "Argo MOLE",       3, 2, nullptr},
-    {"golem",      "Drake Golem",     1, 1, nullptr},
+    {"golem",      "Drake Golem",     1, 1, "drak_golem_s1"},
 };
 inline constexpr int MINING_SHIP_COUNT = 3;
 
 // A laser that is part of a ship rather than a thing you buy and bolt on.
-// The Golem's Pitman is the only one: it has no shop entry and no hardpoint
-// anywhere else. As an S1 head it would otherwise pass as a fit for a
-// MOLE's S2 mount.
+// The Golem's Pitman is built into its mining arm and cannot be swapped.
 inline const MiningShip* shipBuiltInto(const MiningLaser& laser) {
-    // The default Pitman remains Golem-specific; that does not make its mount fixed.
-    if (std::strcmp(laser.id,"drak_golem_s1")==0) return &MINING_SHIPS[2];
     for (int i = 0; i < MINING_SHIP_COUNT; i++) {
         const MiningShip& ship = MINING_SHIPS[i];
         if (ship.fixedLaser && std::strcmp(ship.fixedLaser, laser.id) == 0) return &ship;
@@ -680,8 +676,9 @@ inline const MiningShip* shipBuiltInto(const MiningLaser& laser) {
 // Mining heads must match the mount size: MOLE S2, Golem/Prospector S1.
 inline bool laserFits(const MiningLaser& laser, const MiningShip& ship) {
     if (laser.size != ship.size) return false;
+    if (ship.fixedLaser) return std::strcmp(laser.id, ship.fixedLaser) == 0;
     const MiningShip* home = shipBuiltInto(laser);
-    return home == nullptr || home == &ship;
+    return home == nullptr;
 }
 
 // One way to fit a ship, and what it gets you against a particular rock.
