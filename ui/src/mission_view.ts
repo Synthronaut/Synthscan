@@ -10,8 +10,8 @@ import type {
 const PALETTE = ['#62ccff', '#53d09f', '#f6b95e', '#c58cff', '#ff8a8f', '#5fd6d0', '#e5d26b', '#7f9bff'];
 
 const MODES: [string, string][] = [
-  ['all', 'All activity'],
   ['missions', 'Missions'],
+  ['all', 'All activity'],
   ['rewards', 'Mission rewards'],
   ['wallet', 'aUEC ledger'],
   ['reputation', 'Reputation'],
@@ -147,7 +147,7 @@ export class MissionViewController {
   private selectedId = '';
   private requested = false;
 
-  private mode = 'all';
+  private mode = 'missions';
   private outcome = '';
   private direction = '';
   private category = '';
@@ -162,6 +162,9 @@ export class MissionViewController {
   private missionsPanelEl!: HTMLElement;
   private walletPanelEl!: HTMLElement;
   private kpiEl!: HTMLElement;
+  private sessionStampEl!: HTMLElement;
+  private sessionSummaryEl!: HTMLElement;
+  private reputationStampEl!: HTMLElement;
   private promotionsEl!: HTMLElement;
   private factionEl!: HTMLElement;
   private dailyEl!: HTMLElement;
@@ -217,14 +220,21 @@ export class MissionViewController {
       <div class="ss-mission-root">
         <div class="ss-toolbar-row ss-mission-subnav">
           <div class="ss-mode-tabs" role="tablist" aria-label="Mission and wallet view">
-            <button id="mission-subtab-missions" type="button" class="ss-tab is-active" role="tab" aria-selected="true">Missions &amp; Reputation</button>
-            <button id="mission-subtab-wallet" type="button" class="ss-tab" role="tab" aria-selected="false">Wallet &amp; Cash Flow</button>
+            <button id="mission-subtab-missions" type="button" class="ss-tab is-active" role="tab" aria-selected="true">Mission History</button>
+            <button id="mission-subtab-wallet" type="button" class="ss-tab" role="tab" aria-selected="false">Wallet Sessions</button>
           </div>
-          <span class="ss-hint-line">Contracts, reputation progression, and aUEC cash flow</span>
+          <span class="ss-hint-line">Observed contract outcomes, timing, and rewards</span>
         </div>
 
         <div id="mission-panel-missions" class="ss-mission-subpanel">
           <div id="mission-kpis" class="ss-mission-kpis"></div>
+          <div class="ss-card ss-recent-session-card">
+            <div class="ss-card-title-row">
+              <h2 class="ss-section-heading">LATEST LOGGED SESSION</h2>
+              <span id="mission-session-stamp" class="ss-hint-line"></span>
+            </div>
+            <div id="mission-session-summary" class="ss-recent-session-summary"></div>
+          </div>
           <details class="ss-card" id="mission-party">
             <summary class="ss-section-heading" style="cursor:pointer">Compare party reward scenarios</summary>
             <p class="ss-hint-line">The 5.0 distribution rules are unverified. Compare equal shares with full rewards for each participant. Use one faction at a time.</p>
@@ -240,8 +250,8 @@ export class MissionViewController {
 
           <div class="ss-card ss-mission-faction-card">
             <div class="ss-card-title-row">
-              <h2 class="ss-section-heading">FACTIONS & REPUTATION STANDING</h2>
-              <span class="ss-hint-line">Earnings, standings, and next rank progression</span>
+              <h2 class="ss-section-heading">FACTION REPUTATION · SAVED READINGS</h2>
+              <span id="mission-reputation-stamp" class="ss-hint-line"></span>
             </div>
             <div id="mission-factions" class="ss-faction-bars"></div>
           </div>
@@ -321,6 +331,9 @@ export class MissionViewController {
     this.missionsPanelEl = q('#mission-panel-missions');
     this.walletPanelEl = q('#mission-panel-wallet');
     this.kpiEl = q('#mission-kpis');
+    this.sessionStampEl = q('#mission-session-stamp');
+    this.sessionSummaryEl = q('#mission-session-summary');
+    this.reputationStampEl = q('#mission-reputation-stamp');
     const estimate = () => {
       const count = q<HTMLInputElement>('#party-size').valueAsNumber;
       const money = q<HTMLInputElement>('#party-money').valueAsNumber;
@@ -468,6 +481,8 @@ export class MissionViewController {
 
   private render(): void {
     this.renderKpis();
+    this.renderSessionSummary();
+    this.renderReputationStamp();
     this.renderPromotions(this.state.analytics?.promotions ?? []);
     this.renderFactions(this.state.analytics?.factions ?? []);
     this.renderDaily();
@@ -492,14 +507,48 @@ export class MissionViewController {
     const net = t?.net ?? 0;
     const tile = (label: string, value: string, cls = '') =>
       `<div class="ss-kpi-tile"><span class="ss-stat-label">${escapeHtml(label)}</span><strong class="ss-kpi-num ${cls}">${escapeHtml(value)}</strong></div>`;
+    const latestSession = this.latestSession();
+    const lastSessionAuec = latestSession?.wallet?.find((w) => w.currency === 'AUEC');
+    const sessionNet = lastSessionAuec?.delta ?? null;
     this.kpiEl.innerHTML = [
-      currentBalance !== null ? tile(balanceLabel, formatAuecPlain(currentBalance) + ' aUEC', 'ss-text-ok') : '',
-      tile('NET aUEC (OBSERVED)', formatAuecSigned(net), net > 0 ? 'ss-text-ok' : net < 0 ? 'ss-text-bad' : ''),
-      tile('GAINS', formatAuecPlain(t?.gains ?? 0), 'ss-text-ok'),
-      tile('SPENT', formatAuecPlain(t?.losses ?? 0), 'ss-text-bad'),
       tile('MISSIONS COMPLETED', String(t?.missions_completed ?? 0)),
       tile('SESSIONS TRACKED', String((this.state.analytics?.sessions ?? []).length)),
+      tile('LATEST SESSION NET', formatAuecSigned(sessionNet), sessionNet !== null ? sessionNet > 0 ? 'ss-text-ok' : sessionNet < 0 ? 'ss-text-bad' : '' : ''),
+      currentBalance !== null ? tile(balanceLabel, formatAuecPlain(currentBalance) + ' aUEC', 'ss-text-ok') : '',
+      tile('ALL-TIME OBSERVED NET', formatAuecSigned(net), net > 0 ? 'ss-text-ok' : net < 0 ? 'ss-text-bad' : ''),
+      tile('OBSERVED GAINS / DECREASES', `${formatAuecPlain(t?.gains ?? 0)} / ${formatAuecPlain(t?.losses ?? 0)}`),
     ].join('');
+  }
+
+  private latestSession() {
+    const sessions = this.state.sessions ?? [];
+    return sessions.find((session) => session.id === this.state.current_session) ?? sessions[0];
+  }
+
+  private renderSessionSummary(): void {
+    const session = this.latestSession();
+    if (!session) {
+      this.sessionStampEl.textContent = 'No session history saved yet';
+      this.sessionSummaryEl.innerHTML = '<div class="ss-empty-note">Mission outcomes will appear here after a game session is recorded.</div>';
+      return;
+    }
+    this.sessionStampEl.textContent = `${stamp(session.started_at)}${session.ended_at ? ` · ended ${stamp(session.ended_at)}` : session.id === this.state.current_session ? ' · in progress' : ''}`;
+    const auec = session.wallet?.find((wallet) => wallet.currency === 'AUEC');
+    const hasRange = auec && typeof auec.before === 'number' && typeof auec.after === 'number';
+    const reads = auec?.baseline_at && auec?.last_read_at
+      ? `${stamp(auec.baseline_at)} to ${stamp(auec.last_read_at)}`
+      : 'Observation coverage may be partial';
+    const net = auec?.delta ?? null;
+    const money = !auec
+      ? '<div class="ss-session-money-note">No aUEC read was saved for this session.</div>'
+      : `<div class="ss-session-money-range"><span>First observed</span><strong>${hasRange ? `${formatAuecPlain(auec.before)} aUEC` : '—'}</strong><span>Last observed</span><strong>${hasRange ? `${formatAuecPlain(auec.after)} aUEC` : '—'}</strong><span>Session net</span><strong class="${net === null ? '' : net > 0 ? 'ss-text-ok' : net < 0 ? 'ss-text-bad' : ''}">${formatAuecSigned(net)} aUEC</strong><small>${net === null ? 'One balance sample; no session change can be calculated.' : `Net of retained reads · ${reads}`}</small></div>`;
+    this.sessionSummaryEl.innerHTML = `<div class="ss-session-outcomes"><strong>${session.completed ?? 0}</strong><span>completed</span><strong>${session.failed ?? 0}</strong><span>failed</span><strong>${session.abandoned ?? 0}</strong><span>abandoned</span><strong>${session.active ?? 0}</strong><span>active</span></div>${money}`;
+  }
+
+  private renderReputationStamp(): void {
+    this.reputationStampEl.textContent = this.state.latest_rep_at
+      ? `Last verified read · ${stamp(this.state.latest_rep_at)} · no newer reading is saved`
+      : 'No verified reputation reading is saved';
   }
 
   private renderPromotions(promotions: MissionAnalyticsPromotion[]): void {

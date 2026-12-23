@@ -427,7 +427,14 @@ export interface MissionLogSession {
   failed?: number;
   abandoned?: number;
   active?: number;
-  wallet?: { currency: string; delta: number | null }[];
+  wallet?: {
+    currency: string;
+    before?: number;
+    after?: number;
+    delta: number | null;
+    baseline_at?: number;
+    last_read_at?: number;
+  }[];
 }
 
 export interface MissionLogState {
@@ -443,6 +450,7 @@ export interface MissionLogState {
   recording?: boolean;
   error?: string;
   wallet_error?: string;
+  latest_rep_at?: number | null;
   note?: string;
   note_until?: number;
   analytics?: MissionAnalyticsState;

@@ -15,8 +15,8 @@ export async function runMissionRegressionSuite(root: HTMLElement): Promise<Miss
     { id: 'mission:d', at: 50, session: '', cells: ['11-09 09:00', 'Mission', 'Old', 'Complete', '—', '—', 'x'], detail: 'D' },
   ];
   const sessions = [
-    { id: 's2', started_at: 200, ended_at: null, completed: 3, failed: 1, wallet: [{ currency: 'AUEC', delta: 50000 }] },
-    { id: 's1', started_at: 90, ended_at: 4000, completed: 2, wallet: [{ currency: 'AUEC', delta: -1 }] },
+    { id: 's2', started_at: 200, ended_at: null, completed: 3, failed: 1, wallet: [{ currency: 'AUEC', before: 950000, after: 1000000, delta: 50000, baseline_at: 250, last_read_at: 300 }] },
+    { id: 's1', started_at: 90, ended_at: 4000, completed: 2, wallet: [{ currency: 'AUEC', before: 10, after: 9, delta: -1, baseline_at: 100, last_read_at: 120 }] },
   ];
 
   const bridge = new InMemoryDesktopBridge({
@@ -28,6 +28,7 @@ export async function runMissionRegressionSuite(root: HTMLElement): Promise<Miss
       entries,
       sessions,
       current_session: 's2',
+      latest_rep_at: 150,
       display_count: 4,
       display_offset: 0,
       display_limit: 100,
@@ -51,6 +52,11 @@ export async function runMissionRegressionSuite(root: HTMLElement): Promise<Miss
   const section = root.querySelector('#ss-view-mission') as HTMLElement | null;
   checks.mode_mounted_and_visible = Boolean(section && !section.hidden);
   checks.activation_requested_default_view = bridge.commands.some((c) => c.action === 'mission_view' && c.offset === 0);
+  checks.activation_defaults_to_mission_history = bridge.commands.some((c) => c.action === 'mission_view' && c.mode === 'missions');
+  const sessionSummary = root.querySelector('#mission-session-summary')!.textContent ?? '';
+  checks.latest_session_shows_observed_balance_range = sessionSummary.includes('950,000 aUEC') && sessionSummary.includes('1,000,000 aUEC');
+  checks.latest_session_shows_net_change = sessionSummary.includes('+50,000 aUEC');
+  checks.reputation_timestamp_is_explicit = root.querySelector('#mission-reputation-stamp')!.textContent?.includes('Last verified read') === true;
 
   const rows = Array.from(root.querySelector('#mission-tbody')!.querySelectorAll<HTMLTableRowElement>('tr'));
   const dividers = rows.filter((r) => r.classList.contains('ss-session-divider'));

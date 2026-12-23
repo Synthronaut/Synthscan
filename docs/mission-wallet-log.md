@@ -5,10 +5,18 @@ native app and continues while its owner is running. It uses the existing
 **Privacy & capture → game-account access** permission. Turning that permission
 off stops new collection and account requests; saved history remains available.
 
-The page provides **All activity**, **Missions**, **Reputation changes**,
+The page opens on mission history and provides **Missions**, **All activity**, **Reputation changes**,
 **Mission rewards**, **aUEC ledger**, and **Session recaps** views. Search and
 filter by outcome, current/all sessions, increases/decreases, and wallet category.
 Select an entry to inspect the underlying balance window and comparisons.
+
+The top summary prioritizes completed missions and the newest recorded game
+session. Its aUEC summary shows the first and last saved balance reads and their
+net difference, with the observation times. These are session-window readings,
+not guaranteed login/logout balances or an itemized income/expense report. A
+single read shows no calculated session net. Reputation panels identify the
+timestamp of the newest verified read so older standings are not presented as
+current.
 
 ## Missions pop-out HUD and completion timing
 
