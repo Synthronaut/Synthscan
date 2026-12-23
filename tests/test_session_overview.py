@@ -61,6 +61,11 @@ class OverviewTests(unittest.TestCase):
         self.book.consume(play_events(line('Contract Complete: Mission [100 Rep] [BP: 5 LEFT]','2026-11-08T06:10:00Z'))[0])
         self.assertEqual(self.book.view()['current']['contracts_completed'],1)
 
+    def test_self_kill_death_is_preserved_as_likely_regen(self):
+        self.book.consume(dict(type='player_death',at=1794118200,killer='Pilot',victim='Pilot',zone='Station_Hab',death_kind='self_inflicted'))
+        death=self.book.view()['current']['death_events'][0]
+        self.assertEqual(death['death_kind'],'self_inflicted')
+
     def test_corrupt_history_is_never_overwritten(self):
         path=self.root/'session_overview.json';path.write_text('broken')
         restored=SessionOverview(self.root,self.log);restored.save()

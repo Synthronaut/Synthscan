@@ -8,6 +8,20 @@ from telemetry_core import IncrementalGameLog
 
 
 class SessionHistoryRoiTests(unittest.TestCase):
+    def test_self_attributed_actor_death_is_labeled_as_likely_regen(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'Game.log'
+            log.write_text('<2026-11-27T18:00:00.000Z> Log started\n', encoding='utf-8')
+            reader = IncrementalGameLog(log)
+            reader.connected = True
+            reader._parse_chunk(
+                '<2026-11-27T18:00:01.000Z> User Login Success - Handle[TestPilot]\n'
+                '<2026-11-27T18:00:02.000Z> <Actor Death> CActor::Kill: \'TestPilot\' [101] in zone \'Station_Hab\' killed by \'TestPilot\' [101]\n'
+            )
+            deaths = [event for event in reader.drain_events() if event.get('type') == 'player_death']
+            self.assertEqual(len(deaths), 1)
+            self.assertEqual(deaths[0]['death_kind'], 'self_inflicted')
+
     def test_multi_session_history_wallet_ships_and_deaths(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)

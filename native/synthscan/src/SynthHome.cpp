@@ -761,12 +761,14 @@ void paint(HDC target=nullptr){
                 for(int i=0;i<dRoom;++i){
                     const auto& de=deathEvents[size_t(i)];
                     std::wstring dline=clockLabel(de.numberOr("at"))+L" \u00B7 ";
-                    std::string k=de.textOr("killer"),z=de.textOr("zone");
-                    if(!k.empty()&&!z.empty())dline+=wide(k)+L" @ "+wide(z);
+                    std::string k=de.textOr("killer"),z=de.textOr("zone"),deathKind=de.textOr("death_kind");
+                    bool selfInflicted=deathKind=="self_inflicted";
+                    if(selfInflicted)dline+=L"SELF-KILL · LIKELY REGEN";
+                    else if(!k.empty()&&!z.empty())dline+=wide(k)+L" @ "+wide(z);
                     else if(!k.empty())dline+=L"Killed by "+wide(k);
                     else if(!z.empty())dline+=L"Died @ "+wide(z);
                     else dline+=L"Pilot K.I.A.";
-                    words(g,dline,xCol3,yRight,colTextW,19,11,CORAL_C);
+                    words(g,dline,xCol3,yRight,colTextW,19,11,selfInflicted?AMBER_C:CORAL_C);
                     yRight+=20.f;
                 }
             }

@@ -262,6 +262,7 @@ class IncrementalGameLog:
             if kill_m:
                 victim, zone, killer, weapon = (kill_m.group(1), kill_m.group(2) or '', kill_m.group(3), kill_m.group(4) or '')
                 if victim.casefold() == self.player_name.casefold():
+                    self_kill = killer.casefold() == victim.casefold()
                     self.events.append({
                         "type": "player_death",
                         "at": at,
@@ -269,6 +270,7 @@ class IncrementalGameLog:
                         "killer": killer,
                         "zone": zone,
                         "weapon": weapon,
+                        "death_kind": "self_inflicted" if self_kill else "combat_or_environment",
                     })
             elif "<[ActorState] Dead>" in line:
                 dead_m = re.search(r"Actor\s+'([^']+)'\s+\[\d+\]", line)

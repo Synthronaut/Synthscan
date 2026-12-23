@@ -235,7 +235,7 @@ class SessionOverview:
             for idx, existing in enumerate(deaths):
                 if abs(float(existing.get('at') or 0) - at) <= 12.0:
                     if event.get('killer') and (not existing.get('killer') or existing.get('killer') == 'Destroyed vehicle'):
-                        deaths[idx] = dict(existing, killer=event['killer'], zone=event.get('zone') or existing.get('zone', ''))
+                        deaths[idx] = dict(existing, killer=event['killer'], zone=event.get('zone') or existing.get('zone', ''), death_kind=event.get('death_kind') or existing.get('death_kind', ''))
                         self.dirty = True
                     return
             deaths.append(dict(
@@ -244,6 +244,7 @@ class SessionOverview:
                 zone=_clean_ship_label(event.get('zone') or ''),
                 weapon=str(event.get('weapon') or '').strip(),
                 ship=str(event.get('ship') or '').strip(),
+                death_kind=str(event.get('death_kind') or ''),
             ))
             if len(deaths) > 50:
                 current['deaths'] = deaths[-50:]
