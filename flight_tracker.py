@@ -172,6 +172,22 @@ def find_default_log_path():
     return None
 
 
+def destruction_cause_label(reason, is_ordnance_blast=False):
+    """Turn Game.log destruction codes into concise, player-facing causes."""
+    reason = str(reason or '').strip()
+    if is_ordnance_blast:
+        return 'Explosive blast · weapon not recorded'
+    labels = {
+        'Combat': 'Combat damage',
+        'SelfDestruct': 'Self-destruct',
+        'Collision': 'Collision',
+        'Impact': 'Impact',
+        'Environment': 'Environmental damage',
+        'Destroyed': 'Destroyed · cause unknown',
+    }
+    return labels.get(reason, reason.replace('_', ' ') if reason else 'Cause unknown')
+
+
 class FlightTracker:
     """Tails Star Citizen's Game.log incrementally to track real-time sorties and fleet history."""
     def __init__(self, directory=None, log_path=None, player_handle="", player_id=""):
@@ -212,6 +228,13 @@ class FlightTracker:
                         self.sorties = data["sorties"]
                     if isinstance(data.get("combat_events"), list):
                         self.combat_events = data["combat_events"][-200:]
+                        for event in self.combat_events:
+                            if not isinstance(event, dict):
+                                continue
+                            if 'is_ordnance_blast' not in event:
+                                event['is_ordnance_blast'] = bool(event.get('reason') == 'Combat' and str(event.get('flags') or '') == '2022')
+                            if not event.get('cause_label'):
+                                event['cause_label'] = destruction_cause_label(event.get('reason'), event['is_ordnance_blast'])
             except Exception:
                 LOG.exception("Could not load flight history")
 
@@ -295,6 +318,7 @@ class FlightTracker:
                     "routes_plotted": 0,
                     "contracts_completed": 0,
                     "kills": 0,
+                    "kill_targets": [],
                     "incident": None,
                     "status": "BOARDED",
                     "departure_time": datetime.fromtimestamp(at, timezone.utc).astimezone().strftime("%H:%M")
@@ -325,6 +349,7 @@ class FlightTracker:
                     "routes_plotted": 1,
                     "contracts_completed": 0,
                     "kills": 0,
+                    "kill_targets": [],
                     "destination": dest,
                     "incident": None,
                     "status": "IN_FLIGHT",
@@ -411,12 +436,20 @@ class FlightTracker:
                         'reason': reason,
                         'flags': flags,
                         'is_ordnance_blast': is_ordnance_blast,
+                        'cause_label': destruction_cause_label(reason, is_ordnance_blast),
                         'killer': killer_name,
                         'player_ship': self.active_sortie['ship_name'] if self.active_sortie else '',
                     }
                     self._record_combat_event(ev)
                     if self.active_sortie is not None:
                         self.active_sortie['kills'] = self.active_sortie.get('kills', 0) + 1
+                        targets = self.active_sortie.setdefault('kill_targets', [])
+                        targets.append({
+                            'ship': ship_name,
+                            'target_kind': 'ai' if is_ai else 'player',
+                            'cause_label': destruction_cause_label(reason, is_ordnance_blast),
+                        })
+                        self.active_sortie['kill_targets'] = targets[-30:]
                 elif is_player_owner:
                     ev = {
                         'id': f"{int(at)}:{veh_id}:loss",
@@ -431,6 +464,7 @@ class FlightTracker:
                         'reason': reason,
                         'flags': flags,
                         'is_ordnance_blast': is_ordnance_blast,
+                        'cause_label': destruction_cause_label(reason, is_ordnance_blast),
                         'killer': killer_name,
                         'killer_is_npc': killer_id == '0' or killer_name.startswith('AIModule_') or killer_name.startswith('PU_'),
                         'pilot_kia': False,
@@ -458,6 +492,7 @@ class FlightTracker:
                     'color': color,
                     'raw_class': fc_ship,
                     'reason': 'Collision',
+                    'cause_label': destruction_cause_label('Collision'),
                     'killer': self.player_handle or 'Collision',
                     'killer_is_npc': False,
                     'pilot_kia': False,
@@ -496,6 +531,7 @@ class FlightTracker:
                         'color': color,
                         'raw_class': zone_raw,
                         'reason': 'Destroyed',
+                        'cause_label': destruction_cause_label('Destroyed'),
                         'killer': 'Unknown',
                         'killer_is_npc': False,
                         'pilot_kia': True,
@@ -585,8 +621,6 @@ class FlightTracker:
             f['jumps'] += s['quantum_jumps']
             f['contracts'] += s['contracts_completed']
             f['kills'] += s.get('kills', 0)
-            if s.get('incident'):
-                f['losses'] += 1
 
         active = None
         active_ship_name = "--"
@@ -627,9 +661,21 @@ class FlightTracker:
             f['kills'] += active_kills
 
         total_helm = sum(f['seconds'] for f in fleet.values())
+        # The fleet list includes hulls whose only retained history is a loss.
+        # These events have no helm time, so they must not affect the share denominator.
+        for event in self.combat_events:
+            if event.get('kind') != 'loss':
+                continue
+            name = event.get('ship') or 'Unknown vessel'
+            f = fleet.setdefault(name, {
+                'name': name, 'mfg': event.get('mfg') or 'Unknown',
+                'color': event.get('color') or '#62ccff',
+                'sorties': 0, 'seconds': 0, 'jumps': 0, 'contracts': 0, 'losses': 0, 'kills': 0
+            })
+            f['losses'] += 1
         sorted_fleet = sorted(fleet.values(), key=lambda x: -x['seconds'])
         for f in sorted_fleet:
-            f['pct'] = int(round((f['seconds'] / total_helm * 100))) if total_helm > 0 else 0
+            f['pct'] = round((f['seconds'] / total_helm * 100), 1) if total_helm > 0 else 0
 
         recent_formatted = []
         for s in reversed(self.sorties[-15:]):
@@ -644,6 +690,7 @@ class FlightTracker:
                 'destination': s.get('destination', ''),
                 'incident': s.get('incident') or "",
                 'reason': s.get('end_reason', 'Landed'),
+                'kill_targets': s.get('kill_targets', []),
                 'time': s.get('departure_time', '--:--')
             })
 
@@ -652,6 +699,9 @@ class FlightTracker:
         player_ship_kills = sum(1 for ev in self.combat_events if ev.get('kind') == 'kill' and ev.get('target_kind') == 'player')
         total_ship_losses = sum(1 for ev in self.combat_events if ev.get('kind') == 'loss')
         pilot_kia_count = sum(1 for ev in self.combat_events if ev.get('kind') == 'loss' and ev.get('pilot_kia'))
+        total_incident_sorties = sum(1 for s in self.sorties if s.get('incident'))
+        if self.active_sortie and self.active_sortie.get('incident'):
+            total_incident_sorties += 1
 
         return {
             'state': self.current_state,
@@ -671,13 +721,16 @@ class FlightTracker:
             'total_helm_s': total_helm,
             'total_jumps': sum(f['jumps'] for f in fleet.values()),
             'total_contracts': sum(f['contracts'] for f in fleet.values()),
-            'total_losses': sum(f['losses'] for f in fleet.values()),
+            # Keep the legacy field for older clients; it counts incident sorties,
+            # while total_ship_losses is the retained Game.log hull-loss count.
+            'total_losses': total_incident_sorties,
+            'total_incident_sorties': total_incident_sorties,
             'total_ship_kills': total_ship_kills,
             'ai_ship_kills': ai_ship_kills,
             'player_ship_kills': player_ship_kills,
             'total_ship_losses': total_ship_losses,
             'pilot_kia_count': pilot_kia_count,
-            'fleet': sorted_fleet[:12],
+            'fleet': sorted_fleet,
             'recent': recent_formatted,
             'combat_log': list(reversed(self.combat_events[-200:])),
         }

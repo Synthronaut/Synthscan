@@ -2264,8 +2264,30 @@ body,
 .ss-piracy-root {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 12px;
+  gap: 14px;
+  padding: 2px 0 16px;
+}
+
+.ss-piracy-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 2px 0;
+}
+
+.ss-piracy-page-head h1 {
+  margin: 3px 0 2px;
+  color: var(--ss-ink);
+  font-family: 'Bahnschrift', 'Segoe UI', sans-serif;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.ss-piracy-page-head p {
+  margin: 0;
+  color: var(--ss-muted);
+  font-size: 12px;
 }
 
 .ss-piracy-hero-grid {
@@ -2353,7 +2375,7 @@ body,
 
 .ss-piracy-stat-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin-top: 4px;
 }
@@ -2629,11 +2651,83 @@ body,
 .ss-fleet-row-meta {
   font-size: 10.5px;
   color: var(--ss-muted);
+  line-height: 1.35;
 }
 
 .ss-piracy-scroll {
-  max-height: 225px;
+  max-height: 320px;
   overflow-y: auto;
+}
+
+.ss-combat-filter-nav {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ss-planner-disclaimer {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid #f6b95e;
+  border-radius: 0 6px 6px 0;
+  background: rgba(246, 185, 94, 0.07);
+  color: var(--ss-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.ss-sorties-card .ss-table {
+  min-width: 700px;
+}
+
+.ss-combat-log-card .ss-table {
+  min-width: 760px;
+}
+
+.ss-sortie-targets {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1080px) {
+  .ss-piracy-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ss-piracy-stat-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .ss-piracy-page-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ss-piracy-page-head h1 {
+    font-size: 21px;
+  }
+
+  .ss-piracy-subnav {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .ss-piracy-stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ss-fleet-layout {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+
+  .ss-donut-stage,
+  .ss-donut-svg {
+    width: 120px;
+    height: 120px;
+  }
 }
 
 .ss-piracy-pulls-scroll {
@@ -7991,3 +8085,47 @@ body,
   color: #eef3f7;
   font-size: 12px;
 }
+
+/* Day/night forecast: planning hierarchy and live location context. */
+.ss-daylight-shell { gap: 14px; padding: 4px 2px 18px; }
+.ss-dl-page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:22px; padding:7px 4px 2px; }
+.ss-dl-page-head h1 { margin:5px 0; color:var(--ss-ink); font:700 27px/1.08 'Bahnschrift','Segoe UI',sans-serif; letter-spacing:-.35px; }
+.ss-dl-page-head p { max-width:560px; margin:0; color:var(--ss-muted); font-size:12px; line-height:1.5; }
+.ss-dl-kicker { color:#73c9eb; font-size:9px; font-weight:750; letter-spacing:1.15px; }
+.ss-dl-kicker span { display:inline-block; width:18px; height:1px; margin:0 5px 3px; background:rgba(115,201,235,.55); }
+.ss-dl-telemetry { display:flex; align-items:center; gap:12px; min-width:250px; max-width:370px; padding:10px 12px; border:1px solid rgba(133,177,205,.16); border-radius:10px; background:linear-gradient(135deg,rgba(45,78,99,.20),rgba(18,29,41,.42)); }
+.ss-dl-telemetry-copy { display:grid; min-width:0; gap:3px; }
+.ss-dl-telemetry-copy b { color:#86a5ba; font-size:8px; letter-spacing:.85px; }
+.ss-dl-telemetry-copy span { overflow:hidden; color:var(--ss-ink); font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.ss-dl-telemetry .ss-btn:disabled { opacity:.46; cursor:not-allowed; }
+.ss-daylight-controls-card { padding:15px 16px 14px; border-color:rgba(105,155,187,.18); background:linear-gradient(145deg,rgba(20,34,47,.94),rgba(15,23,33,.97)); }
+.ss-daylight-header-row { align-items:center; margin-bottom:13px; }
+.ss-daylight-nav-group { gap:10px; }
+.ss-nav-label { color:#8da5b8; font-size:9px; font-weight:700; letter-spacing:.75px; text-transform:uppercase; }
+.ss-daylight-systems-nav { gap:5px; }
+.ss-system-pill { min-height:29px; padding:6px 11px; border-radius:7px; }
+.ss-system-pill.is-active { border-color:rgba(85,186,225,.35); background:rgba(51,132,169,.18); color:#aeeaff; }
+.ss-daylight-field { gap:6px; }
+.ss-field-label { color:#c4d1dc; font-size:10px; font-weight:650; }
+.ss-field-hint { color:#859bad; font-weight:400; }
+.ss-daylight-selectors-grid { gap:12px; margin-top:11px; }
+.ss-daylight-arrival-bar { gap:12px; margin-top:12px; padding:10px 11px; border:1px solid rgba(122,159,183,.13); border-radius:9px; background:rgba(8,15,22,.35); }
+.ss-arrival-title { color:#87a4b8; font-size:9px; font-weight:750; letter-spacing:.8px; }
+.ss-dl-basis { display:flex; align-items:flex-start; gap:10px; padding:11px 13px; border:1px solid rgba(126,162,188,.13); border-radius:9px; background:rgba(19,31,42,.58); color:#d7e2eb; font-size:11px; line-height:1.45; }
+.ss-dl-basis-mark { display:grid; width:17px; height:17px; flex:0 0 auto; place-items:center; border:1px solid rgba(114,192,222,.38); border-radius:50%; color:#8edafa; font-size:10px; font-weight:700; }
+.ss-dl-basis small { display:block; margin-top:2px; color:#91a5b6; font-size:10px; }
+.ss-daylight-hero { min-height:178px; padding:23px 25px; border-radius:14px; }
+.ss-hero-status-tag { font-size:10px; letter-spacing:.65px; }
+.ss-altitude-number { font-size:clamp(42px,5vw,58px); letter-spacing:-2px; }
+.ss-crossing-card { padding:4px 15px; border-color:rgba(209,225,239,.12); background:rgba(8,17,26,.30); }
+.ss-crossing-row { padding:11px 0; }
+.ss-crossing-title { color:#9db2c4; font-size:9px; letter-spacing:.65px; text-transform:uppercase; }
+.ss-crossing-stamp { margin-top:3px; color:#ecf4fb; font-size:13px; }
+.ss-daylight-timeline-card,.ss-windows-card,.ss-physics-card { border-color:rgba(111,154,184,.15); background:linear-gradient(145deg,rgba(20,31,43,.95),rgba(15,23,32,.96)); }
+.ss-daylight-timeline-card { padding:15px 16px; }
+.ss-timeline-title,.ss-card-title { color:#e5eef5; font-size:12px; font-weight:650; }
+.ss-daylight-info-grid { gap:12px; }
+.ss-windows-card,.ss-physics-card { padding:15px 16px; }
+.ss-window-item { border-color:rgba(122,157,180,.12); background:rgba(8,15,23,.32); }
+.ss-daylight-footer-card { padding:11px 13px; border-color:rgba(111,154,184,.15); background:rgba(17,27,38,.8); }
+@media (max-width:760px) { .ss-dl-page-head { align-items:stretch; flex-direction:column; gap:13px; } .ss-dl-page-head h1 { font-size:23px; } .ss-dl-telemetry { min-width:0; max-width:none; } .ss-daylight-arrival-bar { align-items:flex-start; flex-direction:column; } .ss-daylight-hero { gap:17px; padding:19px; } }

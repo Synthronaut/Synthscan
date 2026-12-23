@@ -71,6 +71,8 @@ class TestFlightTracker(unittest.TestCase):
         self.assertEqual(summary['recent'][0]['jumps'], 1)
         self.assertEqual(summary['recent'][0]['contracts'], 1)
         self.assertEqual(summary['recent'][0]['reason'], "Landed & Disembarked")
+        self.assertEqual(summary['recent'][0]['kills'], 0)
+        self.assertEqual(summary['recent'][0]['kill_targets'], [])
 
     def test_collision_detection(self):
         collision_log = self.directory / "Collision.log"
@@ -162,6 +164,8 @@ class TestFlightTracker(unittest.TestCase):
         self.assertEqual(summary['total_ship_losses'], 2)
         self.assertEqual(summary['pilot_kia_count'], 1)
         self.assertEqual(len(summary['combat_log']), 4)
+        self.assertEqual(summary['total_incident_sorties'], 1)
+        self.assertEqual(summary['fleet'][0]['losses'], 2)
 
         # Latest event first (destroyed by Selsi01 with pilot K.I.A.)
         latest = summary['combat_log'][0]
@@ -169,13 +173,17 @@ class TestFlightTracker(unittest.TestCase):
         self.assertEqual(latest['killer'], 'Selsi01')
         self.assertEqual(latest['flags'], '4066')
         self.assertFalse(latest['is_ordnance_blast'])
+        self.assertEqual(latest['cause_label'], 'Combat damage')
         self.assertTrue(latest['pilot_kia'])
+        self.assertEqual(len(summary['recent'][0]['kill_targets']), 2)
+        self.assertEqual(summary['recent'][0]['kill_targets'][0]['ship'], 'Anvil Hornet (F7C)')
 
         # Persistence check
         tracker2 = FlightTracker(self.directory, self.directory / "empty.log")
         summary2 = tracker2.summary()
         self.assertEqual(summary2['total_ship_kills'], 2)
         self.assertEqual(summary2['total_ship_losses'], 2)
+        self.assertEqual(summary2['fleet'][0]['losses'], 2)
 
     def test_short_trips_under_16_seconds_are_ignored(self):
         short_log = self.directory / "Short.log"
@@ -189,6 +197,17 @@ class TestFlightTracker(unittest.TestCase):
         summary = tracker.summary()
         self.assertEqual(summary['total_sorties'], 0)
         self.assertEqual(len(summary['recent']), 0)
+
+    def test_ordnance_blast_cause_is_player_facing_and_does_not_expose_flag(self):
+        tracker = FlightTracker()
+        tracker.player_id = '42'
+        tracker.player_handle = 'Pilot'
+        tracker.feed(
+            b"<2026-11-14T11:00:00.000Z> [Notice] <Vehicle Destroyed> Vehicle 'DRAK_Corsair_1' [1] class 'DRAK_Corsair' (owner player [77], driver [77]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer 'Pilot' [42] authority [0] [Vehicle]\n"
+        )
+        event = tracker.summary()['combat_log'][0]
+        self.assertEqual(event['cause_label'], 'Explosive blast · weapon not recorded')
+        self.assertTrue(event['is_ordnance_blast'])
 
 
 if __name__ == '__main__':

@@ -23,7 +23,7 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
       game_running: true,
       flight: {
         combat_log: [
-          {id:'kill-1',at:150,time:'01:30',kind:'kill',target_kind:'ai',ship:'Unknown target A',player_ship:'Drake Corsair'},
+          {id:'kill-1',at:150,time:'01:30',kind:'kill',target_kind:'ai',ship:'Unknown target A',player_ship:'Drake Corsair',is_ordnance_blast:true,cause_label:'Explosive blast · weapon not recorded'},
           {id:'kill-2',at:175,time:'01:45',kind:'kill',target_kind:'player',ship:'Unknown target B',player_ship:'Drake Corsair'},
           {id:'1',at:100,time:'01:00',kind:'loss',reason:'Hazard',ship:'Origin 135c',killer:'none',pilot_kia:true},
           {id:'2',at:200,time:'02:00',kind:'loss',reason:'Combat',ship:'Combat victim',killer:'NPC'},
@@ -48,6 +48,8 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
         total_jumps: 14,
         total_contracts: 6,
         total_losses: 1,
+        total_incident_sorties: 1,
+        total_ship_losses: 2,
         fleet: [
           {
             name: 'Drake Corsair',
@@ -65,11 +67,22 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
             mfg: 'RSI',
             color: '#62ccff',
             sorties: 1,
-            seconds: 2000,
+            seconds: 1999,
             jumps: 4,
             contracts: 2,
             losses: 1,
             pct: 27,
+          },
+          {
+            name: 'Kruger P-52 Merlin',
+            mfg: 'Kruger',
+            color: '#64748b',
+            sorties: 1,
+            seconds: 1,
+            jumps: 0,
+            contracts: 0,
+            losses: 0,
+            pct: 0.1,
           },
         ],
         recent: [
@@ -80,6 +93,11 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
             duration_s: 1800,
             jumps: 4,
             contracts: 2,
+            kills: 2,
+            kill_targets: [
+              { ship: 'Drake Corsair', cause_label: 'Explosive blast · weapon not recorded' },
+              { ship: 'Drake Dragonfly', cause_label: 'Explosive blast · weapon not recorded' },
+            ],
             destination: 'Monox',
             incident: '',
             reason: 'Landed & Disembarked',
@@ -138,9 +156,19 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
       jurisEl?.textContent?.includes('UNGOVERNED') &&
       routeEl?.textContent?.includes('Checkmate Station'),
   );
+  const recentFlightsText = root.querySelector('#piracy-sorties-tbody')?.textContent ?? '';
+  checks.recent_flights_show_logged_vehicle_targets = Boolean(
+    recentFlightsText.includes('Drake Corsair') && recentFlightsText.includes('Drake Dragonfly'),
+  );
+  checks.loss_and_incident_metrics_are_separate = Boolean(
+    root.querySelector('#piracy-kpi-losses')?.textContent === '2' &&
+      root.querySelector('#piracy-kpi-incidents')?.textContent === '1' &&
+      !root.querySelector('#piracy-kpi-survival'),
+  );
   const jurisDetail = root.querySelector('#piracy-juris-detail')?.textContent ?? '';
   const combatSummary = root.querySelector('#piracy-combat-summary')?.textContent ?? '';
   const combatText = root.querySelector('#piracy-combat-tbody')?.textContent ?? '';
+  checks.ordnance_history_avoids_raw_flags = combatText.includes('Explosive blast') && !combatText.includes('2022');
   checks.piracy_uses_historical_observations_without_safety_claims = Boolean(
     jurisDetail.includes('historical context') &&
       !jurisDetail.toLowerCase().includes('safe zone') &&
@@ -148,13 +176,19 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
       jurisDetail.toLowerCase().includes('not a live comm array'),
   );
   checks.combat_events_do_not_claim_ai_or_player_target_class = Boolean(
-    combatSummary.includes('killer ID matches') &&
+    combatSummary.includes('logged vehicle destructions') &&
       !combatSummary.includes(' AI') &&
       !combatSummary.includes(' Player') &&
       !combatText.includes('AI target') &&
       !combatText.includes('Player-owned hull') &&
       !combatText.includes('PLAYER SHIP') &&
-      combatText.includes('KILLER ID MATCH'),
+      combatText.includes('VEHICLE DESTROYED'),
+  );
+  const plannerText = root.querySelector('#piracy-section-piracy')?.textContent ?? '';
+  checks.interdiction_planner_marks_estimates_and_patch_limits = Boolean(
+    plannerText.includes('Planning estimate only') &&
+      plannerText.includes('not a measured') &&
+      plannerText.includes('5.0'),
   );
   root.querySelector<HTMLButtonElement>('button[data-combat-filter="incident"]')?.click();
   const incidents = root.querySelector('#piracy-combat-tbody')?.innerHTML || '';
@@ -165,7 +199,9 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
   const donutSvg = root.querySelector('#piracy-fleet-donut')!;
   const donutCircles = donutSvg.querySelectorAll('circle');
   const fleetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-hull-name]'));
-  checks.fleet_svg_and_bars_rendered = donutCircles.length === 2 && fleetBtns.length === 2;
+  checks.fleet_svg_and_bars_rendered = donutCircles.length === 3 && fleetBtns.length === 3;
+  const tinyFleetArc = donutCircles[2]?.getAttribute('stroke-dasharray')?.split(' ')[0] ?? '';
+  checks.helm_share_is_proportional = Number(tinyFleetArc) < 1;
 
   // Hull filter click narrows sorties table to RSI Mantis
   const mantisBtn = fleetBtns.find((b) => b.dataset.hullName === 'RSI Mantis');

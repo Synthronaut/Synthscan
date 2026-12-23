@@ -113,7 +113,7 @@ export class PiracyViewController {
   private kpiContractsEl!: HTMLElement;
   private kpiKillsEl!: HTMLElement;
   private kpiLossesEl!: HTMLElement;
-  private kpiSurvivalEl!: HTMLElement;
+  private kpiIncidentsEl!: HTMLElement;
   private donutSvgEl!: HTMLElement;
   private donutCenterValEl!: HTMLElement;
   private donutCenterSubEl!: HTMLElement;
@@ -182,6 +182,7 @@ export class PiracyViewController {
     for (const btn of this.subtabBtns) {
       const active = btn.dataset.piracySubtab === next;
       btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
     }
     this.flightSectionEl.hidden = next !== 'flight';
     this.piracySectionEl.hidden = next !== 'piracy';
@@ -198,7 +199,7 @@ export class PiracyViewController {
 
   private buildDom(): void {
     const laneOpts = TRADE_LANE_PRESETS.map(
-      (l) => `<option value="${escapeHtml(l.id)}">[${escapeHtml(l.system)} · ${escapeHtml(l.comms)}] ${escapeHtml(l.label)} (${l.distanceMkm} Mkm)</option>`,
+      (l) => `<option value="${escapeHtml(l.id)}">[${escapeHtml(l.system)}] ${escapeHtml(l.label)} · ${l.distanceMkm} Mkm reference</option>`,
     ).join('');
     const qedOpts = QED_SHIPS.map(
       (q) => `<option value="${escapeHtml(q.id)}">${escapeHtml(q.name)}</option>`,
@@ -206,10 +207,16 @@ export class PiracyViewController {
 
     this.container.innerHTML = `
       <div class="ss-piracy-root">
-        <!-- View Switcher Bar: Flight first, Piracy second -->
-        <div class="ss-piracy-subnav" role="tablist" aria-label="Flight and Piracy sections">
-          <button type="button" class="ss-subtab-btn is-active" data-piracy-subtab="flight">Flight</button>
-          <button type="button" class="ss-subtab-btn" data-piracy-subtab="piracy">Piracy</button>
+        <div class="ss-piracy-page-head">
+          <div>
+            <span class="ss-section-tag">PILOT RECORD &amp; FIELD TOOLS</span>
+            <h1>Flight / Piracy</h1>
+            <p>Flight and combat observations from Game.log, with separate manual interdiction tools.</p>
+          </div>
+          <div class="ss-piracy-subnav" role="tablist" aria-label="Flight and Piracy sections">
+            <button type="button" class="ss-subtab-btn is-active" role="tab" aria-selected="true" data-piracy-subtab="flight">Flight record</button>
+            <button type="button" class="ss-subtab-btn" role="tab" aria-selected="false" data-piracy-subtab="piracy">Piracy tools</button>
+          </div>
         </div>
 
         <!-- FLIGHT TAB -->
@@ -217,7 +224,7 @@ export class PiracyViewController {
           <div class="ss-card ss-piracy-vessel-card">
             <div class="ss-piracy-card-head">
               <span id="piracy-flight-state-pill" class="ss-status-pill is-idle">ON FOOT</span>
-              <span class="ss-section-tag">SESSION OBSERVATIONS</span>
+              <span class="ss-section-tag">CURRENT VESSEL</span>
               <span class="ss-grow"></span>
               <button id="piracy-copy-card-btn" type="button" class="ss-btn ss-btn-accent ss-btn-sm">Share Flight Card</button>
             </div>
@@ -243,7 +250,7 @@ export class PiracyViewController {
                 <strong id="piracy-active-contracts" class="ss-stat-value">0</strong>
               </div>
               <div class="ss-stat-cell">
-                <span class="ss-stat-label">LOG KILLER MATCHES</span>
+                <span class="ss-stat-label">VEHICLES DESTROYED</span>
                 <strong id="piracy-active-kills" class="ss-stat-value">0</strong>
               </div>
             </div>
@@ -271,16 +278,16 @@ export class PiracyViewController {
               <strong id="piracy-kpi-contracts" class="ss-kpi-num">0</strong>
             </div>
             <div class="ss-kpi-tile">
-              <span class="ss-stat-label">LOG KILLER MATCHES</span>
+              <span class="ss-stat-label">LOGGED VEHICLES DESTROYED</span>
               <strong id="piracy-kpi-kills" class="ss-kpi-num">0</strong>
             </div>
             <div class="ss-kpi-tile">
-              <span class="ss-stat-label">SHIP LOSSES</span>
+              <span class="ss-stat-label">LOGGED HULL LOSSES</span>
               <strong id="piracy-kpi-losses" class="ss-kpi-num">0</strong>
             </div>
             <div class="ss-kpi-tile">
-              <span class="ss-stat-label">SURVIVAL RATE</span>
-              <strong id="piracy-kpi-survival" class="ss-kpi-num">100%</strong>
+              <span class="ss-stat-label">INCIDENT FLIGHTS</span>
+              <strong id="piracy-kpi-incidents" class="ss-kpi-num">0</strong>
             </div>
           </div>
 
@@ -288,7 +295,7 @@ export class PiracyViewController {
             <div class="ss-card ss-fleet-card">
               <div class="ss-card-title-row">
                 <h2 class="ss-section-heading">FLEET DISTRIBUTION &amp; HELM SHARE</h2>
-                <span class="ss-hint-line">Click any hull to filter flights</span>
+                <span class="ss-hint-line">Share of recorded helm time · select a hull to filter</span>
               </div>
               <div class="ss-fleet-layout">
                 <div class="ss-donut-stage">
@@ -305,7 +312,7 @@ export class PiracyViewController {
             <div class="ss-card ss-sorties-card">
               <div class="ss-card-title-row">
                 <h2 class="ss-section-heading">RECENT FLIGHTS</h2>
-                <span class="ss-hint-line">Historical seat and hangar events observed in Game.log</span>
+                <span class="ss-hint-line">Completed sorties · target names appear when logged</span>
               </div>
               <div class="ss-table-scroll ss-piracy-scroll">
                 <table class="ss-table">
@@ -315,6 +322,7 @@ export class PiracyViewController {
                       <th>Vessel</th>
                       <th>Route / Activity</th>
                       <th>Helm</th>
+                      <th>Targets</th>
                       <th>Status</th>
                     </tr>
                   </thead>
@@ -327,9 +335,9 @@ export class PiracyViewController {
           <div class="ss-card ss-combat-log-card">
             <div class="ss-card-title-row">
               <h2 class="ss-section-heading">GAME.LOG DESTRUCTION &amp; LOSS HISTORY</h2>
-              <span id="piracy-combat-summary" class="ss-hint-line">0 killer ID matches · 0 owned hull losses</span>
+              <span id="piracy-combat-summary" class="ss-hint-line">0 logged vehicle destructions · 0 owned hull losses</span>
               <span class="ss-grow"></span>
-              <div class="ss-piracy-subnav" role="group" aria-label="Filter ship combat log">
+              <div class="ss-piracy-subnav ss-combat-filter-nav" role="group" aria-label="Filter destruction history">
                 <button type="button" class="ss-subtab-btn is-active" data-combat-filter="all">All</button>
                 <button type="button" class="ss-subtab-btn" data-combat-filter="kill">Kills</button>
                 <button type="button" class="ss-subtab-btn" data-combat-filter="loss">Losses</button>
@@ -380,16 +388,16 @@ export class PiracyViewController {
             <!-- Snare Drop Geometry & Coverage Planner -->
             <div class="ss-card ss-snare-card">
               <div class="ss-card-title-row">
-                <h2 class="ss-section-heading">QT SNARE GEOMETRY &amp; COVERAGE PLANNER</h2>
-                <span class="ss-hint-line">SnarePlan-style cone coverage + /showlocation check</span>
+                <h2 class="ss-section-heading">QT INTERDICTION PLANNER</h2>
+                <span class="ss-hint-line">Modeled corridor geometry + /showlocation position check</span>
               </div>
               <div class="ss-form-grid">
                 <label class="ss-field-stack ss-span-2">
-                  <span class="ss-field-label">Trade Corridor Preset</span>
+                  <span class="ss-field-label">Reference Route</span>
                   <select id="piracy-lane-select" class="ss-select">${laneOpts}</select>
                 </label>
                 <label class="ss-field-stack ss-span-2">
-                  <span class="ss-field-label">Interdictor / QED Bubble</span>
+                  <span class="ss-field-label">Interdictor / QED Field</span>
                   <select id="piracy-qed-select" class="ss-select">${qedOpts}</select>
                 </label>
                 <label class="ss-field-stack">
@@ -401,6 +409,8 @@ export class PiracyViewController {
                   <input id="piracy-dogleg-input" class="ss-input" type="number" step="0.5" min="0" max="40" value="4.0" />
                 </label>
               </div>
+
+              <p class="ss-planner-disclaimer">Planning estimate only: the modeled corridor is not a measured QT arrival path or capture probability. Live QED activation, armistice restrictions and Comm Array coverage are not checked. Alpha 5.0 has reported QED activation issues.</p>
 
               <!-- /showlocation GPS Coordinate Verifier -->
               <div class="ss-gps-panel">
@@ -520,7 +530,7 @@ export class PiracyViewController {
     this.kpiContractsEl = this.container.querySelector('#piracy-kpi-contracts')!;
     this.kpiKillsEl = this.container.querySelector('#piracy-kpi-kills')!;
     this.kpiLossesEl = this.container.querySelector('#piracy-kpi-losses')!;
-    this.kpiSurvivalEl = this.container.querySelector('#piracy-kpi-survival')!;
+    this.kpiIncidentsEl = this.container.querySelector('#piracy-kpi-incidents')!;
     this.donutSvgEl = this.container.querySelector('#piracy-fleet-donut')!;
     this.donutCenterValEl = this.container.querySelector('#piracy-donut-center-val')!;
     this.donutCenterSubEl = this.container.querySelector('#piracy-donut-center-sub')!;
@@ -761,7 +771,7 @@ export class PiracyViewController {
     if (this.gpsOrigin && this.gpsDest && this.gpsShip) {
       const intercept = calculateGpsIntercept(this.gpsOrigin, this.gpsDest, this.gpsShip, qed.radiusKm);
       if (intercept) {
-        this.gpsStatusEl.innerHTML = `<strong class="${intercept.inRange ? 'ss-text-ok' : 'ss-text-bad'}">${intercept.inRange ? 'GPS VERIFIED · IN BUBBLE' : 'GPS OFF-SPLINE'}</strong> · ${intercept.lateralOffsetKm} km off-axis · ${intercept.offsetMkmFromDest} Mkm to Dest (${intercept.progressPct}% along ${intercept.laneDistanceMkm} Mkm lane) · <strong>${intercept.coveragePct}% cone coverage</strong>`;
+        this.gpsStatusEl.innerHTML = `<strong class="${intercept.inRange ? 'ss-text-ok' : 'ss-text-bad'}">${intercept.inRange ? 'POSITION WITHIN SELECTED FIELD RADIUS' : 'POSITION OUTSIDE FIELD RADIUS'}</strong> · ${intercept.lateralOffsetKm} km off-axis · ${intercept.offsetMkmFromDest} Mkm to destination (${intercept.progressPct}% along ${intercept.laneDistanceMkm} Mkm lane) · modeled cone overlap ${intercept.coveragePct}%`;
         return;
       }
     }
@@ -846,10 +856,9 @@ export class PiracyViewController {
 
     // Flight KPI ribbon
     const totalSorties = f.total_sorties ?? 0;
-    const totalLosses = f.total_losses ?? 0;
     const totalKills = f.total_ship_kills ?? 0;
-    const shipLosses = f.total_ship_losses ?? totalLosses;
-    const survivalPct = totalSorties > 0 ? Math.max(0, Math.round(((totalSorties - totalLosses) / totalSorties) * 100)) : 100;
+    const shipLosses = f.total_ship_losses ?? 0;
+    const incidentSorties = f.total_incident_sorties ?? f.total_losses ?? 0;
 
     this.kpiSortiesEl.textContent = String(totalSorties);
     this.kpiHelmEl.textContent = formatCompactHours(f.total_helm_s ?? 0);
@@ -857,7 +866,7 @@ export class PiracyViewController {
     this.kpiContractsEl.textContent = String(f.total_contracts ?? 0);
     this.kpiKillsEl.textContent = String(totalKills);
     this.kpiLossesEl.textContent = String(shipLosses);
-    this.kpiSurvivalEl.textContent = `${survivalPct}%`;
+    this.kpiIncidentsEl.textContent = String(incidentSorties);
 
     this.renderFleetCharts(f.fleet ?? [], f.total_helm_s ?? 0);
     this.renderSortiesLedger(f.recent ?? []);
@@ -871,7 +880,7 @@ export class PiracyViewController {
     const r = 64;
     const circ = 2 * Math.PI * r;
 
-    if (fleet.length === 0 || totalHelmS <= 0) {
+    if (fleet.length === 0) {
       this.donutSvgEl.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(120,165,205,0.18)" stroke-width="16" />`;
       this.donutCenterValEl.textContent = '0h';
       this.donutCenterSubEl.textContent = 'NO FLIGHT DATA';
@@ -879,27 +888,29 @@ export class PiracyViewController {
       return;
     }
 
-    let offset = 0;
-    const segments: string[] = [];
-    for (const entry of fleet) {
-      const frac = Math.max(0.02, entry.seconds / totalHelmS);
-      const dash = Math.max(2, frac * circ - 3);
-      const color = sanitizeHexColor(entry.color, '#62ccff');
-      const dim = this.selectedHullFocus && this.selectedHullFocus !== entry.name ? ' opacity="0.28"' : '';
-      segments.push(
-        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"${dim} />`,
-      );
-      offset += frac * circ;
+    if (totalHelmS <= 0) {
+      this.donutSvgEl.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(120,165,205,0.18)" stroke-width="16" />`;
+      this.donutCenterValEl.textContent = '0h';
+      this.donutCenterSubEl.textContent = 'NO HELM TIME';
+    } else {
+      let offset = 0;
+      const segments: string[] = [];
+      for (const entry of fleet) {
+        const frac = entry.seconds / totalHelmS;
+        const dash = frac * circ;
+        if (dash <= 0) continue;
+        const color = sanitizeHexColor(entry.color, '#62ccff');
+        const dim = this.selectedHullFocus && this.selectedHullFocus !== entry.name ? ' opacity="0.28"' : '';
+        segments.push(
+          `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="16" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"${dim} />`,
+        );
+        offset += frac * circ;
+      }
+      this.donutSvgEl.innerHTML = segments.join('');
+      const focused = this.selectedHullFocus ? fleet.find((f) => f.name === this.selectedHullFocus) : undefined;
+      this.donutCenterValEl.textContent = formatCompactHours(focused?.seconds ?? totalHelmS);
+      this.donutCenterSubEl.textContent = focused ? `${focused.pct}% · ${focused.mfg.toUpperCase()}` : 'TOTAL HELM TIME';
     }
-    this.donutSvgEl.innerHTML = segments.join('');
-
-    const focused = this.selectedHullFocus
-      ? fleet.find((f) => f.name === this.selectedHullFocus)
-      : fleet[0];
-    this.donutCenterValEl.textContent = formatCompactHours(focused?.seconds ?? totalHelmS);
-    this.donutCenterSubEl.textContent = focused
-      ? `${focused.pct}% · ${focused.mfg.toUpperCase()}`
-      : 'TOTAL HELM';
 
     this.fleetListEl.innerHTML = fleet
       .map((row) => {
@@ -913,9 +924,9 @@ export class PiracyViewController {
               <span class="ss-hull-time">${escapeHtml(formatCompactHours(row.seconds))} · ${row.pct}%</span>
             </div>
             <div class="ss-progress-track">
-              <div class="ss-progress-fill" style="width:${Math.max(3, row.pct)}%;background:${color}"></div>
+              <div class="ss-progress-fill" style="width:${Math.max(0, Math.min(100, row.pct))}%;background:${color}"></div>
             </div>
-            <div class="ss-fleet-row-meta">${row.sorties} flights · ${row.jumps} jumps · ${row.contracts} contracts${(row.kills ?? 0) > 0 ? ` · ${row.kills} kills` : ''}${row.losses > 0 ? ` · ${row.losses} loss` : ''}</div>
+            <div class="ss-fleet-row-meta">${row.sorties} ${row.sorties === 1 ? 'flight' : 'flights'} · ${row.jumps} QT · ${row.contracts} ${row.contracts === 1 ? 'contract' : 'contracts'}${(row.kills ?? 0) > 0 ? ` · ${row.kills} destroyed` : ''}${row.losses > 0 ? ` · ${row.losses} ${row.losses === 1 ? 'hull loss' : 'hull losses'}` : ''}</div>
           </button>
         `;
       })
@@ -928,7 +939,7 @@ export class PiracyViewController {
       : recent;
 
     if (rows.length === 0) {
-      this.sortiesTbodyEl.innerHTML = `<tr><td colspan="5" class="ss-muted-text">No flights recorded${this.selectedHullFocus ? ` for ${escapeHtml(this.selectedHullFocus)}` : ''} yet.</td></tr>`;
+      this.sortiesTbodyEl.innerHTML = `<tr><td colspan="6" class="ss-muted-text">No flights recorded${this.selectedHullFocus ? ` for ${escapeHtml(this.selectedHullFocus)}` : ''} yet.</td></tr>`;
       return;
     }
 
@@ -938,14 +949,20 @@ export class PiracyViewController {
         const statusLabel = hasIncident ? row.incident! : row.reason || 'Landed';
         const badgeCls = hasIncident ? 'ss-pill-bad' : 'ss-pill-ok';
         const activity = row.destination
-          ? `To ${row.destination} · ${row.jumps} QT`
+          ? `To ${row.destination} · ${row.jumps} QT · ${row.contracts} contracts`
           : `${row.jumps} QT jumps · ${row.contracts} contracts`;
+        const targets = row.kill_targets ?? [];
+        const targetNames = [...new Set(targets.map((target) => target.ship).filter(Boolean))];
+        const targetSummary = row.kills
+          ? `${row.kills} · ${targetNames.length ? targetNames.join(', ') : 'target name unavailable'}`
+          : '—';
         return `
           <tr>
             <td class="ss-mono">${escapeHtml(row.time)}</td>
             <td><strong>${escapeHtml(row.ship)}</strong></td>
             <td class="ss-muted-text">${escapeHtml(activity)}</td>
             <td class="ss-mono">${escapeHtml(formatDurationHms(row.duration_s))}</td>
+            <td class="ss-muted-text" title="${escapeHtml(targetNames.join(', '))}">${escapeHtml(targetSummary)}</td>
             <td><span class="ss-outcome-pill ${badgeCls}">${escapeHtml(statusLabel)}</span></td>
           </tr>
         `;
@@ -960,7 +977,7 @@ export class PiracyViewController {
     const kiaCount = f.pilot_kia_count ?? 0;
 
     const kiaBreak = kiaCount > 0 ? ` · ${kiaCount} pilot fatality events` : '';
-    this.combatSummaryEl.textContent = `${totalKills} local killer ID matches · ${totalLosses} owned hull losses${kiaBreak}`;
+    this.combatSummaryEl.textContent = `${totalKills} logged vehicle destructions · ${totalLosses} owned hull losses${kiaBreak} · last 200 events retained`;
 
     const incident = (ev: typeof entries[number]) =>
       ev.kind === 'loss' && /^(hazard|(?:fatal )?collision|self[ -]?destruct)$/i.test(ev.reason || '');
@@ -979,14 +996,16 @@ export class PiracyViewController {
         const isKill = ev.kind === 'kill';
         const badgeCls = isKill ? 'ss-pill-ok' : 'ss-pill-bad';
         const eventLabel = isKill
-          ? 'KILLER ID MATCH'
+          ? (ev.is_ordnance_blast ? 'EXPLOSIVE KILL' : 'VEHICLE DESTROYED')
           : incident(ev) ? (ev.pilot_kia ? 'INCIDENT · K.I.A.' : 'INCIDENT') : (ev.pilot_kia ? 'PILOT K.I.A.' : 'SHIP LOSS');
-        const cause = ev.reason || 'Unknown';
+        const cause = ev.cause_label || (ev.is_ordnance_blast ? 'Explosive blast · weapon not recorded' : (ev.reason || 'Cause unknown'));
         let details = '';
         if (isKill) {
           details = ev.player_ship ? `Local killer identity matched · aboard ${ev.player_ship}` : 'Local killer identity matched';
         } else {
-          details = ev.killer && !/^(none|unknown)$/i.test(ev.killer) ? `Game.log lists: ${ev.killer}` : 'Hull destroyed';
+          details = /^selfdestruct$/i.test(ev.reason || '')
+            ? 'Game.log records a self-destruct'
+            : ev.killer && !/^(none|unknown)$/i.test(ev.killer) ? `Game.log lists: ${ev.killer}` : 'Hull destroyed · attacker unknown';
         }
         return `
           <tr>
@@ -1044,18 +1063,18 @@ export class PiracyViewController {
         <circle cx="42" cy="64" r="6" fill="#62ccff" />
         <circle cx="398" cy="64" r="7" fill="#53d09f" />
         <text x="42" y="24" fill="#8895a4" font-size="10" text-anchor="middle">ORIGIN</text>
-        <text x="${snareX.toFixed(1)}" y="114" fill="${bubbleColor}" font-size="10" font-weight="700" text-anchor="middle">SNARE (${qed.radiusKm} km · ${geom.coveragePct}%)</text>
+        <text x="${snareX.toFixed(1)}" y="114" fill="${bubbleColor}" font-size="10" font-weight="700" text-anchor="middle">QED FIELD (~${qed.radiusKm} km)</text>
         <text x="398" y="24" fill="#53d09f" font-size="10" text-anchor="middle">DESTINATION</text>
       </svg>
     `;
 
     this.snareReadoutEl.innerHTML = `
-      <div class="ss-mini-metric"><span>CONE COVERAGE</span><strong class="${geom.coveragePct >= 75 ? 'ss-text-ok' : 'ss-text-bad'}">${geom.coveragePct}%</strong></div>
+      <div class="ss-mini-metric"><span>MODELED OVERLAP</span><strong>${geom.coveragePct}%</strong></div>
       <div class="ss-mini-metric"><span>DRIFT CONE</span><strong>${geom.driftConeWidthKm} km</strong></div>
       <div class="ss-mini-metric"><span>DROP POINT</span><strong>${geom.snarePosPct.toFixed(0)}% al. spline</strong></div>
-      <div class="ss-mini-metric"><span>INTERCEPT STATUS</span><strong class="${geom.inRange ? 'ss-text-ok' : 'ss-text-bad'}">${geom.inRange ? 'IN BUBBLE' : 'OUT OF RANGE'}</strong></div>
+      <div class="ss-mini-metric"><span>POSITION CHECK</span><strong class="${geom.inRange ? 'ss-text-ok' : 'ss-text-bad'}">${geom.inRange ? 'WITHIN FIELD' : 'OUTSIDE FIELD'}</strong></div>
     `;
-    this.snareAdviceEl.textContent = `${geom.dropAdvice} (${lane.note})`;
+    this.snareAdviceEl.textContent = `${geom.dropAdvice} Preset route length: ${lane.distanceMkm} Mkm. Preset routes are reference data, not live GPS routes, jurisdiction or Comm Array checks.`;
   }
 
   private renderCrewSplitter(): void {

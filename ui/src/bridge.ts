@@ -256,6 +256,7 @@ export interface FlightSortieEntry {
   jumps: number;
   contracts: number;
   kills?: number;
+  kill_targets?: Array<{ ship: string; target_kind?: string; cause_label?: string }>;
   destination?: string;
   incident?: string;
   reason?: string;
@@ -276,6 +277,8 @@ export interface ShipCombatEntry {
   killer?: string;
   killer_is_npc?: boolean;
   pilot_kia?: boolean;
+  is_ordnance_blast?: boolean;
+  cause_label?: string;
   player_ship?: string;
 }
 
@@ -298,6 +301,7 @@ export interface FlightState {
   total_jumps?: number;
   total_contracts?: number;
   total_losses?: number;
+  total_incident_sorties?: number;
   total_ship_kills?: number;
   ai_ship_kills?: number;
   player_ship_kills?: number;

@@ -1,7 +1,7 @@
 /**
  * Static reference tables and deterministic calculators for Flight / Piracy operations.
  * Contains Star Citizen trade corridors (Stanton, Pyro, Nyx & Wikelo Emporiums),
- * QED interdiction specs, SnarePlan-style coverage geometry, and /showlocation GPS math.
+ * Approximate QED planning values, modeled corridor geometry, and /showlocation GPS math.
  */
 
 export interface TradeLanePreset {
@@ -30,31 +30,24 @@ export interface GpsPoint {
 export const QED_SHIPS: QedShipSpec[] = [
   {
     id: 'mantis',
-    name: 'RSI Mantis (20 km Snare)',
+    name: 'RSI Mantis (approx. 20 km snare)',
     radiusKm: 20,
     hasSnare: true,
-    note: 'Only full Quantum Snare capable of pulling ships out of active Quantum Travel + 20 km dampener.',
+    note: 'Has a quantum snare and dampener. The 20 km value is an approximate planning radius; live behavior can vary.',
   },
   {
     id: 'guardian_qi',
-    name: 'Mirai Guardian QI (8.5 km Dampener)',
-    radiusKm: 8.5,
+    name: 'Mirai Guardian QI (approx. 4.5 km dampener)',
+    radiusKm: 4.5,
     hasSnare: false,
-    note: 'Heavy fighter quantum dampener (8.5 km) — prevents targets at POIs/bunkers from spooling away.',
+    note: 'Dampener only. Approximate range; this planner does not verify whether it can activate at a location.',
   },
   {
     id: 'cutlass_blue',
-    name: 'Drake Cutlass Blue (4 km Dampener)',
+    name: 'Drake Cutlass Blue (approx. 4 km dampener)',
     radiusKm: 4,
     hasSnare: false,
-    note: 'Close-range 4 km dampener — pair with Mantis or trap targets lifting from surface outposts.',
-  },
-  {
-    id: 'zeus_mr',
-    name: 'RSI Zeus Mk II MR (Dampener)',
-    radiusKm: 4,
-    hasSnare: false,
-    note: 'EMP + Quantum Dampener interdiction cruiser for locking down soft-death victims.',
+    note: 'Dampener only. Approximate range; activation restrictions and patch behavior are not modeled.',
   },
 ];
 
@@ -183,8 +176,9 @@ export interface SnareGeometryResult {
 }
 
 /**
- * Exact 2D circle-circle overlap ratio: fraction of the QT drift cone cross-section
- * covered by the QED sphere at lateral offset `d`.
+ * Geometric overlap ratio for the modeled cone and field circles. The game's actual
+ * QT arrival spread is not available here, so this is a planning estimate, not a
+ * predicted in-game capture probability.
  */
 function computeConeCoveragePct(qedRadiusKm: number, coneRadiusKm: number, lateralOffsetKm: number): number {
   const r = Math.max(0.1, qedRadiusKm);
@@ -232,11 +226,11 @@ export function calculateSnareGeometry(input: SnareGeometryInput): SnareGeometry
   if (!inRange) {
     dropAdvice = `Lateral offset (${effectiveMissKm.toFixed(1)} km) exceeds ${input.qedRadiusKm} km bubble. Pull ${(effectiveMissKm - input.qedRadiusKm + 1).toFixed(1)} km closer to center spline.`;
   } else if (coveragePct < 75) {
-    dropAdvice = `Partial cone coverage (${coveragePct}%): edge trajectories may slip past. Anchor closer to destination or center up on spline.`;
+    dropAdvice = `Modeled overlap is ${coveragePct}% under these assumptions. Center closer to the route or adjust the drop point.`;
   } else if (clampedOffset > 4) {
-    dropAdvice = `Mid-lane drop (${coveragePct}% cone coverage): outside planetary Comm Array bubbles, but QT spread widens — move closer to destination if targets slip.`;
+    dropAdvice = `Modeled overlap is ${coveragePct}% under these assumptions. Actual arrival paths and jurisdiction are not measured.`;
   } else {
-    dropAdvice = `Convergence trap (${coveragePct}% cone coverage): ${clampedOffset.toFixed(2)} Mkm before destination locks tight arrival splines inside your ${input.qedRadiusKm} km QED sphere.`;
+    dropAdvice = `Modeled overlap is ${coveragePct}% under these assumptions at ${clampedOffset.toFixed(2)} Mkm before destination.`;
   }
 
   return {
