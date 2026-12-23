@@ -867,7 +867,6 @@ export interface ServersWorkspaceState {
     filters?: { query?: string; region?: string; date_from?: string; date_to?: string };
   };
   session_rows?: ServerHistoryRow[];
-  sc_telemetry?: GameTelemetrySnapshot;
 }
 
 export interface GameTelemetrySnapshot {
@@ -1349,6 +1348,7 @@ export interface PeopleSnapshot {
   mission?: MissionLogState;
   knick_knacks?: KnickKnacksState;
   telemetry?: TelemetryState;
+  sc_telemetry?: GameTelemetrySnapshot;
   workspace?: WorkspacePayload;
 }
 
@@ -1700,6 +1700,7 @@ export function normalizeSnapshot(raw: Partial<PeopleSnapshot>): PeopleSnapshot 
     mission: raw.mission,
     knick_knacks: raw.knick_knacks,
     telemetry: raw.telemetry,
+    sc_telemetry: raw.sc_telemetry,
     workspace: raw.workspace,
   };
 }

@@ -6097,56 +6097,6 @@ body,
   font-size: 13px;
 }
 
-.ss-srv-live-telemetry {
-  margin-top: 12px;
-  gap: 10px;
-}
-
-.ss-srv-telemetry-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.ss-srv-telemetry-label {
-  color: var(--ss-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.ss-srv-telemetry-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-  gap: 7px;
-}
-
-.ss-srv-telemetry-grid > div,
-.ss-srv-telemetry-contract {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  padding: 8px 9px;
-  border-radius: 7px;
-  background: rgba(27, 36, 51, 0.7);
-}
-
-.ss-srv-telemetry-grid span,
-.ss-srv-telemetry-contract > span {
-  color: var(--ss-muted);
-  font-size: 10.5px;
-  text-transform: capitalize;
-}
-
-.ss-srv-telemetry-grid strong,
-.ss-srv-telemetry-contract > strong {
-  overflow-wrap: anywhere;
-  color: #eef3f7;
-  font-size: 12px;
-}
-
 @media (max-width: 680px) {
   .ss-srv-fps-grid {
     grid-template-columns: 1fr;
@@ -7916,3 +7866,90 @@ body,
 .ss-recovery .ss-kk-table .ss-recovery-note { padding: 32px 16px; text-align: center; }
 .ss-recovery .ss-kk-table-header { flex-wrap: wrap; }
 .ss-recovery .ss-kk-excluded-hint { white-space: normal; }
+
+.ss-telem-game-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ss-telem-game-label {
+  color: var(--ss-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ss-telem-game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 7px;
+}
+
+.ss-telem-game-grid > div,
+.ss-telem-game-contract {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(27, 36, 51, 0.7);
+}
+
+.ss-telem-game-grid span,
+.ss-telem-game-contract > span {
+  color: var(--ss-muted);
+  font-size: 10.5px;
+  text-transform: capitalize;
+}
+
+.ss-telem-game-grid strong,
+.ss-telem-game-contract > strong {
+  overflow-wrap: anywhere;
+  color: #eef3f7;
+  font-size: 12px;
+}
+
+.ss-telem-game-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ss-telem-game-label {
+  color: var(--ss-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ss-telem-game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 7px;
+}
+.ss-telem-game-grid > div,
+.ss-telem-game-contract {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(27, 36, 51, 0.7);
+}
+.ss-telem-game-grid span,
+.ss-telem-game-contract > span {
+  color: var(--ss-muted);
+  font-size: 10.5px;
+  text-transform: capitalize;
+}
+.ss-telem-game-grid strong,
+.ss-telem-game-contract > strong {
+  overflow-wrap: anywhere;
+  color: #eef3f7;
+  font-size: 12px;
+}

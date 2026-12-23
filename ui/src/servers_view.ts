@@ -119,7 +119,6 @@ export class ServersViewController {
     } else {
       this.updateLiveClocks();
     }
-    this.renderLiveTelemetry();
   }
 
   private syncNoteForSelection(row: ServerHistoryRow | null, force: boolean): void {
@@ -137,7 +136,6 @@ export class ServersViewController {
     this.root.innerHTML = `
       <div class="ss-srv-shell">
         <div id="ss-srv-live-banner"></div>
-        <div id="ss-srv-telemetry"></div>
         <div id="ss-srv-toolbar"></div>
         <div class="ss-srv-workspace">
           <div id="ss-srv-list-pane" class="ss-card ss-srv-list-pane"></div>
@@ -298,7 +296,6 @@ export class ServersViewController {
     this.renderToolbar();
     this.renderListPane();
     this.renderDetailPane();
-    this.renderLiveTelemetry();
   }
 
   private renderLiveBanner(): void {
@@ -325,7 +322,7 @@ export class ServersViewController {
             <div>
               <div class="ss-srv-eyebrow">CURRENT SHARD</div>
               <div class="ss-srv-live-title">Not currently connected to a PU shard</div>
-              <div class="ss-muted-text">Join a Star Citizen server to label shards, set cooldown timers, or log live telemetry. Browse all past visits below.</div>
+              <div class="ss-muted-text">Join a Star Citizen server to label shards, set cooldown timers, and review visits. Browse all past visits below.</div>
             </div>
             <div class="ss-srv-live-badges">
               <span class="ss-srv-pill is-muted">${esc(s.shard_name || 'Offline')}</span>
@@ -376,61 +373,6 @@ export class ServersViewController {
         </div>
       </div>
     `;
-  }
-
-  private renderLiveTelemetry(): void {
-    const host = this.root.querySelector<HTMLElement>('#ss-srv-telemetry');
-    if (!host) return;
-    const telemetry = this.state?.sc_telemetry;
-    if (!telemetry?.connected) {
-      host.innerHTML = `
-        <section class="ss-srv-subcard ss-srv-live-telemetry" aria-label="Live game telemetry">
-          <div class="ss-srv-subhead-row"><span class="ss-srv-subhead">LIVE GAME TELEMETRY</span><span class="ss-srv-pill is-muted">Not connected</span></div>
-          <div class="ss-muted-text">Enable Game Telemetry in Star Citizen and save its passphrase in SynthScan settings to show live player and vehicle state.</div>
-        </section>`;
-      return;
-    }
-
-    const player = telemetry.player_name ? [
-      ['Pilot', telemetry.player_name],
-      telemetry.role ? ['Seat role', telemetry.role] : null,
-      telemetry.credit_balance != null ? ['Balance', `${Math.round(telemetry.credit_balance).toLocaleString()} aUEC`] : null,
-      telemetry.crime_stat != null ? ['CrimeStat', String(telemetry.crime_stat)] : null,
-      telemetry.jurisdiction ? ['Jurisdiction', telemetry.jurisdiction] : null,
-      telemetry.armistice_zone != null ? ['Armistice', telemetry.armistice_zone ? 'Active' : 'No'] : null,
-    ].filter((row): row is string[] => row !== null) : [];
-    const vitals = Object.entries(telemetry.vitals ?? {})
-      .filter(([, value]) => value && typeof value.current === 'number')
-      .map(([key, value]) => [key.replace(/_/g, ' '), `${Number(value.current).toFixed(0)}${typeof value.maximum === 'number' && value.maximum > 0 ? ` / ${Number(value.maximum).toFixed(0)}` : ''}`]);
-    const vehicle = telemetry.vehicle;
-    const ship = vehicle?.name ? [
-      ['Ship', vehicle.name],
-      vehicle.mode ? ['Mode', vehicle.mode] : null,
-      typeof vehicle.health === 'number' ? ['Health', vehicle.health.toFixed(2)] : null,
-      typeof vehicle.shields?.level === 'number' ? ['Shields', vehicle.shields.level.toFixed(2)] : null,
-      typeof vehicle.speed === 'number' ? ['Speed', vehicle.speed.toFixed(1)] : null,
-      typeof vehicle.altitude === 'number' ? ['Altitude', vehicle.altitude.toFixed(0)] : null,
-      typeof vehicle.heading === 'number' ? ['Heading', `${vehicle.heading.toFixed(0)}°`] : null,
-      vehicle.quantum ? ['Quantum travel', vehicle.quantum] : null,
-      vehicle.destination ? ['Destination', vehicle.destination] : null,
-      vehicle.gear ? ['Landing gear', vehicle.gear] : null,
-      vehicle.vtol ? ['VTOL', vehicle.vtol] : null,
-      ...(vehicle.alerts ?? []).map((alert) => ['Alert', alert]),
-    ].filter((row): row is string[] => row !== null) : [];
-    const contract = telemetry.contract;
-    const facts = (rows: string[][]) => rows.map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
-    const sections = [
-      player.length ? `<div class="ss-srv-telemetry-group"><span class="ss-srv-telemetry-label">PLAYER</span><div class="ss-srv-telemetry-grid">${facts(player)}</div></div>` : '',
-      vitals.length ? `<div class="ss-srv-telemetry-group"><span class="ss-srv-telemetry-label">VITALS</span><div class="ss-srv-telemetry-grid">${facts(vitals)}</div></div>` : '',
-      ship.length ? `<div class="ss-srv-telemetry-group"><span class="ss-srv-telemetry-label">VEHICLE</span><div class="ss-srv-telemetry-grid">${facts(ship)}</div></div>` : '',
-      contract ? `<div class="ss-srv-telemetry-contract"><span class="ss-srv-telemetry-label">TRACKED CONTRACT</span><strong>${esc(contract.title || 'Active')}</strong>${contract.objective ? `<span>${esc(contract.objective)}</span>` : ''}${contract.total != null ? `<span>${esc(contract.completed ?? 0)} / ${esc(contract.total)} objectives</span>` : ''}</div>` : '',
-    ].filter(Boolean).join('');
-    host.innerHTML = `
-      <section class="ss-srv-subcard ss-srv-live-telemetry" aria-label="Live game telemetry">
-        <div class="ss-srv-subhead-row"><span class="ss-srv-subhead">LIVE GAME TELEMETRY</span><span class="ss-srv-pill is-live">Connected · local</span></div>
-        ${sections || '<div class="ss-muted-text">Connected; this frame has no player or vehicle fields.</div>'}
-        <div class="ss-muted-text">Live fields from the game client. Missing fields are omitted; this is not a shard population or account census.</div>
-      </section>`;
   }
 
   private renderToolbar(): void {
@@ -672,3 +614,5 @@ export class ServersViewController {
     `;
   }
 }
+
+

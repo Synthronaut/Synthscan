@@ -2,6 +2,7 @@ import {
   DesktopBridge,
   TelemetryBucketRow,
   TelemetryCrashEntry,
+  GameTelemetrySnapshot,
   TelemetryPoint,
   TelemetryPreferences,
   TelemetrySnapshotEntry,
@@ -117,6 +118,7 @@ export class TelemetryViewController {
   private readonly callbacks: TelemetryViewCallbacks;
 
   private state: TelemetryState | null = null;
+  private gameState: GameTelemetrySnapshot | null = null;
   private matrixTab: MatrixTab = 'locations';
   private matrixScope: MatrixScope = 'all';
   private sortKey: SortKey = 'samples';
@@ -183,6 +185,8 @@ export class TelemetryViewController {
 
         <!-- 6 MFD Radial Gauges -->
         <section id="ss-telem-gauges" class="ss-telem-gauges"></section>
+
+        <section id="ss-telem-game-state" class="ss-telem-panel" aria-label="Live Star Citizen game state"></section>
 
         <!-- Multi-Channel Oscilloscope -->
         <section class="ss-telem-panel ss-telem-scope-panel">
@@ -469,7 +473,9 @@ export class TelemetryViewController {
     }
   }
 
-  public updateFromTelemetryState(telemetry: TelemetryState | undefined): void {
+  public updateFromTelemetryState(telemetry: TelemetryState | undefined, gameState?: GameTelemetrySnapshot): void {
+    this.gameState = gameState ?? null;
+    this.renderGameState();
     if (!telemetry || typeof telemetry !== 'object') return;
     this.state = telemetry;
     if (telemetry.preferences) {
@@ -486,6 +492,63 @@ export class TelemetryViewController {
     if (telemetry.sources?.action_note) {
       this.statusNoteEl.textContent = telemetry.sources.action_note;
     }
+  }
+
+  private renderGameState(): void {
+    const host = this.root.querySelector<HTMLElement>('#ss-telem-game-state');
+    if (!host) return;
+    const telemetry = this.gameState;
+    if (!telemetry?.connected) {
+      host.innerHTML = `
+        <div class="ss-telem-panel-head">
+          <div><div class="ss-telem-kicker">GAME TELEMETRY // CURRENT SESSION</div><h3 class="ss-telem-panel-title">Player &amp; Vehicle State</h3></div>
+          <span class="ss-telem-mini-pill">Not connected</span>
+        </div>
+        <div class="ss-telem-empty">Connect Star Citizen Game Telemetry in SynthScan settings to show the current player, vitals, vehicle, and tracked contract state.</div>`;
+      return;
+    }
+
+    const groups: Array<[string, Array<[string, string]>]> = [];
+    const player: Array<[string, string]> = [];
+    if (telemetry.player_name) player.push(['Pilot', telemetry.player_name]);
+    if (telemetry.role) player.push(['Seat role', telemetry.role]);
+    if (telemetry.credit_balance != null) player.push(['Balance', `${Math.round(telemetry.credit_balance).toLocaleString()} aUEC`]);
+    if (telemetry.crime_stat != null) player.push(['CrimeStat', String(telemetry.crime_stat)]);
+    if (telemetry.jurisdiction) player.push(['Jurisdiction', telemetry.jurisdiction]);
+    if (telemetry.armistice_zone != null) player.push(['Armistice', telemetry.armistice_zone ? 'Active' : 'No']);
+    if (player.length) groups.push(['PLAYER', player]);
+    const vitals = Object.entries(telemetry.vitals ?? {}).flatMap(([key, value]): Array<[string, string]> =>
+      typeof value?.current === 'number'
+        ? [[key.replace(/_/g, ' '), `${value.current.toFixed(0)}${typeof value.maximum === 'number' && value.maximum > 0 ? ` / ${value.maximum.toFixed(0)}` : ''}`]]
+        : [],
+    );
+    if (vitals.length) groups.push(['VITALS', vitals]);
+    const vehicle = telemetry.vehicle;
+    const ship: Array<[string, string]> = [];
+    if (vehicle?.name) ship.push(['Ship', vehicle.name]);
+    if (vehicle?.mode) ship.push(['Mode', vehicle.mode]);
+    if (typeof vehicle?.health === 'number') ship.push(['Health', vehicle.health.toFixed(2)]);
+    if (typeof vehicle?.shields?.level === 'number') ship.push(['Shields', vehicle.shields.level.toFixed(2)]);
+    if (typeof vehicle?.speed === 'number') ship.push(['Speed', vehicle.speed.toFixed(1)]);
+    if (typeof vehicle?.altitude === 'number') ship.push(['Altitude', vehicle.altitude.toFixed(0)]);
+    if (typeof vehicle?.heading === 'number') ship.push(['Heading', `${vehicle.heading.toFixed(0)}°`]);
+    if (vehicle?.quantum) ship.push(['Quantum travel', vehicle.quantum]);
+    if (vehicle?.destination) ship.push(['Destination', vehicle.destination]);
+    if (vehicle?.gear) ship.push(['Landing gear', vehicle.gear]);
+    if (vehicle?.vtol) ship.push(['VTOL', vehicle.vtol]);
+    for (const alert of vehicle?.alerts ?? []) ship.push(['Alert', alert]);
+    if (ship.length) groups.push(['VEHICLE', ship]);
+    const facts = (rows: Array<[string, string]>) => rows.map(([label, value]) => `<div><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join('');
+    const groupHtml = groups.map(([label, rows]) => `<div class="ss-telem-game-group"><span class="ss-telem-game-label">${esc(label)}</span><div class="ss-telem-game-grid">${facts(rows)}</div></div>`).join('');
+    const contract = telemetry.contract;
+    host.innerHTML = `
+      <div class="ss-telem-panel-head">
+        <div><div class="ss-telem-kicker">GAME TELEMETRY // CURRENT SESSION</div><h3 class="ss-telem-panel-title">Player &amp; Vehicle State</h3></div>
+        <span class="ss-telem-mini-pill is-ok">Connected · local</span>
+      </div>
+      ${groupHtml || '<div class="ss-telem-empty">Connected; this frame has no player or vehicle fields.</div>'}
+      ${contract ? `<div class="ss-telem-game-contract"><span class="ss-telem-game-label">TRACKED CONTRACT</span><strong>${esc(contract.title || 'Active')}</strong>${contract.objective ? `<span>${esc(contract.objective)}</span>` : ''}${contract.total != null ? `<span>${esc(contract.completed ?? 0)} / ${esc(contract.total)} objectives</span>` : ''}</div>` : ''}
+      <div class="ss-telem-muted">Live values are from the local game client; missing fields are omitted.</div>`;
   }
 
   private renderControls(): void {

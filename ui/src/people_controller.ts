@@ -2015,7 +2015,7 @@ export class DesktopAppController {
       this.knickKnacksController.updateFromSnapshot(snap);
     }
     if (this.telemetryController) {
-      this.telemetryController.updateFromTelemetryState(snap.telemetry);
+      this.telemetryController.updateFromTelemetryState(snap.telemetry, snap.sc_telemetry);
     }
     if (this.serversController) {
       this.serversController.update(snap.workspace?.servers);

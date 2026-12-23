@@ -11,6 +11,18 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
     session: 'test-session',
     players: [],
     mode: 'servers',
+    sc_telemetry: {
+      connected: true,
+      observed_at: Date.now() / 1000,
+      player_name: 'Pilot <North>',
+      role: 'Pilot',
+      credit_balance: 12450,
+      crime_stat: 0,
+      jurisdiction: 'Stanton',
+      vitals: { health: { current: 100, maximum: 100 } },
+      vehicle: { name: 'Aegis Avenger', mode: 'NAV', speed: 142, altitude: 850 },
+      contract: { title: 'Recover Supplies', objective: 'Reach the wreck', completed: 1, total: 3 },
+    },
     workspace: {
       servers: {
         session_token: 'tok-live-1',
@@ -19,18 +31,6 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
         region: 'US East',
         location: 'ORISON',
         joined_at: Date.now() / 1000 - 300,
-        sc_telemetry: {
-          connected: true,
-          observed_at: Date.now() / 1000,
-          player_name: 'Pilot <North>',
-          role: 'Pilot',
-          credit_balance: 12450,
-          crime_stat: 0,
-          jurisdiction: 'Stanton',
-          vitals: { health: { current: 100, maximum: 100 } },
-          vehicle: { name: 'Aegis Avenger', mode: 'NAV', speed: 142, altitude: 850 },
-          contract: { title: 'Recover Supplies', objective: 'Reach the wreck', completed: 1, total: 3 },
-        },
         hop: '1st join',
         cooldowns: [{ label: 'Hangar Sweep', remaining: '42m' }],
         shard_observation: { visits: 3, first_recorded_local: '2026-11-20 10:00:00', explanation: 'Local PC observation' },
@@ -96,13 +96,20 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       srvSection.textContent?.includes('ORISON') &&
       srvSection.textContent?.includes('SnarePilot'),
   );
-  checks.live_telemetry_vehicle_and_contract_rendered = Boolean(
-    srvSection.textContent?.includes('Aegis Avenger') &&
-    srvSection.textContent?.includes('Recover Supplies'),
+  const telemetrySection = root.querySelector<HTMLElement>('#ss-view-telemetry')!;
+  const gameStateCard = telemetrySection.querySelector<HTMLElement>('#ss-telem-game-state');
+  checks.player_vehicle_contract_telemetry_is_on_telemetry_page = Boolean(
+    telemetrySection.textContent?.includes('Aegis Avenger') &&
+    telemetrySection.textContent?.includes('Recover Supplies'),
   );
-  checks.live_telemetry_escapes_player_text = Boolean(
-    srvSection.querySelector('#ss-srv-telemetry')?.innerHTML.includes('Pilot &lt;North&gt;') &&
-    !srvSection.querySelector('north'),
+  checks.player_telemetry_text_is_escaped = Boolean(
+    gameStateCard?.innerHTML.includes('Pilot &lt;North&gt;') &&
+    !gameStateCard.querySelector('north'),
+  );
+  checks.servers_page_excludes_player_and_vehicle_details = Boolean(
+    !srvSection.textContent?.includes('Pilot <North>') &&
+    !srvSection.textContent?.includes('Aegis Avenger') &&
+    !srvSection.textContent?.includes('Recover Supplies'),
   );
 
   // Save edited session note & rename shard
