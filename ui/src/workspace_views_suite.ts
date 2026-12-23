@@ -295,7 +295,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
           confirmed: 2,
           decision: 'Watching for prompts',
         },
-        auto_share: { fresh: true, enabled: false, party_member_count: 2, status: 'Automatic sharing is off.' },
+        auto_share: { fresh: true, enabled: false, status: 'Automatic sharing is off.' },
       },
     },
   });
@@ -331,7 +331,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   const autoShareTextBeforeUpdate = autoShareCb.parentElement?.textContent;
   bridge.publish({
     mode: 'acceptance',
-    workspace: { acceptance: { auto_share: { fresh: true, enabled: false, party_member_count: 2, status: 'Changing countdown…', due_at: 12345 } } },
+    workspace: { acceptance: { auto_share: { fresh: true, enabled: false, status: 'Changing countdown…', due_at: 12345 } } },
   });
   checks.auto_share_copy_does_not_shift = autoShareCb.parentElement?.textContent === autoShareTextBeforeUpdate;
   autoShareCb.checked = true;

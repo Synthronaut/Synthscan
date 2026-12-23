@@ -1088,7 +1088,6 @@ export interface AcceptanceWorkspaceState {
     enabled?: boolean;
     due_at?: number;
     last_at?: number;
-    party_member_count?: number;
     status?: string;
   };
   status_message?: string;

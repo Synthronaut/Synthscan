@@ -38,7 +38,6 @@ export class AcceptanceViewController {
       autoShare: autoShare ? {
         fresh: autoShare.fresh,
         enabled: autoShare.enabled,
-        party_member_count: autoShare.party_member_count,
       } : null,
       autoLaunchMode: this.state.auto_launch_mode,
       msg: this.state.status_message,
@@ -123,9 +122,7 @@ export class AcceptanceViewController {
     const autoShareDetails = !autoShare.fresh
       ? 'Party service is waiting for a live session.'
       : autoShareActive
-        ? autoShare.party_member_count && autoShare.party_member_count > 1
-          ? 'On · watching for party or contract changes.'
-          : 'On · waiting for a party.'
+        ? 'On · waiting for active contracts to share.'
         : 'Automatic sharing is off.';
 
     body.innerHTML = `
