@@ -21,7 +21,7 @@ The game-text option is visible before first setup. Uncheck it for HUD/library u
 - `native/game_text/<channel-path-hash>/journal.json`: original existence/hashes, owned versions, created directories, cleanup outcomes and recorded discretionary permissions.
 - The same directory holds original and recovery copies. Repeated updates retain only the latest referenced full written copy, avoiding a new full localization backup on every reputation change. Original recovery copies and explicit legacy archives remain available.
 - `%LOCALAPPDATA%/SynthScan/reference/<build-id>` and `reference/active`: locally extracted records/artwork, outside LIVE. Reference generations can use substantial disk space.
-- Ordinary per-user shortcuts, optional Startup watcher shortcut and Windows uninstall registration. Launch-with-game uses a user process, not a service.
+- Ordinary per-user shortcuts, an optional Windows process-event Scheduled Task, and Windows uninstall registration. The task is dormant while RSI Launcher and Star Citizen are closed. With **RSI Launcher** selected, a lightweight session helper waits for Star Citizen while the launcher is open, then exits after the game closes, even when RSI Launcher remains in the tray. With **Star Citizen** selected, the helper starts only when the game starts. **Never** removes the trigger.
 
 Player records and restoration journals are excluded from public source/package staging and retained during uninstall so the library and recovery evidence are not lost.
 

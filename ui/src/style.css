@@ -6725,6 +6725,24 @@ body,
   accent-color: #62ccff;
 }
 
+.ss-set-toggle-card input[type="radio"] {
+  flex: 0 0 16px;
+  margin: 3px 0 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #62ccff;
+}
+
+.ss-auto-launch-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .ss-set-toggle-card strong {
   display: block;
   color: #eef3f7;

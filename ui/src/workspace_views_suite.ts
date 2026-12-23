@@ -265,7 +265,9 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   checks.settings_tabs_and_commands_work = Boolean(
     !setSection.hidden &&
       setSection.textContent?.includes('…9abc') &&
-      bridge.commands.some((c) => c.action === 'settings_save_general' && c.auto_start === true) &&
+      !setSection.querySelector('[data-set-general-key="auto_start"]') &&
+      setSection.querySelector('[data-set-action="open_acceptance"]') &&
+      bridge.commands.some((c) => c.action === 'settings_save_general') &&
       bridge.commands.some((c) => c.action === 'settings_save_hotkeys' && c.toggle_key === 134 && c.cycle_key === 135) &&
       bridge.commands.some((c) => c.action === 'settings_save_privacy' && c.paused === true) &&
       bridge.commands.some((c) => c.action === 'settings_save_uex' && c.operation === 'connect') &&
@@ -277,6 +279,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
     mode: 'acceptance',
     workspace: {
       acceptance: {
+        auto_launch_mode: 'off',
         prefs: {
           enabled: true,
           party_enabled: false,
@@ -301,6 +304,15 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   const partyPrefCb = accSection.querySelector<HTMLInputElement>('[data-acc-pref="party_enabled"]')!;
   partyPrefCb.checked = true;
   partyPrefCb.dispatchEvent(new Event('change', { bubbles: true }));
+  const gameLaunchRadio = accSection.querySelector<HTMLInputElement>('[data-auto-launch-mode="game"]')!;
+  gameLaunchRadio.checked = true;
+  gameLaunchRadio.dispatchEvent(new Event('change', { bubbles: true }));
+  checks.auto_launch_options_work = Boolean(
+    accSection.textContent?.includes('RSI Launcher') &&
+      accSection.textContent?.includes('Star Citizen') &&
+      accSection.textContent?.includes('Never') &&
+      bridge.commands.some((c) => c.action === 'auto_launch_save' && c.mode === 'game'),
+  );
   checks.acceptance_renders_and_saves_prefs = Boolean(
     !accSection.hidden &&
       accSection.textContent?.includes('WATCHING') &&

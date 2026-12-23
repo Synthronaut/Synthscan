@@ -1,11 +1,14 @@
 """Tests for zero-background Event 4688 launch trigger and single-exe helper routing."""
 from pathlib import Path
+import json
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from app_lifecycle import helper_command
-from tools.setup_launch_trigger import build_event_subscription, build_trigger_task_xml
+import native_control
+from native_control import active_session_present
+from tools.setup_launch_trigger import build_event_subscription, build_trigger_task_xml, discover_trigger_targets
 
 
 class LaunchTriggerTests(unittest.TestCase):
@@ -45,6 +48,43 @@ class LaunchTriggerTests(unittest.TestCase):
             self.assertEqual(cmd[0], str(synth))
             self.assertEqual(cmd[1], '--py')
             self.assertTrue(cmd[-1] == '--status')
+
+    def test_trigger_mode_targets_only_the_selected_executable_family(self):
+        launcher = Path(r'C:\RSI\RSI Launcher.exe')
+        game = Path(r'E:\LIVE\Bin64\StarCitizen.exe')
+        with patch('tools.setup_launch_trigger.discover_rsi_launcher', return_value=[launcher]), \
+             patch('tools.setup_launch_trigger.discover_game_executables', return_value=[game]):
+            self.assertEqual(discover_trigger_targets(Path('.'), 'launcher'), [launcher])
+            self.assertEqual(discover_trigger_targets(Path('.'), 'game'), [game])
+            self.assertEqual(discover_trigger_targets(Path('.'), 'off'), [])
+
+    def test_active_launcher_waits_for_game_then_game_exit_ends_session(self):
+        self.assertTrue(active_session_present([], [100], False))
+        self.assertTrue(active_session_present([200], [100], True))
+        self.assertFalse(active_session_present([], [100], True))
+        self.assertFalse(active_session_present([], [], False))
+
+    def test_auto_launch_choice_persists_and_off_removes_trigger(self):
+        with tempfile.TemporaryDirectory() as d, \
+             patch.object(native_control, 'DATA', Path(d)), \
+             patch('tools.setup_launch_trigger.install_trigger') as install, \
+             patch('tools.setup_launch_trigger.uninstall_trigger') as uninstall:
+            native_control.configure_auto_launch('game')
+            install.assert_called_once_with(Path(d), 'game')
+            self.assertEqual(json.loads((Path(d) / 'auto_launch_mode.json').read_text())['mode'], 'game')
+            native_control.configure_auto_launch('off')
+            uninstall.assert_called_once_with(Path(d))
+            self.assertEqual(json.loads((Path(d) / 'auto_launch_mode.json').read_text())['mode'], 'off')
+
+    def test_enabling_during_an_active_game_starts_the_session_helper_once(self):
+        with tempfile.TemporaryDirectory() as d, \
+             patch.object(native_control, 'DATA', Path(d)), \
+             patch.object(native_control, 'game_process_ids', return_value={200}), \
+             patch.object(native_control, 'launcher_process_ids', return_value=set()), \
+             patch.object(native_control, 'start_active_watcher') as spawn, \
+             patch('tools.setup_launch_trigger.install_trigger'):
+            native_control.configure_auto_launch('game')
+            spawn.assert_called_once()
 
 
 if __name__ == '__main__':

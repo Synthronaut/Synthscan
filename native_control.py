@@ -90,6 +90,16 @@ def setup_busy():
     from setup_status import ready
     return not ready()
 
+def active_session_present(games, launchers, seen_game):
+    """Wait for the game after launcher start, then end with the game itself."""
+    return bool(games) if seen_game else bool(launchers)
+
+def start_active_watcher():
+    command = helper_command('native_control.py', '--watch-active')
+    return subprocess.Popen(command, cwd=ROOT, stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+
 def watch(active_only=False):
     lock=SingleInstance('watcher-active' if active_only else 'watcher')
     if not lock.acquired:return
@@ -105,12 +115,14 @@ def watch(active_only=False):
     strings_guard=GuardService(DATA,BINARY) if enabled('synthstrings') else IdleProvider()
     from launcher_activity import LauncherActivity
     launcher_activity=LauncherActivity(DATA,enabled=enabled('synthstrings'))
-    last_error='';process=None;seen_active=False;absent_since=None
+    last_error='';process=None;seen_active=False;seen_game=False;absent_since=None
     try:
         while True:
             try:
                 games=game_process_ids();running=native_running();ready=native_ready()
                 launchers=launcher_process_ids()
+                if games:
+                    seen_game=True
                 launcher_activity.update(launchers,games)
                 strings_guard.tick()
                 if process is not None and process.poll() is not None:
@@ -129,7 +141,12 @@ def watch(active_only=False):
                             error=last_error,attempts=policy.attempts,voluntary_exit=policy.suppressed))
                 if active_only:
                     strings_busy = bool(getattr(strings_guard, 'futures', None))
-                    if games or launchers or strings_busy:
+                    # Before the first game process, an RSI Launcher launch is
+                    # the session we are waiting inside. Once the game has
+                    # started, its exit ends this helper even if RSI Launcher
+                    # stays minimized in the tray.
+                    session_active = active_session_present(games, launchers, seen_game)
+                    if session_active or strings_busy:
                         seen_active = True
                         absent_since = None
                     else:
@@ -153,6 +170,25 @@ def install():
     validate_binary();atomic_json(TARGET,dict(schema=1,target='native',binary=str(BINARY)))
     from tools.setup_launch_trigger import install_trigger
     install_trigger(DATA)
+    atomic_json(DATA/'auto_launch_mode.json',dict(mode='launcher',at=time.time()))
+
+def configure_auto_launch(mode):
+    from tools.setup_launch_trigger import AUTO_LAUNCH_MODES, install_trigger, uninstall_trigger
+    if mode not in AUTO_LAUNCH_MODES:
+        raise ValueError('Automatic launch must be launcher, game, or off.')
+    if mode == 'off':
+        uninstall_trigger(DATA)
+    else:
+        install_trigger(DATA, mode)
+    atomic_json(DATA/'auto_launch_mode.json',dict(mode=mode,at=time.time()))
+    if (mode == 'launcher' and (launcher_process_ids() or game_process_ids())) or \
+       (mode == 'game' and game_process_ids()):
+        start_active_watcher()
+    atomic_json(DATA/'control_status.json',dict(at=time.time(),ok=True,message={
+        'launcher':'SynthScan will start with the RSI Launcher and wait for Star Citizen.',
+        'game':'SynthScan will start when Star Citizen starts.',
+        'off':'Automatic SynthScan launch is off.'
+    }[mode]))
 
 def launch_game():
     from tools.setup_launch_trigger import discover_rsi_launcher
@@ -167,6 +203,7 @@ def main():
     p.add_argument('--watch',action='store_true');p.add_argument('--watch-active',action='store_true');p.add_argument('--launch-game',action='store_true')
     p.add_argument('--install',action='store_true');p.add_argument('--uninstall',action='store_true')
     p.add_argument('--install-trigger',action='store_true');p.add_argument('--uninstall-trigger',action='store_true')
+    p.add_argument('--auto-launch-mode',choices=('launcher','game','off'))
     p.add_argument('--status',action='store_true')
     p.add_argument('--timing',type=int,metavar='OWNER_PID')
     p.add_argument('--network',type=int,metavar='OWNER_PID')
@@ -176,12 +213,12 @@ def main():
     DATA.mkdir(parents=True,exist_ok=True)
     logging.basicConfig(filename=DATA/'native_control.log',level=logging.INFO)
     try:
-        if args.watch or args.watch_active:watch(active_only=args.watch_active or args.watch)
+        if args.auto_launch_mode is not None:configure_auto_launch(args.auto_launch_mode)
+        elif args.watch or args.watch_active:watch(active_only=args.watch_active or args.watch)
         elif args.launch_game:launch_game()
         elif args.install or args.install_trigger:install()
         elif args.uninstall or args.uninstall_trigger:
-            from tools.setup_launch_trigger import uninstall_trigger
-            uninstall_trigger(DATA)
+            configure_auto_launch('off')
         elif args.launch:launch(args.autostart)
         elif args.setup_telemetry:
             import getpass

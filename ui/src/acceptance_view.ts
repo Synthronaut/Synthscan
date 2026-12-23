@@ -35,6 +35,7 @@ export class AcceptanceViewController {
       prefs: this.state.prefs,
       status: this.state.status,
       autoShare,
+      autoLaunchMode: this.state.auto_launch_mode,
       autoShareSecond: autoShare?.enabled && autoShare.due_at ? Math.ceil(autoShare.due_at - Date.now() / 1000) : 0,
       msg: this.state.status_message,
     });
@@ -52,6 +53,14 @@ export class AcceptanceViewController {
       if (el?.dataset.autoShare === 'true') {
         void this.bridge.sendCommand({ action: 'set_auto_share_contracts', confirmed: true, enabled: el.checked });
         this.callbacks.onNotice?.(el.checked ? 'Enabling automatic contract sharing…' : 'Pausing automatic contract sharing…');
+        return;
+      }
+      if (el?.dataset.autoLaunchMode) {
+        const mode = el.dataset.autoLaunchMode;
+        void this.bridge.sendCommand({ action: 'auto_launch_save', mode });
+        this.callbacks.onNotice?.(mode === 'off'
+          ? 'Turning off automatic SynthScan launch…'
+          : `Setting SynthScan to start with ${mode === 'launcher' ? 'RSI Launcher' : 'Star Citizen'}…`);
         return;
       }
       if (!el?.dataset.accPref) return;
@@ -91,6 +100,9 @@ export class AcceptanceViewController {
     const p = this.state?.prefs ?? {};
     const st = this.state?.status ?? {};
     const autoShare = this.state?.auto_share ?? {};
+    const autoLaunchMode = ['launcher', 'game', 'off'].includes(this.state?.auto_launch_mode ?? '')
+      ? this.state?.auto_launch_mode
+      : 'off';
     const fresh = Boolean(st.fresh);
     const armed = Boolean(st.armed);
 
@@ -124,6 +136,25 @@ export class AcceptanceViewController {
 
     body.innerHTML = `
       ${this.state?.status_message ? `<div class="ss-set-status-banner">${esc(this.state.status_message)}</div>` : ''}
+
+      <div class="ss-card ss-set-card ss-auto-launch-card">
+        <div class="ss-section-heading">START SYNTHSCAN WITH</div>
+        <fieldset class="ss-auto-launch-options" aria-label="Automatically start SynthScan">
+          <label class="ss-set-toggle-card ${autoLaunchMode === 'launcher' ? 'is-on' : ''}">
+            <input type="radio" name="ss-auto-launch-mode" data-auto-launch-mode="launcher" value="launcher" ${autoLaunchMode === 'launcher' ? 'checked' : ''} />
+            <div><strong>RSI Launcher</strong><span>A small helper waits while the launcher is open, then opens SynthScan with the game. It exits after the game closes.</span></div>
+          </label>
+          <label class="ss-set-toggle-card ${autoLaunchMode === 'game' ? 'is-on' : ''}">
+            <input type="radio" name="ss-auto-launch-mode" data-auto-launch-mode="game" value="game" ${autoLaunchMode === 'game' ? 'checked' : ''} />
+            <div><strong>Star Citizen</strong><span>Open SynthScan only when the game process starts.</span></div>
+          </label>
+          <label class="ss-set-toggle-card ${autoLaunchMode === 'off' ? 'is-on' : ''}">
+            <input type="radio" name="ss-auto-launch-mode" data-auto-launch-mode="off" value="off" ${autoLaunchMode === 'off' ? 'checked' : ''} />
+            <div><strong>Never</strong><span>Remove the automatic launch trigger. Open SynthScan manually when you want it.</span></div>
+          </label>
+        </fieldset>
+        <div class="ss-set-footnote ss-muted-text">Windows starts a short-lived process trigger on launch events. No SynthScan watcher runs while both the RSI Launcher and Star Citizen are closed. Choosing an option applies it immediately.</div>
+      </div>
 
       <div class="ss-card ss-acc-status-card">
         <div class="ss-set-head-row">

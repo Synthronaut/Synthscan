@@ -1064,6 +1064,7 @@ export interface SettingsWorkspaceState {
 }
 
 export interface AcceptanceWorkspaceState {
+  auto_launch_mode?: 'launcher' | 'game' | 'off' | string;
   prefs?: {
     enabled?: boolean;
     party_enabled?: boolean;
@@ -1513,6 +1514,7 @@ export type DesktopCommandAction =
   | 'settings_open_privacy_preview'
   | 'settings_open_modules'
   | 'acceptance_save_prefs'
+  | 'auto_launch_save'
   | 'nav_arm'
   | 'nav_select'
   | 'nav_cancel'

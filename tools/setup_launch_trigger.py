@@ -8,6 +8,7 @@ import argparse
 import ctypes
 from ctypes import wintypes as w
 import getpass
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -25,6 +26,7 @@ from refinery_orders import atomic_json
 
 TASK_NAME = 'SynthScanGameTrigger'
 PROCESS_CREATION_SUBCATEGORY_GUID = '{0CCE922B-69AE-11D9-BED3-505054503030}'
+AUTO_LAUNCH_MODES = {'launcher', 'game', 'off'}
 
 
 def _canonical_exe(path: Path) -> Path | None:
@@ -121,10 +123,13 @@ def discover_game_executables(profile: Path = PROFILE) -> list[Path]:
     return found
 
 
-def discover_trigger_targets(profile: Path = PROFILE) -> list[Path]:
+def discover_trigger_targets(profile: Path = PROFILE, mode: str = 'launcher') -> list[Path]:
+    if mode not in AUTO_LAUNCH_MODES - {'off'}:
+        return []
     seen: set[str] = set()
     targets: list[Path] = []
-    for path in [*discover_rsi_launcher(), *discover_game_executables(profile)]:
+    paths = discover_rsi_launcher() if mode == 'launcher' else discover_game_executables(profile)
+    for path in paths:
         norm = os.path.normcase(str(path))
         if norm not in seen:
             seen.add(norm)
@@ -239,18 +244,30 @@ def trigger_xml() -> str:
         return ''
 
 
-def trigger_needs_refresh(profile: Path = PROFILE) -> bool:
+def trigger_needs_refresh(profile: Path = PROFILE, mode: str | None = None) -> bool:
     if not trigger_installed():
         return False
+    if mode is None:
+        try:
+            mode = json.loads((Path(profile) / 'auto_launch_mode.json').read_text(encoding='utf-8')).get('mode', 'launcher')
+        except (OSError, ValueError, AttributeError):
+            mode = 'launcher'
+    if mode not in AUTO_LAUNCH_MODES - {'off'}:
+        return True
     xml = trigger_xml()
     if not xml:
         return True
     executable, _, _ = trigger_command()
     if str(executable).casefold() not in xml.casefold():
         return True
-    for target in discover_trigger_targets(profile):
+    expected = discover_trigger_targets(profile, mode)
+    all_targets = [*discover_rsi_launcher(), *discover_game_executables(profile)]
+    for target in expected:
         if str(target).casefold() not in xml.casefold():
             return True
+    expected_names = {os.path.normcase(str(target)) for target in expected}
+    if any(os.path.normcase(str(target)) not in expected_names and str(target).casefold() in xml.casefold() for target in all_targets):
+        return True
     return False
 
 
@@ -311,9 +328,11 @@ def _run_elevated_sync(args: list[str]) -> None:
             kernel32.CloseHandle(info.hProcess)
 
 
-def _apply_install_elevated(user_account: str, profile: Path = PROFILE) -> None:
+def _apply_install_elevated(user_account: str, profile: Path = PROFILE, mode: str = 'launcher') -> None:
     if not ctypes.windll.shell32.IsUserAnAdmin():
         raise PermissionError('Administrator approval is required to register the launch trigger.')
+    if mode not in AUTO_LAUNCH_MODES - {'off'}:
+        raise ValueError(f'Unsupported automatic launch mode: {mode}')
     audit = subprocess.run(
         ['auditpol', '/set', f'/subcategory:{PROCESS_CREATION_SUBCATEGORY_GUID}', '/success:enable'],
         capture_output=True, text=True, timeout=15,
@@ -322,7 +341,9 @@ def _apply_install_elevated(user_account: str, profile: Path = PROFILE) -> None:
     if audit.returncode != 0:
         raise RuntimeError(audit.stderr.strip() or audit.stdout.strip() or 'Failed to enable Process Creation auditing.')
     executable, arguments, cwd = trigger_command()
-    targets = discover_trigger_targets(profile)
+    targets = discover_trigger_targets(profile, mode)
+    if not targets:
+        raise ValueError('No matching RSI Launcher or Star Citizen executable was found for this launch choice.')
     xml_path = profile / 'launch_trigger_task.xml'
     profile.mkdir(parents=True, exist_ok=True)
     xml_path.write_text(build_trigger_task_xml(executable, arguments, cwd, user_account, targets), encoding='utf-16')
@@ -353,18 +374,26 @@ def _remove_legacy_startup_watcher() -> None:
     from app_lifecycle import instance_running
     shortcut_path().unlink(missing_ok=True)
     send_signal('watcher-stop')
+    send_signal('watcher-active-stop')
     deadline = time.monotonic() + 3
-    while instance_running('watcher') and time.monotonic() < deadline:
+    while (instance_running('watcher') or instance_running('watcher-active')) and time.monotonic() < deadline:
         time.sleep(0.05)
 
 
-def install_trigger(profile: Path = PROFILE) -> None:
+def install_trigger(profile: Path = PROFILE, mode: str | None = None) -> None:
     _remove_legacy_startup_watcher()
+    if mode is None:
+        try:
+            mode = json.loads((Path(profile) / 'auto_launch_mode.json').read_text(encoding='utf-8')).get('mode', 'launcher')
+        except (OSError, ValueError, AttributeError):
+            mode = 'launcher'
+    if mode not in AUTO_LAUNCH_MODES - {'off'}:
+        raise ValueError(f'Unsupported automatic launch mode: {mode}')
     user_acct = f"{os.environ.get('USERDOMAIN', '')}\\{getpass.getuser()}".lstrip('\\')
     if ctypes.windll.shell32.IsUserAnAdmin():
-        _apply_install_elevated(user_acct, profile)
+        _apply_install_elevated(user_acct, profile, mode)
     else:
-        _run_elevated_sync(['--install', '--user', user_acct, '--profile', str(profile)])
+        _run_elevated_sync(['--install', '--user', user_acct, '--profile', str(profile), '--mode', mode])
     atomic_json(Path(profile) / 'watcher_status.json', dict(at=time.time(), running=False, trigger_installed=True, error=''))
 
 
@@ -386,10 +415,11 @@ def main() -> None:
     group.add_argument('--uninstall', action='store_true')
     parser.add_argument('--user', default=f"{os.environ.get('USERDOMAIN', '')}\\{getpass.getuser()}".lstrip('\\'))
     parser.add_argument('--profile', type=Path, default=PROFILE)
+    parser.add_argument('--mode', choices=('launcher', 'game'), default='launcher')
     args = parser.parse_args()
     try:
         if args.install:
-            _apply_install_elevated(args.user, args.profile)
+            _apply_install_elevated(args.user, args.profile, args.mode)
         else:
             _apply_uninstall_elevated()
     except Exception as exc:

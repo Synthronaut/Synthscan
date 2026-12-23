@@ -55,7 +55,6 @@ export class SettingsViewController {
 
   // Local drafts so interactive controls stay smooth
   private draftGeneral = {
-    auto_start: false,
     scan_on_launch: true,
     show_hud: true,
     session_strip: true,
@@ -88,7 +87,6 @@ export class SettingsViewController {
     const g = this.state.general;
     if (g && !this.generalDirty) {
       this.draftGeneral = {
-        auto_start: Boolean(g.auto_start),
         scan_on_launch: Boolean(g.scan_on_launch),
         show_hud: Boolean(g.show_hud),
         session_strip: Boolean(g.session_strip),
@@ -165,7 +163,6 @@ export class SettingsViewController {
         this.generalDirty = false;
         void this.bridge.sendCommand({
           action: 'settings_save_general',
-          auto_start: this.draftGeneral.auto_start,
           scan_on_launch: this.draftGeneral.scan_on_launch,
           show_hud: this.draftGeneral.show_hud,
           session_strip: this.draftGeneral.session_strip,
@@ -345,15 +342,11 @@ export class SettingsViewController {
         <div class="ss-set-grid">
           <div class="ss-card ss-set-card">
             <div class="ss-section-heading">LAUNCH &amp; OVERLAY BEHAVIOR</div>
+            <div class="ss-set-footnote ss-muted-text">Choose when SynthScan starts in <strong>Automations</strong>. Its Windows trigger runs only after RSI Launcher or Star Citizen starts.</div>
+            <div class="ss-set-actions">
+              <button type="button" class="ss-btn ss-btn-default" data-set-action="open_acceptance">Choose automatic launch in Automations</button>
+            </div>
             <div class="ss-set-toggle-list">
-              <label class="ss-set-toggle-card ${this.draftGeneral.auto_start ? 'is-on' : ''}">
-                <input type="checkbox" data-set-general-key="auto_start" ${this.draftGeneral.auto_start ? 'checked' : ''} />
-                <div>
-                  <strong>Open SynthScan with Star Citizen</strong>
-                  <span>Uses a Windows process trigger (no 24/7 background watcher) to launch when RSI Launcher or Star Citizen starts, and exits when the game closes.</span>
-                </div>
-              </label>
-
               ${g.screen_reading !== false ? `
                 <label class="ss-set-toggle-card ${this.draftGeneral.scan_on_launch ? 'is-on' : ''}">
                   <input type="checkbox" data-set-general-key="scan_on_launch" ${this.draftGeneral.scan_on_launch ? 'checked' : ''} />

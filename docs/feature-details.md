@@ -170,6 +170,11 @@ Start Menu and desktop shortcuts are created. **Launch with Star Citizen** is
 selected by default; untick it in the installer or change it later under
 **More → Startup & HUD settings**. SynthScan reserves no global hotkeys. Use the HUD buttons and tray menu.
 
+Automatic SynthScan launch is controlled in **Automations**: start on RSI
+Launcher, start on the Star Citizen process, or never. Windows starts an event
+trigger only when the selected program opens; there is no resident watcher while
+both are closed. The session helper exits after Star Citizen closes.
+
 **More → Setup & reputation status** shows login, sync and restart status. It
 offers Retry, Repair setup, Choose game folder, and a Windows permission repair
 if game text is read-only. Normal setup requires no console commands, Python

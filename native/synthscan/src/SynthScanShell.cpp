@@ -342,6 +342,12 @@ bool launchTriggerInstalled(){
     return found;
 }
 bool autoStartEnabled(){return launchTriggerInstalled()||std::filesystem::exists(startupLink());}
+std::string autoLaunchMode(){
+    const auto saved=read(data/L"auto_launch_mode.json",4096);
+    const auto mode=saved.textOr("mode");
+    if(mode=="launcher"||mode=="game"||mode=="off")return mode;
+    return autoStartEnabled()?"launcher":"off";
+}
 bool spawnPython(const wchar_t* script,const std::vector<std::wstring>& args,HANDLE* result=nullptr){
     Json runtime=read(SCMiner::AppPaths::program()/L"native_runtime.json");
     auto py=wide(runtime.textOr("pythonw"));if(py.empty())return false;
@@ -954,9 +960,20 @@ void rebuild(int tab){
         const wchar_t* labels[]={L"Automatically accept shared contracts",L"Automatically accept party invitations",L"Automatically accept friend requests",L"Hide global chat after joining (F12)",L"Hide alerts on the status HUD (remove ALERTS & popups)"};
         const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat","hide_hud_alerts"};
         const int ids[]={330,331,332,333,337};
-        control(L"STATIC",L"Choose automatic request acceptance, on-join actions, and status HUD alerts.",SS_LEFT,28,118,770,26,0);
-        for(int i=0;i<5;++i){control(L"BUTTON",labels[i],BS_AUTOCHECKBOX|WS_TABSTOP,28,158+i*42,760,30,ids[i]);SendDlgItemMessageW(panel,ids[i],BM_SETCHECK,flag(prefs,keys[i],false)?BST_CHECKED:BST_UNCHECKED,0);}
-        control(L"STATIC",L"Keep Star Citizen focused. Game menus can block the accept key; SynthScan retries while the request is still active.\r\nGlobal chat: presses F12 once after loading finishes, only with the game focused. Applies to future joins; keep the chat toggle bound to F12.\r\nStatus HUD alerts: removes the ALERTS counter and sliding toast banners from the top game overlay.",SS_LEFT,28,390,770,112,0);
+        control(L"STATIC",L"AUTOMATIC SYNTHSCAN LAUNCH",SS_LEFT,28,116,770,22,0);
+        const auto launchMode=autoLaunchMode();
+        const wchar_t* launchLabels[]={L"With RSI Launcher",L"With Star Citizen",L"Never"};
+        const int launchIds[]={370,371,372};
+        for(int i=0;i<3;++i){
+            const DWORD style=BS_AUTORADIOBUTTON|WS_TABSTOP|(i==0?WS_GROUP:0);
+            control(L"BUTTON",launchLabels[i],style,28+i*260,143,250,28,launchIds[i]);
+            SendDlgItemMessageW(panel,launchIds[i],BM_SETCHECK,
+                ((i==0&&launchMode=="launcher")||(i==1&&launchMode=="game")||(i==2&&launchMode=="off"))?BST_CHECKED:BST_UNCHECKED,0);
+        }
+        control(L"STATIC",L"Launcher mode runs a small helper while the launcher is open, waits for the game, then exits after the game closes.",SS_LEFT,28,172,790,22,0);
+        control(L"STATIC",L"Choose automatic request acceptance, on-join actions, and status HUD alerts.",SS_LEFT,28,202,770,26,0);
+        for(int i=0;i<5;++i){control(L"BUTTON",labels[i],BS_AUTOCHECKBOX|WS_TABSTOP,28,238+i*38,760,30,ids[i]);SendDlgItemMessageW(panel,ids[i],BM_SETCHECK,flag(prefs,keys[i],false)?BST_CHECKED:BST_UNCHECKED,0);}
+        control(L"STATIC",L"Keep Star Citizen focused. Game menus can block the accept key; SynthScan retries while the request is still active.\r\nGlobal chat: presses F12 once after loading finishes, only with the game focused. Applies to future joins; keep the chat toggle bound to F12.\r\nStatus HUD alerts: removes the ALERTS counter and sliding toast banners from the top game overlay.",SS_LEFT,28,438,770,112,0);
         return;
     }
     if(tab==6){
@@ -971,7 +988,7 @@ void rebuild(int tab){
         const bool activity=!availableHudModes().empty();
         int y=122;
         auto check=[&](const wchar_t* label,int id,bool value){auto h=control(L"BUTTON",label,BS_AUTOCHECKBOX,28,y,790,28,id);SendMessageW(h,BM_SETCHECK,value?BST_CHECKED:BST_UNCHECKED,0);y+=36;return h;};
-        autoCheck=check(L"Open SynthScan with Star Citizen",301,autoStartEnabled());
+        autoCheck=control(L"BUTTON",L"Choose automatic launch in Automations",BS_PUSHBUTTON,28,y,390,30,301);y+=38;
         scanCheck=feature("mining_recognition")&&feature("mining_tools")?check(L"Start mining scans automatically with the game",302,scanOnLaunch):nullptr;
         hudCheck=activity?check(L"Show activity HUD",303,hudVisible):nullptr;
         sessionCheck=feature("server_hud")?check(L"Show the server information ribbon",304,showSession):nullptr;
@@ -1058,21 +1075,13 @@ void saveOptions(){
     if(sessionCheck)showSession=SendMessageW(sessionCheck,BM_GETCHECK,0,0)==BST_CHECKED;
     if(GetDlgItem(panel,311))snareAlerts=SendDlgItemMessageW(panel,311,BM_GETCHECK,0,0)==BST_CHECKED;
     bool wantHud=hudCheck?SendMessageW(hudCheck,BM_GETCHECK,0,0)==BST_CHECKED:hudVisible;
-    bool wantAuto=SendMessageW(autoCheck,BM_GETCHECK,0,0)==BST_CHECKED;
     showHud(wantHud);applyHotkey();saveSettings();
-    const bool hasTrigger=launchTriggerInstalled();
-    const bool hasLegacy=std::filesystem::exists(startupLink());
-    const bool needsInstall=wantAuto&&!hasTrigger;
-    const bool needsUninstall=!wantAuto&&(hasTrigger||hasLegacy);
-    if((needsInstall||needsUninstall)&&!testing){
-        if(controlProcess){note="A startup change is already running.";return;}
-        if(!spawnPython(L"native_control.py",{wantAuto?L"--install":L"--uninstall"},&controlProcess))note="Could not start the startup helper.";
-        else{note="Applying launch trigger…";controlCompleted="Launch trigger updated.";}
-    }else note="Settings saved.";
+    note="Startup & HUD settings saved.";
     InvalidateRect(mining->windowHandle(),nullptr,FALSE);SetWindowTextW(status,wide(note).c_str());
 }
 void handleAction(int id){
     if(!SynthEdition::screenReading&&id==214){note="Screen reading is not installed in Standard.";return;}
+    if(currentTab==4&&id==301){rebuild(5);return;}
     if(currentTab==4&&id==342){if(testing)command(obj({{"action",str("modules")}}));else spawnPython(L"module_ui.py",{});return;}
     if(currentTab==4&&(id==362||id==363)){
         if(id==362){
@@ -1116,6 +1125,16 @@ void handleAction(int id){
         if(!write(data/L"contract_share_preferences.json",changed))SetWindowTextW(status,L"Could not save automations settings.");
         else SetWindowTextW(status,L"Saved. The background watcher applies this setting immediately.");
         return;
+    }
+    if(currentTab==5&&id>=370&&id<=372){
+        const wchar_t* mode=id==370?L"launcher":id==371?L"game":L"off";
+        if(testing){SetWindowTextW(status,L"Automatic launch choice selected for this test session.");return;}
+        if(controlProcess){SetWindowTextW(status,L"A Windows setup action is already running.");return;}
+        if(!spawnPython(L"native_control.py",{L"--auto-launch-mode",mode},&controlProcess)){
+            SetWindowTextW(status,L"Could not start the automatic launch setup helper.");return;
+        }
+        controlCompleted="Automatic launch setting updated.";
+        SetWindowTextW(status,L"Updating the Windows process trigger…");return;
     }
     if(currentTab==6&&(id==334||id==335)){
         write(data/L"piracy_command.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())},{"action",str(id==335?"reset_wait":"toggle_wait")}}));return;
@@ -1443,7 +1462,7 @@ void timer(){
         SynthScanNav::update(obj({{"message",str("Session service unavailable; capture and navigation paused.")},{"guidance",obj({{"unavailable",str("No fresh service state")}})}}));
         if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
     }
-    if(controlProcess){DWORD code=STILL_ACTIVE;GetExitCodeProcess(controlProcess,&code);if(code!=STILL_ACTIVE){CloseHandle(controlProcess);controlProcess=nullptr;auto cs=read(data/L"control_status.json");note=code==0?cs.textOr("message",controlCompleted):cs.textOr("error","Helper action failed. See native_control.log in your data folder.");settingsWebNote=note;if(status)SetWindowTextW(status,wide(note).c_str());if(SynthWebView::active()&&SynthHome::selectedPage()=="settings")SynthCompanion::nudgeRefresh();}}
+    if(controlProcess){DWORD code=STILL_ACTIVE;GetExitCodeProcess(controlProcess,&code);if(code!=STILL_ACTIVE){CloseHandle(controlProcess);controlProcess=nullptr;auto cs=read(data/L"control_status.json");note=code==0?cs.textOr("message",controlCompleted):cs.textOr("error","Helper action failed. See native_control.log in your data folder.");settingsWebNote=note;if(status)SetWindowTextW(status,wide(note).c_str());if(SynthWebView::active()&&(SynthHome::selectedPage()=="settings"||SynthHome::selectedPage()=="acceptance"))SynthCompanion::nudgeRefresh();}}
     tickAfk();applyHotkey();
     publishNativeStatus();
 }
@@ -1714,6 +1733,7 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
                     {"party_member_count",num(companionFresh?partyPeople.size():0)},
                     {"status",str(companionFresh?companion.textOr("party_auto_share_status"):"")}
                 })},
+                {"auto_launch_mode",str(autoLaunchMode())},
                 {"status_message",str(settingsWebNote)}
             });
         }
@@ -2000,18 +2020,25 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             showSession=flag(cmd,"session_strip",showSession);
             snareAlerts=flag(cmd,"snare_alerts",snareAlerts);
             bool wantHud=flag(cmd,"show_hud",hudVisible);
-            bool wantAuto=flag(cmd,"auto_start",autoStartEnabled());
             showHud(wantHud);applyHotkey();saveSettings();
-            const bool hasTrigger=launchTriggerInstalled();
-            const bool hasLegacy=std::filesystem::exists(startupLink());
-            const bool needsInstall=wantAuto&&!hasTrigger;
-            const bool needsUninstall=!wantAuto&&(hasTrigger||hasLegacy);
-            if((needsInstall||needsUninstall)&&!testing){
-                if(controlProcess){settingsWebNote="A startup change is already running.";}
-                else if(!spawnPython(L"native_control.py",{wantAuto?L"--install":L"--uninstall"},&controlProcess)){settingsWebNote="Could not start the startup helper.";}
-                else{settingsWebNote="Applying launch trigger…";controlCompleted="Launch trigger updated.";}
-            }else{settingsWebNote="Startup & HUD settings saved.";}
+            settingsWebNote="Startup & HUD settings saved.";
             if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
+            SynthCompanion::nudgeRefresh();return true;
+        }
+        if(act=="auto_launch_save"){
+            const std::string mode=cmd.textOr("mode");
+            if(mode!="launcher"&&mode!="game"&&mode!="off"){
+                settingsWebNote="Choose RSI Launcher, Star Citizen, or no automatic launch.";
+            }else if(testing){
+                settingsWebNote="Automatic launch choice selected for this test session.";
+            }else if(controlProcess){
+                settingsWebNote="A Windows setup action is already running.";
+            }else if(!spawnPython(L"native_control.py",{L"--auto-launch-mode",wide(mode)},&controlProcess)){
+                settingsWebNote="Could not start the automatic launch setup helper.";
+            }else{
+                settingsWebNote="Updating the Windows process trigger…";
+                controlCompleted="Automatic launch setting updated.";
+            }
             SynthCompanion::nudgeRefresh();return true;
         }
         if(act=="settings_save_hotkeys"){
