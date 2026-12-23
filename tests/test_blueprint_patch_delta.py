@@ -37,10 +37,9 @@ class BlueprintPatchDeltaTests(unittest.TestCase):
         self.assertFalse(row['recipe_verified'])
         self.assertEqual(row['recipe_materials'], '')
 
-    def test_rank_and_blueprint_alerts_are_one_shot_events(self):
+    def test_blueprint_alerts_are_one_shot_events(self):
         gate = NoticeGate(100)
-        events = [dict(id='rank-a', kind='rank_up', category='career', at=101),
-                  dict(id='bp-a', kind='blueprint_acquired', category='blueprint', at=101)]
+        events = [dict(id='bp-a', kind='blueprint_acquired', category='blueprint', at=101)]
         snapshot = dict(owner_pid=42, written_at=101, events=events)
         self.assertEqual(gate.consume(snapshot, 42, None, True, 102), events)
         self.assertEqual(gate.consume(snapshot, 42, None, True, 102), [])

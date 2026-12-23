@@ -60,5 +60,5 @@ Read [docs/UPDATING_AND_RELEASES.md](docs/UPDATING_AND_RELEASES.md) before modif
 
 5. **Patch Blueprint Filter & Alerts**:
    - For each Star Citizen patch, freeze the previous patch's obtainable reward names, regenerate `data/blueprints_new_this_patch.json`, and update the visible “New in <patch>” filter. Keep recipe materials sourced from the matching game build; label unavailable recipes as unverified.
-   - Acquisition alerts must follow newly observed ownership transitions and must not replay the initial library load. Reputation rank alerts must follow measured before/after reputation snapshots crossing configured thresholds, with faction and rank details where available.
+   - Acquisition alerts must follow newly observed ownership transitions and must not replay the initial library load. Do not ship reputation rank alerts, current rank labels, rank eligibility, or point estimates unless an exact authenticated reputation source has been revalidated in the current game patch and a fresh post-patch sample is observed. Game Telemetry has no reputation field; historical snapshots and configured mission rewards are not current balances.
 

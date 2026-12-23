@@ -124,11 +124,19 @@ fully healthy based on the event markers alone.
 
 ## Recovery direction
 
-Keep the feature. Continue using account service reads where they succeed and
-keep the 5.0 telemetry balance as an independent local source. Compare samples
-from the same verified character/session carefully; when one source becomes
-unavailable, keep the other source instead of replacing history. Do not merge
-or bridge a gap across character changes, session boundaries or stale readings.
+Keep the mission timeline and independently sourced local balance history.
+Current reputation is unavailable in the audited profile: there are no
+post-patch reputation observations, the authenticated service calls fail, and
+the 5.0 Game Telemetry schema has no reputation field. Retire rank-up alerts,
+current rank eligibility, and point/run estimates until a fresh authenticated
+sample from the current patch succeeds. Hide stale values and remove only
+SynthScan-owned numeric language annotations; preserve historical snapshots,
+player records, blueprint mission rewards, and unrelated game text. Do not
+bridge stale data across characters, sessions or patch versions.
+
+Mission history and local UEC balance observations remain usable with explicit
+source labels. Their presence does not establish current reputation or prove
+mission payout attribution.
 
 Use 5.0 tracked-contract frames to enrich an existing mission when its
 definition ID agrees with an independently captured mission ID. The frame can

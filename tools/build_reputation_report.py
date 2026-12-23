@@ -1,4 +1,4 @@
-"""Render the verified own-account snapshot against build-stamped rank data."""
+"""Render a dated historical reputation observation, never a live account view."""
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -43,9 +43,11 @@ def main():
         rows.append([organization,(scope or {}).get('display_name') or record['scope'],standing,f'{score:,}',next_text,remaining])
     rows.sort(key=lambda row:(row[0],row[1]))
     observed=datetime.fromtimestamp(snapshot['read_at'],timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M:%S')
-    lines=['# Your reputation snapshot','',f'Read from the authenticated game reputation service at **{observed} Taipei (UTC+8)**. All {len(rows)} returned records matched your current character.','',
-           'This is a saved observation, not a continuously updating display. Scores are service readings; next-rank requirements are local build 12913470 configuration. Additional gates can apply. Missing tracks are unknown, not zero.','',
-           '| Organization | Track | Current standing | Current points | Next configured threshold | Points remaining |',
+    age=max(0,datetime.now(timezone.utc).timestamp()-float(snapshot['read_at']))
+    state='fresh verified reading' if age<=120 else 'historical reading; not current'
+    lines=['# Historical reputation observation','',f'Read from the authenticated game reputation service at **{observed} Taipei (UTC+8)**. This is a {state}. All {len(rows)} returned records matched the character verified at that read time.','',
+           'Scores are saved service observations; next-rank requirements are local game-data thresholds, and additional gates can apply. Missing tracks are unknown, not zero.','',
+           '| Organization | Track | Observed standing | Observed points | Next configured threshold | Points remaining at read time |',
            '|---|---|---|---:|---|---:|']
     for row in rows:lines.append('| '+' | '.join(str(v).replace('|','/').replace('\n',' ') for v in row)+' |')
     lines.extend(['','Party splitting does not change these observed balances. Attributing a change to a specific task still needs before/after observations and task context.',''])

@@ -9,7 +9,9 @@ components. Change your selection later in **Feature modules**.
 See [feature choices](docs/modules.md).
 
 A Windows companion for Star Citizen: mining assistance, blueprints, SynthStrings,
-reputation labels, a server HUD, and Mining / Piracy / Missions / Hangars / Finder activity tabs.
+a server HUD, and Mining / Piracy / Missions / Hangars / Finder activity tabs.
+Current reputation points and rank eligibility are unavailable in the audited 5.0
+profile because verified account reads are failing; old snapshots remain historical.
 
 **Citizens** is paused in this release because Star Citizen denied the live
 social service requests it needs. SynthScan makes no roster, friend, party, or
@@ -41,9 +43,10 @@ the first verified balance read in that run. Missed history is not reconstructed
 from configured rewards. **Live on/off** controls automatic mining screen reading;
 the other background tools continue to work.
 
-**Mission & Wallet Log** retains mission outcomes, reputation gains/losses and
-observed aUEC balance changes. Filter activity, compare configured rewards with
-recent participant counts, review session recaps, classify known wallet changes,
+**Mission & Wallet Log** retains mission outcomes, historical reputation changes
+when verified readings were captured, and observed aUEC balance changes. Filter
+activity, compare configured rewards with recent participant counts, review
+session recaps, classify known wallet changes,
 and export CSV, JSON or a readable HTML report. Unknown changes stay visible;
 balance polling cannot recover every individual transaction. See
 [mission and wallet history](docs/mission-wallet-log.md).
@@ -158,9 +161,10 @@ Download **SynthScan-Setup-Windows-x64.exe** from the
 1. Open the installer and choose **Install**. Python and app dependencies are included.
 2. Leave **Open SynthScan** selected. Setup detects your game and builds your local
    references automatically. The progress screen explains what is happening.
-3. Enter Star Citizen normally. When your account has been verified, SynthScan
-   shows **Your reputation is ready — restart Star Citizen**. Fully restart the
-   game when convenient. SynthScan never closes the game for you.
+3. Enter Star Citizen normally. Setup shows the status from the actual account
+   response. In the audited 5.0 profile, authenticated reputation reads are
+   unavailable, so SynthScan reports that state and does not show old points as
+   current. SynthScan never closes the game for you.
 
 Start Menu and desktop shortcuts are created. **Launch with Star Citizen** is
 selected by default; untick it in the installer or change it later under
@@ -203,30 +207,21 @@ unsigned, so Windows may show its normal security prompt. Regular installation
 uses your Windows account without administrator access. A separate permission
 prompt appears only if you choose to repair access to game text files.
 
-## Reputation beside corporation names
+## Reputation data status
 
-SynthScan reads **your verified signed-in character's reputation balances** from
-the game's authenticated service and combines them with locally extracted rank
-thresholds. It adds text such as `Corporation (249 / 800)` to that organization's
-specific English name. Shared labels such as "Neutral" are not globally edited.
-Only returned, verified balances are annotated; absent balances are not assumed 0.
+The audited 5.0 profile has no authenticated reputation observations after the
+patch and its account-service reads are failing. The 5.0 Game Telemetry stream
+does not contain reputation. SynthScan therefore hides current point totals,
+rank eligibility, run-count projections and rank-up alerts. It removes its own
+stale numeric name annotations from the managed English language file while
+preserving unrelated game text. Saved historical snapshots and player records
+remain on this PC, but are not presented as current.
 
-The numerator is the **absolute reputation balance** and the denominator is the
-**next configured standing threshold**. These are not points earned since the
-start of the current rank. Gated ranks can require additional prerequisites.
-
-**Star Citizen loads localization at process startup.** After SynthScan first
-verifies your character and writes labels, fully exit and relaunch Star Citizen.
-Returning to the menu or logging out is insufficient. Numbers visible in the game
-remain a snapshot until the next full restart; the external Missions HUD can
-refresh balances while playing. Reputation polling works in every HUD mode.
-
-The in-app **Setup & reputation status** screen shows whether labels were written.
-If account verification is unavailable, the
-app does not invent numbers. Setup and labels currently support English text.
-Existing third-party language packs are preserved by SynthStrings setup; review
-its setup message if marks cannot be installed. Reputation name edits preserve
-other text and keep restoration backups locally.
+The Missions page may show configured mission rewards as reference data. A
+configured reward is not proof that the game paid it or that a rank changed.
+SynthScan will restore current reputation displays only after it receives and
+verifies a fresh authenticated reading from the current patch. Setup currently
+supports English text; existing third-party language packs are preserved.
 
 ## Included features and current limits
 
@@ -307,7 +302,9 @@ larger discrepancy keep valuation pending. Partial scans continue to be retried.
   this PC; the Hangars HUD shows the number of complete sets. These are manual records;
   the button does not operate the in-game hangar or claim a ship.
 - Missions observations and configured rewards. Party splits are estimates, not
-  guaranteed awards. Only authenticated balances count as verified reputation.
+  guaranteed awards. Historical authenticated balance observations stay separate
+  from configured rewards; current rank and point estimates are hidden while
+  current-patch authenticated readings are unavailable.
 - Mining diary, personal records and deliberate share exports. Refinery/inventory
   recognition can require review; observations are not a guaranteed sale or haul.
 - Lawless interdiction detection and coordinate return guidance remain

@@ -42,7 +42,7 @@ inline const std::vector<PageHelp>& catalog() {
         {
             "mission_log",
             L"Mission & Wallet Log",
-            L"Tracks completed, failed, and abandoned contracts alongside measured reputation gains and aUEC wallet changes across play sessions.",
+            L"Tracks contract events and observed wallet changes. Reputation history appears only when verified account readings were captured.",
             {
                 L"Click any row (or \"Evidence\") to inspect exact balance windows, split payout comparisons, and source observations; click the same row again to collapse.",
                 L"Reclassify \"Unclassified\" wallet changes (repairs, cargo trades, transfers, store buys) in the Evidence pane—or right-click rows in fallback mode—to keep session totals accurate.",
@@ -67,7 +67,7 @@ inline const std::vector<PageHelp>& catalog() {
                 L"Start typing anywhere on the blueprint list to search immediately. Click ★ on any recipe (or inside Grind Planner) to prioritize it under Wanted.",
                 L"Inside a recipe, drag the Quality slider (or click preset quality marks) to preview how material quality boosts item stats.",
                 L"Right-click any material (in the filter bar or inside a recipe) to highlight it Cyan (wanted) or Red (skip) in Star Citizen's in-game text (restart game to apply).",
-                L"Use \"Add to list\" and the trolley icon to build a combined crafting cart, or open Grind Planner (uses live CIG reputation) to see exact missions & rep needed."
+                L"Use \"Add to list\" and the trolley icon to build a combined crafting cart. Grind Planner's current rank filters need a fresh verified reputation reading."
             }
         },
         {

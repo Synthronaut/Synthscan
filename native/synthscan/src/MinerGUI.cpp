@@ -8710,6 +8710,10 @@ void MinerGUI::setRanks(std::vector<Standing> standings, bool known, int fromVer
     ranks_ = std::move(standings);
     ranksKnown_ = known;
     ranksFrom_ = fromVersion;
+    if (!known) {
+        grindOpenOnly_ = false;
+        craftSourceOpenOnly_ = false;
+    }
     if (grind_) InvalidateRect(grind_, nullptr, TRUE);
 }
 
@@ -8728,7 +8732,9 @@ int MinerGUI::rungOpen(int source) const {
     const CraftSource& src = CRAFT_SOURCES[source];
     // a contract that asks for no rank is offered to everybody
     if (src.repFaction < 0 || src.repLadder < 0 || src.repRank < 0) return 1;
-    const int rank = standingOn(src.repFaction, src.repLadder).rank;
+    const Standing current = standingOn(src.repFaction, src.repLadder);
+    if (!current.live) return 0;
+    const int rank = current.rank;
     if (rank < src.repRank) return -1;
     if (src.repRankMax >= 0 && rank > src.repRankMax) return -2;
     return 1;
@@ -12287,10 +12293,13 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
         struct RepEntry { int fac; int lad; std::string factionName; int unlocked = 0; int total = 0; };
         std::vector<RepEntry> repEntries;
         int totalUnlocked = 0;
+        int unknownEligibility = 0;
         for (int i = 0; i < bp.srcCount; i++) {
             const CraftSource& src = CRAFT_SOURCES[bp.srcFirst + i];
             const bool isOpen = (rungOpen(bp.srcFirst + i) == 1);
             if (isOpen) totalUnlocked++;
+            if (src.repFaction >= 0 && src.repLadder >= 0 && src.repRank >= 0 &&
+                !standingOn(src.repFaction, src.repLadder).live) unknownEligibility++;
             const std::string where = src.system;
             for (const char* sname : {"Stanton", "Pyro", "Nyx"}) {
                 if (where.find(sname) != std::string::npos &&
@@ -12324,18 +12333,26 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
             strokeRoundRect(g, rCard, scaleF(R_CARD), COL_BORDER);
             g.DrawString(L"YOUR REPUTATION & CONTRACT ELIGIBILITY", -1, &tinyFont,
                          Gdiplus::PointF(M + padX, y + scaleF(9)), &accentBrush);
-            std::wstring summary = std::to_wstring(totalUnlocked) + L" of " + std::to_wstring(bp.srcCount) +
-                                   L" contracts unlocked at your current reputation";
+            std::wstring summary = !ranksKnown_
+                ? L"Verified current reputation unavailable; rank eligibility cannot be checked"
+                : unknownEligibility > 0
+                    ? std::to_wstring(totalUnlocked) + L" verified open; " + std::to_wstring(unknownEligibility) + L" eligibility unknown"
+                    : std::to_wstring(totalUnlocked) + L" of " + std::to_wstring(bp.srcCount) + L" contracts unlocked at your verified current reputation";
             g.DrawString(summary.c_str(), -1, &subFont,
                          Gdiplus::RectF(M + padX, y + scaleF(8), cardW - 2 * padX, scaleF(16)),
-                         &rightAlign, totalUnlocked > 0 ? &greenBrush : &accentBrush);
+                         &rightAlign, ranksKnown_ && totalUnlocked > 0 ? &greenBrush : &accentBrush);
 
             float ryRep = y + scaleF(28);
             for (const auto& re : repEntries) {
                 std::wstring line = re.factionName.empty() ? std::wstring(L"Public Contract") : toW(re.factionName);
                 std::wstring status;
-                if (re.fac >= 0 && re.lad >= 0 && re.lad < REP_LADDER_COUNT) {
-                    const Standing st = standingOn(re.fac, re.lad);
+                const Standing current = re.fac >= 0 && re.lad >= 0 ? standingOn(re.fac, re.lad) : Standing{};
+                const bool requiresTrack = re.fac >= 0 && re.lad >= 0 && re.lad < REP_LADDER_COUNT;
+                const bool trackKnown = !requiresTrack || (ranksKnown_ && current.live);
+                if (!trackKnown) {
+                    status = L"Verified current rank unavailable";
+                } else if (requiresTrack) {
+                    const Standing& st = current;
                     const auto& lad = REP_LADDERS[re.lad];
                     const std::wstring rankName = (st.rank >= 0 && lad.first + st.rank < REP_RANK_COUNT)
                         ? toW(REP_RANKS[lad.first + st.rank].name) : L"Neutral";
@@ -12345,10 +12362,10 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
                     status = L"Open / No reputation ladder required";
                 }
                 g.DrawString(line.c_str(), -1, &rowFont, Gdiplus::PointF(M + padX, ryRep), &textBrush);
-                std::wstring rightStat = status + L"  \u00B7  " + std::to_wstring(re.unlocked) + L"/" + std::to_wstring(re.total) + L" open";
+                std::wstring rightStat = status + (trackKnown ? L"  \u00B7  " + std::to_wstring(re.unlocked) + L"/" + std::to_wstring(re.total) + L" open" : L"");
                 g.DrawString(rightStat.c_str(), -1, &subFont,
                              Gdiplus::RectF(M + padX, ryRep + scaleF(2), cardW - 2 * padX, scaleF(16)),
-                             &rightAlign, re.unlocked > 0 ? &cyanBrush : &dimBrush);
+                         &rightAlign, trackKnown && re.unlocked > 0 ? &cyanBrush : &dimBrush);
                 ryRep += scaleF(20);
             }
             y += repCardH + scaleF(10);
@@ -12358,7 +12375,9 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
         {
             float fx = M;
             // Unlocked Checkbox Pill (kind = 47)
-            const std::wstring chkLbl = L"Unlocked for my rep only (" + std::to_wstring(totalUnlocked) + L"/" + std::to_wstring(bp.srcCount) + L")";
+            const std::wstring chkLbl = ranksKnown_
+                ? L"Unlocked for my rep only (" + std::to_wstring(totalUnlocked) + L"/" + std::to_wstring(bp.srcCount) + L")"
+                : L"Rank filter unavailable";
             Gdiplus::RectF cwTxt;
             g.MeasureString(chkLbl.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &cwTxt);
             const float boxS = scaleF(11), chkW = scaleF(10) + boxS + scaleF(7) + cwTxt.Width + scaleF(12);
@@ -12836,7 +12855,7 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
                     craftAttDropAnchor_ = hit.rect;
                     craftAttDropOpen_ = (craftAttDropOpen_ == hit.value) ? -1 : hit.value;
                     craftLotPickOpen_ = -1;
-                } else if (hit.kind == 47 && craftOpen_ >= 0) {
+                } else if (hit.kind == 47 && craftOpen_ >= 0 && ranksKnown_) {
                     craftSourceOpenOnly_ = !craftSourceOpenOnly_;
                     craftDetailScroll_ = 0;
                     craftSourceOpen_ = -1;
@@ -17644,7 +17663,7 @@ void MinerGUI::paintGrindList(Gdiplus::Graphics& g, int cw, int ch) {
             }
         }
         if (!ranksKnown_ || shown.empty()) {
-            const wchar_t* why = !ranksKnown_ ? L"read from your game logs \u2014 not known yet"
+            const wchar_t* why = !ranksKnown_ ? L"verified current reputation unavailable"
                                               : L"none of the missions listed asks for a rank";
             g.DrawString(why, -1, &subFont, Gdiplus::RectF(rx, ry, edge - rx, pillH), &oneLine, &faintBrush);
         } else {
@@ -17839,7 +17858,7 @@ void MinerGUI::paintGrindList(Gdiplus::Graphics& g, int cw, int ch) {
         // comes next and how far along they are, which of the set's runs
         // gets them there soonest, and what it all rests on.
         const int lf = src.repFaction, ll = src.repLadder;
-        const bool onLadder = open && ranksKnown_ && lf >= 0 && ll >= 0 && ll < REP_LADDER_COUNT;
+        const bool onLadder = open && ranksKnown_ && lf >= 0 && ll >= 0 && ll < REP_LADDER_COUNT && standingOn(lf, ll).live;
         Standing mine;
         std::wstring rankFrom, rankAmount, rankNext, rankSource;
         float rankFrac = -1.0f;

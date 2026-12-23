@@ -10,6 +10,12 @@ The page opens on mission history and provides **Missions**, **All activity**, *
 filter by outcome, current/all sessions, increases/decreases, and wallet category.
 Select an entry to inspect the underlying balance window and comparisons.
 
+In the audited 5.0 profile, authenticated reputation reads are failing and no
+post-patch reputation observations have been recorded. Historical reputation
+rows remain in the log, but current rank and point totals are unavailable. Local
+telemetry UEC balance observations and Game.log mission events are separate
+sources and do not establish reputation or exact mission payouts.
+
 The top summary prioritizes completed missions and the newest recorded game
 session. Its aUEC summary shows the first and last saved balance reads and their
 net difference, with the observation times. These are session-window readings,

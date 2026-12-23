@@ -4449,7 +4449,7 @@ void Application::pollLibrary() {
     // ...and the ranks out of the same logs: once they have all been read,
     // and again with every contract taken or finished
     {
-        const bool known = (!library_.gameLog().empty() && !library_.historyPending()) || library_.hasLiveRanks();
+        const bool known = library_.hasLiveRanks();
         const bool moved = library_.ranksChanged();
         if (known != ranksKnown_ || (known && moved) || !ranksPushed_) pushRanks();
         // ...and the contracts of the moment: one taken, one over. A game
@@ -5405,7 +5405,7 @@ void Application::applyGadget() {
 }
 
 void Application::pushRanks() {
-    ranksKnown_ = !library_.gameLog().empty() && !library_.historyPending();
+    ranksKnown_ = library_.hasLiveRanks();
     ranksPushed_ = true;
     if (gui_) gui_->setRanks(library_.standings(), ranksKnown_, library_.countsFrom());
 }
