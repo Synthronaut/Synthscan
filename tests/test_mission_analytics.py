@@ -61,17 +61,17 @@ class MissionAnalyticsTests(unittest.TestCase):
         }
         view['changes'].append({
             'kind': 'reputation', 'track': 'ent1|FactionReputation', 'delta': 400, 'end': DAY2,
-            'promotion': {'rank': 'Veteran Contractor', 'threshold': 15000, 'scope': 'FactionReputation'}
+            'promotion': {'rank': 'Head Contractor', 'threshold': 10250, 'scope': 'FactionReputation'}
         })
         result = analyze(view, {'ent1': 'Hurston Dynamics'})
         by_name = {f['name']: f for f in result['factions']}
         hurston = by_name['Hurston Dynamics']
-        self.assertEqual(hurston['standing'], 'Veteran Contractor')
-        self.assertEqual(hurston['next_standing'], 'Head Contractor')
-        self.assertEqual(hurston['points_to_next'], 38000 - 16543)
-        self.assertAlmostEqual(hurston['rep_progress_pct'], 6.7, places=1)
+        self.assertEqual(hurston['standing'], 'Head Contractor')
+        self.assertEqual(hurston['next_standing'], 'Elite Contractor')
+        self.assertEqual(hurston['points_to_next'], 21150 - 16543)
+        self.assertAlmostEqual(hurston['rep_progress_pct'], (16543 - 10250) / (21150 - 10250) * 100, places=1)
         self.assertEqual(len(result['promotions']), 1)
-        self.assertEqual(result['promotions'][0]['rank'], 'Veteran Contractor')
+        self.assertEqual(result['promotions'][0]['rank'], 'Head Contractor')
         self.assertEqual(result['promotions'][0]['faction'], 'Hurston Dynamics')
 
     def test_multiple_rep_tracks_for_same_faction_are_all_included(self):
@@ -83,7 +83,7 @@ class MissionAnalyticsTests(unittest.TestCase):
         result = analyze(view, {'ent1': 'Headhunters'})
         by_name = {f['name']: f for f in result['factions']}
         hh = by_name['Headhunters']
-        self.assertEqual(hh['standing'], 'Veteran Contractor')
+        self.assertEqual(hh['standing'], 'Head Contractor')
         self.assertEqual(len(hh['rep_tracks']), 2)
         self.assertEqual([t['scope'] for t in hh['rep_tracks']], ['FactionReputation', 'Hauling'])
         self.assertEqual(hh['rep_tracks'][1]['score'], 19000)

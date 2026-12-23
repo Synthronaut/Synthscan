@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "build_id": "d6fec516-2d22-45eb-aeb2-29b9d769bd1d",
+  "build_id": "d3a8a3b1-7ae2-45b7-a0e7-771fe5ae2de2",
   "factions_by_geid": {
     "199998949487": "Aciedo Communications",
     "199998949488": "ArcCorp",
@@ -90,44 +90,44 @@
       "localization_key": "@mobiGlas_Reputation_Standing",
       "standings": [
         {
-          "name": "Neutral",
+          "name": "Applicant",
           "minimum": 0,
           "gated": true,
-          "localization_key": "@mobiGlas_Reputation_Stance_Neutral"
+          "localization_key": "@RepScope_Contractor_Rank0"
         },
         {
           "name": "Jr. Contractor",
-          "minimum": 800,
+          "minimum": 350,
           "gated": false,
           "localization_key": "@RepScope_Contractor_Rank1"
         },
         {
           "name": "Contractor",
-          "minimum": 2200,
+          "minimum": 750,
           "gated": false,
           "localization_key": "@RepScope_Contractor_Rank2"
         },
         {
           "name": "Sr. Contractor",
-          "minimum": 5800,
+          "minimum": 1650,
           "gated": false,
           "localization_key": "@RepScope_Contractor_Rank3"
         },
         {
           "name": "Veteran Contractor",
-          "minimum": 15000,
+          "minimum": 4800,
           "gated": false,
           "localization_key": "@RepScope_Contractor_Rank4"
         },
         {
           "name": "Head Contractor",
-          "minimum": 38000,
+          "minimum": 10250,
           "gated": false,
           "localization_key": "@RepScope_Contractor_Rank5"
         },
         {
           "name": "Elite Contractor",
-          "minimum": 95250,
+          "minimum": 21150,
           "gated": false,
           "localization_key": "@RepScope_Contractor_Rank6"
         }
@@ -178,7 +178,7 @@
     },
     "Faction_Band_0": {
       "name": "Faction_Band_0",
-      "display_name": "Standing",
+      "display_name": "Faction_Band_0",
       "localization_key": "@LOC_PLACEHOLDER",
       "standings": [
         {
@@ -251,7 +251,7 @@
     },
     "Faction_Band_1": {
       "name": "Faction_Band_1",
-      "display_name": "Standing",
+      "display_name": "Faction_Band_1",
       "localization_key": "@LOC_PLACEHOLDER",
       "standings": [
         {
@@ -324,7 +324,7 @@
     },
     "Faction_Band_2": {
       "name": "Faction_Band_2",
-      "display_name": "Standing",
+      "display_name": "Faction_Band_2",
       "localization_key": "@LOC_PLACEHOLDER",
       "standings": [
         {
@@ -397,7 +397,7 @@
     },
     "Faction_Band_3": {
       "name": "Faction_Band_3",
-      "display_name": "Standing",
+      "display_name": "Faction_Band_3",
       "localization_key": "@LOC_PLACEHOLDER",
       "standings": [
         {
@@ -470,7 +470,7 @@
     },
     "Faction_Band_4": {
       "name": "Faction_Band_4",
-      "display_name": "Standing",
+      "display_name": "Faction_Band_4",
       "localization_key": "@LOC_PLACEHOLDER",
       "standings": [
         {
@@ -543,314 +543,44 @@
     },
     "Guild": {
       "name": "Guild",
-      "display_name": "Guild Standing",
-      "localization_key": "@LOC_PLACEHOLDER",
+      "display_name": "Standing",
+      "localization_key": "@mobiGlas_Reputation_Standing",
       "standings": [
         {
-          "name": "",
+          "name": "Applicant",
           "minimum": 0,
           "gated": true,
-          "localization_key": "@LOC_PLACEHOLDER"
+          "localization_key": "@RepScope_Contractor_Rank0"
         },
         {
-          "name": "",
-          "minimum": 513,
+          "name": "Jr. Contractor",
+          "minimum": 650,
           "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
+          "localization_key": "@RepScope_Contractor_Rank1"
         },
         {
-          "name": "",
-          "minimum": 2051,
+          "name": "Contractor",
+          "minimum": 1550,
           "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
+          "localization_key": "@RepScope_Contractor_Rank2"
         },
         {
-          "name": "",
-          "minimum": 4615,
+          "name": "Sr. Contractor",
+          "minimum": 2600,
           "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
+          "localization_key": "@RepScope_Contractor_Rank3"
         },
         {
-          "name": "",
-          "minimum": 8205,
+          "name": "Veteran Contractor",
+          "minimum": 3750,
           "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
+          "localization_key": "@RepScope_Contractor_Rank4"
         },
         {
-          "name": "",
-          "minimum": 12820,
+          "name": "Head Contractor",
+          "minimum": 5050,
           "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 18461,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 25127,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 32819,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 41537,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 51280,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 62049,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 73843,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 86663,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 100509,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 115380,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 131277,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 148199,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 166147,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 185121,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 205120,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 226145,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 248195,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 271271,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 295373,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 320500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 346653,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 373831,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 402035,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 431265,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 461520,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 492801,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 525107,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 558439,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 592797,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 628180,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 664589,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 702023,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 740483,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 779969,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 820480,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 862017,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 904579,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 948167,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 992781,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1038420,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1085085,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1132775,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1181491,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1231233,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1282000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
+          "localization_key": "@RepScope_Contractor_Rank5"
         }
       ]
     },
@@ -860,230 +590,14 @@
       "localization_key": "@RepScope_MissionGiver_Default_Name",
       "standings": [
         {
-          "name": "Hated",
-          "minimum": -10000,
+          "name": "Exalted",
+          "minimum": 10000,
           "gated": false,
-          "localization_key": "@RepStanding_MissionGiver_Default_Hated_Name"
+          "localization_key": "@RepStanding_MissionGiver_Default_Exalted_Name"
         },
         {
           "name": "",
-          "minimum": -9500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -9000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -8500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -8000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -7500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -7000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -6500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -6000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -5500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "Disliked",
-          "minimum": -5000,
-          "gated": false,
-          "localization_key": "@RepStanding_MissionGiver_Default_Disliked_Name"
-        },
-        {
-          "name": "",
-          "minimum": -4500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -4000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -3500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -3000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -2500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -2000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -1500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -1000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": -500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "Neutral",
-          "minimum": 0,
-          "gated": true,
-          "localization_key": "@RepStanding_MissionGiver_Default_Neutral_Name"
-        },
-        {
-          "name": "",
-          "minimum": 500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 1500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 2000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "Liked",
-          "minimum": 2500,
-          "gated": false,
-          "localization_key": "@RepStanding_MissionGiver_Default_Liked_Name"
-        },
-        {
-          "name": "",
-          "minimum": 3000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 3500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 4000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 4500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 5000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 5500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 6500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 6500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 7000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 7500,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 8000,
-          "gated": false,
-          "localization_key": "@LOC_PLACEHOLDER"
-        },
-        {
-          "name": "",
-          "minimum": 8500,
+          "minimum": 9500,
           "gated": false,
           "localization_key": "@LOC_PLACEHOLDER"
         },
@@ -1095,15 +609,231 @@
         },
         {
           "name": "",
-          "minimum": 9500,
+          "minimum": 8500,
           "gated": false,
           "localization_key": "@LOC_PLACEHOLDER"
         },
         {
-          "name": "Exalted",
-          "minimum": 10000,
+          "name": "",
+          "minimum": 8000,
           "gated": false,
-          "localization_key": "@RepStanding_MissionGiver_Default_Exalted_Name"
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 7500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 7000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 6500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 6500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 5500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 5000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 4500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 4000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 3500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 3000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "Liked",
+          "minimum": 2500,
+          "gated": false,
+          "localization_key": "@RepStanding_MissionGiver_Default_Liked_Name"
+        },
+        {
+          "name": "",
+          "minimum": 2000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 1500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 1000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": 500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "Neutral",
+          "minimum": 0,
+          "gated": true,
+          "localization_key": "@RepStanding_MissionGiver_Default_Neutral_Name"
+        },
+        {
+          "name": "",
+          "minimum": -500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -1000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -1500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -2000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -2500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -3000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -3500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -4000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -4500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "Disliked",
+          "minimum": -5000,
+          "gated": false,
+          "localization_key": "@RepStanding_MissionGiver_Default_Disliked_Name"
+        },
+        {
+          "name": "",
+          "minimum": -5500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -6000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -6500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -7000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -7500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -8000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -8500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -9000,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "",
+          "minimum": -9500,
+          "gated": false,
+          "localization_key": "@LOC_PLACEHOLDER"
+        },
+        {
+          "name": "Hated",
+          "minimum": -10000,
+          "gated": false,
+          "localization_key": "@RepStanding_MissionGiver_Default_Hated_Name"
         }
       ]
     },
@@ -1236,37 +966,37 @@
         },
         {
           "name": "Probationary Guild Member",
-          "minimum": 1,
+          "minimum": 500,
           "gated": false,
           "localization_key": "@RepStanding_Bounty_Probation_Name"
         },
         {
           "name": "Junior Guild Member",
-          "minimum": 3000,
+          "minimum": 1050,
           "gated": false,
           "localization_key": "@RepStanding_Bounty_Junior_Name"
         },
         {
           "name": "Guild Member",
-          "minimum": 10000,
+          "minimum": 2100,
           "gated": false,
           "localization_key": "@RepStanding_Bounty_MidLevel_Name"
         },
         {
           "name": "Senior Guild Member",
-          "minimum": 40000,
+          "minimum": 17200,
           "gated": false,
           "localization_key": "@RepStanding_Bounty_Senior_Name"
         },
         {
           "name": "Veteran Guild Member",
-          "minimum": 200000,
+          "minimum": 53750,
           "gated": false,
           "localization_key": "@RepStanding_Bounty_MasterBountyHunter_Name"
         },
         {
           "name": "Guild Steward",
-          "minimum": 480000,
+          "minimum": 128550,
           "gated": false,
           "localization_key": "@RepStanding_Bounty_LegendaryBountyHunter_Name"
         }
@@ -1353,37 +1083,37 @@
         },
         {
           "name": "Rookie",
-          "minimum": 50,
+          "minimum": 200,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank1"
         },
         {
           "name": "Junior",
-          "minimum": 250,
+          "minimum": 500,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank2"
         },
         {
           "name": "Member",
-          "minimum": 5250,
+          "minimum": 950,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank3"
         },
         {
           "name": "Experienced",
-          "minimum": 27750,
+          "minimum": 2650,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank4"
         },
         {
           "name": "Senior",
-          "minimum": 77750,
+          "minimum": 7400,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank5"
         },
         {
           "name": "Master",
-          "minimum": 237750,
+          "minimum": 16600,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank6"
         }
@@ -1408,37 +1138,37 @@
         },
         {
           "name": "Rookie",
-          "minimum": 50,
+          "minimum": 200,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank1"
         },
         {
           "name": "Junior",
-          "minimum": 250,
+          "minimum": 500,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank2"
         },
         {
           "name": "Member",
-          "minimum": 5250,
+          "minimum": 950,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank3"
         },
         {
           "name": "Experienced",
-          "minimum": 27750,
+          "minimum": 2650,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank4"
         },
         {
           "name": "Senior",
-          "minimum": 77750,
+          "minimum": 7400,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank5"
         },
         {
           "name": "Master",
-          "minimum": 237750,
+          "minimum": 16600,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank6"
         }
@@ -1483,7 +1213,7 @@
     },
     "FPS_Combat": {
       "name": "FPS_Combat",
-      "display_name": "FPS Combat",
+      "display_name": "FPS_Combat",
       "localization_key": "@RepScope_FPSCombat_Name",
       "standings": [
         {
@@ -1675,37 +1405,37 @@
         },
         {
           "name": "Rookie",
-          "minimum": 50,
+          "minimum": 200,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank1"
         },
         {
           "name": "Junior",
-          "minimum": 250,
+          "minimum": 500,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank2"
         },
         {
           "name": "Member",
-          "minimum": 5250,
+          "minimum": 950,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank3"
         },
         {
           "name": "Experienced",
-          "minimum": 27750,
+          "minimum": 2650,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank4"
         },
         {
           "name": "Senior",
-          "minimum": 77750,
+          "minimum": 7400,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank5"
         },
         {
           "name": "Master",
-          "minimum": 237750,
+          "minimum": 16600,
           "gated": false,
           "localization_key": "@RepStanding_TransportGuild_Rank6"
         }
@@ -1817,12 +1547,12 @@
     },
     "NPC_Fired": {
       "name": "NPC_Fired",
-      "display_name": "Contract Status",
+      "display_name": "NPC_Fired",
       "localization_key": "@LOC_PLACEHOLDER",
       "standings": [
         {
           "name": "",
-          "minimum": -150,
+          "minimum": 0,
           "gated": false,
           "localization_key": "@LOC_PLACEHOLDER"
         },
@@ -1840,7 +1570,7 @@
         },
         {
           "name": "",
-          "minimum": 0,
+          "minimum": -150,
           "gated": false,
           "localization_key": "@LOC_PLACEHOLDER"
         }
@@ -1879,7 +1609,7 @@
     },
     "HoverTimeTrial": {
       "name": "HoverTimeTrial",
-      "display_name": "Hover Time Trial",
+      "display_name": "HoverTimeTrial",
       "localization_key": "@Racing_Hover_DisplayName",
       "standings": [
         {
@@ -1940,7 +1670,7 @@
     },
     "Racing_HeadHunter": {
       "name": "Racing_HeadHunter",
-      "display_name": "Racing",
+      "display_name": "Racing_HeadHunter",
       "localization_key": "@RepScope_Racing_HeadHunters_Name",
       "standings": [
         {
@@ -2026,7 +1756,7 @@
     },
     "WheeledTimeTrial": {
       "name": "WheeledTimeTrial",
-      "display_name": "Wheeled Time Trial",
+      "display_name": "WheeledTimeTrial",
       "localization_key": "@Racing_Wheeled_DisplayName",
       "standings": [
         {
@@ -2240,7 +1970,7 @@
     },
     "ShipCombat": {
       "name": "ShipCombat",
-      "display_name": "Ship Combat",
+      "display_name": "ShipCombat",
       "localization_key": "@RepScope_ShipCombat_Name",
       "standings": [
         {
@@ -2295,7 +2025,7 @@
     },
     "ShipCombat_HeadHunters": {
       "name": "ShipCombat_HeadHunters",
-      "display_name": "Ship Combat",
+      "display_name": "ShipCombat_HeadHunters",
       "localization_key": "@RepScope_ShipCombat_HeadHunters_Name",
       "standings": [
         {
@@ -2350,7 +2080,7 @@
     },
     "ShipCombat_RoughAndReady": {
       "name": "ShipCombat_RoughAndReady",
-      "display_name": "Ship Combat",
+      "display_name": "ShipCombat_RoughAndReady",
       "localization_key": "@RepScope_ShipCombat_RoughAndReady_Name",
       "standings": [
         {
@@ -2405,7 +2135,7 @@
     },
     "ShipCombat_XenoThreat": {
       "name": "ShipCombat_XenoThreat",
-      "display_name": "Ship Combat",
+      "display_name": "ShipCombat_XenoThreat",
       "localization_key": "@RepScope_ShipCombat_XenoThreat_Name",
       "standings": [
         {
@@ -2599,10 +2329,10 @@
       "localization_key": "@RepScope_Barter_Name",
       "standings": [
         {
-          "name": "New Customer",
-          "minimum": 0,
+          "name": "Very Best Customer",
+          "minimum": 999,
           "gated": false,
-          "localization_key": "@RepStanding_Barter_Rank0_Name"
+          "localization_key": "@RepStanding_Barter_Rank2_Name"
         },
         {
           "name": "Very Good Customer",
@@ -2611,16 +2341,16 @@
           "localization_key": "@RepStanding_Barter_Rank1_Name"
         },
         {
-          "name": "Very Best Customer",
-          "minimum": 999,
+          "name": "New Customer",
+          "minimum": 0,
           "gated": false,
-          "localization_key": "@RepStanding_Barter_Rank2_Name"
+          "localization_key": "@RepStanding_Barter_Rank0_Name"
         }
       ]
     },
     "Worker": {
       "name": "Worker",
-      "display_name": "Labor & Trade",
+      "display_name": "Worker",
       "localization_key": "@RepScope_Worker_Name",
       "standings": [
         {

@@ -131,14 +131,24 @@ def _is_ordnance_flag(reason,flags):
     return False
 
 
-def _is_bomb_weapon(weapon,weapon_class='',damage_type=''):
+def _weapon_kind(weapon,weapon_class='',damage_type=''):
     combined=f"{weapon or ''} {weapon_class or ''}".lower()
     dtype=str(damage_type or '').lower()
-    if re.search(r'\b(bmbl|bomb|moab|colossus|thunderball)\b',combined) or any(k in combined for k in ('bmbl_','_bomb_','colossus','thunderball','moab')):
-        return True
-    if dtype in ('explosion','splash') and any(k in combined for k in ('bomb','torpedo','missile','ordnance','grenade','launcher','railgun','s10','s9','s5','s3')):
-        return True
-    return False
+    if 'torpedo' in combined or re.search(r'(^|[_\s])torp([_\s]|$)',combined):return 'torpedo'
+    if re.search(r'\b(bmbl|bomb|moab|colossus|thunderball)\b',combined) or any(k in combined for k in ('bmbl_','_bomb_','colossus','thunderball','moab')):return 'bomb'
+    if any(k in combined for k in ('missile','ordnance','grenade','launcher','railgun','s10','s9','s5','s3')):return 'ordnance'
+    if dtype in ('explosion','splash'):return 'explosive'
+    return ''
+
+
+def _is_bomb_weapon(weapon,weapon_class='',damage_type=''):
+    return bool(_weapon_kind(weapon,weapon_class,damage_type))
+
+
+def _reason_label(reason):
+    reason=str(reason or '').strip()
+    labels={'Combat':'Combat','SelfDestruct':'Self-destruct','Collision':'Collision','Impact':'Impact','Environment':'Environmental damage'}
+    return labels.get(reason,reason.replace('_',' ') if reason else 'Cause unknown')
 
 
 class CombatLogWatch:
@@ -673,21 +683,18 @@ class CompanionService:
             tag_suffix=self._combat_tag_suffix(first['killer_id'],killer_display,now)
             total_in_blast=blast_totals.get(bkey,len(group))
             other_in_blast=max(0,total_in_blast-len(group))
-            flags_val=first.get('flags') or ''
             if is_bomb:
-                title=f'BOMBED / BLASTED BY: {killer_display}'
+                title=f'EXPLOSIVE HIT BY: {killer_display}'
                 extra_blast=f" (+{other_in_blast} other vehicle{'s' if other_in_blast!=1 else ''} in blast)" if other_in_blast>0 else ''
-                detail=f"Destroyed your {ship_summary} · Explosive / Ordnance flag [{flags_val or '2022'}]{extra_blast}{tag_suffix}"
+                detail=f"Destroyed your {ship_summary} · Explosive blast{extra_blast}{tag_suffix}"
                 emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
             elif first['reason']=='SelfDestruct':
                 title=f'KILLED BY: {killer_display}'
-                flag_part=f" · Flag [{flags_val}]" if flags_val else ''
-                detail=f"Self-destructed your {ship_summary}{flag_part}{tag_suffix}"
+                detail=f"Your {ship_summary} self-destructed{tag_suffix}"
                 emitted.append(self.store.notice('combat_death',title,detail,session_token=self.session,now=now,category='killed_by'))
             else:
                 title=f'KILLED BY: {killer_display}'
-                flag_part=f" [flag {flags_val}]" if flags_val else ''
-                detail=f"Destroyed your {ship_summary} · {first['reason']}{flag_part}{tag_suffix}"
+                detail=f"Destroyed your {ship_summary} · {_reason_label(first['reason'])}{tag_suffix}"
                 emitted.append(self.store.notice('combat_death',title,detail,session_token=self.session,now=now,category='killed_by'))
         for bkey,group in own_kills_by_blast.items():
             is_bomb=any(_is_ordnance_flag(e['reason'],e['flags']) for e in group)
@@ -709,28 +716,27 @@ class CompanionService:
             if len(enriched)>1 and is_bomb:
                 count=len(enriched)
                 summary=', '.join(g['target_label'] for g in enriched[:2])+(f' +{count-2} more' if count>2 else '')
-                flags_val=enriched[0]['ev'].get('flags') or '2022'
-                title=f'BOMB MULTI-KILL (×{count}): {summary}'
-                detail=f"Destroyed {count} targets in ordnance blast · Flag [{flags_val}]"
+                title=f'ORDNANCE MULTI-KILL (×{count} vehicles): {summary}'
+                all_targets=', '.join(g['target_label'] for g in enriched[:5])+(f' +{count-5} more' if count>5 else '')
+                detail=f"Destroyed {count} vehicles in one explosive blast · {all_targets}"
                 emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
             else:
                 for g in enriched:
                     e=g['ev']
-                    flags_val=e.get('flags') or ''
-                    if _is_ordnance_flag(e['reason'],flags_val):
-                        title=f"BOMB / ORDNANCE KILL: {g['target_label']}"
-                        detail=f"Destroyed {g['target_label']} · Explosive / Ordnance flag [{flags_val or '2022'}]{g['target_tag']}"
+                    if _is_ordnance_flag(e['reason'],e.get('flags')):
+                        title=f"ORDNANCE KILL: {g['target_label']}"
+                        detail=f"Destroyed ship {g['target_label']} · Explosive blast{g['target_tag']}"
                         emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
                     else:
                         title=f"YOU KILLED: {g['target_label']}"
-                        flag_part=f" [flag {flags_val}]" if flags_val else ''
-                        detail=f"Destroyed {g['target_label']} · {e['reason']}{flag_part}{g['target_tag']}"
+                        detail=f"Destroyed ship {g['target_label']} · {_reason_label(e['reason'])}{g['target_tag']}"
                         emitted.append(self.store.notice('combat_kill',title,detail,session_token=self.session,now=now,category='you_killed'))
         for ev in raw_events:
             if ev.get('type')!='actor_kill':continue
             victim_is_self=bool((own_id and ev['victim_id']==own_id) or (own_handle and ev['victim_name'].lower()==own_handle.lower()))
             killer_is_self=bool((own_id and ev['killer_id']==own_id) or (own_handle and ev['killer_name'].lower()==own_handle.lower()))
-            is_bomb=_is_bomb_weapon(ev['weapon'],ev['weapon_class'],ev['damage_type'])
+            weapon_kind=_weapon_kind(ev['weapon'],ev['weapon_class'],ev['damage_type'])
+            is_bomb=bool(weapon_kind)
             weapon_display=_clean_weapon_label(ev['weapon_class'] or ev['weapon'])
             if victim_is_self and not killer_is_self and ev['killer_name'].lower()!='none':
                 killer_display=_clean_actor_label(self._resolve_combat_handle(ev['killer_id'],ev['killer_name']))
@@ -738,7 +744,7 @@ class CompanionService:
                 w_part=f" with {weapon_display}" if weapon_display else (' with explosive ordnance' if is_bomb else '')
                 d_part=f" ({ev['damage_type']})" if ev['damage_type'] else ''
                 if is_bomb:
-                    title=f'BOMBED / BLASTED BY: {killer_display}'
+                    title=f'{weapon_kind.upper()} HIT BY: {killer_display}'
                     detail=f"Killed you{w_part}{d_part}{tag_suffix}"
                     emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
                 else:
@@ -753,7 +759,7 @@ class CompanionService:
                 w_part=f" with {weapon_display}" if weapon_display else (' with explosive ordnance' if is_bomb else '')
                 d_part=f" ({ev['damage_type']})" if ev['damage_type'] else ''
                 if is_bomb:
-                    title=f'BOMB / ORDNANCE KILL: {victim_display}'
+                    title=f'{weapon_kind.upper()} KILL: {victim_display}'
                     detail=f"Eliminated {victim_display}{w_part}{d_part}{tag_suffix}"
                     emitted.append(self.store.notice('bomb_kill',title,detail,session_token=self.session,now=now,category='bomb_kill'))
                 else:
@@ -1340,7 +1346,6 @@ class CompanionService:
                         labels=tag_labels(tag.get('label','')) if tag else []
                         if not labels and tag and isinstance(tag.get('labels'),list):
                             labels=[str(l) for l in tag['labels'] if l]
-                        is_friend=pid in friends or bare_id in friends or (pref_id in friends if pref_id else False) or 'Friend' in labels
                         is_enemy_org='Enemy Org' in labels
                         is_hostile_tag=any(l.casefold() in ('aggressive','avoid','enemy','pirate','hostile') for l in labels)
                         is_org_member='Org' in labels or 'Org Affiliate' in labels
@@ -1353,16 +1358,12 @@ class CompanionService:
                                 label_str=', '.join(labels)
                                 self.store.notice('player_join',label_str+' joined: '+person['handle'],'Tagged player joined your shard · '+label_str,category='enemy_org',session_token=self.session,now=now)
                                 notified=True
-                            elif is_friend:
-                                extra=', '.join(l for l in labels if l!='Friend')
-                                detail='Friend joined your shard'+(f' · {extra}' if extra else '')
-                                self.store.notice('player_join','Friend joined: '+person['handle'],detail,category='friend',session_token=self.session,now=now)
-                                notified=True
                             elif is_org_member:
                                 self.store.notice('player_join','Org member joined: '+person['handle'],'Org member joined your shard · '+((tag.get('org') if tag else '') or ', '.join(labels) or 'Org'),category='org',session_token=self.session,now=now)
                                 notified=True
-                            elif labels or (tag and (tag.get('alert') or tag.get('label'))):
-                                label_str=', '.join(labels) if labels else ((tag.get('label') if tag else '') or 'Tagged')
+                            elif [label for label in labels if label!='Friend'] or (tag and tag.get('alert') and not labels):
+                                remaining_labels=[label for label in labels if label!='Friend']
+                                label_str=', '.join(remaining_labels) if remaining_labels else ((tag.get('label') if tag else '') or 'Tagged')
                                 self.store.notice('player_join',label_str+' joined: '+person['handle'],'Tagged player joined your shard · '+label_str,category='tagged',session_token=self.session,now=now)
                                 notified=True
                     if notified:self.store.save()

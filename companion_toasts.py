@@ -139,7 +139,7 @@ def event_style(event):
             'border': '#7c2d12',
             'pill_bg': '#431407',
             'pill_fg': '#fb923c',
-            'label': 'BOMB / BLAST',
+            'label': 'ORDNANCE',
         },
     }
     return styles.get(cat, styles['tagged'])

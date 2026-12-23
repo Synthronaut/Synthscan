@@ -180,15 +180,15 @@ class NativeSessionHUDTests(unittest.TestCase):
         from hud_appearance import render_original_bar
         gate=NoticeGate(started_at=90.0)
         events=[
-            dict(id='c1',kind='combat_death',category='killed_by',title='KILLED BY: Selsi01',detail='Destroyed your Anvil Arrow · Combat [flag 4066]',at=100.0),
-            dict(id='c2',kind='combat_kill',category='you_killed',title='YOU KILLED: Twinkiefingers (Aegis Gladius)',detail='Destroyed Twinkiefingers · Combat [flag 4066]',at=101.0),
-            dict(id='c3',kind='bomb_kill',category='bomb_kill',title='BOMBED / BLASTED BY: FuntimeAuditorium',detail='Destroyed your Drake Golem OX · Explosive / Ordnance flag [2022]',at=102.0),
+            dict(id='c1',kind='combat_death',category='killed_by',title='KILLED BY: Selsi01',detail='Destroyed your Anvil Arrow · Combat',at=100.0),
+            dict(id='c2',kind='combat_kill',category='you_killed',title='YOU KILLED: Twinkiefingers (Aegis Gladius)',detail='Destroyed ship Twinkiefingers · Combat',at=101.0),
+            dict(id='c3',kind='bomb_kill',category='bomb_kill',title='EXPLOSIVE HIT BY: FuntimeAuditorium',detail='Destroyed your Drake Golem OX · Explosive blast',at=102.0),
         ]
         consumed=gate.consume(dict(owner_pid=42,written_at=102.0,events=events),42,'join',True,102.5)
         self.assertEqual(len(consumed),3)
         self.assertEqual(event_style(events[0])['label'],'KILLED BY')
         self.assertEqual(event_style(events[1])['label'],'KILL')
-        self.assertEqual(event_style(events[2])['label'],'BOMB / BLAST')
+        self.assertEqual(event_style(events[2])['label'],'ORDNANCE')
 
         anim=RibbonBannerAnimator()
         anim.enqueue([events[2]],now=102.0)
@@ -199,8 +199,8 @@ class NativeSessionHUDTests(unittest.TestCase):
                             notification_history=object(),notifications_history=events,banner_state=st_hold)
         render_original_bar(hud)
         text=' | '.join(str(call.kwargs.get('text','')) for call in canvas.create_text.call_args_list)
-        self.assertIn('BOMB / BLAST',text)
-        self.assertIn('BOMBED / BLASTED BY: FuntimeAuditorium',text)
+        self.assertIn('ORDNANCE',text)
+        self.assertIn('EXPLOSIVE HIT BY: FuntimeAuditorium',text)
 
     def test_calm_ribbon_telemetry_rate_limits_and_smooths_jitter(self):
         from native_session_hud import CalmRibbonTelemetry, stabilize_ribbon_width

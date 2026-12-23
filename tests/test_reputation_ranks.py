@@ -16,15 +16,15 @@ class ReputationRanksTests(unittest.TestCase):
         self.assertGreaterEqual(len(scopes['FactionReputation']['standings']), 6)
 
     def test_standing_progression_faction_reputation(self):
-        # Neutral: 0, Jr. Contractor: 800, Contractor: 2200, Sr. Contractor: 5800,
-        # Veteran Contractor: 15000, Head Contractor: 38000, Elite Contractor: 95250
+        # Star Citizen 5.0: Applicant 0, Jr. 350, Contractor 750, Sr. 1650,
+        # Veteran 4800, Head 10250, Elite 21150.
         prog = standing_progression('FactionReputation', 16543)
         self.assertIsNotNone(prog)
-        self.assertEqual(prog['current_rank'], 'Veteran Contractor')
-        self.assertEqual(prog['next_rank'], 'Head Contractor')
-        self.assertEqual(prog['points_needed'], 38000 - 16543)
+        self.assertEqual(prog['current_rank'], 'Head Contractor')
+        self.assertEqual(prog['next_rank'], 'Elite Contractor')
+        self.assertEqual(prog['points_needed'], 21150 - 16543)
         self.assertEqual(prog['is_max'], False)
-        self.assertAlmostEqual(prog['progress_pct'], 6.7, places=1)
+        self.assertAlmostEqual(prog['progress_pct'], (16543 - 10250) / (21150 - 10250) * 100, places=1)
 
     def test_standing_progression_max_tier(self):
         prog = standing_progression('FactionReputation', 100000)
@@ -38,23 +38,23 @@ class ReputationRanksTests(unittest.TestCase):
     def test_standing_progression_hauling_low(self):
         prog = standing_progression('Hauling', 100)
         self.assertIsNotNone(prog)
-        self.assertEqual(prog['current_rank'], 'Rookie')
-        self.assertEqual(prog['next_rank'], 'Junior')
-        self.assertEqual(prog['points_needed'], 150)
-        self.assertEqual(prog['progress_pct'], 25.0)
+        self.assertEqual(prog['current_rank'], 'Trainee')
+        self.assertEqual(prog['next_rank'], 'Rookie')
+        self.assertEqual(prog['points_needed'], 100)
+        self.assertEqual(prog['progress_pct'], 50.0)
 
     def test_detect_promotion_single_tier(self):
-        promo = detect_promotion('FactionReputation', 14800, 15200)
+        promo = detect_promotion('FactionReputation', 10000, 11000)
         self.assertIsNotNone(promo)
-        self.assertEqual(promo['rank'], 'Veteran Contractor')
-        self.assertEqual(promo['threshold'], 15000)
-        self.assertEqual(promo['previous_rank'], 'Sr. Contractor')
+        self.assertEqual(promo['rank'], 'Head Contractor')
+        self.assertEqual(promo['threshold'], 10250)
+        self.assertEqual(promo['previous_rank'], 'Veteran Contractor')
 
     def test_detect_promotion_exact_threshold(self):
-        promo = detect_promotion('FactionReputation', 799, 800)
+        promo = detect_promotion('FactionReputation', 749, 750)
         self.assertIsNotNone(promo)
-        self.assertEqual(promo['rank'], 'Jr. Contractor')
-        self.assertEqual(promo['threshold'], 800)
+        self.assertEqual(promo['rank'], 'Contractor')
+        self.assertEqual(promo['threshold'], 750)
 
     def test_detect_promotion_none_when_no_threshold_crossed(self):
         promo = detect_promotion('FactionReputation', 15200, 16000)

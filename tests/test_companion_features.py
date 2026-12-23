@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock,patch
 
-from companion_features import CompanionService,CompanionStore,PresenceChanges,tag_labels,is_org,MARKET_INTERVAL
+from companion_features import CompanionService,CompanionStore,PresenceChanges,tag_labels,is_org,MARKET_INTERVAL,_weapon_kind
 from companion_toasts import NoticeGate
 from player_services import PlayerClient,PLAYER_PREFIX,PlayerLeftShard
 from party_invites import PartyInviteQueue
@@ -438,15 +438,15 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 service.tick(CONTEXT,False,1000,in_game_alerts=True)
                 service.tick(CONTEXT,False,1001,in_game_alerts=True)
                 self.assertEqual(service.store.data['notifications'],[])
-                # 35s later, friend_p, tagged_p, and hostile_p join the shard
+                # 35s later, friend_p, tagged_p, and hostile_p join the shard; friend-only alerts are disabled
                 roster_state[0].extend([friend_p,tagged_p,hostile_p])
                 service.tick(CONTEXT,False,1035,in_game_alerts=True)
                 service.tick(CONTEXT,False,1036,in_game_alerts=True)
                 notices=service.store.data['notifications']
-                self.assertEqual(len(notices),3)
+                self.assertEqual(len(notices),2)
                 by_cat={n['category']:n for n in notices}
-                self.assertIn('friend',by_cat)
-                self.assertIn('BestFriend',by_cat['friend']['title'])
+                self.assertNotIn('friend',by_cat)
+                self.assertNotIn('BestFriend',str(notices))
                 self.assertIn('tagged',by_cat)
                 self.assertIn('TaggedTrader',by_cat['tagged']['title'])
                 self.assertIn('enemy_org',by_cat)
@@ -507,8 +507,8 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                         '<2026-11-17T07:15:00.200Z> [Notice] <Vehicle Destroyed> Vehicle \'AEGS_Gladius_938454891482\' [938454891482] class \'AEGS_Gladius\' (owner player [204751676751], driver [204751676751]) destroyed: reason [Combat] level [0] -> [2] flags [4066] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
                         '<2026-11-17T07:23:51.931Z> [Notice] <Vehicle Destroyed> Vehicle \'DRAK_Golem_OX_938208064474\' [938208064474] class \'DRAK_Golem_OX\' (owner player [205621716799], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'FuntimeAuditorium\' [210417742818] authority [0] [Team_CGP4][Vehicle]\n'
                         '<2026-11-17T07:23:51.931Z> [Notice] <Vehicle Destroyed> Vehicle \'TMBL_Cyclone_RC_938041695786\' [938041695786] class \'TMBL_Cyclone_RC\' (owner player [204751676751], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'FuntimeAuditorium\' [210417742818] authority [0] [Team_CGP4][Vehicle]\n'
-                        '<2026-11-17T07:30:10.500Z> [Notice] <Vehicle Destroyed> Vehicle \'AEGS_Gladius_991\' [991] class \'AEGS_Gladius\' (owner player [204751676751], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
-                        '<2026-11-17T07:30:10.500Z> [Notice] <Vehicle Destroyed> Vehicle \'ANVL_C8R_Pisces_992\' [992] class \'ANVL_C8R_Pisces\' (owner player [210417742818], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:30:10.500Z> [Notice] <Vehicle Destroyed> Vehicle \'DRAK_Corsair_991\' [991] class \'DRAK_Corsair\' (owner player [204751676751], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
+                        '<2026-11-17T07:30:10.500Z> [Notice] <Vehicle Destroyed> Vehicle \'DRAK_Dragonfly_992\' [992] class \'DRAK_Dragonfly\' (owner player [210417742818], driver [0]) destroyed: reason [Combat] level [0] -> [2] flags [2022] killer \'Synthronaut\' [205621716799] authority [0] [Team_CGP4][Vehicle]\n'
                     )
                 service.tick(CONTEXT,False,1005)
                 notices=service.store.data['notifications']
@@ -520,14 +520,14 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 self.assertEqual(n_death['category'],'killed_by')
                 self.assertEqual(n_death['title'],'KILLED BY: Selsi01')
                 self.assertIn('Anvil Arrow',n_death['detail'])
-                self.assertIn('[flag 4066]',n_death['detail'])
+                self.assertNotIn('flag',n_death['detail'].lower())
 
                 # 2. Bombed by FuntimeAuditorium (grouped with +1 other vehicle in blast and Aggressive tag)
-                n_bombed=next(n for n in notices if 'BOMBED / BLASTED BY: FuntimeAuditorium' in n['title'])
+                n_bombed=next(n for n in notices if 'EXPLOSIVE HIT BY: FuntimeAuditorium' in n['title'])
                 self.assertEqual(n_bombed['kind'],'bomb_kill')
                 self.assertEqual(n_bombed['category'],'bomb_kill')
                 self.assertIn('Drake Golem (OX)',n_bombed['detail'])
-                self.assertIn('flag [2022]',n_bombed['detail'])
+                self.assertIn('Explosive blast',n_bombed['detail'])
                 self.assertIn('(+1 other vehicle in blast)',n_bombed['detail'])
                 self.assertIn('[Aggressive]',n_bombed['detail'])
 
@@ -535,16 +535,24 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 n_kill=next(n for n in notices if n['kind']=='combat_kill')
                 self.assertEqual(n_kill['category'],'you_killed')
                 self.assertEqual(n_kill['title'],'YOU KILLED: Twinkiefingers (Aegis Gladius)')
-                self.assertIn('[flag 4066]',n_kill['detail'])
+                self.assertNotIn('flag',n_kill['detail'].lower())
 
                 # 4. Multi-vehicle bomb kill by Synthronaut
-                n_bomb_kill=next(n for n in notices if 'BOMB MULTI-KILL (×2)' in n['title'])
+                n_bomb_kill=next(n for n in notices if 'ORDNANCE MULTI-KILL (×2 vehicles)' in n['title'])
                 self.assertEqual(n_bomb_kill['kind'],'bomb_kill')
                 self.assertEqual(n_bomb_kill['category'],'bomb_kill')
-                self.assertIn('Twinkiefingers (Aegis Gladius)',n_bomb_kill['title'])
+                self.assertIn('Twinkiefingers (Drake Corsair)',n_bomb_kill['title'])
                 self.assertIn('FuntimeAuditorium',n_bomb_kill['title'])
-                self.assertIn('Flag [2022]',n_bomb_kill['detail'])
+                self.assertIn('2 vehicles',n_bomb_kill['detail'])
+                self.assertIn('FuntimeAuditorium',n_bomb_kill['title'])
+                self.assertIn('Drake Corsair',n_bomb_kill['detail'])
+                self.assertIn('Drake Dragonfly',n_bomb_kill['detail'])
             finally:service.close()
+
+    def test_weapon_alert_kind_distinguishes_torpedoes_from_bombs(self):
+        self.assertEqual(_weapon_kind('AEGS_Retaliator_Torpedo', 'S9_Torpedo', 'Explosion'),'torpedo')
+        self.assertEqual(_weapon_kind('BMBl_Colossus','Bomb','Explosion'),'bomb')
+        self.assertEqual(_weapon_kind('Unknown','', 'Explosion'),'explosive')
 
 
 if __name__=='__main__':unittest.main()
