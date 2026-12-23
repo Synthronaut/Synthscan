@@ -217,13 +217,13 @@ export class PiracyViewController {
           <div class="ss-card ss-piracy-vessel-card">
             <div class="ss-piracy-card-head">
               <span id="piracy-flight-state-pill" class="ss-status-pill is-idle">ON FOOT</span>
-              <span class="ss-section-tag">LIVE AVIONICS</span>
+              <span class="ss-section-tag">SESSION OBSERVATIONS</span>
               <span class="ss-grow"></span>
               <button id="piracy-copy-card-btn" type="button" class="ss-btn ss-btn-accent ss-btn-sm">Share Flight Card</button>
             </div>
             <div class="ss-piracy-vessel-main">
               <div id="piracy-active-ship" class="ss-piracy-ship-title">No Active Vessel</div>
-              <div id="piracy-active-meta" class="ss-muted-text">Board any ship to stream Game.log flight &amp; helm telemetry</div>
+              <div id="piracy-active-meta" class="ss-muted-text">Personal flight and helm observations from Game.log</div>
             </div>
             <div class="ss-piracy-stat-strip">
               <div class="ss-stat-cell">
@@ -243,7 +243,7 @@ export class PiracyViewController {
                 <strong id="piracy-active-contracts" class="ss-stat-value">0</strong>
               </div>
               <div class="ss-stat-cell">
-                <span class="ss-stat-label">SHIP KILLS</span>
+                <span class="ss-stat-label">LOG KILLER MATCHES</span>
                 <strong id="piracy-active-kills" class="ss-stat-value">0</strong>
               </div>
             </div>
@@ -271,7 +271,7 @@ export class PiracyViewController {
               <strong id="piracy-kpi-contracts" class="ss-kpi-num">0</strong>
             </div>
             <div class="ss-kpi-tile">
-              <span class="ss-stat-label">SHIP KILLS</span>
+              <span class="ss-stat-label">LOG KILLER MATCHES</span>
               <strong id="piracy-kpi-kills" class="ss-kpi-num">0</strong>
             </div>
             <div class="ss-kpi-tile">
@@ -305,7 +305,7 @@ export class PiracyViewController {
             <div class="ss-card ss-sorties-card">
               <div class="ss-card-title-row">
                 <h2 class="ss-section-heading">RECENT FLIGHTS</h2>
-                <span class="ss-hint-line">Deterministic Game.log seat &amp; hangar events</span>
+                <span class="ss-hint-line">Historical seat and hangar events observed in Game.log</span>
               </div>
               <div class="ss-table-scroll ss-piracy-scroll">
                 <table class="ss-table">
@@ -326,8 +326,8 @@ export class PiracyViewController {
 
           <div class="ss-card ss-combat-log-card">
             <div class="ss-card-title-row">
-              <h2 class="ss-section-heading">SHIP COMBAT &amp; LOSS LOG</h2>
-              <span id="piracy-combat-summary" class="ss-hint-line">0 kills · 0 losses</span>
+              <h2 class="ss-section-heading">GAME.LOG DESTRUCTION &amp; LOSS HISTORY</h2>
+              <span id="piracy-combat-summary" class="ss-hint-line">0 killer ID matches · 0 owned hull losses</span>
               <span class="ss-grow"></span>
               <div class="ss-piracy-subnav" role="group" aria-label="Filter ship combat log">
                 <button type="button" class="ss-subtab-btn is-active" data-combat-filter="all">All</button>
@@ -362,7 +362,7 @@ export class PiracyViewController {
               <span id="piracy-juris-badge" class="ss-juris-pill is-unknown">AWAITING TRANSITION</span>
             </div>
             <div class="ss-piracy-radar-body">
-              <p id="piracy-juris-detail" class="ss-muted-text">Reads live Monitored vs. Ungoverned transitions from Game.log instead of unreliable CrimeStat alerts.</p>
+              <p id="piracy-juris-detail" class="ss-muted-text">Shows the last jurisdiction transition observed in Game.log. It does not measure current Comm Array coverage or predict crime reporting.</p>
               <div class="ss-wait-box">
                 <div>
                   <span class="ss-stat-label">MANUAL STAKEOUT CLOCK</span>
@@ -823,20 +823,20 @@ export class PiracyViewController {
     this.jurisBadgeEl.className = 'ss-juris-pill';
     if (monitored === false || juris === 'Ungoverned') {
       this.jurisBadgeEl.classList.add('is-ungoverned');
-      this.jurisBadgeEl.textContent = 'UNGOVERNED · WEAPONS FREE';
+      this.jurisBadgeEl.textContent = 'LAST OBSERVED · UNGOVERNED';
       this.jurisDetailEl.textContent =
-        'No active Comm Array monitoring observed in Game.log. Safe zone for QED interdiction without automated crimestat reporting.';
+        'Game.log last recorded an Ungoverned transition. This is historical context, not a live Comm Array or crime-reporting check.';
     } else if (monitored === true || juris === 'UEE Monitored') {
       this.jurisBadgeEl.classList.add('is-monitored');
-      this.jurisBadgeEl.textContent = 'UEE MONITORED SPACE';
+      this.jurisBadgeEl.textContent = 'LAST OBSERVED · MONITORED';
       this.jurisDetailEl.textContent =
-        'Comm Array coverage active — disable array or pull deep mid-lane outside planetary sensor spheres.';
+        'Game.log last recorded a Monitored transition. This does not establish current array coverage or enforcement state.';
     } else {
       this.jurisBadgeEl.classList.add('is-unknown');
       this.jurisBadgeEl.textContent = 'AWAITING JURISDICTION';
       this.jurisDetailEl.textContent = this.gameRunning
-        ? 'Jump or cross a jurisdiction boundary to read Monitored vs. Ungoverned transitions from Game.log.'
-        : 'Start Star Citizen to stream live jurisdiction & comm-array transitions from Game.log.';
+        ? 'No jurisdiction transition has been observed in the current session.'
+        : 'Start Star Citizen to observe jurisdiction transitions in Game.log.';
     }
 
     // Wait timer
@@ -956,14 +956,11 @@ export class PiracyViewController {
   private renderCombatLog(entries: ShipCombatEntry[]): void {
     const f = this.flight;
     const totalKills = f.total_ship_kills ?? 0;
-    const aiKills = f.ai_ship_kills ?? 0;
-    const playerKills = f.player_ship_kills ?? 0;
     const totalLosses = f.total_ship_losses ?? 0;
     const kiaCount = f.pilot_kia_count ?? 0;
 
-    const killBreak = totalKills > 0 ? ` (${aiKills} AI · ${playerKills} Player)` : '';
-    const kiaBreak = kiaCount > 0 ? ` (${kiaCount} Pilot K.I.A.)` : '';
-    this.combatSummaryEl.textContent = `${totalKills} kills${killBreak} · ${totalLosses} losses${kiaBreak}`;
+    const kiaBreak = kiaCount > 0 ? ` · ${kiaCount} pilot fatality events` : '';
+    this.combatSummaryEl.textContent = `${totalKills} local killer ID matches · ${totalLosses} owned hull losses${kiaBreak}`;
 
     const incident = (ev: typeof entries[number]) =>
       ev.kind === 'loss' && /^(hazard|(?:fatal )?collision|self[ -]?destruct)$/i.test(ev.reason || '');
@@ -973,7 +970,7 @@ export class PiracyViewController {
 
     if (rows.length === 0) {
       const label = this.combatFilter === 'kill' ? 'ship kills' : this.combatFilter === 'loss' ? 'ship losses' : this.combatFilter === 'incident' ? 'non-combat incidents' : 'ship combat events';
-      this.combatTbodyEl.innerHTML = `<tr><td colspan="5" class="ss-muted-text">No ${label} logged yet. Destroyed targets and ship losses stream live from Game.log.</td></tr>`;
+      this.combatTbodyEl.innerHTML = `<tr><td colspan="5" class="ss-muted-text">No ${label} are recorded in the retained Game.log history.</td></tr>`;
       return;
     }
 
@@ -982,15 +979,14 @@ export class PiracyViewController {
         const isKill = ev.kind === 'kill';
         const badgeCls = isKill ? 'ss-pill-ok' : 'ss-pill-bad';
         const eventLabel = isKill
-          ? (ev.target_kind === 'player' ? 'PLAYER SHIP' : 'SHIP KILL')
+          ? 'KILLER ID MATCH'
           : incident(ev) ? (ev.pilot_kia ? 'INCIDENT · K.I.A.' : 'INCIDENT') : (ev.pilot_kia ? 'PILOT K.I.A.' : 'SHIP LOSS');
         const cause = ev.reason || 'Unknown';
         let details = '';
         if (isKill) {
-          const kindLabel = ev.target_kind === 'player' ? 'Player-owned hull' : 'AI target';
-          details = ev.player_ship ? `${kindLabel} · from ${ev.player_ship}` : kindLabel;
+          details = ev.player_ship ? `Local killer identity matched · aboard ${ev.player_ship}` : 'Local killer identity matched';
         } else {
-          details = ev.killer && !/^(none|unknown)$/i.test(ev.killer) ? `By ${ev.killer}` : 'Hull destroyed';
+          details = ev.killer && !/^(none|unknown)$/i.test(ev.killer) ? `Game.log lists: ${ev.killer}` : 'Hull destroyed';
         }
         return `
           <tr>
@@ -1124,7 +1120,7 @@ export class PiracyViewController {
       `**SynthScan Flight / Piracy Report**`,
       `• Status: ${f.state ?? 'ON_FOOT'} · Vessel: ${f.active_ship && f.active_ship !== '--' ? f.active_ship : 'None'}`,
       `• Total Flights: ${f.total_sorties ?? 0} · Helm Time: ${formatCompactHours(f.total_helm_s ?? 0)} · QT Jumps: ${f.total_jumps ?? 0}`,
-      `• Ship Combat: ${f.total_ship_kills ?? 0} kills (${f.ai_ship_kills ?? 0} AI · ${f.player_ship_kills ?? 0} Player) · ${f.total_ship_losses ?? f.total_losses ?? 0} losses`,
+      `• Game.log events matched to your killer identity: ${f.total_ship_kills ?? 0} · Owned hull losses observed: ${f.total_ship_losses ?? f.total_losses ?? 0}`,
       top ? `• Most Flown Hull: ${top.name} (${formatCompactHours(top.seconds)}, ${top.pct}%)` : `• Most Flown Hull: None logged yet`,
       pulls ? `• Snare Ledger: ${pulls.catches}/${pulls.total} catches (${pulls.hit_rate}%) · Loot: ${formatAuec(pulls.total_loot_uec)}` : '',
     ];

@@ -32,7 +32,7 @@ The audit uses these dispositions:
 | **Buyer Alerts** | UEX buyer watches, matching offers, prices, quality, marketplace messages, and their check times. | Tagged-player appearance notices have been moved to Citizens. Broad “live” copy was replaced with actual message polling and buyer-watch cadence. | A buyer-workflow page: create, pause, refresh, inspect, and remove watches; open the source advertisement. | **Repair in progress.** UEX offers and local watch state exist. Source categories now separate citizen alerts from UEX notices. |
 | **Settings / integrations** | App preferences, installed modules, account and UEX connection setup, telemetry passphrase, privacy and update controls. | Remove feature content that is only repeated here. Do not suggest a connection is healthy just because a key is saved. | Settings grouped by app, data connection, privacy, and installed features, with a status from each real source. | **Keep.** Settings have direct read/write commands; health must come from source status, not saved configuration alone. |
 | **Day/Night Forecast** | Plan light at a selected system, body, and destination; save local preferences and observations. | Retire claims of exact on-site lighting where terrain, weather, buildings, or instance alignment are not modeled. | Keep the calculator and clearly label estimates and user observations. | **Keep / verify coverage.** The daylight parity suite checks 1,428 cases; catalogue completeness and live location alignment need separate validation. |
-| **Piracy & Flight** | Personal flight history, ship use, verified log events, jurisdiction observations, and manual interdiction reports. | Retire attacker/weapon or AI/player kill attribution unless a source actually identifies it. Retire “safe to interdict” advice derived only from missing Comm Array logs. Remove any implied nearby-player or fleet census. | A personal flight/event log with each event marked as log-observed, telemetry-observed, or manually entered. Keep jurisdiction transitions as observations. | **Repair / verify.** 5.0 telemetry supplies vehicle state and events, but not attacker or weapon attribution. Game.log is historical and incomplete for combat. |
+| **Piracy & Flight** | Personal flight history, ship use, destruction events with a locally matched killer ID, jurisdiction transitions, and manual interdiction reports. | Remove AI/player target classification based on class-name heuristics. Remove “safe to interdict,” array-disable, and crime-reporting advice inferred from an old jurisdiction transition. Remove any nearby-player or fleet census implication. | A personal flight/event log. Label jurisdiction as the last Game.log transition; label destruction counts as local killer-ID matches; preserve manual pulls as user reports. | **Repair / verify.** The audited Game Telemetry API does not supply attacker/weapon attribution. Game.log destruction rows may include killer and owner IDs, so a local-ID match can be shown with that narrow label; AI/player hull classification still needs verified source evidence. |
 | **Missions & Ledger** | Account-backed missions and wallet/reputation data, session-linked log observations, contract notifications. | Retire reconstructed party payout splits or implied transaction-level completeness. Do not merge account snapshots and log observations into a single source of truth. | A timeline that preserves per-source provenance and labels gaps. | **Keep / repair.** Supported account responses and historical logs are available; the 5.0 audit says missing splits and transactions cannot be inferred. |
 | **Inventory & Materials** | Personal inventory scope, owned/unowned records, mining materials, recipes, and account storage views. | Remove any wording that implies mounted/equipped or unavailable entitlement items were fully enumerated. Keep catalog presence separate from ownership. | Separate account inventory from reference recipes and manual ownership checkboxes; show source and coverage. | **Keep / verify coverage.** The account entity graph is a snapshot of supported storage scope. Mounted items or unavailable entitlement streams may be absent. |
 | **Telemetry** | Local PC/game performance, crash diagnosis, benchmarks, and current game-session actor/vitals/vehicle/contract state. | Move shard visit history and player social roster elsewhere. Do not merge game FPS, PC FPS, RTT, and server FPS into an unlabeled health score. | One telemetry dashboard with clearly separated game state, PC performance, and crash/history sections. | **Keep / consolidate.** Game Telemetry and local performance/crash sources exist; each keeps its own units, timestamp, and freshness. |
@@ -49,8 +49,10 @@ The audit uses these dispositions:
 
 These are not open product debates: generic `r_DisplayInfo` OCR, population
 history, guessed server age/reset/restart data, and unsupported server/entity
-counts are already retired or must remain unavailable. The 5.0 audit also
-confirms that telemetry does not identify an attacker or weapon for a kill.
+counts are already retired or must remain unavailable. Game Telemetry does not
+identify an attacker or weapon for a kill. A specific Game.log destruction row
+can contain killer and owner IDs; the UI must state when it only matched the
+local killer ID, and must not infer a target's AI/player status from heuristics.
 
 Other behaviors are **not** called impossible merely because the present build
 is broken. Mining OCR must be checked screen by screen; account inventory must
@@ -63,7 +65,8 @@ session observation before claims expand.
 1. **Done:** fix clear page-boundary errors. Live player/vehicle telemetry now
    belongs to Telemetry; tagged-citizen alerts belong to Citizens; Buyer Alerts
    shows UEX notices and explicit polling cadence.
-2. Remove unsupported piracy attribution/advice and add source labels.
+2. **Done:** remove unsupported piracy safety advice and AI/player target
+   attribution; label log-derived killer-ID matches and jurisdiction history.
 3. Review Home and page navigation for repeated content and dead routes.
 4. Verify uncertain 5.0-dependent screens and account scopes against fixtures
    and a live game session before retiring their surrounding workflows.

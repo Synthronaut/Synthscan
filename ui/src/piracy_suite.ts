@@ -23,6 +23,8 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
       game_running: true,
       flight: {
         combat_log: [
+          {id:'kill-1',at:150,time:'01:30',kind:'kill',target_kind:'ai',ship:'Unknown target A',player_ship:'Drake Corsair'},
+          {id:'kill-2',at:175,time:'01:45',kind:'kill',target_kind:'player',ship:'Unknown target B',player_ship:'Drake Corsair'},
           {id:'1',at:100,time:'01:00',kind:'loss',reason:'Hazard',ship:'Origin 135c',killer:'none',pilot_kia:true},
           {id:'2',at:200,time:'02:00',kind:'loss',reason:'Combat',ship:'Combat victim',killer:'NPC'},
         ],
@@ -34,6 +36,9 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
         active_boarded_s: 510,
         active_jumps: 3,
         active_contracts: 1,
+        total_ship_kills: 2,
+        ai_ship_kills: 1,
+        player_ship_kills: 1,
         active_route: 'Checkmate Station',
         jurisdiction: 'Ungoverned',
         monitored: false,
@@ -122,10 +127,6 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
   const checks: Record<string, boolean> = {};
   const details: Record<string, string> = {};
 
-  root.querySelector<HTMLButtonElement>('button[data-combat-filter="incident"]')?.click();
-  const incidents = root.querySelector('#piracy-combat-tbody')?.innerHTML || '';
-  checks.incidents = incidents.includes('Origin 135c') && incidents.includes('Hazard') &&
-    !incidents.includes('Combat victim') && !incidents.includes('By none');
   const piracySection = root.querySelector('#ss-view-piracy') as HTMLElement | null;
   checks.mode_mounted_and_visible = Boolean(piracySection && !piracySection.hidden);
 
@@ -137,6 +138,28 @@ export async function runPiracyRegressionSuite(root: HTMLElement): Promise<Pirac
       jurisEl?.textContent?.includes('UNGOVERNED') &&
       routeEl?.textContent?.includes('Checkmate Station'),
   );
+  const jurisDetail = root.querySelector('#piracy-juris-detail')?.textContent ?? '';
+  const combatSummary = root.querySelector('#piracy-combat-summary')?.textContent ?? '';
+  const combatText = root.querySelector('#piracy-combat-tbody')?.textContent ?? '';
+  checks.piracy_uses_historical_observations_without_safety_claims = Boolean(
+    jurisDetail.includes('historical context') &&
+      !jurisDetail.toLowerCase().includes('safe zone') &&
+      !jurisDetail.toLowerCase().includes('disable array') &&
+      jurisDetail.toLowerCase().includes('not a live comm array'),
+  );
+  checks.combat_events_do_not_claim_ai_or_player_target_class = Boolean(
+    combatSummary.includes('killer ID matches') &&
+      !combatSummary.includes(' AI') &&
+      !combatSummary.includes(' Player') &&
+      !combatText.includes('AI target') &&
+      !combatText.includes('Player-owned hull') &&
+      !combatText.includes('PLAYER SHIP') &&
+      combatText.includes('KILLER ID MATCH'),
+  );
+  root.querySelector<HTMLButtonElement>('button[data-combat-filter="incident"]')?.click();
+  const incidents = root.querySelector('#piracy-combat-tbody')?.innerHTML || '';
+  checks.incidents = incidents.includes('Origin 135c') && incidents.includes('Hazard') &&
+    !incidents.includes('Combat victim') && !incidents.includes('By none');
 
   // Donut circles & fleet bar buttons rendered
   const donutSvg = root.querySelector('#piracy-fleet-donut')!;
