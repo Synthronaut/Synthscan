@@ -20,6 +20,8 @@ export class AcceptanceViewController {
 
   private state: AcceptanceWorkspaceState | null = null;
   private lastSignature = '';
+  private pendingLaunchMode: string | null = null;
+  private launchSetupStarted = false;
 
   constructor(root: HTMLElement, bridge: DesktopBridge, callbacks: AcceptanceViewCallbacks = {}) {
     this.root = root;
@@ -33,12 +35,23 @@ export class AcceptanceViewController {
     const autoShare = this.state.auto_share;
     const sig = JSON.stringify({
       prefs: this.state.prefs,
-      status: this.state.status,
-      autoShare,
+      autoShare: autoShare ? {
+        fresh: autoShare.fresh,
+        enabled: autoShare.enabled,
+        party_member_count: autoShare.party_member_count,
+      } : null,
       autoLaunchMode: this.state.auto_launch_mode,
-      autoShareSecond: autoShare?.enabled && autoShare.due_at ? Math.ceil(autoShare.due_at - Date.now() / 1000) : 0,
       msg: this.state.status_message,
     });
+    if (this.pendingLaunchMode !== null) {
+      if (this.state.status_message === 'Updating the Windows process trigger…') {
+        this.launchSetupStarted = true;
+      } else if (this.state.auto_launch_mode === this.pendingLaunchMode ||
+          (this.launchSetupStarted && this.state.status_message !== 'Updating the Windows process trigger…')) {
+        this.pendingLaunchMode = null;
+        this.launchSetupStarted = false;
+      }
+    }
     if (sig !== this.lastSignature) {
       this.lastSignature = sig;
       this.renderBody();
@@ -57,6 +70,9 @@ export class AcceptanceViewController {
       }
       if (el?.dataset.autoLaunchMode) {
         const mode = el.dataset.autoLaunchMode;
+        this.pendingLaunchMode = mode;
+        this.launchSetupStarted = false;
+        this.renderBody();
         void this.bridge.sendCommand({ action: 'auto_launch_save', mode });
         this.callbacks.onNotice?.(mode === 'off'
           ? 'Turning off automatic SynthScan launch…'
@@ -98,41 +114,19 @@ export class AcceptanceViewController {
     if (!body) return;
 
     const p = this.state?.prefs ?? {};
-    const st = this.state?.status ?? {};
     const autoShare = this.state?.auto_share ?? {};
-    const autoLaunchMode = ['launcher', 'game', 'off'].includes(this.state?.auto_launch_mode ?? '')
+    const autoLaunchState = ['launcher', 'game', 'off'].includes(this.state?.auto_launch_mode ?? '')
       ? this.state?.auto_launch_mode
       : 'off';
-    const fresh = Boolean(st.fresh);
-    const armed = Boolean(st.armed);
-
-    const pillClass = st.error
-      ? 'is-warn'
-      : fresh && armed
-        ? st.paused_reason
-          ? 'is-amber'
-          : 'is-live'
-        : 'is-muted';
-
-    const pillLabel = st.error
-      ? 'DISARMED'
-      : fresh
-        ? armed
-          ? st.paused_reason
-            ? 'PAUSED'
-            : 'WATCHING'
-          : 'IDLE'
-        : 'WAITING FOR WATCHER';
-
-    const statusLine = st.error || st.decision || (fresh ? 'Ready — changes apply immediately.' : 'Settings saved. Waiting for the background watcher.');
+    const autoLaunchMode = this.pendingLaunchMode ?? autoLaunchState;
     const autoShareActive = Boolean(autoShare.fresh && autoShare.enabled);
     const autoShareDetails = !autoShare.fresh
       ? 'Party service is waiting for a live session.'
       : autoShareActive
-        ? autoShare.status || (autoShare.party_member_count && autoShare.party_member_count > 1
+        ? autoShare.party_member_count && autoShare.party_member_count > 1
           ? 'On · watching for party or contract changes.'
-          : 'On · waiting for a party')
-        : autoShare.status || 'Automatic sharing is off.';
+          : 'On · waiting for a party.'
+        : 'Automatic sharing is off.';
 
     body.innerHTML = `
       ${this.state?.status_message ? `<div class="ss-set-status-banner">${esc(this.state.status_message)}</div>` : ''}
@@ -154,24 +148,6 @@ export class AcceptanceViewController {
           </label>
         </fieldset>
         <div class="ss-set-footnote ss-muted-text">Windows starts a short-lived process trigger on launch events. No SynthScan watcher runs while both the RSI Launcher and Star Citizen are closed. Choosing an option applies it immediately.</div>
-      </div>
-
-      <div class="ss-card ss-acc-status-card">
-        <div class="ss-set-head-row">
-          <div>
-            <div class="ss-srv-eyebrow">BACKGROUND AUTOMATION ENGINE</div>
-            <div class="ss-acc-decision">${esc(statusLine)}</div>
-          </div>
-          <span class="ss-srv-pill ${pillClass}">${esc(pillLabel)}</span>
-        </div>
-        ${fresh ? `
-          <div class="ss-acc-metrics">
-            <span>Queued: <strong>${st.queued ?? 0}</strong></span>
-            <span>Attempts: <strong>${st.attempts ?? 0}</strong></span>
-            <span>Confirmed contracts: <strong>${st.confirmed ?? 0}</strong></span>
-            ${st.global_chat_status ? `<span>Chat F12: <strong>${esc(st.global_chat_status)}</strong></span>` : ''}
-          </div>
-        ` : ''}
       </div>
 
       <div class="ss-card ss-set-card">

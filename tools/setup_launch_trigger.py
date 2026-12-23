@@ -333,6 +333,9 @@ def _apply_install_elevated(user_account: str, profile: Path = PROFILE, mode: st
         raise PermissionError('Administrator approval is required to register the launch trigger.')
     if mode not in AUTO_LAUNCH_MODES - {'off'}:
         raise ValueError(f'Unsupported automatic launch mode: {mode}')
+    targets = discover_trigger_targets(profile, mode)
+    if not targets:
+        raise ValueError('No matching RSI Launcher or Star Citizen executable was found for this launch choice.')
     audit = subprocess.run(
         ['auditpol', '/set', f'/subcategory:{PROCESS_CREATION_SUBCATEGORY_GUID}', '/success:enable'],
         capture_output=True, text=True, timeout=15,
@@ -341,9 +344,6 @@ def _apply_install_elevated(user_account: str, profile: Path = PROFILE, mode: st
     if audit.returncode != 0:
         raise RuntimeError(audit.stderr.strip() or audit.stdout.strip() or 'Failed to enable Process Creation auditing.')
     executable, arguments, cwd = trigger_command()
-    targets = discover_trigger_targets(profile, mode)
-    if not targets:
-        raise ValueError('No matching RSI Launcher or Star Citizen executable was found for this launch choice.')
     xml_path = profile / 'launch_trigger_task.xml'
     profile.mkdir(parents=True, exist_ok=True)
     xml_path.write_text(build_trigger_task_xml(executable, arguments, cwd, user_account, targets), encoding='utf-16')

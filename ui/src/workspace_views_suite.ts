@@ -313,14 +313,27 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       accSection.textContent?.includes('Never') &&
       bridge.commands.some((c) => c.action === 'auto_launch_save' && c.mode === 'game'),
   );
+  bridge.publish({
+    mode: 'acceptance',
+    workspace: { acceptance: { auto_launch_mode: 'off', status_message: 'Updating the Windows process trigger…' } },
+  });
+  checks.auto_launch_choice_stays_selected_while_saving = Boolean(
+    accSection.querySelector<HTMLInputElement>('[data-auto-launch-mode="game"]')?.checked,
+  );
   checks.acceptance_renders_and_saves_prefs = Boolean(
     !accSection.hidden &&
-      accSection.textContent?.includes('WATCHING') &&
+      !accSection.textContent?.includes('BACKGROUND AUTOMATION ENGINE') &&
       bridge.commands.some((c) => c.action === 'acceptance_save_prefs' && c.party_enabled === true) &&
       accSection.textContent?.includes('Generic r_DisplayInfo, population and HUD OCR are retired'),
   );
 
   const autoShareCb = accSection.querySelector<HTMLInputElement>('[data-auto-share="true"]')!;
+  const autoShareTextBeforeUpdate = autoShareCb.parentElement?.textContent;
+  bridge.publish({
+    mode: 'acceptance',
+    workspace: { acceptance: { auto_share: { fresh: true, enabled: false, party_member_count: 2, status: 'Changing countdown…', due_at: 12345 } } },
+  });
+  checks.auto_share_copy_does_not_shift = autoShareCb.parentElement?.textContent === autoShareTextBeforeUpdate;
   autoShareCb.checked = true;
   autoShareCb.dispatchEvent(new Event('change', { bubbles: true }));
   checks.auto_share_is_in_automations = Boolean(

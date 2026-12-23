@@ -2395,7 +2395,7 @@
           </div>
         </div>
       </div>
-    `}};function si(e){return String(e??``).replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`).replace(/'/g,`&#39;`)}var ci=class{root;bridge;callbacks;state=null;lastSignature=``;constructor(e,t,n={}){this.root=e,this.bridge=t,this.callbacks=n,this.renderShell()}update(e){this.state=e??{};let t=this.state.auto_share,n=JSON.stringify({prefs:this.state.prefs,status:this.state.status,autoShare:t,autoLaunchMode:this.state.auto_launch_mode,autoShareSecond:t?.enabled&&t.due_at?Math.ceil(t.due_at-Date.now()/1e3):0,msg:this.state.status_message});n!==this.lastSignature&&(this.lastSignature=n,this.renderBody())}renderShell(){this.root.innerHTML=`<div class="ss-acc-shell" id="ss-acc-body"></div>`,this.root.addEventListener(`change`,e=>{let t=e.target;if(t?.dataset.autoShare===`true`){this.bridge.sendCommand({action:`set_auto_share_contracts`,confirmed:!0,enabled:t.checked}),this.callbacks.onNotice?.(t.checked?`Enabling automatic contract sharing…`:`Pausing automatic contract sharing…`);return}if(t?.dataset.autoLaunchMode){let e=t.dataset.autoLaunchMode;this.bridge.sendCommand({action:`auto_launch_save`,mode:e}),this.callbacks.onNotice?.(e===`off`?`Turning off automatic SynthScan launch…`:`Setting SynthScan to start with ${e===`launcher`?`RSI Launcher`:`Star Citizen`}…`);return}if(!t?.dataset.accPref)return;let n=this.state?.prefs??{},r=t.dataset.accPref,i={enabled:r===`enabled`?t.checked:!!n.enabled,party_enabled:r===`party_enabled`?t.checked:!!n.party_enabled,friend_enabled:r===`friend_enabled`?t.checked:!!n.friend_enabled,hide_global_chat:r===`hide_global_chat`?t.checked:!!n.hide_global_chat,hide_hud_alerts:r===`hide_hud_alerts`?t.checked:!!n.hide_hud_alerts};this.savePrefs(i)}),this.renderBody()}savePrefs(e){this.bridge.sendCommand({action:`acceptance_save_prefs`,...e}),this.callbacks.onNotice?.(`Saving automation preference…`)}renderBody(){let e=this.root.querySelector(`#ss-acc-body`);if(!e)return;let t=this.state?.prefs??{},n=this.state?.status??{},r=this.state?.auto_share??{},i=[`launcher`,`game`,`off`].includes(this.state?.auto_launch_mode??``)?this.state?.auto_launch_mode:`off`,a=!!n.fresh,o=!!n.armed,s=n.error?`is-warn`:a&&o?n.paused_reason?`is-amber`:`is-live`:`is-muted`,c=n.error?`DISARMED`:a?o?n.paused_reason?`PAUSED`:`WATCHING`:`IDLE`:`WAITING FOR WATCHER`,l=n.error||n.decision||(a?`Ready — changes apply immediately.`:`Settings saved. Waiting for the background watcher.`),u=!!(r.fresh&&r.enabled),d=r.fresh?u?r.status||(r.party_member_count&&r.party_member_count>1?`On · watching for party or contract changes.`:`On · waiting for a party`):r.status||`Automatic sharing is off.`:`Party service is waiting for a live session.`;e.innerHTML=`
+    `}};function si(e){return String(e??``).replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`).replace(/'/g,`&#39;`)}var ci=class{root;bridge;callbacks;state=null;lastSignature=``;pendingLaunchMode=null;launchSetupStarted=!1;constructor(e,t,n={}){this.root=e,this.bridge=t,this.callbacks=n,this.renderShell()}update(e){this.state=e??{};let t=this.state.auto_share,n=JSON.stringify({prefs:this.state.prefs,autoShare:t?{fresh:t.fresh,enabled:t.enabled,party_member_count:t.party_member_count}:null,autoLaunchMode:this.state.auto_launch_mode,msg:this.state.status_message});this.pendingLaunchMode!==null&&(this.state.status_message===`Updating the Windows process trigger…`?this.launchSetupStarted=!0:(this.state.auto_launch_mode===this.pendingLaunchMode||this.launchSetupStarted&&this.state.status_message!==`Updating the Windows process trigger…`)&&(this.pendingLaunchMode=null,this.launchSetupStarted=!1)),n!==this.lastSignature&&(this.lastSignature=n,this.renderBody())}renderShell(){this.root.innerHTML=`<div class="ss-acc-shell" id="ss-acc-body"></div>`,this.root.addEventListener(`change`,e=>{let t=e.target;if(t?.dataset.autoShare===`true`){this.bridge.sendCommand({action:`set_auto_share_contracts`,confirmed:!0,enabled:t.checked}),this.callbacks.onNotice?.(t.checked?`Enabling automatic contract sharing…`:`Pausing automatic contract sharing…`);return}if(t?.dataset.autoLaunchMode){let e=t.dataset.autoLaunchMode;this.pendingLaunchMode=e,this.launchSetupStarted=!1,this.renderBody(),this.bridge.sendCommand({action:`auto_launch_save`,mode:e}),this.callbacks.onNotice?.(e===`off`?`Turning off automatic SynthScan launch…`:`Setting SynthScan to start with ${e===`launcher`?`RSI Launcher`:`Star Citizen`}…`);return}if(!t?.dataset.accPref)return;let n=this.state?.prefs??{},r=t.dataset.accPref,i={enabled:r===`enabled`?t.checked:!!n.enabled,party_enabled:r===`party_enabled`?t.checked:!!n.party_enabled,friend_enabled:r===`friend_enabled`?t.checked:!!n.friend_enabled,hide_global_chat:r===`hide_global_chat`?t.checked:!!n.hide_global_chat,hide_hud_alerts:r===`hide_hud_alerts`?t.checked:!!n.hide_hud_alerts};this.savePrefs(i)}),this.renderBody()}savePrefs(e){this.bridge.sendCommand({action:`acceptance_save_prefs`,...e}),this.callbacks.onNotice?.(`Saving automation preference…`)}renderBody(){let e=this.root.querySelector(`#ss-acc-body`);if(!e)return;let t=this.state?.prefs??{},n=this.state?.auto_share??{},r=[`launcher`,`game`,`off`].includes(this.state?.auto_launch_mode??``)?this.state?.auto_launch_mode:`off`,i=this.pendingLaunchMode??r,a=!!(n.fresh&&n.enabled),o=n.fresh?a?n.party_member_count&&n.party_member_count>1?`On · watching for party or contract changes.`:`On · waiting for a party.`:`Automatic sharing is off.`:`Party service is waiting for a live session.`;e.innerHTML=`
       ${this.state?.status_message?`<div class="ss-set-status-banner">${si(this.state.status_message)}</div>`:``}
 
       <div class="ss-card ss-set-card ss-auto-launch-card">
@@ -2415,24 +2415,6 @@
           </label>
         </fieldset>
         <div class="ss-set-footnote ss-muted-text">Windows starts a short-lived process trigger on launch events. No SynthScan watcher runs while both the RSI Launcher and Star Citizen are closed. Choosing an option applies it immediately.</div>
-      </div>
-
-      <div class="ss-card ss-acc-status-card">
-        <div class="ss-set-head-row">
-          <div>
-            <div class="ss-srv-eyebrow">BACKGROUND AUTOMATION ENGINE</div>
-            <div class="ss-acc-decision">${si(l)}</div>
-          </div>
-          <span class="ss-srv-pill ${s}">${si(c)}</span>
-        </div>
-        ${a?`
-          <div class="ss-acc-metrics">
-            <span>Queued: <strong>${n.queued??0}</strong></span>
-            <span>Attempts: <strong>${n.attempts??0}</strong></span>
-            <span>Confirmed contracts: <strong>${n.confirmed??0}</strong></span>
-            ${n.global_chat_status?`<span>Chat F12: <strong>${si(n.global_chat_status)}</strong></span>`:``}
-          </div>
-        `:``}
       </div>
 
       <div class="ss-card ss-set-card">
@@ -2483,11 +2465,11 @@
       <div class="ss-card ss-set-card">
         <div class="ss-section-heading">PARTY CONTRACT SHARING</div>
         <div class="ss-set-toggle-list">
-          <label class="ss-set-toggle-card ${u?`is-on`:``}">
-            <input type="checkbox" data-auto-share="true" ${u?`checked`:``} ${r.fresh?``:`disabled`} />
+          <label class="ss-set-toggle-card ${a?`is-on`:``}">
+            <input type="checkbox" data-auto-share="true" ${a?`checked`:``} ${n.fresh?``:`disabled`} />
             <div>
               <strong>Automatically re-share active contracts with your party</strong>
-              <span>${si(d)}. Shares when a new active contract or party member appears, checking for contract changes about once a minute while a party is active. The setting resets when SynthScan restarts.</span>
+              <span>${si(o)}. Shares when a new active contract or party member appears, checking for contract changes about once a minute while a party is active. The setting resets when SynthScan restarts.</span>
             </div>
           </label>
         </div>
