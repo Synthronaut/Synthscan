@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 FEATURES = {
     'synthstrings': ('SynthStrings & Reputation', (), ('account', 'game_text'),
-        'In-game text, verified corporation reputation and blueprint ownership labels.'),
+        'In-game text and blueprint ownership labels; reputation labels require fresh verified account readings.'),
     'mining_tools': ('Mining Tools', (), ('internet',),
         'Mining planner, diary, rock bookmarks, manual refinery records and value calculations.'),
     'mining_recognition': ('Live Mining Recognition', ('mining_tools',), ('screen_reading',),
@@ -28,7 +28,7 @@ FEATURES = {
     'piracy': ('Piracy & Flight Telemetry', (), (),
         'Flights, helm time, fleet usage metrics, wait timer and available game-log reports.'),
     'missions': ('Missions & Ledger', (), ('account',),
-        'Contracts, durations, wallet and verified reputation changes.'),
+        'Contracts, durations, observed wallet changes and historical reputation readings.'),
     'hangars': ('Hangars & Compboards', (), ('internet',),
         'Executive hangar schedule estimates and your local compboard inventory.'),
     'daylight': ('Day/Night Forecast', (), (),

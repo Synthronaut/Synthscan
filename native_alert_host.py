@@ -52,7 +52,6 @@ def main():
             pirate_window.update(pirate_gate.consume(snapshot,args.owner,now,active),token,active)
         if people_gate:
             notices=people_gate.consume(read('companion_alerts.json',65536),args.owner,token,visible,now)
-            notices+=people_gate.consume(read('career_alerts.json',65536),args.owner,token,visible,now)
             notices+=people_gate.consume(read('blueprint_alerts.json',65536),args.owner,token,visible,now)
             people_window.update(notices,visible,now,token)
         root.after(250,poll)

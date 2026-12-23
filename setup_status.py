@@ -28,20 +28,25 @@ def ready():
 def reputation_view(directory=PROFILE,now=None,session=None):
     now=time.time() if now is None else now
     if read(directory/'setup_result.json').get('strings_enabled') is False:
-        return dict(state='disabled',title='HUD and library ready — SynthStrings is off',detail='Enable SynthStrings in Setup when you want reputation and blueprint labels inside the game.')
+        return dict(state='disabled',title='HUD and library ready — SynthStrings is off',detail='Enable SynthStrings for blueprint labels. Reputation numbers require a fresh verified account reading.')
     status=read(directory/'reputation_labels_status.json')
     if session is None:session=read(directory/'session_state.json',limit=8*1024*1024)
     running=bool(session.get('game_pids')) and 0<=now-session.get('written_at',0)<10
+    if status.get('source_status')=='stale-cleanup':
+        return dict(state='unavailable',title='Current reputation unavailable',
+                    detail='The last verified reading is stale. SynthScan removed its old number labels and kept historical records; exact rank and point values stay hidden until a fresh account reading succeeds.')
     if not running:
-        return dict(state='waiting',title='Enter Star Citizen to sync your reputation',
-                    detail='Log in to your character normally. SynthScan will check your own account automatically.')
+        return dict(state='waiting',title='Current reputation needs a fresh account reading',
+                    detail='Historical reputation records remain saved. SynthScan shows current points only after a fresh verified account response.')
     if not status.get('ok'):
-        return dict(state='checking',title='Checking your signed-in character…',
-                    detail=status.get('help','Stay signed in. No password or account details need to be entered here.'))
+        return dict(state='unavailable',title='Current reputation unavailable',
+                    detail=status.get('help','The authenticated reputation service did not provide a fresh verified reading. Historical records remain saved.'))
     if not 0<=now-status.get('at',0)<120:
-        return dict(state='checking',title='Refreshing reputation…',detail='Waiting for a fresh, verified account response.')
+        return dict(state='unavailable',title='Current reputation unavailable',detail='The last account response is stale. SynthScan will not present it as current; historical records remain saved.')
+    if status.get('verified') is not True:
+        return dict(state='unavailable',title='Current reputation unavailable',detail='Only a fresh verified account response can be shown as current. Historical records remain saved.')
     if not status.get('names'):
-        return dict(state='checking',title='No corporation balances available yet',detail='Only verified balances are shown. Unknown values are never filled with zero.')
+        return dict(state='unavailable',title='No verified corporation balances available',detail='The current response contains no organization balance to display.')
     at_write=set(status.get('written_game_pids',[]))
     current=set(session.get('game_pids',[]))
     pending=not at_write or bool(at_write & current)

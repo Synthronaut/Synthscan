@@ -1280,26 +1280,47 @@ bool BlueprintLibrary::mergeSyncedSnapshot(const std::filesystem::path& path) {
 
 bool BlueprintLibrary::mergeReputationSnapshot(const std::filesystem::path& path) {
     JsonValue root;
-    if (!readSnapshotJson(path, root)) return false;
+    auto clearCurrent = [&]() {
+        const bool changed = !liveStandings_.empty();
+        liveStandings_.clear();
+        repSnapshotReadAt_ = 0;
+        if (changed) ranksChanged_ = true;
+        return changed;
+    };
+    if (!readSnapshotJson(path, root)) return clearCurrent();
     const JsonValue* verified = root.find("own_character_verified");
-    if (!verified || verified->kind != JsonValue::Kind::Bool || !verified->boolean) return false;
+    const JsonValue* complete = root.find("complete");
+    const JsonValue* readAt = root.find("read_at");
+    if (!verified || verified->kind != JsonValue::Kind::Bool || !verified->boolean ||
+        !complete || complete->kind != JsonValue::Kind::Bool || !complete->boolean ||
+        !readAt || readAt->kind != JsonValue::Kind::Number) return clearCurrent();
+    const double age = static_cast<double>(std::time(nullptr)) - readAt->number;
+    if (readAt->number <= 0 || age < -5.0 || age > 90.0) return clearCurrent();
     const JsonValue* records = root.find("records");
-    if (!records || records->kind != JsonValue::Kind::Array) return false;
+    if (!records || records->kind != JsonValue::Kind::Array) return clearCurrent();
     std::map<std::pair<int, int>, long long> next;
     for (const JsonValue& rec : records->items) {
-        if (rec.kind != JsonValue::Kind::Object) continue;
+        if (rec.kind != JsonValue::Kind::Object) return clearCurrent();
         const int faction = findFactionByName(rec.textOr("faction_name"));
-        if (faction < 0) continue;
+        if (faction < 0) return clearCurrent();
         const int ladder = findLadderBySnapshot(rec.textOr("standing_id"), rec.textOr("scope_display"), rec.textOr("scope"));
-        if (ladder < 0) continue;
+        if (ladder < 0) return clearCurrent();
         const JsonValue* score = rec.find("score");
-        if (!score || score->kind != JsonValue::Kind::Number) continue;
+        if (!score || score->kind != JsonValue::Kind::Number) return clearCurrent();
         next[{faction, ladder}] = (long long)std::llround(score->number);
     }
+    if (next.empty()) return clearCurrent();
+    repSnapshotReadAt_ = (std::int64_t)readAt->number;
     if (next == liveStandings_) return false;
     liveStandings_ = std::move(next);
     ranksChanged_ = true;
     return true;
+}
+
+bool BlueprintLibrary::hasLiveRanks() const {
+    if (liveStandings_.empty() || repSnapshotReadAt_ <= 0) return false;
+    const double age = static_cast<double>(std::time(nullptr) - repSnapshotReadAt_);
+    return age >= -5.0 && age <= 90.0;
 }
 
 void BlueprintLibrary::loadWanted() {

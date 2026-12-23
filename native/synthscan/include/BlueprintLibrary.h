@@ -166,7 +166,7 @@ public:
     int byHandCount() const;
     int assumedCount() const;
     int syncedCount() const;
-    bool hasLiveRanks() const { return !liveStandings_.empty(); }
+    bool hasLiveRanks() const;
     // Wanted/focus blueprints starred by the player for Grind Planner priority
     bool isWanted(int blueprint) const;
     void setWanted(int blueprint, bool wanted);
@@ -266,6 +266,7 @@ private:
     std::vector<std::string> toRankArchive_;
     std::vector<RankSetting> rankSettings_;
     std::map<std::pair<int, int>, long long> liveStandings_;
+    std::int64_t repSnapshotReadAt_ = 0;
     std::set<std::string> wantedNames_;
     std::int64_t syncedSnapshotStamp_ = 0;
     std::int64_t repSnapshotStamp_ = 0;

@@ -736,7 +736,7 @@ void paint(HDC target=nullptr){
             else words(g,hiddenRep>0?(std::to_wstring(hiddenRep)+L" filtered \u00B7 click \u00D7 to mute"):L"Click \u00D7 on a faction row to hide it",xCol2,yMid,colTextW,16,9.5f,MUTED);
             yMid+=19.f;
             if(rep.empty()){
-                wrappedWords(g,hiddenRep>0?L"All balance changes are filtered.":session.numberOr("rep_checked_at")>0?L"No rep changes between reads.":!reputationAvailable?L"No saved rep changes.":L"Waiting for verified reputation balance reads.",xCol2,yMid+4.f,colTextW,54,11,MUTED);
+                wrappedWords(g,hiddenRep>0?L"All balance changes are filtered.":session.numberOr("rep_checked_at")>0?L"No rep changes between reads.":!reputationAvailable?L"No saved rep changes.":L"Current reputation unavailable until a fresh verified account reading succeeds.",xCol2,yMid+4.f,colTextW,54,11,MUTED);
             }else{
                 int repRoom=std::max(3,int((cardsTop+cardsH-yMid-8.f)/30.f));
                 for(size_t i=0;i<std::min(size_t(repRoom),rep.size());++i){

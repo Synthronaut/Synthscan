@@ -31,12 +31,12 @@ SynthScan has no SynthScan account server, shared player database, analytics,
 crash upload, or automatic sharing service in this release.
 
 Home keeps a local recap of current and previous game sessions: received
-blueprint and contract notifications, verified reputation balance comparisons,
+blueprint and contract notifications, historical verified reputation balance comparisons,
 and refinery-completion reminders. These records are stored in the player
 profile, are not uploaded, and are excluded from community source and packages.
 
 Mission & Wallet Log additionally retains local mission lifecycle events,
-verified reputation and wallet balance samples, participant counts and
+historical verified reputation and wallet balance samples, participant counts and
 owner/recipient roles, and any wallet classifications you enter. Wallet owners
 must match the verified own character. Other participants' account identifiers
 are not retained. The journal, views and commands are excluded from releases;

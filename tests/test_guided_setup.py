@@ -68,7 +68,7 @@ class GuidedSetupTests(unittest.TestCase):
             root=Path(d)
             def session(pids):
                 (root/'session_state.json').write_text(json.dumps(dict(game_pids=pids,written_at=100)))
-            (root/'reputation_labels_status.json').write_text(json.dumps(dict(ok=True,at=100,names=14,written_game_pids=[123],labels_written_at=95)))
+            (root/'reputation_labels_status.json').write_text(json.dumps(dict(ok=True,verified=True,at=100,names=14,written_game_pids=[123],labels_written_at=95)))
             session([123]);self.assertEqual(reputation_view(root,101)['state'],'restart')
             session([124]);self.assertEqual(reputation_view(root,101)['state'],'ready')
             self.assertEqual(reputation_view(root,300)['state'],'waiting')
@@ -77,8 +77,19 @@ class GuidedSetupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             (root/'session_state.json').write_text(json.dumps(dict(game_pids=[1],written_at=100)))
-            (root/'reputation_labels_status.json').write_text(json.dumps(dict(ok=True,at=100,names=0)))
-            self.assertEqual(reputation_view(root,101)['state'],'checking')
+            (root/'reputation_labels_status.json').write_text(json.dumps(dict(ok=True,verified=True,at=100,names=0)))
+            self.assertEqual(reputation_view(root,101)['state'],'unavailable')
+
+    def test_stale_or_historic_labels_never_look_current(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            session=dict(game_pids=[1],written_at=221)
+            (root/'reputation_labels_status.json').write_text(json.dumps(dict(ok=True,verified=True,at=100,names=14)))
+            self.assertEqual(reputation_view(root,221,session)['state'],'unavailable')
+            (root/'reputation_labels_status.json').write_text(json.dumps(dict(ok=True,verified=False,source_status='stale-cleanup',at=221,names=0)))
+            result=reputation_view(root,222,session)
+            self.assertEqual(result['state'],'unavailable')
+            self.assertIn('stale',result['detail'])
 
     def test_notice_does_not_repeat_for_each_rep_update(self):
         gate=NoticeGate()
@@ -117,7 +128,7 @@ class GuidedSetupTests(unittest.TestCase):
             q=Questing(root,root/'Game.log')
             def sync(_):
                 ini.write_text('new labels')
-                return dict(changed=True,names=14,requires_game_text_reload=True)
+                return dict(changed=True,names=14,verified=True,source_status='verified',requires_game_text_reload=True)
             try:
                 with patch('installation.reference_paths',return_value={'game':root}),patch('tools.sync_reputation_names.sync',side_effect=sync) as write,patch('app_lifecycle.game_process_ids',return_value={1}):
                     q.sync_names(100)

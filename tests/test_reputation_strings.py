@@ -1,11 +1,12 @@
 import unittest
 from reputation_strings import annotate_names
+from tools.sync_reputation_names import snapshot_for_annotation
 
 
 class ReputationNameTests(unittest.TestCase):
     def setUp(self):
         self.text='\ufeffAdagio_Name=Adagio Holdings\r\nNeutral=Neutral\r\nMission=Keep [OWNED] tags\r\n'
-        self.snapshot=dict(own_character_verified=True,complete=True,read_at=100,character_key='character',
+        self.snapshot=dict(source='authenticated_reputation_service',own_character_verified=True,complete=True,read_at=100,character_key='character',
                            records=[dict(entity='adagio',scope='FactionReputation',score=249)])
         self.factions={'adagio':dict(key='@Adagio_Name')}
         self.scopes={'FactionReputation':dict(display_name='Standing',standings=[dict(minimum=0),dict(minimum=800),dict(minimum=2200)])}
@@ -32,6 +33,25 @@ class ReputationNameTests(unittest.TestCase):
         self.snapshot['records']=[]
         second,_=annotate_names(first,self.snapshot,self.factions,self.scopes,state)
         self.assertEqual(second,self.text)
+
+    def test_stale_account_snapshot_is_replaced_with_cleanup_only_data(self):
+        first,state=annotate_names(self.text,self.snapshot,self.factions,self.scopes)
+        stale=dict(self.snapshot,read_at=50)
+        cleanup,verified=snapshot_for_annotation(stale,state,now=200)
+        self.assertFalse(verified)
+        self.assertEqual(cleanup['records'],[])
+        restored,new_state=annotate_names(first,cleanup,self.factions,self.scopes,state)
+        self.assertEqual(restored,self.text)
+        self.assertFalse(new_state['entries'])
+
+    def test_stale_snapshot_without_managed_labels_stays_unavailable(self):
+        with self.assertRaisesRegex(ValueError,'no stale managed number labels'):
+            snapshot_for_annotation(dict(self.snapshot,read_at=50),{},now=200)
+
+    def test_current_verified_snapshot_is_accepted(self):
+        snapshot,verified=snapshot_for_annotation(self.snapshot,{},now=110)
+        self.assertTrue(verified)
+        self.assertEqual(snapshot,self.snapshot)
 
     def test_user_edit_conflict_is_not_overwritten(self):
         first,state=annotate_names(self.text,self.snapshot,self.factions,self.scopes)

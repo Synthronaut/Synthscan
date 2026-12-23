@@ -429,7 +429,7 @@ def main():
             try:companion_snapshot=read_shared_json(DATA/'companion_alerts.json',limit=65536)
             except (OSError,ValueError):companion_snapshot={}
             alert_snapshots=[]
-            for alert_name in ('career_alerts.json','blueprint_alerts.json'):
+            for alert_name in ('blueprint_alerts.json',):
                 try:alert_snapshots.append(read_shared_json(DATA/alert_name,limit=65536) or {})
                 except (OSError,ValueError):alert_snapshots.append({})
             extra_notice_events=[event for alert in alert_snapshots if isinstance(alert,dict) and alert.get('owner_pid')==args.owner

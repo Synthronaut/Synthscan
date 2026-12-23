@@ -1,8 +1,8 @@
-"""Reputation standing thresholds, rank progression, and promotion detection.
+"""Reference reputation thresholds and compare verified balance observations.
 
-Loads verified Star Citizen reputation scope definitions and standings from game data.
-Provides exact standing progression (current rank, next rank, rep needed, progress %)
-and detects rank promotions across observed reputation windows.
+Game definitions provide threshold references, not the player's current balance.
+Current points/ranks are usable only when fresh authenticated account samples are
+available. Mission reward values and historic snapshots are not current balances.
 """
 import json
 import logging
