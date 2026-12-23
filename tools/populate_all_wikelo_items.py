@@ -33,7 +33,7 @@ def parse_recipe(recipe):
     favors = 0
     items = []
     for p in parts:
-        m = re.match(r'^(\d+)x\s+(.+)$', p)
+        m = re.match(r'^(\d+)\s*(?:x|×)?\s+(.+)$', p, flags=re.IGNORECASE)
         if m:
             qty, name = int(m.group(1)), m.group(2).strip()
             if 'wikelo favor' in name.lower():
@@ -49,6 +49,12 @@ def build_all_wikelo_rows():
         raise FileNotFoundError(f"Missing {DATA_PATH}")
 
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    meta = data.get("meta", {})
+    patch = str(meta.get("current_patch") or "unverified")
+    build = str(meta.get("source_build") or "unverified")
+    if patch.split(".", 1)[0] != "5" or build == "unverified":
+        raise ValueError(f"Wikelo data is not verified against a 5.0+ LIVE build: {patch} / {build}")
+    source_line = f"Source: Star Citizen LIVE {patch} · build {build}; current contract report"
     rows = []
 
     # 1. Ships & Vehicles (42 entries)
@@ -80,11 +86,12 @@ def build_all_wikelo_rows():
             f"WIKELO TURN-IN CONTRACT\n"
             f"Contract: \"{mission}\"\n"
             f"Requirements: {recipe or 'See turn-in items'} (NO aUEC COST)\n"
+            f"Reputation reward: +{s.get('reputation_reward', 'unverified')}\n"
             f"Location: Wikelo Emporium (Dasi / Selo / Kinga Station)\n"
             f"Delivery: Station Freight Elevator\n"
             f"Prerequisite: Complete \"Wikelo Arrive to System\" contract in mobiGlas\n\n"
             f"Wikelo Dialogue:\n\"{desc}\"\n\n"
-            f"Source: Star Citizen LIVE 5.0.0 · contract requirements (13468618)"
+            f"{source_line}"
         )
 
         search_tokens = [
@@ -188,7 +195,8 @@ def build_all_wikelo_rows():
             f"Delivery: Station Freight Elevator\n"
             f"Prerequisite: Complete \"Wikelo Arrive to System\" contract in mobiGlas\n\n"
             f"Wikelo Dialogue:\n\"{desc}\"\n\n"
-            f"Source: Star Citizen LIVE 5.0.0 · contract requirements (13468618)"
+            f"Reputation reward: +{it.get('reputation_reward', 'unverified')}\n"
+            f"{source_line}"
         )
 
         search_tokens = [
@@ -246,7 +254,7 @@ def build_all_wikelo_rows():
             f"Receives: 1× {reward}\n"
             f"Location: Wikelo Emporium (Dasi / Selo / Kinga Station)\n\n"
             f"Wikelo Dialogue:\n\"{desc}\"\n\n"
-            f"Source: Star Citizen LIVE 5.0.0 · contract requirements (13468618)"
+            f"{source_line}"
         )
 
         search_tokens = [
@@ -295,7 +303,7 @@ def build_all_wikelo_rows():
             "Reward: Unlocks Wikelo Barter Network & Trading Contracts (+10 Rep)\n"
             "Location: Contract Manager (mobiGlas) -> Wikelo Emporium\n\n"
             f"Wikelo Dialogue:\n\"{intro.get('description', '')}\"\n\n"
-            "Source: starcitizen.tools/Wikelo · legacy reference"
+            f"Source: Star Citizen LIVE {patch} · build {build}; current contract report"
         )
         row = {
             "id": "wikelo-intro-mission",
@@ -323,6 +331,34 @@ def build_all_wikelo_rows():
             }
         }
         rows.append(row)
+
+    # Very Hungry is an available 5.0 LIVE contract, separate from the intro unlock.
+    hungry = data.get('very_hungry') or {}
+    if hungry.get('mission_name'):
+        recipe = hungry.get('recipe', '1x Berry Blend Smoothie; 1x Ermer Family Farms Fat Free Ice Cream')
+        _, req_items = parse_recipe(recipe)
+        mission = hungry['mission_name']
+        desc = hungry.get('description', '')
+        rows.append({
+            'id': 'wikelo-very-hungry', 'item_id': 'wikelo-very-hungry',
+            'name': 'Wikelo Contract: Very Hungry', 'kind': 'Mission',
+            'category': 'Wikelo Contracts', 'source_category': 'Wikelo Emporium',
+            'detail': (f'Wikelo Contract: "{mission}"\nMission · Wikelo Emporium\n\n'
+                       f'Contract requirement: {recipe}\n'
+                       'Location: Wikelo Emporium contract destinations (Dasi, Selo, Kinga)\n'
+                       f'{source_line}'),
+            'icon': '',
+            'search': 'Wikelo Very Hungry Berry Blend Smoothie Ermer Family Farms Fat Free Ice Cream contract turn-in',
+            'wikelo_turnin': {
+                'task': mission, 'favors': 0, 'favors_label': 'Contract',
+                'replace_cost': True, 'cost_label': 'CONTRACT TURN-IN',
+                'items': req_items,
+                'locations': 'Wikelo Emporium contract destinations (Dasi / Selo / Kinga)',
+                'prerequisite': 'Check the active contract chain in mobiGlas Contract Manager',
+                'method': 'Deliver the listed items to the active contract destination',
+                'briefing': desc
+            }
+        })
 
     return rows
 

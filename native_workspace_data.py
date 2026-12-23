@@ -178,14 +178,14 @@ def library_export(destination,game=None,catalog=None,extra_rows=()):
         manufacturer='Origin Jumpworks',detail=(
             'Origin M80\nShip · Executive Hangar reward pool\n\nACQUISITION\n'
             'Added to the Executive Hangar reward pool in Star Citizen 5.0. Complete a Contested Zone run and unlock the executive hangar to claim a ship from the reward pool.\n'
-            'Community-documented vault access requires Comp-Boards 1–7 and a hangar state with at least one green indicator and no red indicators. Check the live indicators before spending time on a run.\n\n'
-            'Source: Star Citizen 5.0 release notes; Executive Hangar access guide.'),icon='',
+            'The current community guide documents collecting Comp-Boards 1–7 and inserting them only when at least one status light is green and none are red. Check the live indicators before spending time on a run.\n\n'
+            'Source: Star Citizen 5.0 LIVE notes; https://starcitizen.tools/Guide:Executive_Hangars'),icon='',
         search='Origin M80 M80 Executive Hangar reward Contested Zone PYAM comp board compboard 1 2 3 4 5 6 7'))
     for name,rep,rank,contract,base in recco_rewards:
         detail=(f'{name}\nShip · Recco Battaglia Alliance reward\n\nACQUISITION\n'
-            f'Location: Recco Battaglia, Levski (Nyx). Reach {rank} at {rep} Battaglia reputation, then complete the separate contract “{contract}”.\n'
-            'The ship is awarded by the contract and sent to the player’s home location; reaching the reputation threshold alone does not grant it.\n\n'
-            'Source: 5.0 game-data mirror and current Recco contract references.')
+            f'Location: Recco Battaglia, Levski (Nyx). Current reputation-track reference maps {rank} to {rep} Battaglia reputation; then complete the separate contract “{contract}”.\n'
+            'The ship is awarded by the contract and sent to the player’s home location; reaching the reputation threshold alone does not grant it. Rank thresholds are a guide mapping and should be checked against the live contract board.\n\n'
+            'Source: 5.0.0-LIVE.13468618 mission data mirror and https://subliminal.gg/factions/recco-battaglia')
         rows.append(dict(id='recco-'+re.sub(r'[^a-z0-9]+','-',name.casefold()).strip('-'),item_id='',name=name,kind='Ship',category='Recco Battaglia Rewards',
             manufacturer=base.split(' ',1)[0],detail=detail,icon='',search=f'{name} {base} Recco Battaglia Nyx Levski Alliance Prestige {rep} {contract} ship mission reward'))
     rows.append(dict(id='location-nyx-i',item_id='',name='Nyx I',kind='Location',category='Nyx / Settlements',manufacturer='',icon='',

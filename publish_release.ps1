@@ -131,7 +131,7 @@ if (Test-Path (Join-Path $PSScriptRoot "blueprints_catalog.json")) {
     Write-Host "Uploading blueprints_catalog.json to data hub..."
     & scp -i $KeyPath -o StrictHostKeyChecking=accept-new (Join-Path $PSScriptRoot "blueprints_catalog.json") "${Server}:/var/www/synthscan/data/blueprints_catalog.json"
 }
-foreach ($extraCatalog in @("ship_catalog.json", "knick_knacks_catalog.json")) {
+foreach ($extraCatalog in @("ship_catalog.json", "knick_knacks_catalog.json", "wikelo_data.json")) {
     if (Test-Path (Join-Path $dataDir $extraCatalog)) {
         Write-Host "Uploading $extraCatalog to data hub..."
         & scp -i $KeyPath -o StrictHostKeyChecking=accept-new (Join-Path $dataDir $extraCatalog) "${Server}:/var/www/synthscan/data/$extraCatalog"
