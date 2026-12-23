@@ -142,3 +142,21 @@ foreach ($extraCatalog in @("ship_catalog.json", "knick_knacks_catalog.json")) {
 if ($LASTEXITCODE -ne 0) { throw "Remote manifest refresh failed." }
 
 Write-Host "Done! Live at https://synthscan.158-101-88-35.sslip.io/"
+
+# Local release output contains several copies of the same runtimes (engine,
+# migration archives, module archives, and installer). Keep only the release
+# just published so repeated builds do not grow this checkout without bound.
+$releaseRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "release"))
+$keepRelease = [IO.Path]::GetFullPath($outDir)
+$releasePrefix = $releaseRoot.TrimEnd('\') + '\'
+foreach ($oldRelease in Get-ChildItem -LiteralPath $releaseRoot -Directory -Force) {
+    $oldPath = [IO.Path]::GetFullPath($oldRelease.FullName)
+    if ($oldPath.StartsWith($releasePrefix, [StringComparison]::OrdinalIgnoreCase) -and
+        -not $oldPath.Equals($keepRelease, [StringComparison]::OrdinalIgnoreCase)) {
+        try {
+            Remove-Item -LiteralPath $oldPath -Recurse -Force -ErrorAction Stop
+        } catch {
+            Write-Warning "Could not remove old local release output $($oldRelease.Name): $_"
+        }
+    }
+}

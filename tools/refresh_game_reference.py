@@ -18,7 +18,7 @@ from game_records import GameRecords
 from tools.export_local_blueprints import export as export_blueprints
 from tools.export_local_mining import export as export_mining
 from tools.export_game_library import export as export_library
-from installation import RELEASE, game_directory, output_root, reference_paths
+from installation import game_directory, output_root, reference_paths
 from reference_catalogs import publish_catalogues,catalogue_path
 
 
@@ -53,7 +53,7 @@ def main():
     expected = next(p['sha256'] for p in provenance['files'] if p['name']=='starbreaker.exe')
     if hashlib.sha256(binary.read_bytes()).hexdigest() != expected:
         raise ValueError('StarBreaker binary does not match the verified local release')
-    work = reference_paths()['root'] if RELEASE else ROOT/'research/game_reference_cache'/build
+    work = reference_paths()['root']
     destination = output_root()
     (destination/'data').mkdir(parents=True,exist_ok=True)
     work.mkdir(parents=True,exist_ok=True)

@@ -13,12 +13,37 @@ def hud_state(snapshot,owner,now):
         return dict(connection_status='unavailable',callsign='SESSION SERVICE UNAVAILABLE',session_token=None)
     source=dict(snapshot.get('hud_state') or {})
     full=snapshot.get('full_shard_id','');match=SHARD_RE.fullmatch(full)
+    # Star Citizen 5.0 can keep the local telemetry stream alive while the
+    # legacy Game.log session marker is briefly absent.  The protobuf stream
+    # explicitly reports IN_GAME and the full shard identity in that case, so
+    # the ribbon can remain truthful instead of falling back to MAIN MENU.
+    sc_telem=snapshot.get('sc_telemetry') if isinstance(snapshot.get('sc_telemetry'),dict) else {}
+    telemetry_in_game=bool(sc_telem.get('connected') and int(sc_telem.get('game_state') or 0)==3 and sc_telem.get('shard_id'))
+    if not match and telemetry_in_game:
+        full=str(sc_telem.get('shard_id'))
+        match=SHARD_RE.fullmatch(full)
+        source.setdefault('server_fps', sc_telem.get('server_fps'))
+        source.setdefault('client_fps', sc_telem.get('client_fps'))
+        source.setdefault('ping_ms', sc_telem.get('ping_ms'))
     source.update(session_token=snapshot.get('session_token'),full_shard_id=full,
                   shard_id=match.groups()[-1] if match else '--',
                   region_display=snapshot.get('region','--'),shard_name_source=snapshot.get('shard_name_source'),callsign=snapshot.get('game_shard_name') or snapshot.get('shard_name','MAIN MENU'),
                   hop_status=snapshot.get('hop',''),location_display=snapshot.get('location') or '--',
                   menu_status=snapshot.get('menu_status') or {},
-                  connection_status='connected' if snapshot.get('session_token') else ('game_closed' if not snapshot.get('game_pids') else 'main_menu'))
+                  connection_status='connected' if (snapshot.get('session_token') or telemetry_in_game) else ('game_closed' if not snapshot.get('game_pids') else 'main_menu'))
+    if telemetry_in_game and not source.get('session_token'):
+        source['session_token']='telemetry:'+full
+        source['full_shard_id']=full
+        source['shard_id']=match.groups()[-1] if match else str(sc_telem.get('shard_id'))
+        current_callsign=str(source.get('callsign') or '')
+        source['callsign']=sc_telem.get('shard_name') or (current_callsign if current_callsign.upper() not in ('MAIN MENU','AWAITING TELEMETRY') else 'SHARD '+source['shard_id'])
+        for key in ('server_fps','client_fps','ping_ms'):
+            if sc_telem.get(key) is not None: source[key]=sc_telem[key]
+        matching=[row for row in (snapshot.get('sessions') or []) if isinstance(row,dict) and row.get('full_shard_id')==full]
+        if matching:
+            tel=(matching[0].get('telemetry') or {})
+            source['server_fps_avg']=tel.get('avg_sfps')
+            source['server_fps_samples']=tel.get('sfps_samples',0)
     observation=snapshot.get('shard_observation') or {}
     source['shard_observation']=observation if snapshot.get('session_token') and observation.get('full_shard_id')==full else {}
     for key,ttl in [('client_fps',2.9),('ping_ms',4.0)]:
@@ -56,7 +81,7 @@ class RibbonSessionState:
         return retained
 
 class CalmRibbonTelemetry:
-    """Rate-limit and smooth fast-changing metrics so the ribbon never behaves like r_DisplayInfo."""
+    """Rate-limit and smooth fast-changing metrics for a stable ribbon."""
 
     LIVE_KEYS = ('client_fps', 'ping_ms', 'server_fps')
     DEADBANDS = {'client_fps': 3.0, 'ping_ms': 3.0, 'server_fps': 1.0}
@@ -143,12 +168,14 @@ class CalmRibbonTelemetry:
 
 
 def stabilize_ribbon_width(raw_width, current_stable, mode_changed, *, connected=True, step=64):
-    """Grow compact ribbon width monotonically per active mode so it never shrinks/jumps."""
-    if mode_changed:
-        current_stable = None
+    """Keep one stable compact-ribbon canvas; telemetry/menu transitions never reflow it."""
     if not raw_width or raw_width <= 0:
         return current_stable
-    floor_w = 896 if connected else 448
+    # The ribbon contains optional telemetry, alerts, and history controls.
+    # Resetting the width on a connection transition made the whole window
+    # jump. Keep a single floor for both states and only ever grow if content
+    # genuinely needs more room.
+    floor_w = 1280
     target = max(floor_w, int(raw_width))
     quant_w = ((target + step - 1) // step) * step
     if not current_stable or quant_w > current_stable:

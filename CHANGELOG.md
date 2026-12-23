@@ -100,8 +100,8 @@
   limits. Apply exact vehicle variant patches and active-port rules; follow
   stock gimbals/turrets without mistaking turret socket sizes for gun sizes.
   Mark unresolved mount information instead of guessing compatibility.
-- Document the researched shopping-list and destination-consolidation proposal
-  in docs/shopping-list-plan.md; the cart itself is not implemented yet.
+- Evaluate a shopping-list and destination-consolidation cart; it was not
+  implemented and is outside the current product scope.
 
 - Prevent redundant hide/show cycles when sidebar pages receive a second ready
   notification. Keep page transitions on a dark surface until mounting finishes.

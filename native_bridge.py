@@ -15,7 +15,7 @@ from feature_services import IdleProvider,IdleDiary,IdleNavigation,IdleQuests
 from session_timeline import timeline,export_timeline,date_bounds
 from telemetry_ipc import publish_json,read_shared_json
 from interdiction_watch import InterdictionJournal
-from sc_telemetry import GameTelemetryClient
+from sc_telemetry import GameTelemetryClient, save_passphrase
 
 ROOT=Path(__file__).resolve().parent
 
@@ -159,6 +159,12 @@ class SessionService:
         state['connection_status']=r.connection_status
         state['is_loading_screen']=r.is_loading_screen
         state['gameplay_ready_at']=r.gameplay_ready_at if token else None
+        active_session = self.sessions.get_active_session() if token else None
+        active_telemetry = (active_session or {}).get('telemetry') or {}
+        if telem.get('connected') or active_telemetry.get('avg_sfps') is not None:
+            state['server_fps'] = telem.get('server_fps') if telem.get('connected') else None
+            state['server_fps_avg'] = active_telemetry.get('avg_sfps')
+            state['server_fps_samples'] = active_telemetry.get('sfps_samples', 0)
         state['game_shard_name']=self.history.get_game_name(r.full_shard_id) if token else None
         entry=self.history.shards.get(r.full_shard_id,{}) if token else {}
         state['shard_name_source']=entry.get('game_name_source') if state['game_shard_name'] else entry.get('name_source')
@@ -342,8 +348,7 @@ def run(data_dir,owner,native=None):
     top_hud = contract_helper = None
     acceptance = enabled('acceptance')
     if acceptance:
-        from contract_share import acceptance_settings, displayinfo_setting, sync_user_cfg_displayinfo
-    next_displayinfo_check = 0
+        from contract_share import acceptance_settings
     mission_stop = threading.Event()
     mission_thread = None
     mission_retry_at = 0
@@ -363,13 +368,6 @@ def run(data_dir,owner,native=None):
             if acceptance:
                 prefs = optional_state(directory/'contract_share_preferences.json')
                 contract_needed = any(acceptance_settings(prefs).values()) or prefs.get('hide_global_chat') is True
-                now = time.monotonic()
-                if 'displayinfo_level' in prefs and now >= next_displayinfo_check:
-                    next_displayinfo_check = now + 5
-                    try:
-                        sync_user_cfg_displayinfo(Path(service.reader.log_path).parent, displayinfo_setting(prefs), directory)
-                    except (OSError, ValueError):
-                        logging.exception('Could not apply the startup DisplayInfo preference')
             if games:
                 if any(enabled(name) for name in ('server_hud','people','piracy')) and (top_hud is None or top_hud.poll() is not None):
                     top_hud=start_helper(top_script,'--owner',str(owner),native=native)
@@ -482,8 +480,8 @@ def run(data_dir,owner,native=None):
                 live_ping=read_network_ping(service.reader,now_tick) if state.get('session_token') else None
                 frames_raw=optional_state(LIVE_FRAMES)
                 net_raw=optional_state(LIVE_NETWORK)
-                frame_status=str(frames_raw.get('status') or '') if now_tick-float(frames_raw.get('written_at') or 0)<=5 else ''
-                net_status=str(net_raw.get('status') or '') if now_tick-float(net_raw.get('written_at') or 0)<=5 else ''
+                frame_status=str(frames_raw.get('presentmon') or frames_raw.get('status') or '') if now_tick-float(frames_raw.get('written_at') or 0)<=5 else ''
+                net_status=str(net_raw.get('network_rtt') or net_raw.get('status') or '') if now_tick-float(net_raw.get('written_at') or 0)<=5 else ''
                 if not frame_status and instance_running('native-timing'):frame_status='waiting_for_game' if not games else 'starting'
                 if not net_status and instance_running('network-probe'):net_status='waiting_for_game' if not games else 'starting'
                 companion_snap=optional_state(directory/'companion_state.json')
@@ -493,7 +491,14 @@ def run(data_dir,owner,native=None):
                     tcmd=read_shared_json(telemetry_cmd) or {}
                     taction=str(tcmd.get('action') or '')
                     if tcmd.get('owner_pid')==owner and 0<=now_tick-float(tcmd.get('at') or 0)<20:
-                        if taction=='telemetry_setup_auto':
+                        if taction=='telemetry_save_passphrase':
+                            phrase=str(tcmd.get('passphrase') or '').strip()
+                            if phrase:
+                                save_passphrase(directory,phrase)
+                                telemetry._action_note='Game Telemetry passphrase saved with Windows user protection.'
+                            else:
+                                telemetry._action_note='Passphrase was empty; nothing was saved.'
+                        elif taction=='telemetry_setup_auto':
                             telemetry._action_note='Requesting Windows administrator approval for one-time telemetry setup…'
                             start_helper('native_control.py','--setup-telemetry',str(owner),native=native)
                             telemetry._last_task_check=0.0

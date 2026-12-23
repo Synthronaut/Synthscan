@@ -125,11 +125,10 @@ inline const std::vector<PageHelp>& catalog() {
         {
             "acceptance",
             L"Automations",
-            L"Optional background helpers that auto-accept shared contracts, party invites, or friend requests, hide global chat on join, and configure startup r_DisplayInfo.",
+            L"Optional background helpers that auto-accept shared contracts, party invites, or friend requests, and hide global chat on join.",
             {
                 L"Every toggle saves immediately. Keep Star Citizen focused so incoming-request accept keypresses are not blocked by open menus.",
-                L"\"Hide global chat after joining (F12)\" presses F12 once after loading finishes—keep your in-game chat toggle bound to F12.",
-                L"\"Startup telemetry overlay\" writes r_DisplayInfo (1-3) to user.cfg so Star Citizen loads it automatically on your next game boot."
+                L"\"Hide global chat after joining (F12)\" presses F12 once after loading finishes—keep your in-game chat toggle bound to F12."
             }
         },
         {

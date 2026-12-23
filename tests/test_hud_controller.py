@@ -4,7 +4,6 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch
-from unittest.mock import Mock
 
 from hud_controller import TopTelemetryHUD
 from hud_appearance import render_original_bar
@@ -44,7 +43,7 @@ class HudMergeTests(unittest.TestCase):
 
     def update(self, sample=None, running=True):
         with patch("hud_controller.time.time", self.clock):
-            self.hud.update_from_image_and_logs(sample, redraw=False, game_running=running)
+            self.hud.update_from_image_and_logs(redraw=False, game_running=running)
 
     def append(self, value):
         with self.path.open("a") as stream:
@@ -53,34 +52,14 @@ class HudMergeTests(unittest.TestCase):
     def test_no_telemetry_does_not_become_healthy(self):
         self.assertEqual(self.hud.state["health"]["status"], "UNKNOWN")
         self.assertIsNone(self.hud.state["ping_ms"])
-        self.assertIsNone(self.hud.state["shard_pop"])
+        self.assertNotIn("shard_pop", self.hud.state)
 
     def test_disconnect_clears_visible_and_historical_active_state(self):
-        token = self.hud.state["session_token"]
-        self.update({"_session_token": token, "_observed_at": self.now, "server_fps": 22, "shard_pop": 500})
         self.append("Connection closed\n")
         self.update()
         self.assertEqual(self.hud.state["shard_id"], "--")
         self.assertIsNone(self.hud.state["server_fps"])
         self.assertIsNone(self.hud.server_logger.get_active_session())
-
-    def test_stale_population_and_identity_expire_together(self):
-        token = self.hud.state["session_token"]
-        self.update({"_session_token": token, "_observed_at": self.now, "shard_pop": 500, "server_name": "GAME-2"})
-        self.assertEqual(self.hud.state["server_name"], "GAME-2")
-        self.now += 6
-        self.update()
-        self.assertIsNone(self.hud.state["shard_pop"])
-        self.assertEqual(self.hud.state["server_name"], "--")
-
-    def test_same_shard_rejoin_rejects_queued_old_capture(self):
-        old = self.hud.state["session_token"]
-        self.now += 10
-        self.append("Connection closed\n" + self.join(self.now))
-        self.update({"_session_token": old, "_observed_at": self.now, "ping_ms": 25, "server_name": "GAME-2"})
-        self.assertIsNone(self.hud.state["ping_ms"])
-        self.assertEqual(self.hud.state["server_name"], "--")
-        self.assertIn("RETURN #2", self.hud.state["hop_status"])
 
     def test_game_exit_clears_without_needing_a_final_log_event(self):
         self.update(running=False)
@@ -107,59 +86,9 @@ class HudMergeTests(unittest.TestCase):
         self.update()
         self.assertEqual(self.hud.state["server_fps"], 10)
 
-    def test_late_old_server_identity_cannot_follow_a_rejoin(self):
-        token = self.hud.state["session_token"]
-        self.update({"_session_token": token, "_observed_at": self.now, "server_name": "GAME-2"})
-        self.now += 1
-        self.append(self.join(self.now))
-        self.update()
-        self.assertEqual(self.hud.state["server_name"], "--")
-
-    def test_partial_screen_anchor_is_not_accepted_as_telemetry(self):
-        self.hud.bitmap_reader = Mock()
-        self.hud.bitmap_reader.parse_image.side_effect = [
-            {"shard_id": "--"}, {"server_fps": 2.5, "ping_ms": 50, "server_name": "--", "detected_lines": 6}]
-        result = self.hud.parse_captured_image_background(object(), self.hud.state["session_token"])
-        self.assertIsNone(result["server_fps"])
-        self.assertIsNone(result["ping_ms"])
-
-    def test_impossible_local_population_is_rejected(self):
-        self.hud.bitmap_reader = Mock()
-        self.hud.bitmap_reader.parse_image.side_effect = [
-            {"shard_id": "--"}, {"server_fps": 20, "server_name": "GAME-2", "restarts": 0,
-                                    "shard_pop": 10, "srv_pop": 100,
-                                    "_validated_fields": ["server_fps", "server_name", "shard_pop", "srv_pop"]}]
-        result = self.hud.parse_captured_image_background(object(), self.hud.state["session_token"])
-        self.assertIsNone(result["shard_pop"])
-
-    @unittest.skipUnless((Path(__file__).parent/'fixtures/displayinfo/clear.png').exists(),'Private capture fixture is not distributed')
-    def test_real_frame_is_merged_without_needing_a_restart_reading(self):
-        import cv2
-        from validated_displayinfo import ValidatedDisplayInfoReader
-        self.hud.bitmap_reader = ValidatedDisplayInfoReader()
-        image = cv2.imread(str(Path(__file__).parent / "fixtures" / "displayinfo" / "clear.png"))
-        result = self.hud.parse_captured_image_background(image, self.hud.state["session_token"],
-                                                         observed_at=self.now-2)
-        self.assertIsNone(result["restarts"])
-        self.update(result)
-        self.assertEqual(self.hud.state["ping_ms"], 8.4)
-        self.assertEqual(self.hud.state["shard_pop"], 470)
-        self.assertEqual(self.hud.state["srv_pop"], 83)
-        self.assertEqual(self.hud.state["metric_meta"]["ping_ms"]["age_seconds"], 2)
-
-    def test_server_transition_inside_shard_does_not_keep_previous_node_fps(self):
-        token = self.hud.state["session_token"]
-        self.update({"_session_token": token, "_observed_at": self.now, "server_name": "GAME-2", "server_fps": 20})
-        self.now += 1
-        self.update({"_session_token": token, "_observed_at": self.now, "server_name": "GAME-3", "server_fps": None})
-        self.assertIsNone(self.hud.state["server_fps"])
-        self.assertEqual(self.hud.state["server_name"], "GAME-3")
-
-    def test_delayed_capture_cannot_refresh_a_stale_server_name(self):
-        token = self.hud.state["session_token"]
-        self.update({"_session_token": token, "_observed_at": self.now - 6, "server_name": "GAME-2", "server_fps": 20})
-        self.assertEqual(self.hud.state["server_name"], "--")
-        self.assertIsNone(self.hud.state["server_fps"])
+    def test_screen_capture_parser_has_been_removed(self):
+        self.assertFalse(hasattr(self.hud, 'parse_captured_image_background'))
+        self.assertFalse(hasattr(self.hud, 'get_capture_rect'))
 
     def rendered_text(self):
         """Inspect the real canvas output, without showing a window."""
@@ -182,37 +111,39 @@ class HudMergeTests(unittest.TestCase):
             root.destroy()
             self.hud.bar_canvas = None
 
-    def test_missing_metrics_and_manual_medical_note_are_not_displayed(self):
+    def test_missing_metrics_are_explicit_and_manual_medical_note_is_not_displayed(self):
         # A reader can retain a historical count after the metric store expires.
         self.hud.log_reader.entities = 98765
         texts = self.rendered_text()
         combined = " | ".join(texts)
-        for unavailable in ("PING:", "ENT:", "POP:", "SRV FPS:", "HEALTH:",
+        self.assertIn("PING:", combined)
+        self.assertIn("SRV FPS: --", combined)
+        for unavailable in ("ENT:", "POP:", "HEALTH:",
                             "PU: ONLINE", "MED:", "USER PROVIDED", "98,765"):
             self.assertNotIn(unavailable, combined)
         self.assertIn("SHARD 020", combined)
-        self.assertTrue(any("VISIT" in text for text in texts))
 
-    def test_expired_metrics_leave_no_visible_labels_or_stale_entity_fallback(self):
-        token = self.hud.state["session_token"]
-        self.update({"_session_token": token, "_observed_at": self.now,
-                     "server_fps": 22, "ping_ms": 25, "entities": 12345, "shard_pop": 500})
+    def test_expired_metrics_keep_fixed_slots_without_stale_values(self):
+        sample = {'ping_ms': 25, 'source': 'game_udp_ping_pong', 'observed_at': self.now}
+        with patch('hud_controller.read_network_ping', return_value=sample):
+            self.update()
         texts = self.rendered_text()
-        self.assertIn("PING:", texts)
+        self.assertIn("NET RTT:", texts)
         self.assertNotIn("ENT:", texts)
-        self.assertNotIn("12,345", texts)
-        self.assertIn("SRV FPS: 22.0", texts)
-        self.hud.log_reader.entities = 12345
+        self.assertIn("25.0ms", texts)
         self.now += 6
-        self.update()
+        with patch('hud_controller.read_network_ping', return_value=None):
+            self.update()
         combined = " | ".join(self.rendered_text())
-        for expired in ("PING:", "ENT:", "POP:", "SRV FPS:", "12,345"):
-            self.assertNotIn(expired, combined)
+        self.assertIn("NET RTT:", combined)
+        self.assertIn("--", combined)
+        self.assertNotIn("25.0ms", combined)
+        self.assertIn("SRV FPS: --", combined)
 
-    def test_observed_connection_warning_still_appears_without_numeric_telemetry(self):
+    def test_unverified_connection_warning_is_not_shown_as_a_live_health_claim(self):
         self.hud.state["health"] = self.hud.health_evaluator.evaluate(
             is_in_server=True, connection_status="recovering")
-        self.assertIn("SERVER RECOVERING", self.rendered_text())
+        self.assertNotIn("SERVER RECOVERING", self.rendered_text())
 
     def test_packet_latency_reaches_canvas_with_its_source_label(self):
         sample = {'ping_ms': 12.5, 'source': 'game_udp_ping_pong', 'observed_at': self.now}
@@ -225,7 +156,8 @@ class HudMergeTests(unittest.TestCase):
         self.now += 6
         with patch('hud_controller.read_network_ping', return_value=None):
             self.update()
-        self.assertNotIn('NET RTT:', self.rendered_text())
+        self.assertIn('NET RTT:', self.rendered_text())
+        self.assertNotIn('12.5ms', self.rendered_text())
 
     def test_player_fps_has_an_independent_visible_field(self):
         sample = {'client_fps': 60, 'source': 'presentmon_application_presents', 'observed_at': self.now}
@@ -234,7 +166,7 @@ class HudMergeTests(unittest.TestCase):
         texts = self.rendered_text()
         self.assertIn('PLAYER FPS:', texts)
         self.assertIn('60', texts)
-        self.assertFalse(any('SRV FPS:' in text for text in texts))
+        self.assertTrue(any(text.startswith('SRV FPS: --') for text in texts))
 
 
 if __name__ == "__main__":

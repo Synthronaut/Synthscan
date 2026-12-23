@@ -100,6 +100,7 @@ def timeline(sessions,now,filters=None,history=None,interdictions=None):
                          last_confirmed_local=local_time(session.get('last_confirmed_at')) if confirmed is not None else None,
                          exit_upper_bound_local=local_time(utc_iso(following)) if (left is None and not active and following is not None) else None,
                          end_reason=session.get('end_reason',''),
+                         telemetry=dict(session.get('telemetry') or {}),
                          locations=[dict(name=str(loc.get('name','')) if isinstance(loc,dict) else str(loc),
                                          observed_at=loc.get('observed_at') if isinstance(loc,dict) else None,
                                          observed_local=local_time(loc.get('observed_at')) if isinstance(loc,dict) else '')

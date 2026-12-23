@@ -89,17 +89,13 @@ def _run_starbreaker(args, cancel=None):
 
 
 def _existing_reference_cache(profile, build_id):
-    candidates = [
-        Path(profile).parent / 'reference' / build_id,
-        ROOT / 'research/game_reference_cache' / build_id,
-    ]
-    for root in candidates:
-        records = root / 'records'
-        loc_root = root / 'localization'
-        if (records / 'libs/foundry/records/contracts/contractgenerator').is_dir() and loc_root.is_dir():
-            ini = next(loc_root.rglob('global.ini'), None)
-            if ini and ini.is_file():
-                return ini, records
+    root = Path(profile).parent / 'reference' / build_id
+    records = root / 'records'
+    loc_root = root / 'localization'
+    if (records / 'libs/foundry/records/contracts/contractgenerator').is_dir() and loc_root.is_dir():
+        ini = next(loc_root.rglob('global.ini'), None)
+        if ini and ini.is_file():
+            return ini, records
     return None, None
 
 

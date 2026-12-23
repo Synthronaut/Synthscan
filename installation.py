@@ -56,13 +56,9 @@ def reference_paths():
     build=manifest['Data']['BuildId']
     if not re.fullmatch(r'[a-fA-F0-9-]{36}',build):raise ValueError('Invalid game build identity')
     local=PROFILE.parent/'reference'/build
-    if RELEASE or (local/'ready.json').exists():
-        return dict(game=game,root=local,records=local/'records',career=local/'records',
-                    localization=local/'localization/Data/Localization/english/global.ini',audit=local/'reputation_audit.json',
-                    schemas=local/'game_services.pb',schema_manifest=local/'game_services_manifest.json')
-    return dict(game=game,root=ROOT/'research',records=ROOT/'research/reputation_12913470/records',
-                career=ROOT/'research/questing_definitions_12913470',localization=ROOT/'research/local_game_12913470/localization/Data/Localization/english/global.ini',
-                audit=ROOT/'research/reputation_12913470/audit.json',schemas=ROOT/'research/game_services.pb',schema_manifest=ROOT/'research/game_services_manifest.json')
+    return dict(game=game,root=local,records=local/'records',career=local/'career',
+                localization=local/'localization/Data/Localization/english/global.ini',audit=local/'reputation_audit.json',
+                schemas=local/'game_services.pb',schema_manifest=local/'game_services_manifest.json')
 
 def output_root():
-    return PROFILE.parent/'reference/active' if RELEASE else ROOT
+    return PROFILE.parent/'reference/active'

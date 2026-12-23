@@ -10,8 +10,7 @@ class NativeSessionHUDTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         for name in ('native_bridge.py', 'native_session_hud.py', 'tools/package_modules.py'):
             text = (root/name).read_text(encoding='utf8')
-            for forbidden in ('RibbonPopulation', 'validated_displayinfo', 'window_telemetry_capture',
-                              'displayinfo_glyphs.npz', 'WindowTelemetryCapture'):
+            for forbidden in ('RibbonPopulation', 'displayinfo_glyphs.npz', 'WindowTelemetryCapture'):
                 self.assertNotIn(forbidden, text, name)
 
     def test_popout_visibility_does_not_toggle_server_ribbon(self):
@@ -40,6 +39,21 @@ class NativeSessionHUDTests(unittest.TestCase):
         snapshot=self.snapshot();snapshot.update(session_token=None,full_shard_id='',shard_name='Main menu')
         state=hud_state(snapshot,42,101)
         self.assertEqual(state['connection_status'],'main_menu');self.assertEqual(state['shard_id'],'--')
+
+    def test_5_0_telemetry_keeps_ribbon_in_verse_without_log_token(self):
+        snapshot = dict(owner_pid=42, written_at=100, session_token=None, full_shard_id='',
+                        shard_name='Main menu', region='', game_pids=[9],
+                        sc_telemetry={'connected': True, 'game_state': 3,
+                                      'shard_id': 'pub_use1b_12881860_200',
+                                      'server_fps': 21.3, 'client_fps': 67.7,
+                                      'ping_ms': 189.8},
+                        sessions=[{'full_shard_id': 'pub_use1b_12881860_200',
+                                   'telemetry': {'avg_sfps': 21.6, 'sfps_samples': 366}}])
+        state = hud_state(snapshot, 42, 101)
+        self.assertEqual(state['connection_status'], 'connected')
+        self.assertEqual(state['full_shard_id'], 'pub_use1b_12881860_200')
+        self.assertEqual(state['server_fps'], 21.3)
+        self.assertEqual(state['server_fps_avg'], 21.6)
 
     def test_brief_delay_retains_only_labelled_identity_for_same_game(self):
         view=RibbonSessionState();snapshot=self.snapshot()
@@ -116,8 +130,11 @@ class NativeSessionHUDTests(unittest.TestCase):
         hud=SimpleNamespace(state=state,bar_canvas=canvas,bar_width=1600,BAR_HEIGHT=24,compact=True)
         render_original_bar(hud)
         text=' | '.join(str(call.kwargs.get('text','')) for call in canvas.create_text.call_args_list)
-        self.assertIn('TEST NAME',text);self.assertIn('SHARD 200',text)
-        self.assertIn('UPDATING · LAST KNOWN SHARD',text)
+        self.assertNotIn('TEST NAME',text);self.assertIn('SHARD 200',text)
+        # The compact ribbon now keeps a fixed server slot and deliberately
+        # omits the old transient "UPDATING" badge; that badge was a source of
+        # horizontal reflow whenever telemetry resumed.
+        self.assertNotIn('UPDATING · LAST KNOWN SHARD',text)
         for label in ('PLAYER FPS:','SRV FPS:','PING:','MAIN MENU'):
             self.assertNotIn(label,text)
 
@@ -222,8 +239,8 @@ class NativeSessionHUDTests(unittest.TestCase):
         w1 = stabilize_ribbon_width(720, None, mode_changed=True, connected=True)
         w2 = stabilize_ribbon_width(930, w1, mode_changed=False, connected=True)
         w3 = stabilize_ribbon_width(700, w2, mode_changed=False, connected=True)
-        self.assertEqual(w1, 896)
-        self.assertGreaterEqual(w2, 960)
+        self.assertEqual(w1, 1280)
+        self.assertEqual(w2, 1280)
         self.assertEqual(w3, w2)
 
 if __name__=='__main__':unittest.main()

@@ -838,6 +838,7 @@ export interface ServerHistoryRow {
   interdiction_reports?: number;
   interdicted_handles?: string;
   shard_recorded_visits?: number;
+  telemetry?: { avg_sfps?: number | null; sfps_samples?: number; avg_ping?: number | null; ping_samples?: number };
 }
 
 export interface ServersWorkspaceState {
@@ -848,6 +849,9 @@ export interface ServersWorkspaceState {
   region?: string;
   location?: string;
   joined_at?: number | null;
+  server_fps?: number | null;
+  server_fps_avg?: number | null;
+  server_fps_samples?: number;
   hop?: string;
   cooldowns?: { label?: string; remaining?: string }[];
   shard_observation?: { visits?: number; first_recorded_local?: string; explanation?: string };
@@ -988,7 +992,6 @@ export interface AcceptanceWorkspaceState {
     friend_enabled?: boolean;
     hide_global_chat?: boolean;
     hide_hud_alerts?: boolean;
-    displayinfo_level?: number;
   };
   status?: {
     fresh?: boolean;
@@ -1386,6 +1389,7 @@ export type DesktopCommandAction =
   | 'knick_knacks_set_target'
   | 'telemetry_setup_auto'
   | 'telemetry_start_session'
+  | 'telemetry_save_passphrase'
   | 'telemetry_snapshot'
   | 'telemetry_reset'
   | 'telemetry_export'
@@ -1438,6 +1442,7 @@ export interface DesktopCommand {
   blueprint?: string;
   query?: string;
   text?: string;
+  passphrase?: string;
   player_id?: string;
   player_ids?: string[];
   label?: string;
@@ -1528,8 +1533,6 @@ export interface DesktopCommand {
   friend_enabled?: boolean;
   hide_global_chat?: boolean;
   hide_hud_alerts?: boolean;
-  displayinfo_level?: number;
-  di_changed?: boolean;
   bookmark_id?: string;
   body_id?: string;
   role?: string;

@@ -59,7 +59,6 @@ from voice import VoiceEngine, SHIP_VOICE_PROFILES
 from detector import SignatureDetector, is_star_citizen_foreground
 from overlay import HUDOverlay
 from telemetry_hud import TopTelemetryHUD
-from window_telemetry_capture import WindowTelemetryCapture, game_window_handle
 from refinery_db import (
     load_inventory,
     save_inventory,
@@ -181,9 +180,7 @@ class SynthScanApp:
         )
         self.root.app_instance = self
         self.last_top_hud_poll = 0.0
-        self.telemetry_queue = queue.Queue(maxsize=2)
         self.ui_events = queue.SimpleQueue()
-        self.telemetry_stop = threading.Event()
         try:
             self.top_hud.bar_win.update()
         except Exception:
@@ -245,8 +242,6 @@ class SynthScanApp:
         # 4. Start Background Scanner Thread
         self.scan_thread = threading.Thread(target=self._scanner_loop, daemon=True)
         self.scan_thread.start()
-        self.hud_capture_thread = threading.Thread(target=self._hud_capture_loop, daemon=True)
-        self.hud_capture_thread.start()
 
         # 5. Start UI Telemetry & Radar Sweep Tick
         self.root.after(80, self._telemetry_tick)
@@ -3685,61 +3680,6 @@ class SynthScanApp:
             interval = max(0.65, self.cfg.get("poll_interval_ms", 650) / 1000.0)
             time.sleep(interval)
 
-    def _hud_capture_loop(self):
-        """Retired generic DisplayInfo capture.
-
-        Pixel capture is reserved for the mining recognizer. The former HUD
-        DisplayInfo worker produced population/debug values that are not an
-        authoritative 5.0 data source, so this thread intentionally idles.
-        """
-        self.telemetry_stop.wait()
-        return
-        """Legacy implementation retained below for source compatibility."""
-        last_error = None
-        failed_hwnd = None
-        capture = WindowTelemetryCapture(lambda: self.top_hud.state.get("session_token"))
-        try:
-            while not self.telemetry_stop.is_set():
-                try:
-                    enabled = self.cfg.get("telemetry_capture_enabled", True)
-                    hwnd = game_window_handle() if enabled else None
-                    frame = None
-                    if hwnd:
-                        if (capture.hwnd != hwnd or capture.finished) and failed_hwnd != hwnd:
-                            try:
-                                capture.start(hwnd)
-                                failed_hwnd = None
-                            except Exception:
-                                failed_hwnd = hwnd
-                                capture.stop()
-                                logging.exception("Window telemetry capture unavailable; desktop fallback is disabled")
-                        if capture.hwnd == hwnd:
-                            frame = capture.take_latest()
-
-                    else:
-                        if capture.hwnd is not None:
-                            capture.stop()
-                        failed_hwnd = None
-                    if frame and frame[2]:
-                        shot, at, token = frame
-                        result = self.top_hud.parse_captured_image_background(shot, token, observed_at=at)
-                        try:
-                            self.telemetry_queue.put_nowait(result)
-                        except queue.Full:
-                            try:
-                                self.telemetry_queue.get_nowait()
-                            except queue.Empty:
-                                pass
-                            self.telemetry_queue.put_nowait(result)
-                    last_error = None
-                except Exception as exc:
-                    if str(exc) != last_error:
-                        logging.exception("Telemetry capture failed")
-                        last_error = str(exc)
-                self.telemetry_stop.wait(max(0.75, self.cfg.get("top_hud_interval_ms", 750) / 1000))
-        finally:
-            capture.stop()
-
     def _on_signature_detected_mainthread(self, match, sig_num, session_token=None, observed_at=None):
         if observed_at is not None and (not session_token or session_token!=self.top_hud.state.get('session_token')
                                        or not 0<=time.time()-observed_at<=5):
@@ -3778,14 +3718,8 @@ class SynthScanApp:
 
         # A single main-thread owner tails the game log and merges observations.
         # Visibility is a presentation preference, not a collection switch.
-        latest = None
-        while True:
-            try:
-                latest = self.telemetry_queue.get_nowait()
-            except queue.Empty:
-                break
         try:
-            self.top_hud.update_from_image_and_logs(latest)
+            self.top_hud.update_from_image_and_logs()
             while not self.ui_events.empty():
                 kind, value, token = self.ui_events.get_nowait()
                 if kind in ('terminal_scan', 'terminal_manual'):
@@ -4164,7 +4098,6 @@ class SynthScanApp:
 
     def exit_app(self, icon=None, item=None):
         self.is_running = False
-        self.telemetry_stop.set()
         self.bp_manager.stop_watcher()
         self.patch_watcher.stop()
         self.top_hud.close()

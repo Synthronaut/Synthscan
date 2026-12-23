@@ -12,7 +12,7 @@ from network_source import read_network_ping
 from frame_source import read_client_fps
 from hud_layout import preferences, placed_rect, position_from_point, panel_rows, bounded
 from hud_panel import paint_panel, panel_size
-from telemetry_core import EvidenceHealth, IncrementalGameLog, MetricStore, ShardHistory, SHARD_RE, METRIC_LIMITS
+from telemetry_core import EvidenceHealth, IncrementalGameLog, MetricStore, ShardHistory, SHARD_RE
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -59,15 +59,12 @@ class TopTelemetryHUD:
         self.BAR_HEIGHT = 24 if self.compact else 28
         self._content_width = None
         self.medical_imprint = self.cfg.get("medical_imprint", "UNKNOWN")
-        from validated_displayinfo import ValidatedDisplayInfoReader
-        self.bitmap_reader = ValidatedDisplayInfoReader()
         self.log_reader = IncrementalGameLog(**({"log_path": game_log_path} if game_log_path else {}), translate_location=translate_location)
         self.shard_tracker = ShardHistory(history_path or BASE_DIR / "shard_history.json")
         self.metric_store = MetricStore(ttl=5)
         self.health_evaluator = EvidenceHealth()
         self.on_health_alert_cb = None
         self.state = {}
-        self._server_identity = None
         self._last_rendered_key = None
         self.bar_win = None
         self.bar_canvas = None
@@ -152,30 +149,6 @@ class TopTelemetryHUD:
         self._place_bar()
         self.render_bar()
 
-    def get_capture_rect(self):
-        rect = game_window_rect() or get_monitor_by_id(self.game_monitor)
-        width = min(1400, rect["width"])
-        return {"left": rect["left"] + rect["width"] - width, "top": rect["top"],
-                "width": width, "height": min(380, rect["height"])}
-
-    def parse_captured_image_background(self, image, session_token=None, observed_at=None):
-        """Compatibility decoder; the generic capture worker is disabled in 5.0."""
-        previous = self.bitmap_reader.parse_image(None)
-        previous["shard_id"] = self.state.get("shard_id", "--")
-        parsed = self.bitmap_reader.parse_image(image, previous)
-        validated = parsed.pop("_validated_fields", ())
-        for key in METRIC_LIMITS:
-            if key not in validated:
-                parsed[key] = None
-        if "server_name" not in validated:
-            parsed["server_name"] = parsed["srv_id"] = "--"
-        shard, local = parsed.get("shard_pop"), parsed.get("srv_pop")
-        if shard is not None and local is not None and not 0 <= local <= shard <= 100000:
-            parsed["shard_pop"] = parsed["srv_pop"] = None
-        parsed["_session_token"] = session_token
-        parsed["_observed_at"] = time.time() if observed_at is None else observed_at
-        return parsed
-
     def _apply_log_events(self, events):
         if not self.server_logger:
             return
@@ -188,7 +161,7 @@ class TopTelemetryHUD:
             elif event["type"] == "location":
                 self.server_logger.record_location(event["name"], observed_at=event["at"])
 
-    def update_from_image_and_logs(self, parsed_state=None, redraw=True, game_running=None):
+    def update_from_image_and_logs(self, redraw=True, game_running=None):
         if game_running is None:
             from app_lifecycle import game_process_ids
             game_running = bool(game_process_ids())
@@ -205,33 +178,16 @@ class TopTelemetryHUD:
         reader = self.log_reader
         token = reader.session_token if game_running and reader.connected else None
         if token != self.metric_store.session:
-            self._server_identity = None
             self.mining = None
             self.rock = None
         self.metric_store.set_session(token)
         if not token:
-            self._server_identity = None
             self.shard_tracker.leave_current()
             if self.server_logger:
                 self.server_logger.end_session(reason="disconnected")
         else:
             for key, observation in reader.observations.items():
-                if key in ("shard_pop", "srv_pop", "restarts", "entities"):
-                    continue
                 self.metric_store.ingest({key: observation.value}, observation.source, observation.observed_at, token)
-            if (parsed_state and parsed_state.get("_session_token") == token
-                    and -1 <= now - parsed_state["_observed_at"] <= 5
-                    and (self._server_identity is None or parsed_state["_observed_at"] >= self._server_identity[1])):
-                name = parsed_state.get("server_name")
-                if self._server_identity and name not in (None, "--", self._server_identity[0]):
-                    self.metric_store.observations.clear()
-                    reader.observations.clear()
-                    self.health_evaluator.stall_start_ts = None
-                # Compatibility data is accepted only for explicit callers;
-                # the generic capture worker is retired and never supplies it.
-                self.metric_store.ingest(parsed_state, "displayinfo_capture", parsed_state["_observed_at"], token)
-                if parsed_state.get("server_name") not in (None, "--"):
-                    self._server_identity = (parsed_state["server_name"], parsed_state["_observed_at"])
             network = read_network_ping(reader, now)
             if network:
                 self.metric_store.ingest({'ping_ms': network['ping_ms']}, network['source'], network['observed_at'], token)
@@ -250,9 +206,9 @@ class TopTelemetryHUD:
         # Record this join before resolving a label supplied later by queue OCR.
         hop, seen = self.shard_tracker.observe_shard(reader.region_raw, shard_id, full_shard_id=full_id, join_token=token)
         name = self.shard_tracker.get_known_name(reader.region_raw, shard_id, full_id) if token else None
-        server_name = self._server_identity[0] if self._server_identity and now - self._server_identity[1] <= 5 else "--"
+        server_name = "--"
         health = self.health_evaluator.evaluate(
-            sfps=values["server_fps"], ping_ms=values["ping_ms"], restarts=values["restarts"],
+            sfps=values["server_fps"], ping_ms=values["ping_ms"],
             bwin=values["bwin_kbps"], loss_pct=values["loss_pct"], is_in_server=bool(token),
             connection_status=reader.connection_status,
         )
@@ -270,7 +226,7 @@ class TopTelemetryHUD:
         self.state['shard_observation']=observations.get(full_id,{}) if token else {}
         self.state["storage_warning"] = self.shard_tracker.read_only or bool(self.server_logger and self.server_logger.read_only)
         if self.server_logger and token:
-            self.server_logger.record_telemetry_sample(values["server_fps"], values["ping_ms"], values["restarts"], metadata=metadata)
+            self.server_logger.record_telemetry_sample(values["server_fps"], values["ping_ms"], metadata=metadata)
         if health["should_voice"] and self.on_health_alert_cb:
             self.on_health_alert_cb(health["voice_msg"])
         if redraw:

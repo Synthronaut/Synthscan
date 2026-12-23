@@ -1,6 +1,6 @@
 # SynthScan
 
-[Download SynthScan for Windows](https://github.com/Synthronaut/Synthscan/releases/latest/download/SynthScan-Setup-Windows-x64.exe) · [Release notes](https://github.com/Synthronaut/Synthscan/releases)
+[Download SynthScan for Windows](https://synthscan.158-101-88-35.sslip.io/releases/) · [Release notes](https://synthscan.158-101-88-35.sslip.io/releases/)
 
 One installer, with every feature selected by default. Uncheck anything you do
 not want. **Live Mining Recognition [SCREEN READING]** is the only reader add-on;
@@ -145,8 +145,8 @@ unsupported/disabled bindings fail closed without changing your game settings.
 Live queue/input timing is still unverified, especially in menus/chat. Keep
 automation off until a parked test; a key sent does not prove game acceptance.
 
-Download **SynthScan-Setup-Windows-x64.exe** from
-[GitHub Releases](https://github.com/Synthronaut/Synthscan/releases).
+Download **SynthScan-Setup-Windows-x64.exe** from the
+[SynthScan release hub](https://synthscan.158-101-88-35.sslip.io/releases/).
 
 1. Open the installer and choose **Install**. Python and app dependencies are included.
 2. Leave **Open SynthScan** selected. Setup detects your game and builds your local
@@ -233,8 +233,9 @@ use one destination, preferring the current system. The selected refinery method
 is used; the modeled refinery is named. Fees are subtracted only where the model
 has complete cost data; otherwise the HUD explicitly says **before fees**.
 Transport costs, terminal capacity and actual collection losses are excluded.
-The refinery factors are the existing 4.10.0 reference model, pending fresh
-in-game calibration. Market ranges combine matching same-patch buy/sell references
+The refinery factors are the existing 4.10.0 reference model and have not been
+revalidated against Star Citizen 5.0; treat refined-output estimates as
+provisional until fresh in-game calibration. Market ranges combine matching same-patch buy/sell references
 and up to 30 days of listing history. Each listing contributes its latest snapshot
 once. Exact quality is preferred when there are at least two references; otherwise
 the matching quality band is shown. Seven-day samples are preferred when sufficient;
@@ -270,10 +271,13 @@ larger discrepancy keep valuation pending. Partial scans continue to be retried.
   accept clicks, without taking focus. To use menus or reposition the HUD,
   switch out of the game and open SynthScan from the Windows tray. Returning to
   the game restores input protection automatically. No hotkey is required.
-- The Piracy tab reads shard population, server population, server FPS and ping
-  from the game's **visible DisplayInfo** panel using local OCR. Keep DisplayInfo
-  enabled for those readings. Stale/unreadable values expire. These fields are
-  not obtained through a hidden game API.
+- Server FPS and network RTT come from Star Citizen's optional local Game
+  Telemetry service. Paste its passphrase into **Settings → Startup & HUD**;
+  SynthScan protects the value for the current Windows account. The separate
+  PresentMon and network timing helpers continue to work without that service.
+- The Piracy tab shows server FPS and network RTT when the game's optional local
+  telemetry service is enabled and the passphrase is configured. Population is
+  unavailable in the supported 5.0 telemetry stream and is not estimated.
 - **Hangars HUD tab**: select Hangars beside Mining/Piracy/Missions, from the
   tray HUD-mode menu, or from the desktop Hangars tab. The compact
   card shows five lights, the opening/closing countdown and a small complete-set
@@ -304,7 +308,9 @@ larger discrepancy keep valuation pending. Partial scans continue to be retried.
   missing catch reports do not prove nobody was caught. Planet navigation needs
   calibrated reference data and is not a dependable rock recovery system yet.
 
-This is a community **alpha**, initially validated against game build 12913470.
+This is a community **alpha**. Reference data must be rebuilt from the installed
+game after each patch; historical build numbers in local ledgers identify the
+source build used for that observation.
 Game patches, account-service changes and localization permissions can affect
 features. No game process memory reading, input automation, or anti-cheat bypass
 is used by the normal app.

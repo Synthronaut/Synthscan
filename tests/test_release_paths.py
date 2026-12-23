@@ -28,11 +28,12 @@ class CommunityIsolationTests(unittest.TestCase):
             (game/'build_manifest.id').write_text(json.dumps(dict(Data=dict(BuildId=build))))
             profile=root/'Person A'/'native';profile.mkdir(parents=True)
             (profile/'installation.json').write_text(json.dumps(dict(game_dir=str(game))))
-            with patch.object(installation,'PROFILE',profile),patch.object(installation,'RELEASE',True),patch.dict(os.environ,{'SYNTHSCAN_GAME_DIR':''}):
+            with patch.object(installation,'PROFILE',profile),patch.dict(os.environ,{'SYNTHSCAN_GAME_DIR':''}):
                 paths=installation.reference_paths()
                 self.assertEqual(paths['game'],game.resolve())
                 self.assertTrue(paths['schemas'].is_relative_to(profile.parent))
                 self.assertNotIn('research',paths['schemas'].parts)
+                self.assertTrue(installation.output_root().is_relative_to(profile.parent))
                 other=root/'Person B'/'native';other.mkdir(parents=True)
                 with patch.object(installation,'PROFILE',other):
                     self.assertNotEqual(installation.output_root(),profile.parent/'reference/active')

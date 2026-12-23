@@ -1,6 +1,8 @@
 # Material quality values
 
-Game build: sc-alpha-4.10.2 / 12913470
+Last verified game build: sc-alpha-4.10.2 / 12913470. These values have not
+been verified against Star Citizen 5.0 and should be treated as a historical
+reference until the current build is re-extracted.
 
 These are mapped output values from the game’s quality-quantization records, not a value for every hundred. Not every material or quality is available at every location.
 

@@ -74,6 +74,12 @@ class LogTests(TemporaryRecords):
         reader.feed(b'<Channel Disconnected> remoteAddr=192.0.2.1:64000 connection={3, 0}\n')
         self.assertFalse(reader.connected)
 
+    def test_game_telemetry_stream_disconnect_does_not_end_remote_session(self):
+        reader = self.reader(join(self.now))
+        reader.feed(b'<Notice> <GameTelemetry> Client disconnected (id=1 remaining=0)\n')
+        self.assertTrue(reader.connected)
+        self.assertIsNotNone(reader.session_token)
+
     def test_truncation_resets_and_reads_new_session(self):
         reader = self.reader(join(self.now) + "some extra content\n" * 200)
         Path(reader.log_path).write_text(join(self.now + 5, shard="021"), encoding="utf-8")
@@ -117,10 +123,10 @@ class MetricTests(unittest.TestCase):
     def test_late_sample_cannot_cross_session_boundary(self):
         store = MetricStore()
         store.set_session("a")
-        store.ingest({"shard_pop": 610}, "capture", 100, "a")
+        store.ingest({"ping_ms": 610}, "game_telemetry", 100, "a")
         store.set_session("b")
-        store.ingest({"shard_pop": 610}, "capture", 102, "a")
-        self.assertIsNone(store.snapshot(102)[0]["shard_pop"])
+        store.ingest({"ping_ms": 610}, "game_telemetry", 102, "a")
+        self.assertIsNone(store.snapshot(102)[0]["ping_ms"])
 
     def test_old_log_value_cannot_replace_newer_capture(self):
         store = MetricStore(); store.set_session("a")
@@ -130,10 +136,8 @@ class MetricTests(unittest.TestCase):
 
     def test_invalid_and_nonfinite_values_are_not_evidence(self):
         store = MetricStore(); store.set_session("a")
-        store.ingest({"ping_ms": float("nan"), "server_fps": -1, "shard_pop": float("inf"), "loss_pct": 101}, "capture", 100, "a")
+        store.ingest({"ping_ms": float("nan"), "server_fps": -1, "bwin_kbps": float("inf"), "loss_pct": 101}, "game_telemetry", 100, "a")
         self.assertTrue(all(value is None for value in store.snapshot(100)[0].values()))
-        store.ingest({"shard_pop": 10.5}, "capture", 100, "a")
-        self.assertIsNone(store.snapshot(100)[0]["shard_pop"])
 
 
 class HistoryTests(TemporaryRecords):
@@ -241,13 +245,13 @@ class SessionTests(TemporaryRecords):
     def test_measurements_are_counted_once_and_zero_is_valid(self):
         store = self.store(); session = store.start_new_session("use1b", "100", "020")
         metadata = {key: {"observed_at": 100} for key in ("server_fps", "ping_ms")}
-        store.record_telemetry_sample(0, 0, 0, metadata)
-        store.record_telemetry_sample(0, 0, 0, metadata)
+        store.record_telemetry_sample(0, 0, metadata)
+        store.record_telemetry_sample(0, 0, metadata)
         self.assertEqual(session["telemetry"]["sfps_samples"], 1)
         self.assertEqual(session["telemetry"]["avg_sfps"], 0)
         self.now += 20
         metadata["server_fps"]["observed_at"] = 101
-        store.record_telemetry_sample(30, 0, 0, metadata)
+        store.record_telemetry_sample(30, 0, metadata)
         self.assertEqual(session["telemetry"]["avg_sfps"], 15)
         self.assertEqual(json.loads(store.log_file.read_text())["sessions"][0]["telemetry"]["avg_sfps"], 15)
 

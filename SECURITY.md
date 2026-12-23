@@ -34,8 +34,7 @@ actual run and artifact verification with a release.
 certificate without exporting its private key. A trusted signing identity still
 has to be supplied by the publisher. Never describe an unsigned build as signed,
 a self-check as an independent audit, or a normal process as an offline sandbox.
-The concrete review checklist and outstanding requirements are in
-`docs/privacy-review.md`.
+Release publication and validation steps are in `docs/UPDATING_AND_RELEASES.md`.
 Extraction and schema parsing never execute extracted game code or access game
 process memory. Unknown game builds or unavailable account data must produce an
 unavailable state rather than invented reputation numbers.

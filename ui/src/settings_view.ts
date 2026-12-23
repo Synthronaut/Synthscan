@@ -195,6 +195,17 @@ export class SettingsViewController {
         this.callbacks.onNotice?.('Saving HUD keyboard shortcuts…');
       } else if (act === 'telemetry_setup_auto' || act === 'telemetry_start_session') {
         void this.bridge.sendCommand({ action: act });
+      } else if (act === 'telemetry_save_passphrase') {
+        const field = this.root.querySelector<HTMLInputElement>('[data-telemetry-passphrase]');
+        const phrase = field?.value.trim() ?? '';
+        if (!phrase) {
+          this.callbacks.onNotice?.('Paste the Game Telemetry passphrase from Star Citizen settings first.');
+          field?.focus();
+          return;
+        }
+        void this.bridge.sendCommand({ action: act, passphrase: phrase });
+        if (field) field.value = '';
+        this.callbacks.onNotice?.('Saving the passphrase securely on this PC…');
       } else if (act === 'open_privacy_preview') {
         void this.bridge.sendCommand({ action: 'settings_open_privacy_preview' });
       } else if (act === 'open_modules') {
@@ -401,7 +412,13 @@ export class SettingsViewController {
                 <button type="button" class="ss-btn ss-btn-default" data-set-action="telemetry_setup_auto">Enable auto FPS &amp; Net RTT (1-time setup)</button>
                 <button type="button" class="ss-btn ss-btn-default" data-set-action="telemetry_start_session">Start telemetry helper (this session)</button>
               </div>
-              <div class="ss-set-footnote ss-muted-text">Timing helpers stop automatically when SynthScan closes.</div>
+              <div class="ss-set-footnote ss-muted-text">These timing helpers are separate from Star Citizen's Game Telemetry service.</div>
+              <label class="ss-set-field-label" for="ss-game-telemetry-passphrase">Star Citizen Game Telemetry passphrase</label>
+              <div class="ss-set-uex-row">
+                <input id="ss-game-telemetry-passphrase" class="ss-input" type="password" autocomplete="off" spellcheck="false" data-telemetry-passphrase placeholder="Paste the passphrase shown in Star Citizen settings" />
+                <button type="button" class="ss-btn ss-btn-accent" data-set-action="telemetry_save_passphrase">Save securely</button>
+              </div>
+              <div class="ss-set-footnote ss-muted-text">Stored locally with Windows user protection. Used only to connect to the game on this PC.</div>
             </div>
           ` : ''}
         </div>

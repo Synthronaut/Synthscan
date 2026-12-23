@@ -25,8 +25,7 @@ SHARD_RE = re.compile(r"pub_([a-z0-9]+)_(\d+)_([a-z0-9_]+)", re.I)
 METRIC_LIMITS = {
     "server_fps": (0, 240), "client_fps": (0, 2000),
     "ping_ms": (0, 30000), "loss_pct": (0, 100),
-    "bwin_kbps": (0, 1e9), "entities": (0, 1e8),
-    "shard_pop": (0, 1e6), "srv_pop": (0, 1e6), "restarts": (0, 1e6),
+    "bwin_kbps": (0, 1e9),
 }
 
 
@@ -113,8 +112,6 @@ class MetricStore:
                 continue
             if not math.isfinite(value) or not bounds[0] <= value <= bounds[1]:
                 continue
-            if key in {"entities", "shard_pop", "srv_pop", "restarts"} and not value.is_integer():
-                continue
             old = self.observations.get(key)
             if old is None or observed_at > old.observed_at or (observed_at == old.observed_at and source == old.source):
                 self.observations[key] = Observation(value, source, observed_at)
@@ -173,7 +170,6 @@ class IncrementalGameLog:
         self.is_loading_screen = False
         self.gameplay_ready_at = None
         self._pu_spawn_emitted = False
-        self.entities = None
         self.observations.clear()
         if previous:
             self.events.append({"type": "left", "session": previous, "at": event_at if event_at is not None else time.time(), "reason": reason,
@@ -294,7 +290,13 @@ class IncrementalGameLog:
             self.is_loading_screen = False
 
         # Match specific lifecycle events, not generic references to frontend components.
-        if any(term in line for term in (
+        # The 5.0 client logs its local GameTelemetry stream independently of
+        # the PU replication channel.  Its "Client disconnected" notice is
+        # normal (the telemetry stream can reconnect while the player remains
+        # in verse) and must not terminate the shard session.  Only apply the
+        # legacy lifecycle markers to actual game/network disconnect lines.
+        lifecycle_line = "GameTelemetry" not in line
+        if lifecycle_line and any(term in line for term in (
             "RequestQuitLobby", "SystemQuit", "FastShutdown", "CSystem::Quit",
             "Connection closed", "Client disconnected", "OnConnectionError",
         )):
@@ -583,7 +585,7 @@ class EvidenceHealth:
         self.last_voice_alert_ts = -1e9
         self.last_alert_status = None
 
-    def evaluate(self, sfps=None, ping_ms=None, restarts=None, bwin=None, loss_pct=None,
+    def evaluate(self, sfps=None, ping_ms=None, bwin=None, loss_pct=None,
                  is_in_server=True, connection_status="connected"):
         now = self.clock()
         reasons = []

@@ -184,10 +184,10 @@ class ServerLogManager:
                 self.record_location(location.strip(), observed_at=at)
         if ping and current(ping.get('observed_at')) and valid(ping.get('ping_ms')):
             latency = ping['ping_ms']
-        self.record_telemetry_sample(fps, latency, None, {
+        self.record_telemetry_sample(fps, latency, {
             'server_fps': {'observed_at': at}, 'ping_ms': ping or {}})
 
-    def record_telemetry_sample(self, sfps, ping, restarts, metadata=None):
+    def record_telemetry_sample(self, sfps, ping, metadata=None):
         active = self.get_active_session()
         if not active:
             return
@@ -203,9 +203,6 @@ class ServerLogManager:
             prior = tel.get(field) if count else None
             tel[field] = value if prior is None else prior + (value - prior) / (count + 1)
             tel[counter] = count + 1
-            self._dirty = True
-        if restarts is not None and tel.get("restarts") != restarts:
-            tel["restarts"] = restarts
             self._dirty = True
         if self._dirty and self.clock() - self._last_save >= 15:
             self._save()

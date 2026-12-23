@@ -14,7 +14,8 @@ class GuidedSetupTests(unittest.TestCase):
             game=Path(d)/'game';(game/'Bin64').mkdir(parents=True)
             for name in ['Data.p4k','build_manifest.id','Bin64/StarCitizen.exe']:(game/name).write_bytes(b'fixture')
             original=Path(d)/'unrelated.txt';original.write_text('unrelated private file')
-            os.link(original,game/'user.cfg')
+            try:os.link(original,game/'user.cfg')
+            except OSError as error:self.skipTest(f'Hard-link creation is unavailable in this Windows environment: {error}')
             with patch('game_text_access.subprocess.run') as command:
                 with self.assertRaisesRegex(ValueError,'Linked'):grant(game,'S-1-5-21-123')
                 command.assert_not_called()

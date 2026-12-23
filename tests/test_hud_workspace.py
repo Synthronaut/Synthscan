@@ -48,13 +48,13 @@ class HUDPresentationTests(unittest.TestCase):
         self.assertNotIn('Mining scan',self.text())
 
     def test_metrics_preserve_zero_values_and_packet_source_label(self):
-        self.state.update(client_fps=65,server_fps=0,ping_ms=12.5,shard_pop=500,srv_pop=0,
+        self.state.update(client_fps=65,server_fps=0,ping_ms=12.5,
                           metric_meta=dict(ping_ms=dict(source='game_udp_ping_pong')))
         text=self.text()
         self.assertIn('Net RTT 12.5 ms',text)
         self.assertIn('Server 0.0 FPS',text)
         self.assertIn('Player 65 FPS',text)
-        self.assertIn('Server 0',text)
+        self.assertNotIn('Players',text)
 
     def test_session_and_mining_visibility_are_independent(self):
         text=self.text(session=False)

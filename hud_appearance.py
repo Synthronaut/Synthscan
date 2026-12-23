@@ -6,7 +6,7 @@ Data and health remain owned by the current controller; this
 module neither acquires metrics nor substitutes estimates for missing readings.
 """
 from telemetry_labels import translate_region
-from hud_layout import shard_display_name
+import re
 import time
 
 
@@ -19,11 +19,10 @@ def render_original_bar(self):
     shard_id = s.get("shard_id", "--") if game_running else "--"
     is_connected = bool(s.get("session_token") or s.get('last_known_identity'))
     sfps = s.get("server_fps") if is_connected else None
+    sfps_avg = s.get("server_fps_avg") if is_connected else None
     cfps = s.get("client_fps")
     ping = s.get("ping_ms") if is_connected else None
     packet_ping = (s.get("metric_meta", {}).get("ping_ms") or {}).get("source") == "game_udp_ping_pong"
-    srv_id = s.get("srv_id", "--")
-    srv_name = s.get("server_name", "--")
     callsign = s.get("callsign", "AWAITING TELEMETRY") if is_connected else "MAIN MENU"
     reg_raw = s.get("region_raw", "")
     loc_display = s.get("location_display", "--") if is_connected else "MAIN MENU"
@@ -41,14 +40,12 @@ def render_original_bar(self):
 
     cfps_key = int(round(cfps)) if cfps is not None else None
     ping_key = (round(ping, 1) if packet_ping else int(round(ping))) if ping is not None else None
-    sfps_key = round(sfps, 1) if sfps is not None else None
+    sfps_key = (round(sfps, 1), round(sfps_avg, 1) if sfps_avg is not None else None) if sfps is not None else None
 
     cache_key = (
         game_running, is_connected, sfps_key, cfps_key, ping_key, packet_ping,
-        shard_id, srv_id, srv_name, callsign,
+        shard_id, callsign,
         reg_raw, loc_display, self.bar_width,
-        s.get("hop_status"), s.get("region_shards_seen"), s.get("health", {}).get("label"),
-        (s.get('shard_observation') or {}).get('history_label'), s.get('feed_status'),
         hasattr(self, 'region_history'), hasattr(self, 'notification_history') and not hide_alerts,
         hide_alerts,
         len(notices_list), unread_notices, latest_notice_id,
@@ -91,28 +88,36 @@ def render_original_bar(self):
 
     bg_ids = _canvas_ids()
 
-    # Color-coded critical telemetry
-    if sfps is not None:
-        sfps_txt = f"SRV FPS: {sfps:.1f}"
-        if sfps <= 5.0:
+    # Keep a permanent, fixed-width server-FPS slot while the current shard is
+    # connected. Telemetry can briefly go stale; removing the segment made the
+    # entire ribbon reflow every time the stream recovered.
+    reserve_sfps = bool(s.get("session_token"))
+    reserve_live_slots = reserve_sfps
+    if reserve_sfps:
+        sfps_txt = f"SRV FPS: {sfps:.1f}" if sfps is not None else "SRV FPS: --"
+        # Keep the pill's text shape stable while the rolling sample window is
+        # warming up; an unavailable average is shown explicitly instead of
+        # making the label shrink and expand.
+        sfps_txt += f" · AVG {sfps_avg:.1f}" if sfps_avg is not None else " · AVG --"
+        if sfps is not None and sfps <= 5.0:
             sfps_col = "#ff2e55"
             sfps_bg = "#26080e"
             sfps_bdr = "#dc2626"
-        elif sfps >= 25.0:
+        elif sfps is not None and sfps >= 25.0:
             sfps_col = "#22c55e"
             sfps_bg = "#042312"
             sfps_bdr = "#16a34a"
-        else:
+        elif sfps is not None:
             sfps_col = "#62ccff"
             sfps_bg = "#261805"
             sfps_bdr = "#d97706"
+        else:
+            sfps_col = "#64748b"
+            sfps_bg = "#070a0f"
+            sfps_bdr = "#1e293b"
 
     cfps = s.get("client_fps")
 
-    srv_id = s.get("srv_id", "--")
-    srv_name = s.get("server_name", "--")
-    hop_status = s.get("hop_status", "")
-    reg_seen = s.get("region_shards_seen", 0)
 
     ping = s.get("ping_ms") if is_connected else None
     if ping is None:
@@ -132,13 +137,16 @@ def render_original_bar(self):
     if is_connected:
         callsign = s.get("callsign", "AWAITING TELEMETRY")
         shard_str = f"SHARD {shard_id}"
-        if srv_name != "--":
-            shard_str += f" [{srv_name}]"
-        elif srv_id != "--":
-            shard_str += f" [SRV {srv_id}]"
-        reg_txt = s.get("region_display", "--")
+        # Keep the ribbon readable: the full deployment/shard identifier is
+        # available in Server History, not in the compact in-game HUD.
+        region_source = str(s.get("region_raw") or "").strip()
+        if not region_source:
+            full_id = str(s.get("full_shard_id") or "")
+            match = re.match(r"^pub_([^_]+)_", full_id, re.I)
+            region_source = match.group(1) if match else ""
+        reg_txt = (region_source or s.get("region_display") or "--").upper()
         reg_lbl_str = "REG:"
-        reg_code = (s.get("region_raw") or "").lower()
+        reg_code = region_source.lower()
         loc_txt = s.get("location_display", "--")
     else:
         callsign = "MAIN MENU"
@@ -223,7 +231,11 @@ def render_original_bar(self):
         c.delete(tmp_id)
         text_w = (tb[2] - tb[0]) if tb else (len(badge_txt) * 7)
         gauge_space = 22 if has_meter else 10
-        pill_w = max(112, gauge_space + text_w + 10)
+        # Memory state text changes (NORMAL/WARN/CRIT/restart confirmation)
+        # must not move every downstream HUD segment. Reserve one slot for the
+        # longest normal confirmation string and only grow for an exceptional
+        # future message.
+        pill_w = max(160, gauge_space + text_w + 10)
 
         c.create_rectangle(x, 3, x + pill_w, h - 4, fill=badge_bg, outline=badge_bdr, width=1)
 
@@ -249,22 +261,14 @@ def render_original_bar(self):
     bbox = c.bbox(lbl_id)
     x = (bbox[2] + lbl_gap) if bbox else (x + 46)
 
-    # Check if user set a custom nickname (e.g. "AEGIS", "PHANTOM BLADE")
-    has_custom_callsign = bool(is_connected and shard_display_name(callsign))
-    if has_custom_callsign:
-        cs_id = c.create_text(x, cy, text=callsign, anchor="w", fill="#cbd5e1", font=font_std)
-        bbox = c.bbox(cs_id)
-        x = bbox[2] if bbox else (x + 95)
-        _begin_segment()
-        sh_item = c.create_text(x, cy, text=shard_str, anchor="w", fill="#94a3b8", font=font_std)
-        bbox = c.bbox(sh_item)
-        x = bbox[2] if bbox else (x + 120)
-    else:
-        # Clean unified server string: "SHARD 200 [GAME-7]" or "SHARD 200" (no duplicate "SHARD 200" stutter!)
-        display_srv = shard_str if is_connected else callsign
-        cs_id = c.create_text(x, cy, text=display_srv, anchor="w", fill="#cbd5e1", font=font_std)
-        bbox = c.bbox(cs_id)
-        x = bbox[2] if bbox else (x + 95)
+    # Fixed server slot. Full IDs and custom labels belong in Server History.
+    server_slot = x
+    display_srv = shard_str if is_connected else callsign
+    c.create_text(x, cy, text=display_srv, anchor="w", fill="#cbd5e1", font=font_std)
+    # 92px is enough for the compact "SHARD 010" label plus breathing room;
+    # keeping the slot fixed prevents digit changes from reflowing the ribbon
+    # without leaving the oversized gap of the old 150px slot.
+    x = server_slot + 92
 
     # Segment D: Region (Color-Coded: Asia=Dark Red, US=Blue, Europe=Gray, Australia=Yellow)
     reg_txt_low = reg_txt.lower()
@@ -285,92 +289,70 @@ def render_original_bar(self):
     x = (bbox[2] + lbl_gap) if bbox else (x + 28)
     # Keep the original colored region label on the ribbon itself. Only the
     # chevron needs a separate interactive window when the ribbon is locked.
+    region_slot = x
     r_val = c.create_text(x, cy, text=reg_txt, anchor="w", fill=reg_col, font=font_std)
-    bbox = c.bbox(r_val)
-    x = bbox[2] if bbox else (x + 90)
+    x = region_slot + 72
     if hasattr(self, 'region_history'):
-        arrow_left = x + 2
-        arrow = c.create_text(x + 5, cy, text='▾', anchor='w', fill=reg_col, font=font_std)
-        bbox = c.bbox(arrow)
-        x = bbox[2] if bbox else (x + 14)
-        self.region_hit = dict(left=arrow_left, right=x + 4, value_x=3, label='', text='▾', color=reg_col,
+        # Keep the chevron inside the reserved region slot. Drawing it after
+        # the slot edge made the arrow look detached and left a dead hit area.
+        arrow_left = region_slot + 49
+        c.create_text(arrow_left, cy, text='▾', anchor='w', fill=reg_col, font=font_std)
+        self.region_hit = dict(left=arrow_left - 3, right=region_slot + 72, value_x=3, label='', text='▾', color=reg_col,
                                region_text=reg_txt)
 
-    if is_connected and shard_id != "--" and hop_status:
-        is_new = "NEW" in hop_status
-        h_col = "#38bdf8" if is_new else "#94a3b8"
-        badge_txt = f"{hop_status} · {reg_seen} SEEN" if reg_seen > 0 else hop_status
-        history_label = (s.get('shard_observation') or {}).get('history_label')
-        if history_label:
-            badge_txt += ' · ' + history_label
-        _begin_segment()
-        visit_item = c.create_text(x, cy, text=badge_txt, anchor="w", fill=h_col, font=font_std)
-        tb = c.bbox(visit_item)
-        x = tb[2] if tb else (x + len(badge_txt) * 6)
-
-    # Show a badge only for an observed symptom, not a permanent health box.
-    hlth = s.get("health") or {}
-    if hlth.get("status") in ("DISCONNECTED", "RECOVERING", "STALLED", "SLOW", "PACKET_LOSS", "LATENCY"):
-        _begin_segment()
-        h_label = hlth["label"]
-        tmp_h = c.create_text(0, 0, text=h_label, font=font_std)
-        hb = c.bbox(tmp_h)
-        c.delete(tmp_h)
-        h_w = ((hb[2] - hb[0]) + 14) if hb else (len(h_label) * 6 + 14)
-        c.create_rectangle(x, 3, x + h_w, h - 4, fill=hlth["bg_color"], outline=hlth["border_color"], width=1)
-        c.create_text(x + h_w // 2, cy, text=h_label, anchor="center", fill=hlth["color"], font=font_std)
-        x += h_w
-
-    if s.get('feed_status'):
-        _begin_segment()
-        label = c.create_text(x, cy, text=s['feed_status'], anchor='w', fill='#62ccff', font=font_std)
-        bounds = c.bbox(label)
-        x = bounds[2] if bounds else x + 170
-
     # Missing telemetry occupies no space and never becomes a green health claim.
-    if sfps is not None:
+    if reserve_sfps:
         _begin_segment()
         sfps_tid = c.create_text(x + 18, cy, text=sfps_txt, anchor="w", fill=sfps_col, font=font_std)
-        tb = c.bbox(sfps_tid)
-        sfps_w = (tb[2] - tb[0]) if tb else 80
-        pill_w = max(106, 18 + sfps_w + 8)
+        # Measure the longest formatted value once, then keep that width
+        # invariant for the session. This prevents both clipping and layout
+        # shifts without leaving an arbitrary oversized gap.
+        measure_id = c.create_text(0, 0, text="SRV FPS: 99.9 · AVG 99.9", font=font_std)
+        measure_box = c.bbox(measure_id)
+        c.delete(measure_id)
+        measured_w = (measure_box[2] - measure_box[0]) if measure_box else 180
+        pill_w = measured_w + 26
         c.create_rectangle(x, 3, x + pill_w, h - 4, fill=sfps_bg, outline=sfps_bdr, width=1)
         c.tag_raise(sfps_tid)
         c.create_oval(x + 6, cy - 3, x + 12, cy + 3, fill=sfps_col, outline="")
         x += pill_w
 
     # Local frame presentation has an independent source and needs no server FPS.
-    if cfps is not None:
+    if reserve_live_slots:
         _begin_segment()
+        player_slot = x
         label = c.create_text(x, cy, text="PLAYER FPS:", anchor="w", fill="#64748b", font=font_std)
         bounds = c.bbox(label)
         x = (bounds[2] + lbl_gap) if bounds else x + 72
         val_x = x
-        value = c.create_text(val_x, cy, text=f"{cfps:.0f}", anchor="w", fill="#cbd5e1", font=font_std)
+        value = c.create_text(val_x, cy, text=f"{cfps:.0f}" if cfps is not None else "--", anchor="w", fill="#cbd5e1" if cfps is not None else "#64748b", font=font_std)
         bounds = c.bbox(value)
-        x = max(val_x + 32, bounds[2]) if bounds else val_x + 32
+        x = player_slot + 92
 
     # Segment E: Only a fresh measured ping, never a placeholder.
-    if ping is not None:
+    if reserve_live_slots:
         _begin_segment()
+        ping_slot = x
         p_lbl = c.create_text(x, cy, text="NET RTT:" if packet_ping else "PING:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(p_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 32)
         val_x = x
-        p_val = c.create_text(val_x, cy, text=ping_txt, anchor="w", fill=ping_col, font=font_std)
+        p_val = c.create_text(val_x, cy, text=ping_txt if ping is not None else "--", anchor="w", fill=ping_col if ping is not None else "#64748b", font=font_std)
         bbox = c.bbox(p_val)
-        x = max(val_x + 56, bbox[2]) if bbox else (val_x + 56)
+        x = ping_slot + 88
 
     # Logs provide a last-known location hint, not continuous player tracking.
-    if is_connected and loc_txt not in ("--", "UNKNOWN", ""):
-        loc_short = loc_txt if len(loc_txt) <= 26 else (loc_txt[:25] + "…")
+    if reserve_live_slots:
+        loc_short = loc_txt if loc_txt not in ("--", "UNKNOWN", "") else "--"
+        loc_short = loc_short if len(loc_short) <= 26 else (loc_short[:25] + "…")
         _begin_segment()
+        location_slot = x
         l_lbl = c.create_text(x, cy, text="LAST LOC:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(l_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 58)
         l_val = c.create_text(x, cy, text=loc_short, anchor="w", fill="#38bdf8", font=font_std)
         bbox = c.bbox(l_val)
-        x = bbox[2] if bbox else (x + 65)
+        x = location_slot + 150
 
     stats_ids = _canvas_ids() - bg_ids
 
@@ -379,11 +361,9 @@ def render_original_bar(self):
         from companion_toasts import event_style
         latest_ev = banner_event or (notices_list[-1] if notices_list and isinstance(notices_list[-1], dict) else None)
         alert_col = (event_style(latest_ev)["accent"] if latest_ev else "#38bdf8") if unread_notices > 0 else "#64748b"
-        if banner_phase != "idle" and banner_event:
-            target_right_x = max(x, min(max(w - 130, x), 740))
-            x = target_right_x
         _begin_segment()
         seg_left = x
+        alert_slot = x
         a_lbl = c.create_text(x, cy, text="ALERTS:", anchor="w", fill="#64748b", font=font_std)
         bbox = c.bbox(a_lbl)
         x = (bbox[2] + lbl_gap) if bbox else (x + 44)
@@ -391,10 +371,10 @@ def render_original_bar(self):
         val_x = x
         a_val = c.create_text(val_x, cy, text=a_txt, anchor="w", fill=alert_col, font=font_std)
         bbox = c.bbox(a_val)
-        x = max(val_x + 30, bbox[2]) if bbox else (val_x + 30)
+        x = alert_slot + 82
         self.notices_hit = dict(
             left=seg_left - 2,
-            right=x + 4,
+            right=alert_slot + 82,
             value_x=3,
             label="ALERTS:",
             text=a_txt,

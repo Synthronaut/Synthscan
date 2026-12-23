@@ -92,12 +92,6 @@ def panel_rows(state, mining=None, *, session=True, mining_enabled=True, now=0, 
         for offset in range(0,len(metrics),2):
             row('   ·   '.join(metrics[offset:offset+2]), 'metric')
         if connected:
-            pop = []
-            for key, name in [('shard_pop','Shard'),('srv_pop','Server')]:
-                if state.get(key) is not None:
-                    pop.append(f'{name} {int(state[key]):,}')
-            if pop:
-                row('Players · '+'   ·   '.join(pop), 'metric')
             health = state.get('health') or {}
             if health.get('status') in ('DISCONNECTED','RECOVERING','STALLED','SLOW','PACKET_LOSS','LATENCY'):
                 row(health.get('label'), 'warning')

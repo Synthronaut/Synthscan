@@ -503,6 +503,10 @@ export class ServersViewController {
     const locations: ServerHistoryLocation[] = row.locations ?? [];
     const encounters = row.encounters ?? [];
     const reminders = row.reminders ?? [];
+    const avgFps = row.telemetry?.avg_sfps;
+    const fpsSamples = row.telemetry?.sfps_samples ?? 0;
+    const liveFps = this.state?.server_fps;
+    const liveAvgFps = this.state?.server_fps_avg ?? avgFps;
 
     pane.innerHTML = `
       <div class="ss-srv-detail-scroll">
@@ -546,6 +550,19 @@ export class ServersViewController {
             <span class="ss-muted-text">${row.observation ? `First: ${esc(row.observation.first_recorded_local)}` : 'No earlier history'}</span>
           </div>
         </div>
+
+        <details class="ss-srv-subcard ss-srv-fps-details" open>
+          <summary class="ss-srv-subhead-row">
+            <span class="ss-srv-subhead">SERVER FPS</span>
+            <span class="ss-srv-fps-summary">${liveFps != null ? `Live ${Number(liveFps).toFixed(1)} FPS` : avgFps != null ? `Avg ${Number(avgFps).toFixed(1)} FPS` : 'No samples yet'}</span>
+          </summary>
+          <div class="ss-srv-fps-grid">
+            <div><span>Current</span><strong>${liveFps != null ? `${Number(liveFps).toFixed(1)} FPS` : '—'}</strong></div>
+            <div><span>Session average</span><strong>${liveAvgFps != null ? `${Number(liveAvgFps).toFixed(1)} FPS` : '—'}</strong></div>
+            <div><span>Samples</span><strong>${fpsSamples.toLocaleString()}</strong></div>
+          </div>
+          <div class="ss-muted-text">Average covers this recorded shard visit. Live telemetry updates while you remain connected.</div>
+        </details>
 
         ${row.exit_upper_bound_local || row.last_confirmed_local || row.prior_visit ? `
           <div class="ss-srv-subcard">

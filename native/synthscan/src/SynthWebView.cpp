@@ -268,7 +268,7 @@ bool allowedAction(const std::string& action) {
         "piracy_toggle_wait", "piracy_reset_wait", "piracy_log_pull", "piracy_delete_pull",
         "mission_view", "mission_classify", "mission_export",
         "knick_knacks_refresh", "knick_knacks_set_target",
-        "telemetry_setup_auto", "telemetry_start_session", "telemetry_snapshot", "telemetry_reset", "telemetry_export",
+        "telemetry_setup_auto", "telemetry_start_session", "telemetry_save_passphrase", "telemetry_snapshot", "telemetry_reset", "telemetry_export",
         "telemetry_set_pref", "telemetry_clear_crashes", "telemetry_rescan_crashes", "telemetry_stop_helper",
         "session_view", "session_export", "session_note", "server_rename", "server_cooldown",
         "diary_view", "diary_save", "diary_delete", "diary_merge", "diary_share", "diary_toggle_auto_log", "diary_pick_screenshot",

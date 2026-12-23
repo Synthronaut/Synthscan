@@ -28,7 +28,7 @@ def main():
     (out/"piracy_test_model.json").write_text(json.dumps(dict(session_token="fixture",identity="DEMO SHARD · US-EAST · FIRST VISIT",interdictions=dict(current_count=2,current=[dict(target="DEMO PILOT · synthetic",at=time.time()-45),dict(target="DEMO SECOND PILOT",at=time.time()-120)]))),encoding="utf-8")
     piracy_path=out/'piracy_test_model.json'
     piracy=json.loads(piracy_path.read_text(encoding='utf-8'));at=time.time()
-    piracy['piracy_watch']=dict(fresh=True,observed_at=at,status='DEMO · synthetic DisplayInfo readings',metrics=dict(shard_pop=483,srv_pop=86,server_fps=26.5,ping_ms=42.3),delta_5m=12,delta_15m=-4,waiting_s=923,waiting_active=False,points=[dict(at=at-900+i*5,value=480+i%12) for i in range(181)])
+    piracy['piracy_watch']=dict(fresh=True,observed_at=at,status='DEMO · synthetic supported telemetry',metrics=dict(server_fps=26.5,ping_ms=42.3),waiting_s=923,waiting_active=False)
     piracy_path.write_text(json.dumps(piracy),encoding='utf-8')
     subprocess.run([sys.executable,'-B',str(ROOT/'tools/verify_mining_diary.py'),'--binary',a.binary,'--output',str(out)],check=True,timeout=180)
     result=json.loads((out/'ui_test.json').read_text());assert result['navigation_arm_route'],result

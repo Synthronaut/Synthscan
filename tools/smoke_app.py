@@ -142,9 +142,9 @@ def main():
             def inspect_live():
                 state = app.top_hud.state
                 print(json.dumps({"event": "live_telemetry", "values": {key: state.get(key) for key in
-                                  ("ping_ms", "client_fps", "server_fps", "shard_pop", "srv_pop", "server_name")},
+                                  ("ping_ms", "client_fps", "server_fps", "server_name")},
                                   "sources": {key: state.get("metric_meta", {}).get(key) for key in
-                                  ("ping_ms", "client_fps", "server_fps", "shard_pop", "srv_pop")},
+                                  ("ping_ms", "client_fps", "server_fps")},
                                   "callback_errors": errors}), flush=True)
             for delay in (10000, 20000, 30000):
                 app.root.after(delay, inspect_live)

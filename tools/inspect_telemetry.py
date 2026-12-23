@@ -6,8 +6,8 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from displayinfo_reader import translate_location
 from telemetry_core import DEFAULT_GAME_LOG, IncrementalGameLog, MetricStore
+from telemetry_labels import translate_location
 
 
 def main():

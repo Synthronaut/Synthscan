@@ -25,7 +25,7 @@ an already-running request may finish. OCR does not require this permission.
 
 These controls describe implemented behavior, not an OS sandbox around the whole
 application. The current release must not be advertised as independently audited
-or as having OS-enforced offline OCR. See [verification and remaining requirements](docs/privacy-review.md).
+or as having OS-enforced offline OCR. See [release verification](BUILDING.md).
 
 SynthScan has no SynthScan account server, shared player database, analytics,
 crash upload, or automatic sharing service in this release.

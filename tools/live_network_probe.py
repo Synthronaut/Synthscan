@@ -1,7 +1,10 @@
-"""Collect game UDP ping/pong and PresentMon player FPS. Administrator required.
+"""Collect game UDP ping/pong and PresentMon player FPS.
 
 No driver installation, injection, traffic modification, or outbound probes.
 Only decoded timing/frame metadata is written; packet bodies are discarded.
+UDP capture is optional: if Windows denies raw-packet access, the helper stays
+alive and continues recording PresentMon FPS instead of turning the whole
+recorder off.
 Stops on game exit, --seconds deadline, or a local stop-request file.
 """
 import argparse
@@ -61,8 +64,7 @@ def local_route(address, port):
 
 
 def run(seconds, owner=0):
-    if not ctypes.windll.shell32.IsUserAnAdmin():
-        raise PermissionError('Windows raw packet capture requires administrator access')
+    admin = bool(ctypes.windll.shell32.IsUserAnAdmin())
     lock = SingleInstance('network-probe')
     if not lock.acquired:
         return
@@ -76,7 +78,9 @@ def run(seconds, owner=0):
         if reader.last_pos<=before:break
     tracker, counts, source, endpoint, latest = PingTracker(calibrate_clock=True), Counter(), None, None, None
     started, refresh, last_write = time.time(), 0, 0
-    state = {"status": "starting", "started_at": started, "source": "game_udp_ping_pong"}
+    state = {"status": "starting", "started_at": started, "source": "game_udp_ping_pong",
+             "presentmon": "starting", "network_rtt": "ready" if admin else "permission_required",
+             "network_error": "" if admin else "Windows denied raw packet capture; FPS recording remains active."}
     report_path = LAB / time.strftime('live-results-%Y%m%d-%H%M%S.jsonl')
     frames = None
     try:
@@ -131,11 +135,19 @@ def run(seconds, owner=0):
                             address, port = reader.ip_address, int(reader.port)
                             ports = game_udp_ports(pid)
                             local = local_route(address, port)
-                            source = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_IP)
-                            source.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4*1024*1024)
-                            source.bind((local, 0))
-                            source.ioctl(socket.SIO_RCVALL, 3)  # RCVALL_IPLEVEL; no promiscuous NIC mode.
-                            source.settimeout(.25)
+                            if admin:
+                                try:
+                                    source = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_IP)
+                                    source.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4*1024*1024)
+                                    source.bind((local, 0))
+                                    source.ioctl(socket.SIO_RCVALL, 3)  # RCVALL_IPLEVEL; no promiscuous NIC mode.
+                                    source.settimeout(.25)
+                                except OSError as error:
+                                    if source:
+                                        try: source.close()
+                                        except OSError: pass
+                                        source = None
+                                    state.update(network_rtt="permission_required", network_error=f"UDP capture unavailable: {error}")
                     state.update(game_pid=pid, full_shard_id=reader.full_shard_id,
                                  joined_at=reader.joined_at, endpoint=list(current[2:]))
                     refresh = now + 1
@@ -169,7 +181,9 @@ def run(seconds, owner=0):
                 else:
                     time.sleep(.1)
                 if time.time()-last_write >= .5:
-                    state.update(status='capturing' if source else 'waiting_for_join',
+                    state.update(status='capturing' if (source or frames) else 'waiting_for_join',
+                                 presentmon='capturing' if frames else 'waiting_for_game',
+                                 network_rtt='capturing' if source else state.get('network_rtt', 'waiting_for_join'),
                                  written_at=time.time(), sample=latest, counters=dict(counts))
                     if not publish_json(LIVE, state):
                         counts['metadata_write_failures'] += 1

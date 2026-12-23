@@ -953,20 +953,9 @@ void rebuild(int tab){
         const wchar_t* labels[]={L"Automatically accept shared contracts",L"Automatically accept party invitations",L"Automatically accept friend requests",L"Hide global chat after joining (F12)",L"Hide alerts on the status HUD (remove ALERTS & popups)"};
         const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat","hide_hud_alerts"};
         const int ids[]={330,331,332,333,337};
-        control(L"STATIC",L"Choose automatic request acceptance, on-join actions, status HUD alerts, and startup console settings.",SS_LEFT,28,118,770,26,0);
+        control(L"STATIC",L"Choose automatic request acceptance, on-join actions, and status HUD alerts.",SS_LEFT,28,118,770,26,0);
         for(int i=0;i<5;++i){control(L"BUTTON",labels[i],BS_AUTOCHECKBOX|WS_TABSTOP,28,158+i*42,760,30,ids[i]);SendDlgItemMessageW(panel,ids[i],BM_SETCHECK,flag(prefs,keys[i],false)?BST_CHECKED:BST_UNCHECKED,0);}
-        control(L"STATIC",L"Startup telemetry overlay (r_DisplayInfo in user.cfg — applied on game boot)",SS_LEFT,28,372,760,24,0);
-        auto di=control(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,28,400,480,200,336);
-        const wchar_t* diLabels[]={
-            L"Off (default — do not set r_DisplayInfo in user.cfg)",
-            L"r_DisplayInfo 1 — Compact FPS & server summary",
-            L"r_DisplayInfo 2 — Expanded performance stats",
-            L"r_DisplayInfo 3 — Full performance, shard & network stats"
-        };
-        for(auto label:diLabels)SendMessageW(di,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label));
-        int diLevel=std::clamp(int(prefs.numberOr("displayinfo_level",0)),0,3);
-        SendMessageW(di,CB_SETCURSEL,diLevel,0);
-        control(L"STATIC",L"Keep Star Citizen focused. Game menus can block the accept key; SynthScan retries while the request is still active.\r\nGlobal chat: presses F12 once after loading finishes, only with the game focused. Applies to future joins; keep the chat toggle bound to F12.\r\nStatus HUD alerts: removes the ALERTS counter and sliding toast banners from the top game overlay.\r\nStartup r_DisplayInfo writes r_DisplayInfo = 1, 2, or 3 to user.cfg (or removes it when Off) so Star Citizen loads it automatically on boot.",SS_LEFT,28,444,770,126,0);
+        control(L"STATIC",L"Keep Star Citizen focused. Game menus can block the accept key; SynthScan retries while the request is still active.\r\nGlobal chat: presses F12 once after loading finishes, only with the game focused. Applies to future joins; keep the chat toggle bound to F12.\r\nStatus HUD alerts: removes the ALERTS counter and sliding toast banners from the top game overlay.",SS_LEFT,28,390,770,112,0);
         return;
     }
     if(tab==6){
@@ -1118,23 +1107,13 @@ void handleAction(int id){
         hudKeys=candidate;keyError.clear();hudKeyGate=HudHotkeys::Gate{};hudKeyGate.suppressedUntil=GetTickCount64()+250;resetHotkeyRegistration();SetWindowTextW(status,hotkeyStatus().c_str());return;
     }
 
-    if(currentTab==5&&((id>=330&&id<=333)||id==336||id==337)){
-        auto prefs=read(data/L"contract_share_preferences.json");
+    if(currentTab==5&&((id>=330&&id<=333)||id==337)){
         const char* keys[]={"enabled","party_enabled","friend_enabled","hide_global_chat","hide_hud_alerts"};
         const int ids[]={330,331,332,333,337};
         Json changed=obj({});
         for(int i=0;i<5;++i)changed.members.push_back({keys[i],boolean(SendDlgItemMessageW(panel,ids[i],BM_GETCHECK,0,0)==BST_CHECKED)});
-        int diLevel=std::clamp(int(SendDlgItemMessageW(panel,336,CB_GETCURSEL,0,0)),0,3);
-        if(id==336||prefs.find("displayinfo_level")!=nullptr||diLevel>0){
-            changed.members.push_back({"displayinfo_level",num(diLevel)});
-        }
         if(!write(data/L"contract_share_preferences.json",changed))SetWindowTextW(status,L"Could not save automations settings.");
-        else if(id==336&&diLevel>0){
-            std::wstring msg=L"Saved. r_DisplayInfo = "+std::to_wstring(diLevel)+L" is applied to user.cfg for future game launches.";
-            SetWindowTextW(status,msg.c_str());
-        }else if(id==336){
-            SetWindowTextW(status,L"Saved. Startup r_DisplayInfo removed from user.cfg.");
-        }else SetWindowTextW(status,L"Saved. The background watcher applies this setting immediately.");
+        else SetWindowTextW(status,L"Saved. The background watcher applies this setting immediately.");
         return;
     }
     if(currentTab==6&&(id==334||id==335)){
@@ -1174,7 +1153,7 @@ void paintPanel(HWND hwnd,HDC dc){RECT rc;GetClientRect(hwnd,&rc);FillRect(dc,&r
 LRESULT CALLBACK panelProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     switch(message){
     case WM_SIZE:layoutDirectory();return 0;
-    case WM_COMMAND:{int id=LOWORD(w),code=HIWORD(w);if((id==201&&code==EN_CHANGE)||(id==202&&code==CBN_SELCHANGE)||(id==203&&code==CBN_SELCHANGE)){relatedItemId.clear();if(currentTab==0&&id==202)updateDirectoryCategories();if(currentTab==0||currentTab==2||currentTab==3)SetTimer(hwnd,2,180,nullptr);return 0;}if(id==336&&code!=CBN_SELCHANGE)return 0;handleAction(id);return 0;}
+    case WM_COMMAND:{int id=LOWORD(w),code=HIWORD(w);if((id==201&&code==EN_CHANGE)||(id==202&&code==CBN_SELCHANGE)||(id==203&&code==CBN_SELCHANGE)){relatedItemId.clear();if(currentTab==0&&id==202)updateDirectoryCategories();if(currentTab==0||currentTab==2||currentTab==3)SetTimer(hwnd,2,180,nullptr);return 0;}handleAction(id);return 0;}
     case WM_TIMER:if(w==2){KillTimer(hwnd,2);listRows();}return 0;
     case WM_NOTIFY:{
         auto header=reinterpret_cast<NMHDR*>(l);
@@ -1708,8 +1687,7 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
                     {"party_enabled",boolean(flag(prefs,"party_enabled",false))},
                     {"friend_enabled",boolean(flag(prefs,"friend_enabled",false))},
                     {"hide_global_chat",boolean(flag(prefs,"hide_global_chat",false))},
-                    {"hide_hud_alerts",boolean(flag(prefs,"hide_hud_alerts",false))},
-                    {"displayinfo_level",num(std::clamp(int(prefs.numberOr("displayinfo_level",0)),0,3))}
+                    {"hide_hud_alerts",boolean(flag(prefs,"hide_hud_alerts",false))}
                 })},
                 {"status",obj({
                     {"fresh",boolean(fresh)},
@@ -2069,7 +2047,6 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             return true;
         }
         if(act=="acceptance_save_prefs"){
-            auto prefs=read(data/L"contract_share_preferences.json");
             Json changed=obj({
                 {"enabled",boolean(flag(cmd,"enabled",false))},
                 {"party_enabled",boolean(flag(cmd,"party_enabled",false))},
@@ -2077,17 +2054,8 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
                 {"hide_global_chat",boolean(flag(cmd,"hide_global_chat",false))},
                 {"hide_hud_alerts",boolean(flag(cmd,"hide_hud_alerts",false))}
             });
-            int diLevel=std::clamp(int(cmd.numberOr("displayinfo_level",0)),0,3);
-            bool diChanged=flag(cmd,"di_changed",false);
-            if(diChanged||prefs.find("displayinfo_level")!=nullptr||diLevel>0){
-                changed.members.push_back({"displayinfo_level",num(diLevel)});
-            }
             if(!write(data/L"contract_share_preferences.json",changed)){
                 settingsWebNote="Could not save automations settings.";
-            }else if(diChanged&&diLevel>0){
-                settingsWebNote="Saved. r_DisplayInfo = "+std::to_string(diLevel)+" is applied to user.cfg for future game launches.";
-            }else if(diChanged){
-                settingsWebNote="Saved. Startup r_DisplayInfo removed from user.cfg.";
             }else{
                 settingsWebNote="Saved. The background watcher applies this setting immediately.";
             }

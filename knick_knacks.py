@@ -610,8 +610,12 @@ def build_fleet_summary(
             continue
         raw_crc = int(row.get('crc') or 0)
         crc = _EXEC_MILITARY_CRC_TO_BASE.get(raw_crc, raw_crc)
-        if crc:
-            owned_crcs.add(crc)
+        # Keep the source CRC as the ownership identity. The military/exec
+        # normalization below is useful for displaying an owned vehicle, but
+        # must not mark a distinct reward variant as owned. In particular, an
+        # aUEC Origin M50/M80 must not satisfy an Executive Hangar reward row.
+        if raw_crc:
+            owned_crcs.add(raw_crc)
         if raw_crc:
             owned_crcs.add(raw_crc)
         ownership = 'pledged' if row.get('source_kind') == 'rsi_hangar' else 'ingame_earned'

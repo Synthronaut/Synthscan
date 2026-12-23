@@ -210,15 +210,6 @@ class SignatureDetector:
         finally:
             if hasattr(self._tls,"game_capture"):self._tls.game_capture.stop()
 
-    def grab_displayinfo_pil(self, rect):
-        """
-        Captures the top-right r_DisplayInfo region on the Game Monitor (no OCR, < 1ms).
-        """
-        try:
-            return self._grab_rect_pil(rect)
-        except Exception:
-            return None
-
     def scan_screen(self):
         """
         Grabs screen ROI on the Game Monitor, runs single-threaded OCR if HUD pixels are present,

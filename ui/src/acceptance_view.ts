@@ -55,8 +55,6 @@ export class AcceptanceViewController {
         friend_enabled: key === 'friend_enabled' ? el.checked : Boolean(p.friend_enabled),
         hide_global_chat: key === 'hide_global_chat' ? el.checked : Boolean(p.hide_global_chat),
         hide_hud_alerts: key === 'hide_hud_alerts' ? el.checked : Boolean(p.hide_hud_alerts),
-        displayinfo_level: p.displayinfo_level ?? 0,
-        di_changed: false,
       };
       this.savePrefs(payload);
     });
@@ -70,8 +68,6 @@ export class AcceptanceViewController {
     friend_enabled: boolean;
     hide_global_chat: boolean;
     hide_hud_alerts: boolean;
-    displayinfo_level: number;
-    di_changed: boolean;
   }): void {
     void this.bridge.sendCommand({
       action: 'acceptance_save_prefs',

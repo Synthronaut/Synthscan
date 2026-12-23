@@ -82,7 +82,8 @@ class GameTextLifecycleTests(unittest.TestCase):
         self.assertEqual(next(self.profile.rglob('*legacy-archive.bin')).read_bytes(),raw)
     def test_hardlinks_rejected_without_touching_other_file(self):
         other=self.put('other.txt',b'private');(self.game/'Data/Localization/english').mkdir(parents=True)
-        os.link(other,self.game/INI)
+        try:os.link(other,self.game/INI)
+        except OSError as error:self.skipTest(f'Hard-link creation is unavailable in this Windows environment: {error}')
         with self.assertRaisesRegex(ValueError,'Linked'):self.manager.write(INI,b'changed')
         self.assertEqual(other.read_bytes(),b'private')
     def test_unmanaged_targets_rejected(self):

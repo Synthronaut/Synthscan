@@ -27,7 +27,7 @@ from update_signing import envelope, private_key, signature
 OWNERS = {}
 RETIRED = {'main.py','detector.py','telemetry_hud.py','blueprint_library_ui.py',
     'telemetry_hud.py','overlay.py','performance_lab_ui.py','performance_lab.py',
-    'terminal_tracking_ui.py','radar_db.py','voice.py','native_displayinfo_bindings.py',
+    'terminal_tracking_ui.py','radar_db.py','voice.py',
     'mining_planner_ui.py','mining_setup_ui.py','game_library_ui.py'}
 
 
@@ -38,7 +38,7 @@ def production_file(relative):
     if relative in RETIRED or parts[0] in ('tests','.github','installer'):return False
     if relative.startswith(('native/synthscan/','native/mining_worker/','third_party/build_tools/')):return False
     if relative.startswith('ui/') and not relative.startswith('ui/dist/'):return False
-    if relative in ('native/launcher.cpp','native/launcher.rc','docs/GEMINI-HANDOFF.md'):return False
+    if relative in ('native/launcher.cpp','native/launcher.rc'):return False
     # Public source is published separately. Runtime reference/extraction tools
     # are retained; developer capture probes and benchmarks are not shipped.
     if parts[0]=='tools' and (any(s in Path(relative).stem.lower() for s in ('probe','benchmark','test_','build_','package_','sign_','configure_','verify_','fetch_','trace_'))):return False

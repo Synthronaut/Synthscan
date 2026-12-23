@@ -43,6 +43,13 @@ class NavigationTests(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory();self.path=Path(self.tmp.name);self.clip=Clipboard();self.t=1000
         self.nav=RockNavigation(self.path,lambda:self.clip,lambda:self.t,{BODY['id']:copy.deepcopy(BODY)})
         self.context=copy.deepcopy(CONTEXT)
+
+    def test_bundled_body_reference_is_independent_of_workspace_snapshots(self):
+        from rock_navigation import load_bodies
+        bodies=load_bodies()
+        self.assertIn('Stanton/ArcCorp',bodies)
+        self.assertIn('Pyro/Monox',bodies)
+        self.assertNotIn('research',str(__import__('rock_navigation').REFERENCE).lower())
     def tearDown(self):self.nav.close();self.tmp.cleanup()
     def command(self,action,**kw):
         self.nav.command(dict(action=action,id='test',session_token=self.context['session_token'],**kw),self.context)

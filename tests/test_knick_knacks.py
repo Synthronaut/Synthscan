@@ -371,6 +371,24 @@ class KnickKnacksTests(unittest.TestCase):
         self.assertGreater(counts['unowned'], 50)
         self.assertEqual(counts['exec_hangar'], 8)
 
+    def test_base_ship_ownership_does_not_claim_distinct_executive_variant(self):
+        from knick_knacks import KnickKnacksCatalog, build_fleet_summary
+        cat = KnickKnacksCatalog()
+        # This mapping represents a base ship and its separately identifiable
+        # Executive Hangar variant. Owning the base must leave the reward row
+        # unowned; normalization is only for display of an owned military hull.
+        exec_crc, base_crc = next(iter(__import__('knick_knacks')._EXEC_MILITARY_CRC_TO_BASE.items()))
+        cat.earnable_ships = [
+            {'crc': exec_crc, 'name': 'Executive variant', 'channel': 'exec_hangar',
+             'channel_label': 'Executive Hangar', 'company': '', 'role': 'Ship',
+             'price_auec': 0, 'dealer_label': '', 'recipe': '', 'scu': 0}
+        ]
+        cat.ship_by_crc = {exec_crc: cat.earnable_ships[0]}
+        fleet, _ = build_fleet_summary(cat, [{'crc': base_crc, 'name': 'Base ship',
+            'category': 'ships', 'source_kind': 'ingame_ltp', 'quantity': 1}])
+        reward = next(row for row in fleet if row['channel'] == 'exec_hangar')
+        self.assertFalse(reward['owned'])
+
     def test_extract_entitlement_items_excludes_packaged_sku_stubs_and_starfarer_loaner(self):
         from knick_knacks import KnickKnacksCatalog, extract_entitlement_items
         cat = KnickKnacksCatalog()

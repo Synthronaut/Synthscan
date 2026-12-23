@@ -588,7 +588,7 @@ export class DiaryViewController {
           </div>
           <div class="ss-diary-field">
             <label>Game patch</label>
-            <input type="text" class="ss-input" data-diary-field="patch" placeholder="4.10.2" value="${esc(e.patch ?? '')}" />
+            <input type="text" class="ss-input" data-diary-field="patch" placeholder="5.0.0" value="${esc(e.patch ?? '')}" />
           </div>
           <div class="ss-diary-field">
             <label>Confirmed sale (aUEC)</label>

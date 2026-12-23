@@ -10,7 +10,7 @@ from position_capture import ArmedPosition,CoordinateClipboard
 from refinery_orders import atomic_json
 
 ROOT=Path(__file__).resolve().parent
-REFERENCE=ROOT/'research/navigation_sources/reference/containers.json'
+REFERENCE=ROOT/'data/daylight_catalogue.json'
 
 def vector(value):
     if not isinstance(value,(list,tuple)) or len(value)!=3:raise ValueError('Position needs three coordinates')
@@ -32,15 +32,27 @@ def quat_rotate(v,q,inverse=False):
             (2*x*z-2*y*w)*v[0]+(2*y*z+2*x*w)*v[1]+(1-2*x*x-2*y*y)*v[2]]
 
 def load_bodies(path=REFERENCE):
-    rows=json.loads(Path(path).read_text(encoding='utf-8'));bodies={}
+    raw=json.loads(Path(path).read_text(encoding='utf-8'));bodies={}
+    rows=raw.get('bodies',[]) if isinstance(raw,dict) else raw
+    source=raw.get('source','installed game reference') if isinstance(raw,dict) else 'installed game reference'
+    revision=raw.get('bundled_revision','') if isinstance(raw,dict) else ''
     for row in rows:
-        if row.get('System') not in ('Stanton','Pyro','Nyx'):continue
-        radius=float(row.get('BodyRadius') or 0);period=float(row.get('RotationSpeedX') or 0)*3600
-        if row.get('Type')!='Planet' or radius<=0:continue
-        body=dict(name=row['ObjectContainer'],system=row['System'],center=vector([row['XCoord'],row['YCoord'],row['ZCoord']]),
-                  radius_m=radius,period_s=period,quaternion=[float(row['RotQuat'+a]) if row.get('RotQuat'+a) is not None else (1 if a=='W' else 0) for a in 'WXYZ'],
-                  source='Community reference; current-build calibration required',source_url='https://starmap.space',
-                  reference_note=row.get('Comment',''),axis_model='local +Z',spin_sign=1)
+        if row.get('System'):
+            system=row.get('System');name=row.get('ObjectContainer')
+            radius=float(row.get('BodyRadius') or 0);period=float(row.get('RotationSpeedX') or 0)*3600
+            center=[row['XCoord'],row['YCoord'],row['ZCoord']]
+            quaternion=[float(row['RotQuat'+axis]) if row.get('RotQuat'+axis) is not None else (1 if axis=='W' else 0) for axis in 'WXYZ']
+            note=row.get('Comment','')
+        else:
+            system=row.get('system');name=row.get('name')
+            radius=float(row.get('radius_km') or 0)*1000;period=float(row.get('period_seconds') or 0)
+            center=[float(value)*1000 for value in row.get('center_km',[])]
+            quaternion=row.get('quaternion') or [1,0,0,0]
+            note=revision
+        if system not in ('Stanton','Pyro','Nyx') or not name or radius<=0 or len(center)!=3 or period<0:continue
+        body=dict(name=name,system=system,center=vector(center),radius_m=radius,period_s=period,
+                  quaternion=quaternion,source='Bundled community body reference; current-build calibration required',source_url=source,
+                  reference_note=note,axis_model='local +Z',spin_sign=1)
         body['id']=body['system']+'/'+body['name'];body['fingerprint']=hashlib.sha256(json.dumps(body,sort_keys=True).encode()).hexdigest()
         bodies[body['id']]=body
     for system in ('Stanton','Pyro','Nyx'):

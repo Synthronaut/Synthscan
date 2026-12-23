@@ -10,7 +10,8 @@ Personal runtime paths/settings are excluded from the binary comparison.
 The manually dispatched Verify native release provenance workflow performs this
 comparison and native headless checks before issuing an executable attestation.
 It does not publish an installer, sign a Windows publisher identity, or constitute
-an independent security audit. See `docs/privacy-review.md` for the release gates.
+an independent security audit. See `SECURITY.md` and `PRIVACY.md` for the
+security and privacy boundaries implemented by this project.
 
 Windows x64, CPython 3.14, Visual Studio C++ Build Tools and Windows SDK are needed
 only on the build machine. Users normally download the guided Windows installer;

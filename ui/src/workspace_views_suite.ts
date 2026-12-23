@@ -208,6 +208,9 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
 
   const setSection = root.querySelector<HTMLElement>('#ss-view-settings')!;
   setSection.querySelector<HTMLButtonElement>('[data-set-action="save_general"]')?.click();
+  const telemetryPhrase = setSection.querySelector<HTMLInputElement>('[data-telemetry-passphrase]')!;
+  telemetryPhrase.value = 'sample-game-passphrase';
+  setSection.querySelector<HTMLButtonElement>('[data-set-action="telemetry_save_passphrase"]')?.click();
   setSection.querySelector<HTMLButtonElement>('[data-set-tab="hotkeys"]')?.click();
   setSection.querySelector<HTMLButtonElement>('[data-set-action="preset_f23_f24"]')?.click();
   setSection.querySelector<HTMLButtonElement>('[data-set-action="save_hotkeys"]')?.click();
@@ -227,7 +230,8 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       bridge.commands.some((c) => c.action === 'settings_save_general' && c.auto_start === true) &&
       bridge.commands.some((c) => c.action === 'settings_save_hotkeys' && c.toggle_key === 134 && c.cycle_key === 135) &&
       bridge.commands.some((c) => c.action === 'settings_save_privacy' && c.paused === true) &&
-      bridge.commands.some((c) => c.action === 'settings_save_uex' && c.operation === 'connect'),
+      bridge.commands.some((c) => c.action === 'settings_save_uex' && c.operation === 'connect') &&
+      bridge.commands.some((c) => c.action === 'telemetry_save_passphrase' && c.passphrase === 'sample-game-passphrase'),
   );
 
   // Switch to Automations
@@ -241,7 +245,6 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
           friend_enabled: false,
           hide_global_chat: false,
           hide_hud_alerts: false,
-          displayinfo_level: 1,
         },
         status: {
           fresh: true,
@@ -262,7 +265,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   checks.acceptance_renders_and_saves_prefs = Boolean(
     !accSection.hidden &&
       accSection.textContent?.includes('WATCHING') &&
-      bridge.commands.some((c) => c.action === 'acceptance_save_prefs' && c.party_enabled === true && c.di_changed === false) &&
+      bridge.commands.some((c) => c.action === 'acceptance_save_prefs' && c.party_enabled === true) &&
       accSection.textContent?.includes('Generic r_DisplayInfo, population and HUD OCR are retired'),
   );
 

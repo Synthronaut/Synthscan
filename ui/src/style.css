@@ -6052,6 +6052,57 @@ body,
   border-color: rgba(240, 124, 116, 0.38);
 }
 
+.ss-srv-fps-details {
+  cursor: default;
+}
+
+.ss-srv-fps-details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.ss-srv-fps-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ss-srv-fps-summary {
+  color: #8ee2bd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ss-srv-fps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ss-srv-fps-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(27, 36, 51, 0.7);
+}
+
+.ss-srv-fps-grid span {
+  color: var(--ss-muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+}
+
+.ss-srv-fps-grid strong {
+  color: #eef3f7;
+  font-size: 13px;
+}
+
+@media (max-width: 680px) {
+  .ss-srv-fps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .ss-srv-subhead-row {
   display: flex;
   justify-content: space-between;
