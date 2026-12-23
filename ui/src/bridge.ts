@@ -1145,6 +1145,8 @@ export interface DirectoryRowSummary {
   category: string;
   manufacturer?: string;
   favorite?: boolean;
+  manual_inventory?: boolean;
+  manual_owned?: boolean;
 }
 
 export interface DirectoryShopListing {
@@ -1167,6 +1169,8 @@ export interface DirectorySelectedItem {
   manufacturer?: string;
   detail?: string;
   favorite?: boolean;
+  manual_inventory?: boolean;
+  manual_owned?: boolean;
   hangar_info?: {
     hangar?: string;
     size_label?: string;
@@ -1517,6 +1521,7 @@ export type DesktopCommandAction =
   | 'nav_import'
   | 'directory_view'
   | 'directory_toggle_favorite'
+  | 'directory_toggle_manual_ship'
   | 'hangar_open_hud'
   | 'hangar_refresh_timing'
   | 'hangar_board_cmd'

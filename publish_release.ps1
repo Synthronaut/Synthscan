@@ -48,7 +48,7 @@ if (Test-Path (Join-Path $PSScriptRoot ".git")) {
     if ($dirty) {
         git commit -m "Release $Version"
     }
-    git push origin main
+    git push origin HEAD:main
 }
 
 # 1. Prepare clean output directory

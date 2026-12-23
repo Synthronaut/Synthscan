@@ -7025,6 +7025,9 @@ body,
 .ss-dir-pane-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .ss-dir-sort-bar {
@@ -7038,6 +7041,49 @@ body,
 
 .ss-dir-sort-bar.is-veh {
   grid-template-columns: 1.4fr 0.6fr 0.9fr 1fr;
+}
+
+.ss-dir-layout-switch {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid rgba(148, 176, 204, 0.16);
+  border-radius: 9px;
+  background: rgba(8, 12, 19, 0.7);
+}
+
+.ss-dir-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 230px;
+  min-width: 0;
+}
+
+.ss-dir-search-wrap .ss-diary-search {
+  flex: 1 1 auto;
+  min-width: 90px;
+}
+
+.ss-dir-search-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+}
+
+.ss-dir-search-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .ss-dir-sort-btn {
@@ -7079,6 +7125,75 @@ body,
 .ss-dir-row.is-selected {
   border-color: #62ccff;
   background: rgba(25, 48, 68, 0.7);
+}
+
+.ss-dir-list-scroll.is-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+
+.ss-dir-row.is-ship-card {
+  align-items: flex-start;
+  flex-direction: column;
+  min-height: 134px;
+  padding: 13px;
+  gap: 11px;
+  position: relative;
+  padding-right: 48px;
+}
+
+.ss-dir-row.is-ship-card .ss-dir-row-main {
+  width: 100%;
+}
+
+.ss-dir-row.is-ship-card .ss-srv-row-name {
+  line-height: 1.35;
+}
+
+.ss-dir-row.is-ship-card .ss-dir-fav-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.ss-dir-row.is-ship-card .ss-dir-manual-btn {
+  align-self: flex-start;
+}
+
+.ss-dir-manual-state {
+  color: var(--ss-muted);
+  font-size: 11px;
+}
+
+.ss-dir-manual-state.is-owned {
+  color: #8ee6bd;
+}
+
+.ss-dir-manual-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(98, 204, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(98, 204, 255, 0.1);
+  color: #bfe9ff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ss-dir-manual-btn:hover {
+  border-color: rgba(98, 204, 255, 0.58);
+  background: rgba(98, 204, 255, 0.16);
+}
+
+.ss-dir-manual-btn.is-owned {
+  border-color: rgba(84, 211, 154, 0.4);
+  background: rgba(84, 211, 154, 0.11);
+  color: #9af0c6;
 }
 
 .ss-dir-row-main {

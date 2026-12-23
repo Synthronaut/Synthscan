@@ -98,9 +98,10 @@ interface TabDraft {
   manufacturer: string;
   sortCol: number;
   sortDesc: boolean;
+  layout: 'list' | 'cards';
 }
 
-function defaultTabDraft(): TabDraft {
+function defaultTabDraft(layout: 'list' | 'cards' = 'list'): TabDraft {
   return {
     query: '',
     kind: 'All',
@@ -108,6 +109,7 @@ function defaultTabDraft(): TabDraft {
     manufacturer: 'All manufacturers',
     sortCol: -1,
     sortDesc: false,
+    layout,
   };
 }
 
@@ -120,7 +122,7 @@ export class DirectoryViewController {
   private activeTab: DirectorySubTab = 'items';
   private tabDrafts: Record<DirectorySubTab, TabDraft> = {
     items: defaultTabDraft(),
-    vehicles: defaultTabDraft(),
+    vehicles: defaultTabDraft('cards'),
   };
   private debounceId: number | null = null;
   private hydrated = false;
@@ -170,7 +172,8 @@ export class DirectoryViewController {
       loc: this.state.player_location,
       selId: this.state.selected_id,
       fav: this.state.selected_item?.favorite,
-      rows: (this.state.rows ?? []).map((r) => [r.id, r.favorite, r.manufacturer]),
+      owned: this.state.selected_item?.manual_owned,
+      rows: (this.state.rows ?? []).map((r) => [r.id, r.favorite, r.manufacturer, r.manual_owned]),
       shops: this.state.shops,
       itemDetail: this.state.selected_item?.name,
     });
@@ -227,6 +230,11 @@ export class DirectoryViewController {
           this.debounceId = null;
         }
         this.sendView();
+      } else if ((ev.key === 'Enter' || ev.key === ' ') && (ev.target as HTMLElement)?.matches('[data-dir-row]')) {
+        ev.preventDefault();
+        const row = ev.target as HTMLElement;
+        const id = row?.dataset.dirRow ?? '';
+        if (id && id !== this.state?.selected_id) this.sendView(id);
       }
     });
 
@@ -280,6 +288,14 @@ export class DirectoryViewController {
         return;
       }
 
+      const manualOwnedBtn = target.closest<HTMLButtonElement>('[data-dir-manual-owned]');
+      if (manualOwnedBtn) {
+        ev.stopPropagation();
+        const id = manualOwnedBtn.dataset.dirManualOwned ?? '';
+        if (id) void this.bridge.sendCommand({ action: 'directory_toggle_manual_ship', entry_id: id });
+        return;
+      }
+
       const sortBtn = target.closest<HTMLButtonElement>('[data-dir-sort]');
       if (sortBtn) {
         const col = Number.parseInt(sortBtn.dataset.dirSort ?? '-1', 10);
@@ -288,6 +304,27 @@ export class DirectoryViewController {
           this.draft.sortCol = col;
           this.sendView();
         }
+        return;
+      }
+
+      const layoutBtn = target.closest<HTMLButtonElement>('[data-dir-layout]');
+      if (layoutBtn) {
+        const layout = layoutBtn.dataset.dirLayout;
+        if (layout === 'list' || layout === 'cards') {
+          this.draft.layout = layout;
+          this.renderControls();
+          this.renderResults();
+        }
+        return;
+      }
+
+      const searchBtn = target.closest<HTMLButtonElement>('[data-dir-action="search"]');
+      if (searchBtn) {
+        if (this.debounceId !== null) {
+          clearTimeout(this.debounceId);
+          this.debounceId = null;
+        }
+        this.sendView();
         return;
       }
 
@@ -309,7 +346,8 @@ export class DirectoryViewController {
           void this.bridge.sendCommand({ action: 'open_blueprint', blueprint: bpName });
         }
       } else if (act === 'clear_search') {
-        this.tabDrafts[this.activeTab] = defaultTabDraft();
+        const layout = this.draft.layout;
+        this.tabDrafts[this.activeTab] = defaultTabDraft(layout);
         this.forceControlsRender = true;
         this.renderControls();
         this.sendView('');
@@ -345,7 +383,12 @@ export class DirectoryViewController {
 
       <div class="ss-card ss-diary-controls-card ss-dir-controls-card">
         <div class="ss-diary-filter-row">
-          <input id="ss-dir-search" type="search" class="ss-input ss-diary-search" placeholder="${isVeh ? 'Search ships, ground vehicles, Wikelo barters…' : 'Search weapons, missiles, armor, components, blueprints…'}" value="${esc(d.query)}" />
+          <div class="ss-dir-search-wrap">
+            <input id="ss-dir-search" type="search" class="ss-input ss-diary-search" placeholder="${isVeh ? 'Search ships, ground vehicles, Wikelo barters…' : 'Search weapons, missiles, armor, components, blueprints…'}" value="${esc(d.query)}" />
+            <button type="button" class="ss-btn ss-btn-accent ss-dir-search-btn" data-dir-action="search" aria-label="Search finder">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg><span>Search</span>
+            </button>
+          </div>
           ${isVeh ? `
             <select id="ss-dir-manufacturer" class="ss-select" aria-label="Manufacturer">
               <option value="All manufacturers" ${d.manufacturer === 'All manufacturers' ? 'selected' : ''}>All manufacturers</option>
@@ -388,14 +431,18 @@ export class DirectoryViewController {
           <button type="button" class="ss-dir-sort-btn ${d.sortCol === 2 ? 'is-active' : ''}" data-dir-sort="2">${isVeh ? 'Role' : 'Category'}${arrow(2)}</button>
           ${isVeh ? `<button type="button" class="ss-dir-sort-btn ${d.sortCol === 3 ? 'is-active' : ''}" data-dir-sort="3">Manufacturer${arrow(3)}</button>` : ''}
         </div>
+        ${isVeh ? `<div class="ss-dir-layout-switch" role="group" aria-label="Ship result layout">
+          <button type="button" class="ss-dir-sort-btn ${d.layout === 'list' ? 'is-active' : ''}" data-dir-layout="list" aria-pressed="${d.layout === 'list'}">List</button>
+          <button type="button" class="ss-dir-sort-btn ${d.layout === 'cards' ? 'is-active' : ''}" data-dir-layout="cards" aria-pressed="${d.layout === 'cards'}">Cards</button>
+        </div>` : ''}
       </div>
-      <div class="ss-dir-list-scroll">
+      <div class="ss-dir-list-scroll ${isVeh && d.layout === 'cards' ? 'is-card-grid' : ''}">
         ${rows.length === 0
           ? `<div class="ss-srv-empty">${favDefault
               ? `No starred ${isVeh ? 'ships or vehicles' : 'items'} yet. Search above and click ☆ to pin your favorites here.`
               : 'No matching entries. Adjust your search or filters.'}</div>`
           : rows.map((row) => `
-              <div class="ss-dir-row ${row.id === selectedId ? 'is-selected' : ''}" data-dir-row="${esc(row.id)}">
+                  <div class="ss-dir-row ${row.id === selectedId ? 'is-selected' : ''} ${isVeh && d.layout === 'cards' ? 'is-ship-card' : ''}" data-dir-row="${esc(row.id)}" role="group" tabindex="0" aria-label="Select ${esc(row.name)}">
                 <div class="ss-dir-row-main">
                   <strong class="ss-srv-row-name">${esc(row.name)}</strong>
                   <div class="ss-srv-row-meta">
@@ -403,7 +450,9 @@ export class DirectoryViewController {
                     ${row.manufacturer ? `<span class="ss-srv-pill">${esc(row.manufacturer)}</span>` : ''}
                     ${row.category ? `<span>${esc(row.category)}</span>` : ''}
                   </div>
+                  ${row.manual_inventory ? `<span class="ss-dir-manual-state ${row.manual_owned ? 'is-owned' : ''}">${row.manual_owned ? 'In your manual inventory' : 'Manual inventory · unmarked'}</span>` : ''}
                 </div>
+                ${row.manual_inventory ? `<button type="button" class="ss-dir-manual-btn ${row.manual_owned ? 'is-owned' : ''}" data-dir-manual-owned="${esc(row.id)}" aria-pressed="${row.manual_owned ? 'true' : 'false'}">${row.manual_owned ? '✓ Owned' : '+ Mark owned'}</button>` : ''}
                 <button type="button" class="ss-dir-fav-btn ${row.favorite ? 'is-fav' : ''}" data-dir-fav="${esc(row.id)}" title="Toggle favorite">
                   ${row.favorite ? '★' : '☆'}
                 </button>
@@ -627,6 +676,7 @@ export class DirectoryViewController {
           </div>
           <div class="ss-diary-list-actions">
             ${item.kind === 'Blueprint' ? `<button type="button" class="ss-btn ss-btn-accent" data-dir-action="open_blueprint" data-dir-bp="${esc(item.name)}">Open in Blueprints →</button>` : ''}
+            ${item.manual_inventory ? `<button type="button" class="ss-dir-manual-btn ${item.manual_owned ? 'is-owned' : ''}" data-dir-manual-owned="${esc(item.id)}" aria-pressed="${item.manual_owned ? 'true' : 'false'}">${item.manual_owned ? '✓ Owned' : '+ Mark owned'}</button>` : ''}
             <button type="button" class="ss-btn ss-btn-default" data-dir-fav="${esc(item.id)}">
               ${item.favorite ? '★ Favorited' : '☆ Favorite'}
             </button>

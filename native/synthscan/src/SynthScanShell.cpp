@@ -85,6 +85,7 @@ Json directoryShops;
 HIMAGELIST directoryIcons=nullptr;
 int directorySortColumn=-1;bool directorySortDescending=false;
 std::set<std::string> favorites;
+std::set<std::string> manualShipOwned;
 std::unique_ptr<Gdiplus::Bitmap> icon,hangarImage;
 std::string lastState,summary="Session service starting",note,settingsWebNote;
 std::string diaryPickedScreenshot,cachedPreviewPath,cachedPreviewUrl;
@@ -1570,6 +1571,7 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
         if(field(library,"rows").items.empty())library=read(SCMiner::AppPaths::program()/L"workspace_library.json",64*1024*1024);
     }
     for(auto& value:read(data/L"workspace_favorites.json").items)favorites.insert(value.text);
+    for(auto& value:read(data/L"workspace_manual_ships.json").items)if(!value.text.empty())manualShipOwned.insert(value.text);
     SynthHome::initialize(gui->windowHandle(),data,homeAction);
     gui->setOpenSettingsCallback([](){SynthHome::navigate("settings");});
     gui->setOpenOreCallback([](const std::string& mat){
@@ -1799,6 +1801,10 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
                     {"kind",field(*r,"kind")},{"category",field(*r,"category")},
                     {"favorite",boolean(favorites.count(id)!=0)}
                 });
+                const auto category=r->textOr("category");
+                const bool manualShip=category=="Wikelo Barter Ships"||category=="Executive Hangar Rewards";
+                itemRow.members.push_back({"manual_inventory",boolean(manualShip)});
+                itemRow.members.push_back({"manual_owned",boolean(manualShip&&manualShipOwned.count(id)!=0)});
                 if(isVehTab){
                     auto mfg=vehicleManufacturer(*r);
                     if(!mfg.empty())itemRow.members.push_back({"manufacturer",str(mfg)});
@@ -1810,6 +1816,10 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             if(chosen){
                 requestDirectoryShops(*chosen);
                 selObj=*chosen;
+                const auto chosenCategory=chosen->textOr("category");
+                const bool manualShip=chosenCategory=="Wikelo Barter Ships"||chosenCategory=="Executive Hangar Rewards";
+                selObj.members.push_back({"manual_inventory",boolean(manualShip)});
+                selObj.members.push_back({"manual_owned",boolean(manualShip&&manualShipOwned.count(chosen->textOr("id"))!=0)});
                 auto hInfo=FinderLayout::classifyShipHangar(*chosen);
                 selObj.members.push_back({"favorite",boolean(favorites.count(chosen->textOr("id"))!=0)});
                 if(isVehTab){
@@ -2113,6 +2123,20 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
                 if(favorites.count(key))favorites.erase(key);else favorites.insert(key);
                 Json list=arr();for(const auto& k:favorites)list.items.push_back(str(k));
                 write(data/L"workspace_favorites.json",list);
+                SynthCompanion::nudgeRefresh();
+            }
+            return true;
+        }
+        if(act=="directory_toggle_manual_ship"){
+            const std::string key=cmd.textOr("entry_id");
+            const bool eligible=std::any_of(field(library,"rows").items.begin(),field(library,"rows").items.end(),[&](const Json& row){
+                const auto category=row.textOr("category");
+                return row.textOr("id")==key&&(category=="Wikelo Barter Ships"||category=="Executive Hangar Rewards");
+            });
+            if(eligible&&!key.empty()){
+                if(manualShipOwned.count(key))manualShipOwned.erase(key);else manualShipOwned.insert(key);
+                Json list=arr();for(const auto& id:manualShipOwned)list.items.push_back(str(id));
+                write(data/L"workspace_manual_ships.json",list);
                 SynthCompanion::nudgeRefresh();
             }
             return true;

@@ -393,6 +393,8 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   });
   const dirSection = root.querySelector<HTMLElement>('#ss-view-directory')!;
   const firstShopText = dirSection.querySelector('.ss-dir-shop-row')?.textContent ?? '';
+  const hasSearchButton = Boolean(dirSection.querySelector('[data-dir-action="search"]'));
+  dirSection.querySelector<HTMLButtonElement>('[data-dir-action="search"]')?.click();
   dirSection.querySelector<HTMLButtonElement>('[data-dir-tab="vehicles"]')?.click();
   const vehicleSearchVal = dirSection.querySelector<HTMLInputElement>('#ss-dir-search')?.value ?? 'stale';
   const hasMfgSelect = Boolean(dirSection.querySelector('#ss-dir-manufacturer'));
@@ -413,6 +415,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
         selected_id: 'veh-carrack',
         rows: [
           { id: 'veh-carrack', item_id: 'vehicle-39', name: 'Anvil Carrack', kind: 'Ship', category: 'Exploration', manufacturer: 'Anvil Aerospace', favorite: false },
+          { id: 'wikelo-test', name: 'Drake Pitbull Wikelo Sneak Special', kind: 'Ship', category: 'Wikelo Barter Ships', manufacturer: 'Drake Interplanetary', manual_inventory: true, manual_owned: false },
         ],
         selected_item: {
           id: 'veh-carrack',
@@ -439,10 +442,16 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
     },
   });
   const carrackText = dirSection.textContent ?? '';
+  const hasCardSwitch = Boolean(dirSection.querySelector('[data-dir-layout="cards"]'));
+  const hasManualShipButton = Boolean(dirSection.querySelector('[data-dir-manual-owned="wikelo-test"]'));
+  dirSection.querySelector<HTMLButtonElement>('[data-dir-manual-owned="wikelo-test"]')?.click();
   checks.directory_renders_dossier_and_toggles_favorite = Boolean(
     !dirSection.hidden &&
       firstShopText.includes('ARC-L2') &&
       firstShopText.includes('YOU ARE HERE') &&
+      hasSearchButton &&
+      hasCardSwitch &&
+      hasManualShipButton &&
       vehicleSearchVal === '' &&
       hasMfgSelect &&
       carrackText.includes('88,000') &&
@@ -452,7 +461,8 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       Boolean(dirSection.querySelector('.ss-mode-tabs')) &&
       Boolean(dirSection.querySelector('.ss-tab.is-active')) &&
       bridge.commands.some((c) => c.action === 'directory_view' && c.mode === 'vehicles' && c.switch_tab === true) &&
-      bridge.commands.some((c) => c.action === 'directory_toggle_favorite' && c.entry_id === 'dir-msl-1'),
+      bridge.commands.some((c) => c.action === 'directory_toggle_favorite' && c.entry_id === 'dir-msl-1') &&
+      bridge.commands.some((c) => c.action === 'directory_toggle_manual_ship' && c.entry_id === 'wikelo-test'),
   );
 
   // Switch to Executive Hangar
