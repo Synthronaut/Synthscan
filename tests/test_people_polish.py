@@ -4,12 +4,16 @@ from pathlib import Path
 from unittest.mock import Mock
 from types import SimpleNamespace
 from companion_features import CompanionService
+import companion_features
 from party_invites import PartyInviteQueue
 from player_services import PlayerClient,PlayerLeftShard,PLAYER_PREFIX
 import test_party_invites as fixtures
 
 class PeoplePolishTests(unittest.TestCase):
-    setUp=fixtures.QueueServiceTests.setUp
+    def setUp(self):
+        fixtures.QueueServiceTests.setUp(self)
+        # These tests exercise archived Citizens behavior behind the pause.
+        companion_features.SOCIAL_SERVICES_ENABLED=True
     tearDown=fixtures.QueueServiceTests.tearDown
     command=fixtures.QueueServiceTests.command
     def test_access_denial_backs_off_and_manual_refresh_retries(self):

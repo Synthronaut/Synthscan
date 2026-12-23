@@ -4,7 +4,24 @@ Open SynthScan's desktop Home window. The sidebar now has **People** and
 **Buyer alerts**, alongside the existing pages. Your HUD modes and placement
 remain unchanged.
 
-## People
+## Citizens paused in this release
+
+Live Citizens features are paused. SynthScan does not request shard rosters,
+friends, party membership, chat, or send social actions. The previous game
+service calls were being denied, so the app now blocks them before opening an
+account-service connection. The Citizens page explains the pause. Saved citizen
+tags and local history remain in the profile. Buyer Alerts and its UEX polling
+continue to work. The old implementation remains in source behind the
+`SOCIAL_SERVICES_ENABLED` switch in `player_services.py` for a future review if
+Star Citizen provides supported access again.
+
+## Archived Citizens instructions
+
+The following People and party instructions describe the previous live feature
+and are retained as reference only. They are unavailable while Citizens is
+paused. Buyer Alerts instructions below remain current.
+
+## Previous People behavior (archived)
 
 People loads names from the current shard's server-member group. The page shows
 the last refresh time and any service error; this list is not a verified player

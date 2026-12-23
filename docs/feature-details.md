@@ -11,12 +11,16 @@ See [feature choices](docs/modules.md).
 A Windows companion for Star Citizen: mining assistance, blueprints, SynthStrings,
 reputation labels, a server HUD, and Mining / Piracy / Missions / Hangars / Finder activity tabs.
 
-**People** in the desktop sidebar shows reported shard members and handle search,
-with separate friend/party actions, multiple preset/custom player tags and
-optional appearance alerts. **Buyer alerts** saves UEX material/quality watches
-and checks for new matching buy ads every 30 minutes. Both use background data
-reads without additional OCR. See [People and buyer-alerts guide](docs/people-and-buyer-alerts.md)
-for first-use steps, coverage and validation limits.
+**Citizens** is paused in this release because Star Citizen denied the live
+social service requests it needs. SynthScan makes no roster, friend, party, or
+chat requests while paused. Saved local tags and history remain on this PC;
+Buyer Alerts continues to run. The old Citizens implementation remains in
+source for review if supported access becomes available again.
+
+**Buyer alerts** saves UEX material/quality watches and checks for new matching
+buy ads every 30 minutes. It uses background data reads without additional OCR.
+See [People and buyer-alerts guide](docs/people-and-buyer-alerts.md) for the
+current pause details and buyer alert instructions.
 
 The desktop and HUD use a navy/cyan theme and an original spacecraft/scanner
 brand mark. The same multi-size icon is embedded in the application, tray,
@@ -144,11 +148,9 @@ Invite Accept binding. Letters, digits and common punctuation are supported;
 unsupported/disabled bindings fail closed without changing your game settings.
 Live queue/input timing is still unverified, especially in menus/chat. Keep
 automation off until a parked test; a key sent does not prove game acceptance.
-The same page has **Automatically re-share active contracts with your party**.
-When enabled, it shares newly active contracts and active contracts with new
-party members. It checks the active contract list about once a minute while a
-party is active. It is a session-only setting and resets when SynthScan
-restarts. **Share All Contracts** remains in People → Party for a one-time share.
+Party invite and contract share automation is paused with Citizens. **More →
+Automations** can still accept game log prompts locally when explicitly enabled;
+it does not read party membership or send social service requests.
 
 Download **SynthScan-Setup-Windows-x64.exe** from the
 [SynthScan release hub](https://synthscan.158-101-88-35.sslip.io/releases/).

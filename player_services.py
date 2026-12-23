@@ -34,6 +34,10 @@ def save_social_error(directory,error,**context):
     return dict(entry,saved=saved)
 
 PLAYER_PREFIX='urn:sc:global:player:geid:'
+# Keep the legacy player/social implementation available in source, but do not
+# contact these external game services until their access is explicitly
+# supported again. The public 5.0 telemetry API is not a replacement for them.
+SOCIAL_SERVICES_ENABLED=False
 READS={('social','SocialService','ListGroups'),('social','SocialService','ListPendingInvitations'),
        ('identity','IdentityService','GetPlayersNames'),
        ('contacts','ContactsService','SearchAccount'),('contacts','ContactsService','ListContacts'),
@@ -682,6 +686,8 @@ class PlayerClient:
 
 
 def social_job(kind,context,**options):
+    if not SOCIAL_SERVICES_ENABLED:
+        raise ValueError('Citizens live social features are paused. No game service request was sent.')
     client=None
     try:
         client=PlayerClient()

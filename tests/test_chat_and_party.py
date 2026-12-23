@@ -185,6 +185,16 @@ class ChatServiceLiveTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0].args[3].content, "[zh] @IH@E8")
 
+    def test_social_job_is_paused_before_account_service_client_is_created(self):
+        from unittest.mock import patch
+        import player_services
+        import companion_features
+        with patch.object(companion_features, 'SOCIAL_SERVICES_ENABLED', False):
+            with patch.object(player_services, 'PlayerClient') as client:
+                with self.assertRaisesRegex(ValueError, 'No game service request was sent'):
+                    player_services.social_job('roster', CONTEXT)
+        client.assert_not_called()
+
 
 class CompanionPartyAndChatIntegrationTests(unittest.TestCase):
     def setUp(self):
@@ -218,6 +228,14 @@ class CompanionPartyAndChatIntegrationTests(unittest.TestCase):
         self.assertTrue(state['party_people'][0]['is_leader'])
         self.assertTrue(state['party_people'][0]['is_self'])
         self.assertFalse(state['party_people'][1]['is_leader'])
+
+    def test_paused_social_features_schedule_no_live_jobs(self):
+        import companion_features
+        self.service.store.data['tags'][PERSON['id']] = dict(handle='DemoZebra', label='Trader', alert=True)
+        with patch.object(companion_features, 'SOCIAL_SERVICES_ENABLED', False):
+            self.service.tick(CONTEXT, people_visible=True, now=1001, in_game_alerts=True)
+        self.assertEqual(self.service.jobs, {})
+        self.social.assert_not_called()
 
     def test_companion_chat_messages_decorated_with_sender_tags(self):
         self.service.store.data['tags'][PERSON['id']] = dict(

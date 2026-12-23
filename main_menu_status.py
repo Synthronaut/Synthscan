@@ -119,97 +119,11 @@ class MainMenuStatusService:
         require_account_access()
         acct = OwnAccount()
         try:
-            own_subject = acct.subject
-
-            # 1. Friends list + presence
+            # Friend presence, friend shard details and party membership belong
+            # to Citizens and are paused. Keep this independent own-wallet read.
             contacts: list[dict] = []
-            cursor = ''
-            for _ in range(10):
-                req = acct.message('sc.external.services.contacts.v1.ListContactsRequest')
-                req.relationship_types.append(1)
-                req.pagination.first = 100
-                if cursor:
-                    req.pagination.after = cursor
-                resp = acct.read('contacts', 'ContactsService', 'ListContacts', req)
-                d = MessageToDict(resp, preserving_proto_field_name=True)
-                contacts.extend(d.get('contacts') or ())
-                pi = d.get('page_info') or {}
-                if not pi.get('has_next_page') or not pi.get('end_cursor'):
-                    break
-                cursor = str(pi['end_cursor'])
-
             online_rows: list[dict] = []
-            online_raw = [
-                c for c in contacts
-                if str(((c.get('presence') or {}).get('status')) or 'STATUS_OFFLINE') != 'STATUS_OFFLINE'
-            ]
-            # Query shard info cleanly for up to 24 online friends
-            for c in online_raw[:24]:
-                acc = c.get('account') or {}
-                pres = c.get('presence') or {}
-                act = pres.get('activity') or {}
-                aid = int(acc.get('account_id') or 0)
-                pid = str(acc.get('player_id') or act.get('player_id') or '0')
-                handle = str(acc.get('nickname') or acc.get('display_name') or '').strip()
-                if not handle or not aid:
-                    continue
-                shard_full = ''
-                if pid.isdigit():
-                    try:
-                        sreq = acct.message('sc.external.services.contacts.v1.GetShardInfoRequest')
-                        if int(pid) > 0:
-                            sreq.player_id = int(pid)
-                        else:
-                            sreq.account_id = aid
-                        sresp = acct.read('contacts', 'ContactsService', 'GetShardInfo', sreq)
-                        sd = MessageToDict(sresp, preserving_proto_field_name=True)
-                        shard_full = str(((sd.get('shard_info') or {}).get('id')) or '')
-                    except Exception:
-                        shard_full = ''
-                decoded = decode_friend_shard(
-                    shard_full,
-                    str(act.get('state') or ''),
-                    history=self.history,
-                )
-                online_rows.append({
-                    'handle': handle,
-                    'status': str(pres.get('status') or ''),
-                    'region_color': _short_region_color(decoded['region_short'], decoded['region_raw']),
-                    **decoded,
-                })
-            online_rows.sort(
-                key=lambda r: (
-                    0 if r['activity_state'] == 'persistent_universe' else 1,
-                    r['region_short'] or 'ZZ',
-                    r['shard_num'] or '9999',
-                    r['handle'].casefold(),
-                )
-            )
-
-            # 2. Party status
             party_members: list[dict] = []
-            try:
-                preq = acct.message('sc.external.services.social.v1.ListGroupsRequest')
-                preq.filters.types.append(4)
-                preq.pagination.first = 5
-                presp = acct.read('social', 'SocialService', 'ListGroups', preq)
-                pd = MessageToDict(presp, preserving_proto_field_name=True)
-                for grp in pd.get('groups') or ():
-                    members = grp.get('members') or ()
-                    if any(str(m.get('urn') or '') == own_subject for m in members):
-                        leader = str(grp.get('leader_urn') or '')
-                        for m in members:
-                            party_members.append({
-                                'handle': str(m.get('display_name') or ''),
-                                'is_leader': str(m.get('urn') or '') == leader,
-                                'is_self': str(m.get('urn') or '') == own_subject,
-                                'status': str(m.get('presence_status') or ''),
-                            })
-                        break
-            except Exception:
-                pass
-
-            # 3. Own wallet aUEC balance
             auec_val: int | None = None
             try:
                 lreq = acct.message('sc.external.services.ledger.v1.GetFundsRequest')

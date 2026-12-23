@@ -12,6 +12,7 @@ import {
   Player,
   normalizePlayer,
 } from './bridge';
+
 import { personColor, splitTags, tagColor } from './colors';
 import { DaylightViewController } from './daylight_view';
 import { PiracyViewController } from './piracy_view';
@@ -24,6 +25,10 @@ import { SettingsViewController } from './settings_view';
 import { AcceptanceViewController } from './acceptance_view';
 import { BookmarksViewController } from './bookmarks_view';
 import { DirectoryViewController } from './directory_view';
+
+// Keep the Citizens UI implementation in source for a future supported social
+// API, while showing a clear paused state in the current release.
+const LIVE_CITIZENS_ENABLED = false;
 import { ExecutiveHangarViewController } from './executive_hangar_view';
 import { RouletteViewController } from './roulette_view';
 
@@ -351,6 +356,11 @@ export class DesktopAppController {
     this.root.innerHTML = `
       <div class="ss-shell">
         <section id="ss-view-people" class="ss-view">
+          <div id="citizens-paused-notice" class="ss-citizens-paused-notice" role="status" hidden>
+            <h2>Citizens is paused</h2>
+            <p>Star Citizen is rejecting the social requests this feature needs, so SynthScan has stopped making them.</p>
+            <p>Your saved citizen tags and history stay on this PC. Buyer Alerts still works.</p>
+          </div>
           <div class="ss-toolbar-row ss-people-subnav">
             <div class="ss-mode-tabs" role="tablist" aria-label="Citizens workspace view">
               <button id="people-mode-roster-btn" type="button" class="ss-tab is-active" role="tab" aria-selected="true">Citizens</button>
@@ -853,6 +863,11 @@ export class DesktopAppController {
     this.actionLogClearBtn = this.root.querySelector('#action-log-clear-btn')!;
 
     this.peopleSectionEl = this.root.querySelector('#ss-view-people')!;
+    const citizensPausedNotice = this.root.querySelector<HTMLElement>('#citizens-paused-notice');
+    if (!LIVE_CITIZENS_ENABLED) {
+      this.peopleSectionEl.classList.add('is-citizens-paused');
+      if (citizensPausedNotice) citizensPausedNotice.hidden = false;
+    }
     this.marketSectionEl = this.root.querySelector('#ss-view-market')!;
     this.homeSectionEl = this.root.querySelector('#ss-view-home')!;
     this.settingsSectionEl = this.root.querySelector('#ss-view-settings')!;

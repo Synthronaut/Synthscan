@@ -12,6 +12,7 @@ import uuid
 
 from telemetry_ipc import read_shared_json,publish_json
 from party_invites import InviteHistory,PartyInviteQueue,validate_batch_size,MAX_BATCH_REQUESTS
+from player_services import SOCIAL_SERVICES_ENABLED
 
 MARKET_INTERVAL=1800
 ROSTER_INTERVAL=30
@@ -1294,6 +1295,12 @@ class CompanionService:
         self.store.save();self.changed()
     def tick(self,context,people_visible=False,now=None,in_game_alerts=False):
         now=time.time() if now is None else now
+        if not SOCIAL_SERVICES_ENABLED:
+            people_visible=False
+            in_game_alerts=False
+            self.chat_active=False
+            self.party_auto_share=False
+            self.party_auto_share_due=0.0
         self.context=dict(context);token=context.get('session_token')
         if token!=self.session:
             was_none=self.session is None
@@ -1527,7 +1534,7 @@ class CompanionService:
                     if kind=='action' and self.invite_queue:self.invite_queue.finish(error=message)
             self.changed()
         has_any_tags=any(bool(tag_labels(t.get('label',''))) or t.get('alert') for t in self.store.data['tags'].values()) or bool(self.store.data.get('org_handles'))
-        want_people=people_visible or in_game_alerts or has_any_tags
+        want_people=SOCIAL_SERVICES_ENABLED and (people_visible or in_game_alerts or has_any_tags)
         roster_pending_initial=bool(self.session and want_people and self.roster_at==0 and not self.roster_error)
         if self.session and (people_visible or in_game_alerts or self.party_auto_share) and 'relationships' not in self.jobs and now>=self.relationships_due:
             rel_interval=15 if (self.awaiting_friend_response or self.awaiting_party_response) else 60

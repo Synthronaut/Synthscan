@@ -24,7 +24,7 @@ FEATURES = {
     'server_history': ('Server History', (), (),
         'Timestamped visits, shard identities, hop history and notes.'),
     'people': ('Citizens', (), ('account',),
-        'Citizen tags, relationships, presence and optional social actions.'),
+        'Saved citizen notes. Live social features are paused until supported game access is available.'),
     'piracy': ('Piracy & Flight Telemetry', (), (),
         'Flights, helm time, fleet usage metrics, wait timer and available game-log reports.'),
     'missions': ('Missions & Ledger', (), ('account',),

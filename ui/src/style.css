@@ -1112,6 +1112,32 @@ body,
   margin-bottom: 2px;
 }
 
+#ss-view-people.is-citizens-paused > :not(.ss-citizens-paused-notice) {
+  display: none !important;
+}
+
+.ss-citizens-paused-notice {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 24px 28px;
+  border: 1px solid var(--ss-border, rgba(127, 174, 207, 0.2));
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(20, 37, 50, 0.92), rgba(18, 22, 29, 0.96));
+  color: var(--ss-ink, #e5edf4);
+}
+
+.ss-citizens-paused-notice h2 {
+  margin: 0 0 12px;
+  font-family: Bahnschrift, "Segoe UI", sans-serif;
+  font-size: 22px;
+}
+
+.ss-citizens-paused-notice p {
+  margin: 8px 0 0;
+  color: var(--ss-muted, #9aa9b7);
+  line-height: 1.55;
+}
+
 .ss-btn-xs {
   height: 22px;
   padding: 0 7px;

@@ -8,9 +8,14 @@ import unittest
 from unittest.mock import Mock,patch
 
 from companion_features import CompanionService,CompanionStore,PresenceChanges,tag_labels,is_org,MARKET_INTERVAL,_weapon_kind
+import companion_features
 from companion_toasts import NoticeGate
 from player_services import PlayerClient,PLAYER_PREFIX,PlayerLeftShard
 from party_invites import PartyInviteQueue
+
+# These tests cover the archived Citizens implementation. Production stays
+# paused; the dedicated pause tests exercise the default-off setting.
+companion_features.SOCIAL_SERVICES_ENABLED=True
 
 ITEM=dict(id=5011,name='Carinite (Pure)',identity='fixture')
 CONTEXT=dict(session_token='join',full_shard_id='pub_use1b_100_020',joined_at=100)
