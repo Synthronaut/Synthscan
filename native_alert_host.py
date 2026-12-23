@@ -36,7 +36,7 @@ def main():
         from interdiction_watch import AlertGate
         from snare_alert_ui import SnareAlertWindow
         pirate_gate=AlertGate(started);pirate_window=SnareAlertWindow(root,game_window_rect)
-    if enabled('people'):
+    if enabled('people') or enabled('mining') or enabled('missions'):
         from companion_toasts import NoticeGate,CompanionToast
         people_gate=NoticeGate(started);people_window=CompanionToast(root,game_window_rect)
     def read(name,limit=8*1024*1024):
@@ -52,6 +52,8 @@ def main():
             pirate_window.update(pirate_gate.consume(snapshot,args.owner,now,active),token,active)
         if people_gate:
             notices=people_gate.consume(read('companion_alerts.json',65536),args.owner,token,visible,now)
+            notices+=people_gate.consume(read('career_alerts.json',65536),args.owner,token,visible,now)
+            notices+=people_gate.consume(read('blueprint_alerts.json',65536),args.owner,token,visible,now)
             people_window.update(notices,visible,now,token)
         root.after(250,poll)
     try:poll();root.mainloop()

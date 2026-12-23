@@ -58,3 +58,7 @@ Read [docs/UPDATING_AND_RELEASES.md](docs/UPDATING_AND_RELEASES.md) before modif
    - For website-only edits (`website/index.html`), commit & push to GitHub and run `.\publish_release.ps1 -WebsiteOnly`. For data-only catalog updates, commit & push to GitHub, upload to `/var/www/synthscan/data/`, and run `python3 /home/ubuntu/synthscan/scripts/sync_data.py`.
    - Only skip publishing if the user explicitly asks to keep a change local/unpublished, or if a release gate fails.
 
+5. **Patch Blueprint Filter & Alerts**:
+   - For each Star Citizen patch, freeze the previous patch's obtainable reward names, regenerate `data/blueprints_new_this_patch.json`, and update the visible “New in <patch>” filter. Keep recipe materials sourced from the matching game build; label unavailable recipes as unverified.
+   - Acquisition alerts must follow newly observed ownership transitions and must not replay the initial library load. Reputation rank alerts must follow measured before/after reputation snapshots crossing configured thresholds, with faction and rank details where available.
+

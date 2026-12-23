@@ -1,4 +1,13 @@
 {
+  "Cambio SRT Canister": {
+    "name": "Cambio SRT Canister",
+    "category": "Salvage",
+    "type_tag": "SRT Canister",
+    "cost": {"Recycled Material Composite": 0.03},
+    "mission": "Help with a Mining Extractor",
+    "location": "Nyx",
+    "isReward": true
+  },
   "Trawler Scraper Module": {
     "name": "Trawler Scraper Module",
     "category": "Ship & Industrial",

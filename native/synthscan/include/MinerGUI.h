@@ -644,6 +644,7 @@ public:
     // --screenshot only: opens a recipe so the slot view can be photographed
     void openBlueprintForShot();
     void showComponentsForShot();
+    void showNewPatchForShot();
     void openContractForShot(bool unfold = true);   // the contracts that drop a recipe; the first one opened, or not
     // With a contract card open, a real click where another contract's row
     // lies under the card: what the card is left showing, -1 if it closed.
@@ -1452,6 +1453,7 @@ private:
     std::vector<bool> wantedBps_;    // per blueprint: starred in Blueprints or Grind Planner
     std::string ownedNote_;          // where the library knowledge comes from
     int craftOwned_ = 0;             // 0 every blueprint, 1 owned only, 2 missing only
+    bool craftNewPatch_ = false;     // only rewards added in PATCH_BLUEPRINT_PATCH
     // 0 every blueprint, 1 only the ones a contract hands out. A recipe the
     // player does not own is worth knowing about only when there is a way
     // to earn it; one switch, since "any" is it being off.

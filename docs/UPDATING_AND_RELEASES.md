@@ -58,6 +58,8 @@ This rebuilds `data/local_game_catalog.json`, `data/local_game_library.json`, an
 ### Blueprint Catalog Rules (`blueprints_catalog.json`)
 - **Only** include obtainable reward blueprints (`isReward: true`).
 - **Never** bulk-import `isReward: false` records from `blueprints_source.json` (which contains 900+ unobtainable/dev/legacy variants).
+- On every Star Citizen patch, freeze the previous patch's obtainable reward names before refreshing the catalog, then regenerate `data/blueprints_new_this_patch.json` with `python -B tools/build_blueprint_patch_delta.py --patch <patch> --baseline <previous-patch-file>`. Review the delta before advancing the frozen baseline. Keep the Blueprints Library's “New in <patch>” filter and recipe material labels in sync; a missing recipe must remain explicitly unverified. Update the patch delta test with every baseline change.
+- Blueprint acquisition alerts must come from a newly observed ownership transition, not the initial library load. Show crafting materials only when the current game reference verifies them. Reputation rank alerts must require measured before/after reputation values that cross a configured threshold; show faction, previous/new rank and threshold where known. A configured mission reward alone is not evidence of promotion.
 - Deduplicate using `blueprint_strings.item_key()`.
 
 ### `global.ini` / SynthStrings Rules

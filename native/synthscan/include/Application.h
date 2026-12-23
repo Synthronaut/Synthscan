@@ -338,6 +338,8 @@ private:
     size_t lostHullsPassed_ = 0;     // GameState::lostHulls() already given to the window
     int libraryLooks_ = 0;           // polls without a log, for looking again
     bool libraryPushed_ = false;     // the window has seen the library once
+    std::vector<std::string> libraryStamps_; // previous ownership state for acquisition alerts
+    std::vector<std::string> blueprintAlertEvents_;
     bool ranksPushed_ = false;       // ...and the ranks
     bool ranksKnown_ = false;        // the logs read to the end, so the ranks mean something
     // The contracts running in the game and the ones finished lately, as the

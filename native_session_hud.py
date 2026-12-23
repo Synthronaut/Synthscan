@@ -428,7 +428,14 @@ def main():
             ribbon.hide_hud_alerts=hide_hud_alerts
             try:companion_snapshot=read_shared_json(DATA/'companion_alerts.json',limit=65536)
             except (OSError,ValueError):companion_snapshot={}
-            all_notice_events=[] if hide_hud_alerts else (companion_snapshot.get('events',[]) if isinstance(companion_snapshot,dict) and isinstance(companion_snapshot.get('events'),list) else [])
+            alert_snapshots=[]
+            for alert_name in ('career_alerts.json','blueprint_alerts.json'):
+                try:alert_snapshots.append(read_shared_json(DATA/alert_name,limit=65536) or {})
+                except (OSError,ValueError):alert_snapshots.append({})
+            extra_notice_events=[event for alert in alert_snapshots if isinstance(alert,dict) and alert.get('owner_pid')==args.owner
+                                 for event in alert.get('events',[]) if isinstance(event,dict)]
+            base_notice_events=companion_snapshot.get('events',[]) if isinstance(companion_snapshot,dict) and isinstance(companion_snapshot.get('events'),list) else []
+            all_notice_events=[] if hide_hud_alerts else list(base_notice_events)+extra_notice_events
             ribbon.notifications_history=all_notice_events
             if notice_history:
                 notice_history.events=all_notice_events
@@ -438,6 +445,9 @@ def main():
                     except Exception:pass
             companion_enabled=False if hide_hud_alerts else bool((ribbon.enabled or settings.get('show_hud',True)) and (game_window_rect() or ribbon._visible))
             companion_events=companion_gate.consume(companion_snapshot,args.owner,ribbon.state.get('session_token'),companion_enabled,now) if not hide_hud_alerts else []
+            for alert_snapshot in alert_snapshots:
+                if not hide_hud_alerts:
+                    companion_events+=companion_gate.consume(alert_snapshot,args.owner,ribbon.state.get('session_token'),companion_enabled,now)
             ribbon.banner_state=None
             companion_toast.update(companion_events,companion_enabled,now,ribbon.state.get('session_token'),anchor_geometry=_ribbon_anchor_rect())
             ribbon._sync_visibility();ribbon.render_bar()

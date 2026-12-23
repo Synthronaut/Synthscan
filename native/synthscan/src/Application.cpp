@@ -14,6 +14,7 @@
 #include "HudModules.h"
 #include "SynthEdition.h"
 #include "CraftingData.h"
+#include "PatchBlueprints.h"
 #include "MiniJson.h"
 #include "RefineryData.h"
 #include "RefiningData.h"
@@ -5241,6 +5242,67 @@ void Application::keepGameTextsFresh() {
 
 void Application::pushLibrary() {
     if (!gui_) return;
+    const std::vector<std::string> stamps = library_.stamps();
+    if (libraryPushed_) {
+        auto jsonString = [](const std::string& value) {
+            std::string out = "\"";
+            for (unsigned char ch : value) {
+                if (ch == '"' || ch == '\\') { out.push_back('\\'); out.push_back((char)ch); }
+                else if (ch == '\n') out += "\\n";
+                else if (ch == '\r') out += "\\r";
+                else if (ch >= 0x20) out.push_back((char)ch);
+            }
+            out.push_back('"');
+            return out;
+        };
+        for (size_t i = 0; i < stamps.size() && i < libraryStamps_.size() && i < CRAFT_BLUEPRINT_COUNT; ++i) {
+            if (!libraryStamps_[i].empty() || stamps[i].empty()) continue;
+            std::string materialText;
+            const CraftBlueprint& blueprint = CRAFT_BLUEPRINTS[i];
+            if (blueprint.count > 0) {
+                std::ostringstream materials;
+                for (int slotIndex = 0; slotIndex < blueprint.count; ++slotIndex) {
+                    if (slotIndex) materials << "; ";
+                    const CraftSlot& slot = CRAFT_SLOTS[blueprint.first + slotIndex];
+                    materials << CRAFT_MATERIALS[slot.material].name << ' ';
+                    if (slot.scu > 0) materials << std::fixed << std::setprecision(2) << slot.scu << " SCU";
+                    else materials << slot.units << " units";
+                }
+                materialText = materials.str();
+            }
+            for (const auto& item : PATCH_BLUEPRINTS) {
+                if (_stricmp(item.name, blueprint.name) == 0) {
+                    if (item.recipeAvailable) materialText = item.materials;
+                    break;
+                }
+            }
+            if (materialText.empty()) materialText = "Recipe materials not verified in the current game reference.";
+            const auto at = std::time(nullptr);
+            const std::string eventId = "blueprint-" + std::to_string(at) + "-" + std::to_string(i);
+            std::ostringstream event;
+            event << "{\"id\":" << jsonString(eventId) << ",\"kind\":\"blueprint_acquired\",\"category\":\"blueprint\",\"at\":" << at
+                  << ",\"title\":" << jsonString(std::string("Blueprint acquired: ") + CRAFT_BLUEPRINTS[i].name)
+                  << ",\"detail\":" << jsonString(materialText) << "}";
+            blueprintAlertEvents_.push_back(event.str());
+        }
+        if (blueprintAlertEvents_.size() > 20) blueprintAlertEvents_.erase(blueprintAlertEvents_.begin(), blueprintAlertEvents_.end() - 20);
+        const auto target = std::filesystem::path(AppPaths::file("blueprint_alerts.json"));
+        const auto temporary = target.string() + ".tmp";
+        std::ofstream alertFile(temporary, std::ios::binary | std::ios::trunc);
+        if (alertFile) {
+            alertFile << "{\"owner_pid\":" << GetCurrentProcessId() << ",\"written_at\":" << std::time(nullptr) << ",\"events\":[";
+            for (size_t i = 0; i < blueprintAlertEvents_.size(); ++i) {
+                if (i) alertFile << ',';
+                alertFile << blueprintAlertEvents_[i];
+            }
+            alertFile << "]}";
+            alertFile.close();
+            std::error_code ignored;
+            std::filesystem::rename(temporary, target, ignored);
+            if (ignored) { std::filesystem::remove(target, ignored); std::filesystem::rename(temporary, target, ignored); }
+        }
+    }
+    libraryStamps_ = stamps;
     std::string note;
     if (library_.gameLog().empty()) {
         note = "no Game.log found - tick by hand, or put gamelog=<path> in region_config.txt";
@@ -5264,7 +5326,7 @@ void Application::pushLibrary() {
     if (library_.syncedCount() > 0) {
         note += "  -  " + std::to_string(library_.syncedCount()) + " synced from CIG account";
     }
-    gui_->setOwnedBlueprints(library_.stamps(), note);
+    gui_->setOwnedBlueprints(stamps, note);
     gui_->setWantedBlueprints(library_.wantedFlags());
     libraryPushed_ = true;
 }

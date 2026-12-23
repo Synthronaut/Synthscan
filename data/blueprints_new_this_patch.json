@@ -1,0 +1,3626 @@
+{
+  "schema": 1,
+  "patch": "5.0",
+  "baseline": "4.10.3",
+  "count": 298,
+  "blueprints": [
+    {
+      "name": "ADP-mk4 Arms SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.06 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ADP-mk4 Core SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.07,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.07 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ADP-mk4 Helmet SecondWind",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.05,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "Ouratite 0.05 SCU; Aslarite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ADP-mk4 Legs SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.06 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Argus Helmet Red/Silver",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Laranite": 0.02,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "Laranite 0.02 SCU; Aslarite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Arrowhead \"Voyager\" Sniper Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Taranite": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Taranite 0.06 SCU; Copper 0.02 SCU; Aphorite 2 units; Sadaryx 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "behr rifle ballistic 02 mag civilian",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.02,
+        "Tungsten": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "BoreMax",
+      "category": "Ship & Industrial",
+      "type": "Mining Gadget",
+      "location": "",
+      "cost": {
+        "Recycled Material Composite": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "Recycled Material Composite 0.1 SCU; Copper 0.1 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "BP HRST LaserScatterGun S2",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Titanium": 0.64,
+        "Gold": 0.22,
+        "Savrilium": 0.26
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Cambio SRT Canister",
+      "category": "Salvage",
+      "type": "SRT Canister",
+      "location": "Nyx",
+      "cost": {
+        "Recycled Material Composite": 0.03
+      },
+      "recipe_materials": "Recycled Material Composite 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Cargo ShipMining Pod Golem BTGL",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Cargo ShipMining Pod MoleProspector BTGL",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.75
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Cargo ShipMining Pod Prospector",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.5
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Carryable 2H CY CollectorMaterial 004",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Savrilium": 10.0,
+        "Widow": 8.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Carryable 2H CY CollectorMaterial 005",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Savrilium": 10.0,
+        "Widow": 8.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Carryable 2H CY CollectorMaterial 007",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Savrilium": 10.0,
+        "Widow": 8.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Carryable 2H CY CollectorMaterial 008",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Savrilium": 10.0,
+        "Widow": 8.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Carryable 2H FL MissionItem prototype ship component 2 a",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.05
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "ccc medium armor helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.01,
+        "Lindinium": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor heavy arms 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor heavy core 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.07,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor heavy helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.05,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor heavy legs 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor medium arms 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.04,
+        "Aslarite": 0.02,
+        "Tungsten": 0.04
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor medium helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.01,
+        "Tungsten": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds armor medium legs 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.04,
+        "Aslarite": 0.02,
+        "Tungsten": 0.04
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds legacy armor heavy core 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.07,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds legacy armor heavy helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.05,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds legacy armor heavy legs 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "cds undersuit 01 02 02",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Silicon": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "clda env armor heavy helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Stileron": 0.08,
+        "Aslarite": 0.08
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "clda env armor heavy suit 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Stileron": 0.04,
+        "Aslarite": 0.12
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL AEGS S01 Polar SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.16,
+        "Pressurized Ice": 0.16,
+        "Borase": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL AEGS S02 Avalanche SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Stileron": 0.5,
+        "Pressurized Ice": 0.5,
+        "Borase": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL AEGS S02 Permafrost SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.5,
+        "Pressurized Ice": 0.5,
+        "Borase": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL AEGS S03 Tempest SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Lindinium": 1.64,
+        "Pressurized Ice": 1.64,
+        "Borase": 1.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S00 CryoStarSL SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.05,
+        "Pressurized Ice": 0.05,
+        "Iron": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S00 FrostStarSL SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.05,
+        "Pressurized Ice": 0.05,
+        "Tin": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S01 CryoStar SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.16,
+        "Pressurized Ice": 0.16,
+        "Iron": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S01 FrostStar SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.16,
+        "Pressurized Ice": 0.16,
+        "Tin": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S01 WinterStar SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Tin": 0.16,
+        "Pressurized Ice": 0.16,
+        "Iron": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S02 CryoStarEX SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.5,
+        "Pressurized Ice": 0.5,
+        "Iron": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S02 FrostStarEX SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.5,
+        "Pressurized Ice": 0.5,
+        "Tin": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL JSPN S03 CryoStarXL SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 1.64,
+        "Pressurized Ice": 1.64,
+        "Iron": 1.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S01 ArcticStorm SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.16,
+        "Pressurized Ice": 0.16,
+        "Tin": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S01 BlastChill SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Tin": 0.16,
+        "Pressurized Ice": 0.16,
+        "Iron": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S01 FlashFreeze SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.16,
+        "Pressurized Ice": 0.16,
+        "Iron": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S02 ColdSnap SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.5,
+        "Pressurized Ice": 0.5,
+        "Tin": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S02 FullFrost SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.5,
+        "Pressurized Ice": 0.5,
+        "Iron": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S02 WhiteOut SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Tin": 0.5,
+        "Pressurized Ice": 0.5,
+        "Iron": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S03 FrostBite SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 1.64,
+        "Pressurized Ice": 1.64,
+        "Iron": 1.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL LPLT S03 FrostBurn SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 1.64,
+        "Pressurized Ice": 1.64,
+        "Tin": 1.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL TYDT S01 HeatSafe SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Borase": 0.16,
+        "Pressurized Ice": 0.16,
+        "Agricium": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL TYDT S01 SnowBlind SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Savrilium": 0.16,
+        "Pressurized Ice": 0.16,
+        "Borase": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL TYDT S01 VaporBlock SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Riccite": 0.16,
+        "Pressurized Ice": 0.16,
+        "Tungsten": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL WCPR S00 Fridan SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.05,
+        "Pressurized Ice": 0.05,
+        "Tin": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL WCPR S00 Kelvid SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.05,
+        "Pressurized Ice": 0.05,
+        "Iron": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL WCPR S01 Berian SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.16,
+        "Pressurized Ice": 0.16,
+        "Tin": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL WCPR S01 Endo SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Torite": 0.16,
+        "Pressurized Ice": 0.16,
+        "Iron": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL WCPR S01 Gelid SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Borase": 0.16,
+        "Pressurized Ice": 0.16,
+        "Tungsten": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "COOL WCPR S02 Graupel SCItem",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.5,
+        "Pressurized Ice": 0.5,
+        "Tin": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "crlf medgun vial 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "RMC": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Delta LL (1x Reflex)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.076,
+        "Hephaestanite": 0.069
+      },
+      "recipe_materials": "Quartz 0.076 SCU; Hephaestanite 0.069 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Demeco LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Demeco LMG Battery (100 cap)",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.03,
+        "Quartz": 0.03
+      },
+      "recipe_materials": "Hephaestanite 0.03 SCU; Quartz 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Devastator \"Desert Shadow\" Shotgun",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Torite": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Torite 0.04 SCU; Copper 0.02 SCU; Dolivine 2 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Devastator \"Voyager\" Shotgun",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Torite": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Torite 0.04 SCU; Copper 0.02 SCU; Dolivine 2 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "EE08 (8x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.15,
+        "Hephaestanite": 0.14
+      },
+      "recipe_materials": "Quartz 0.15 SCU; Hephaestanite 0.14 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "EE16 (16x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.15,
+        "Hephaestanite": 0.14
+      },
+      "recipe_materials": "Quartz 0.15 SCU; Hephaestanite 0.14 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Emod Stabilizer1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.037,
+        "Tungsten": 0.012
+      },
+      "recipe_materials": "Iron 0.037 SCU; Tungsten 0.012 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Emod Stabilizer2",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.056,
+        "Tungsten": 0.018
+      },
+      "recipe_materials": "Iron 0.056 SCU; Tungsten 0.018 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FarSight (8x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.13,
+        "Hephaestanite": 0.12
+      },
+      "recipe_materials": "Quartz 0.13 SCU; Hephaestanite 0.12 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FBL-8a Arms SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.03 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FBL-8a Core SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.03 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FBL-8a Helmet SecondWind",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.02,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "Ouratite 0.02 SCU; Aslarite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FBL-8a Legs SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.03 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FieldLite Flashlight Yellow",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.027,
+        "Copper": 0.03
+      },
+      "recipe_materials": "Quartz 0.027 SCU; Copper 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "FSK-8 \"Ghost\" Combat Knife",
+      "category": "FPS Weapons & Gear",
+      "type": "",
+      "location": "",
+      "cost": {
+        "Savrilium": 0.05,
+        "Ouratite": 0.02
+      },
+      "recipe_materials": "Savrilium 0.05 SCU; Ouratite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "G-2 Helmet Red",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "Ouratite 0.03 SCU; Aslarite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Gamma Plus (3x Holographic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.095,
+        "Hephaestanite": 0.086
+      },
+      "recipe_materials": "Quartz 0.095 SCU; Hephaestanite 0.086 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Genoa",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 2.07,
+        "Laranite": 0.5
+      },
+      "recipe_materials": "Riccite 1.22 SCU; Laranite 0.5 SCU; Riccite 0.85 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "GP-33 MOD \"Ashfall\" Grenade Launcher",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.06,
+        "Hephaestanite": 0.04,
+        "Iron": 0.03
+      },
+      "recipe_materials": "Lindinium 0.06 SCU; Hephaestanite 0.04 SCU; Iron 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "grin multitool resource healing 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "RMC": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "grin tool resource salvage repair 01 filled",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "hdtc jacket 01 01 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Silicon": 0.04,
+        "Ouratite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "hdtc pants 01 01 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Silicon": 0.03,
+        "Ouratite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "hdtc shirt 02 01 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Silicon": 0.03,
+        "Ouratite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "hdtc shoes 01 01 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Silicon": 0.02,
+        "Ouratite": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Hellion \"Adder Camo\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion \"Copse Camo\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion \"Dire Camo\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion \"Esquire\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion \"Goodnite\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion Pistol Plasma Round",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.01,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Hephaestanite 0.01 SCU; Copper 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion \"Primetime\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Hellion \"Urban Camo\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.02,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Lindinium 0.02 SCU; Copper 0.01 SCU; Dolivine 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "ksar rifle energy 01 blue gold",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Riccite": 0.04,
+        "Beryl": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "LH86 \"Desert Shadow\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.02,
+        "Hephaestanite": 0.01,
+        "Iron": 0.01
+      },
+      "recipe_materials": "Aluminum 0.02 SCU; Hephaestanite 0.01 SCU; Iron 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "LH86 Pistol Magazine (25 cap)",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.01,
+        "Torite": 0.01
+      },
+      "recipe_materials": "Hephaestanite 0.01 SCU; Torite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "LH86 \"Voyager\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.02,
+        "Hephaestanite": 0.01,
+        "Iron": 0.01
+      },
+      "recipe_materials": "Aluminum 0.02 SCU; Hephaestanite 0.01 SCU; Iron 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "LifeGuard Refill",
+      "category": "General Equipment",
+      "type": "Medical",
+      "location": "",
+      "cost": {},
+      "recipe_materials": "Recycled Material Composite 0.01 SCU; Degnous Root 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Lumin V \"SecondWind\" SMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Riccite": 0.03,
+        "Copper": 0.01
+      },
+      "recipe_materials": "Riccite 0.03 SCU; Copper 0.01 SCU; Aphorite 2 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Lux Flashlight",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.027,
+        "Copper": 0.03
+      },
+      "recipe_materials": "Quartz 0.027 SCU; Copper 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "MaxLift Tractor Beam",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "RMC": 0.04,
+        "Agricium": 0.02
+      },
+      "recipe_materials": "Recycled Material Composite 0.04 SCU; Dolivine 3 units; Agricium 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Metamaterial Test #173",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Savrilium": 10.0,
+        "Widow": 8.0
+      },
+      "recipe_materials": "Savrilium 10 SCU; WiDoW 8 SCU; Pouchweed 4 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Metamaterial Test #188",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Elespo": 4.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Gadget GRIN OptiMax",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Gadget GRIN WaveShift",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Gadget SHIN Okunis",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Gadget SHIN Sabir",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Gadget THCN BoreMax",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Gadget THCN Stalwart",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "RMC": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser DRAK Golem S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser GRIN Arbor S0",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser GRIN Arbor S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser GRIN Arbor S2",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Copper": 0.19
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser GRIN Lancet S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser GRIN Lancet S2",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Copper": 0.19
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser SHIN Hofstede S0",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser SHIN Hofstede S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser SHIN Hofstede S2",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Copper": 0.19
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser SHIN Klein S0",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser SHIN Klein S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser SHIN Klein S2",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Copper": 0.19
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser THCN Helix S0",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser THCN Helix S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser THCN Helix S2",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Copper": 0.19
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser THCN Impact S1",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Copper": 0.11
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Laser THCN Impact S2",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Copper": 0.19
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Modules Active Clearcut",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Modules Active Stampede",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Modules Passive Deluge",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Modules Passive Overrun",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Mining Modules Passive Torrent MK3",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.2,
+        "Copper": 0.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Model-K2 \"Adder Camo\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Copse Camo\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Dark Gray\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Dark Matter\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Dire Camo\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Metallic Gray\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Red and Black\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 Rifle Battery (40 cap)",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.02,
+        "Quartz": 0.02
+      },
+      "recipe_materials": "Hephaestanite 0.02 SCU; Quartz 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Model-K2 \"Urban Camo\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.04,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.04 SCU; Copper 0.02 SCU; Dolivine 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Morozov-SH Arms Snowdrift",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tungsten": 0.06,
+        "Aslarite": 0.02,
+        "Laranite": 0.06
+      },
+      "recipe_materials": "Tungsten 0.06 SCU; Aslarite 0.02 SCU; Laranite 0.06 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Morozov-SH Core Snowdrift",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tungsten": 0.07,
+        "Aslarite": 0.02,
+        "Laranite": 0.07
+      },
+      "recipe_materials": "Tungsten 0.07 SCU; Aslarite 0.02 SCU; Laranite 0.07 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Morozov-SH Helmet Snowdrift",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Tungsten": 0.05,
+        "Aslarite": 0.01,
+        "Laranite": 0.05
+      },
+      "recipe_materials": "Tungsten 0.05 SCU; Aslarite 0.01 SCU; Laranite 0.05 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Morozov-SH Legs Snowdrift",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tungsten": 0.06,
+        "Aslarite": 0.02,
+        "Laranite": 0.06
+      },
+      "recipe_materials": "Tungsten 0.06 SCU; Aslarite 0.02 SCU; Laranite 0.06 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Myers (4x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.15,
+        "Hephaestanite": 0.13
+      },
+      "recipe_materials": "Quartz 0.15 SCU; Hephaestanite 0.13 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Nozzle FuelGiver GRIN NozzleFast",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver GRIN NozzleSecure",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver GRIN NozzleVeryFast",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Titanium": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver GRIN NozzleVerySecure",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Titanium": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver MISC NozzleStandard",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Titanium": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver SHIN NozzleExpensiveFast",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver SHIN NozzleExpensiveSecure",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Nozzle FuelGiver SHIN NozzleMostExpensive",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.8,
+        "Agricium": 0.2
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Okunis",
+      "category": "Ship & Industrial",
+      "type": "Mining Gadget",
+      "location": "",
+      "cost": {
+        "Recycled Material Composite": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "Recycled Material Composite 0.1 SCU; Copper 0.1 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Omarof (16x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.14,
+        "Hephaestanite": 0.13
+      },
+      "recipe_materials": "Quartz 0.14 SCU; Hephaestanite 0.13 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "OptiMax",
+      "category": "Ship & Industrial",
+      "type": "Mining Gadget",
+      "location": "",
+      "cost": {
+        "Recycled Material Composite": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "Recycled Material Composite 0.1 SCU; Copper 0.1 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkV Arms Red",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.04,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.04 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkV Core Red",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.05,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.05 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkV Legs Red",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.04,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Ouratite 0.04 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkX Arms SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.04,
+        "Aslarite": 0.02,
+        "Tungsten": 0.04
+      },
+      "recipe_materials": "Ouratite 0.04 SCU; Aslarite 0.02 SCU; Tungsten 0.04 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkX Core SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.05,
+        "Aslarite": 0.02,
+        "Tungsten": 0.05
+      },
+      "recipe_materials": "Ouratite 0.05 SCU; Aslarite 0.02 SCU; Tungsten 0.05 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkX Helmet SecondWind",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.03,
+        "Aslarite": 0.01,
+        "Tungsten": 0.03
+      },
+      "recipe_materials": "Ouratite 0.03 SCU; Aslarite 0.01 SCU; Tungsten 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ORC-mkX Legs SecondWind",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.04,
+        "Aslarite": 0.02,
+        "Tungsten": 0.04
+      },
+      "recipe_materials": "Ouratite 0.04 SCU; Aslarite 0.02 SCU; Tungsten 0.04 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "OT4-RF (4x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.13,
+        "Hephaestanite": 0.11
+      },
+      "recipe_materials": "Quartz 0.13 SCU; Hephaestanite 0.11 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "P4-AR Magazine (40 cap)",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.02,
+        "Iron": 0.02
+      },
+      "recipe_materials": "Hephaestanite 0.02 SCU; Iron 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "P4-AR Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.04,
+        "Hephaestanite": 0.02,
+        "Iron": 0.02
+      },
+      "recipe_materials": "Aluminum 0.04 SCU; Hephaestanite 0.02 SCU; Iron 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "P4-AR \"SecondWind\" Rifle",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.04,
+        "Hephaestanite": 0.02,
+        "Iron": 0.02
+      },
+      "recipe_materials": "Aluminum 0.04 SCU; Hephaestanite 0.02 SCU; Iron 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "ParaMed Refill",
+      "category": "General Equipment",
+      "type": "Medical",
+      "location": "",
+      "cost": {},
+      "recipe_materials": "Recycled Material Composite 0.01 SCU; Degnous Root 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "POWR AEGS S01 Quadracell SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Stileron": 0.35,
+        "Beryl": 0.14,
+        "Savrilium": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR AEGS S02 Bolide SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 1.22,
+        "Beryl": 0.5,
+        "Ouratite": 0.85
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR AEGS S03 Fulgur SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 4.3,
+        "Beryl": 1.7,
+        "Ouratite": 3.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR AMRS S01 DynaFlux SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.35,
+        "Beryl": 0.14,
+        "Ouratite": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR AMRS S03 MegaFlux SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 4.3,
+        "Beryl": 1.7,
+        "Ouratite": 3.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR JUST S00 Defiant SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.1,
+        "Laranite": 0.04,
+        "Taranite": 0.07
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR JUST S01 Breton SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 0.59,
+        "Laranite": 0.14
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR JUST S02 Sedulity SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 1.22,
+        "Laranite": 0.5,
+        "Taranite": 0.85
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR JUST S03 Durango SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 7.3,
+        "Laranite": 1.7
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR LPLT S00 IonWave SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.1,
+        "Silicon": 0.04,
+        "Laranite": 0.07
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR LPLT S01 IonBurst SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.35,
+        "Silicon": 0.14,
+        "Laranite": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR LPLT S02 SparkJet SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tin": 1.22,
+        "Silicon": 1.35
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR LPLT S03 IonSurgePro SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 4.3,
+        "Silicon": 1.7,
+        "Laranite": 3.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR SASU S01 MagnaBloom SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.35,
+        "Silicon": 0.14,
+        "Laranite": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR SASU S02 Radiance SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 1.22,
+        "Silicon": 0.5,
+        "Laranite": 0.85
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR SASU S03 Celestial SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 4.3,
+        "Silicon": 1.7,
+        "Laranite": 3.0
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR SASU S03 NewDawn SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 4.3,
+        "Silicon": 4.7
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR TYDT S01 Slipstream SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.35,
+        "Beryl": 0.14,
+        "Ouratite": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "POWR TYDT S02 Cirrus SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 1.22,
+        "Laranite": 0.5,
+        "Bexalite": 0.85
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Probe",
+      "category": "Collector & Crafting",
+      "type": "Material",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.2,
+        "Silicon": 0.2
+      },
+      "recipe_materials": "Aluminum 0.2 SCU; Silicon 0.2 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "PT1 (1x Holographic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.043,
+        "Hephaestanite": 0.039
+      },
+      "recipe_materials": "Quartz 0.043 SCU; Hephaestanite 0.039 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "QDRV JUST S01 Colossus SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Agricium": 0.35,
+        "Tungsten": 0.14,
+        "Beryl": 0.14
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "QDRV RACO S01 Zephyr SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tungsten": 0.49,
+        "Ouratite": 0.14
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "QDRV WETK S01 Siren SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.35,
+        "Tungsten": 0.14,
+        "Ouratite": 0.14
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "QDRV WETK S01 VK00 SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.35,
+        "Tungsten": 0.14,
+        "Stileron": 0.14
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "QDRV WETK S02 Yeager SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 1.24,
+        "Tungsten": 0.5,
+        "Ouratite": 0.5
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "qrt specialist medium arms 01 9tails 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Taranite": 0.04,
+        "Aslarite": 0.02,
+        "Lindinium": 0.04
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "qrt specialist medium core 01 9tails 01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Taranite": 0.05,
+        "Aslarite": 0.02,
+        "Lindinium": 0.05
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "RADR CHCO S02 BroadSpec Lite",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Agricium": 1.2,
+        "Laranite": 0.3,
+        "Gold": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "RADR CHCO S03 BroudSpec",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Agricium": 2.0,
+        "Laranite": 0.8,
+        "Gold": 0.8
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "RADR GRNP S02 VB80112",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 1.2,
+        "Bexalite": 0.3,
+        "Stileron": 0.3
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "RD-1 Jaeger (1x Red Dot)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.043,
+        "Hephaestanite": 0.039
+      },
+      "recipe_materials": "Quartz 0.043 SCU; Hephaestanite 0.039 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "rsi explorer undersuit 01 01 ruso",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Silicon": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "ruso armor light arms 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Taranite": 0.02,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "ruso armor light core 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Taranite": 0.04,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "ruso armor light helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Taranite": 0.02,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "ruso armor light legs 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Taranite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "S-38 \"SecondWind\" Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.02,
+        "Hephaestanite": 0.01,
+        "Iron": 0.01
+      },
+      "recipe_materials": "Aluminum 0.02 SCU; Hephaestanite 0.01 SCU; Iron 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Sabir",
+      "category": "Ship & Industrial",
+      "type": "Mining Gadget",
+      "location": "",
+      "cost": {
+        "Recycled Material Composite": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "Recycled Material Composite 0.1 SCU; Copper 0.1 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Salvage Modifier Scraper Large",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.06,
+        "Copper": 0.06
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Salvage Modifier Scraper Medium",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.04,
+        "Copper": 0.04
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Salvage Modifier Scraper Salvation Medium",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.04,
+        "Copper": 0.04
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Salvage Modifier Scraper Salvation Small",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.03,
+        "Copper": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Salvage Modifier Scraper Small",
+      "category": "Ship & Industrial",
+      "type": "Component",
+      "location": "",
+      "cost": {
+        "Iron": 0.03,
+        "Copper": 0.03
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Salvo Frag Pistol",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Aluminum": 0.02,
+        "Hephaestanite": 0.01,
+        "Iron": 0.01
+      },
+      "recipe_materials": "Aluminum 0.02 SCU; Hephaestanite 0.01 SCU; Iron 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Salvo Frag Pistol Magazine (8 cap)",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.01,
+        "Torite": 0.01
+      },
+      "recipe_materials": "Hephaestanite 0.01 SCU; Torite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "SHLD ASAS S01 Mirage SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Savrilium": 0.39
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD ASAS S01 Shimmer SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.15,
+        "Gold": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD ASAS S01 Veil SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 0.39
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD ASAS S02 Obscura SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.42,
+        "Gold": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD ASAS S02 Sheut SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 1.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD ASAS S02 Umbra SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Savrilium": 1.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BASL S01 Guardian SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.15,
+        "Gold": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BASL S01 Palisade SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 0.39
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BASL S02 Citadel SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.42,
+        "Gold": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BASL S02 Rampart SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 1.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BASL S03 Barbican SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 1.2,
+        "Gold": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BASL S03 Parapet SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Riccite": 3.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S01 5SA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.15,
+        "Corundum": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S01 6SA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.15,
+        "Laranite": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S01 7SA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.15,
+        "Gold": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S02 5MA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.42,
+        "Corundum": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S02 6MA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.42,
+        "Laranite": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S02 7MA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 0.42,
+        "Gold": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S03 5CA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 1.2,
+        "Corundum": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S03 6CA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 1.2,
+        "Laranite": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD BEHR S03 7CA SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Borase": 1.2,
+        "Gold": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD GODI S01 ForceWall SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 0.39
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD GODI S01 FR66 SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Stileron": 0.39
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD GODI S02 CoverAll SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 1.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD GODI S02 FR76 SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Stileron": 1.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD GODI S03 FR86 SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Stileron": 3.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD GODI S03 FullBlock SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Lindinium": 3.1
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S00 PIN SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.05,
+        "Corundum": 0.08
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S01 HEX SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.15,
+        "Laranite": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S01 INK SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tin": 0.15,
+        "Corundum": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S01 WEB SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.15,
+        "Corundum": 0.24
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S02 BLOC SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Torite": 0.42,
+        "Laranite": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S02 RPEL SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tin": 0.42,
+        "Corundum": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S02 STOP SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.42,
+        "Corundum": 0.68
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S03 ARMOR SCItem",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Torite": 1.2,
+        "Laranite": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S03 GUARD SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 1.2,
+        "Corundum": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "SHLD SECO S03 HAVEN SCItem",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Tin": 1.2,
+        "Corundum": 1.9
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Sion Compensator1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.037,
+        "Tungsten": 0.012
+      },
+      "recipe_materials": "Iron 0.037 SCU; Tungsten 0.012 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Sion Compensator2",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.056,
+        "Tungsten": 0.018
+      },
+      "recipe_materials": "Iron 0.056 SCU; Tungsten 0.018 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Sion Compensator3",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.065,
+        "Tungsten": 0.02
+      },
+      "recipe_materials": "Iron 0.065 SCU; Tungsten 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "srvl armor heavy arms 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "srvl armor heavy core 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.07,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "srvl armor heavy helmet 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.05,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "srvl armor heavy legs 01 01 01",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Ouratite": 0.06,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Stalwart",
+      "category": "Ship & Industrial",
+      "type": "Mining Gadget",
+      "location": "",
+      "cost": {
+        "Recycled Material Composite": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "Recycled Material Composite 0.1 SCU; Copper 0.1 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Stoic Suppressor1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.037,
+        "Tungsten": 0.012
+      },
+      "recipe_materials": "Iron 0.037 SCU; Tungsten 0.012 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Stoic Suppressor2",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.056,
+        "Tungsten": 0.018
+      },
+      "recipe_materials": "Iron 0.056 SCU; Tungsten 0.018 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Stoic Suppressor3",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.065,
+        "Tungsten": 0.02
+      },
+      "recipe_materials": "Iron 0.065 SCU; Tungsten 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Touchstone (8x Monitor)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.17,
+        "Hephaestanite": 0.15
+      },
+      "recipe_materials": "Quartz 0.17 SCU; Hephaestanite 0.15 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Tracer Laser Pointer Green",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.027,
+        "Copper": 0.03
+      },
+      "recipe_materials": "Quartz 0.027 SCU; Copper 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Tracer Laser Pointer Orange",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.027,
+        "Copper": 0.03
+      },
+      "recipe_materials": "Quartz 0.027 SCU; Copper 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "TrueDef-Pro Arms Red/Silver",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Laranite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Laranite 0.03 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "TrueDef-Pro Core Red/Silver",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Laranite": 0.04,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Laranite 0.04 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "TrueDef-Pro Legs Red/Silver",
+      "category": "Armor & Gear",
+      "type": "Armor",
+      "location": "",
+      "cost": {
+        "Laranite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Laranite 0.03 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "TS-25 Basara (2.5x Telescopic)",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.13,
+        "Hephaestanite": 0.12
+      },
+      "recipe_materials": "Quartz 0.13 SCU; Hephaestanite 0.12 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "utfl melee 01 grey01",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Savrilium": 0.05,
+        "Ouratite": 0.02
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Veil Flash Hider1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.025,
+        "Tungsten": 0.0078
+      },
+      "recipe_materials": "Iron 0.025 SCU; Tungsten 0.0078 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Veil Flash Hider2",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.037,
+        "Tungsten": 0.012
+      },
+      "recipe_materials": "Iron 0.037 SCU; Tungsten 0.012 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Veil Flash Hider3",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.043,
+        "Tungsten": 0.014
+      },
+      "recipe_materials": "Iron 0.043 SCU; Tungsten 0.014 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Venture Arms \"Rust Society\"",
+      "category": "Armor & Flight Suits",
+      "type": "",
+      "location": "",
+      "cost": {
+        "Taranite": 0.02,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Taranite 0.02 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Venture Core \"Rust Society\"",
+      "category": "Armor & Flight Suits",
+      "type": "",
+      "location": "",
+      "cost": {
+        "Taranite": 0.04,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Taranite 0.04 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Venture Helmet \"Rust Society\"",
+      "category": "Armor & Flight Suits",
+      "type": "",
+      "location": "",
+      "cost": {
+        "Taranite": 0.02,
+        "Aslarite": 0.01
+      },
+      "recipe_materials": "Taranite 0.02 SCU; Aslarite 0.01 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Venture Legs \"Rust Society\"",
+      "category": "Armor & Flight Suits",
+      "type": "",
+      "location": "",
+      "cost": {
+        "Taranite": 0.03,
+        "Aslarite": 0.02
+      },
+      "recipe_materials": "Taranite 0.03 SCU; Aslarite 0.02 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Venture Undersuit \"Rust Society\"",
+      "category": "Armor & Flight Suits",
+      "type": "",
+      "location": "",
+      "cost": {
+        "Silicon": 0.06
+      },
+      "recipe_materials": "Silicon 0.06 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Adder Camo\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Barricade\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Copse Camo\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Derivation\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Dire Camo\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict LMG Battery (75 cap)",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Hephaestanite": 0.03,
+        "Quartz": 0.03
+      },
+      "recipe_materials": "Hephaestanite 0.03 SCU; Quartz 0.03 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Memoir\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Rancor\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "Verdict \"Urban Camo\" LMG",
+      "category": "FPS Weapons",
+      "type": "Weapon",
+      "location": "",
+      "cost": {
+        "Corundum": 0.06,
+        "Copper": 0.02
+      },
+      "recipe_materials": "Corundum 0.06 SCU; Copper 0.02 SCU; Hadanite 1 units",
+      "recipe_verified": true
+    },
+    {
+      "name": "volt optics tsco x8 s3",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Quartz": 0.13,
+        "Hephaestanite": 0.12
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "Waveshift",
+      "category": "Ship & Industrial",
+      "type": "Mining Gadget",
+      "location": "",
+      "cost": {
+        "Recycled Material Composite": 0.1,
+        "Copper": 0.1
+      },
+      "recipe_materials": "Recycled Material Composite 0.1 SCU; Copper 0.1 SCU",
+      "recipe_verified": true
+    },
+    {
+      "name": "WEP TractorBeam S1 Utility 1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.36,
+        "Agricium": 0.14
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "WEP TractorBeam S2 Utility 1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 0.64,
+        "Agricium": 0.26
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    },
+    {
+      "name": "WEP TractorBeam S3 Utility 1",
+      "category": "Equipment & Gear",
+      "type": "Item",
+      "location": "",
+      "cost": {
+        "Iron": 1.16,
+        "Agricium": 0.46
+      },
+      "recipe_materials": "",
+      "recipe_verified": false
+    }
+  ]
+}

@@ -1482,6 +1482,9 @@ int runScreenshots(const std::string& dir) {
     gui.showComponentsForShot();
     pump();
     if (gui.craftingHandle()) shoot(gui.craftingHandle(), "blueprints_components.png", true);
+    gui.showNewPatchForShot();
+    pump();
+    if (gui.craftingHandle()) shoot(gui.craftingHandle(), "blueprints_new_patch.png", true);
     gui.openRecoilBlueprintForShot();
     pump();
     if (gui.craftingHandle()) shoot(gui.craftingHandle(), "blueprint_recoil.png", true);

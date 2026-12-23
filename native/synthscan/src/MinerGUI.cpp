@@ -28,12 +28,14 @@
 #include "MiningLocations.h"
 #include "GamePlaces.h"
 #include "CraftingData.h"
+#include "PatchBlueprints.h"
 #include "RefineryData.h"
 #include "RefiningData.h"
 #include "RefineryTerminal.h"
 #include "resource.h"
 #include <dwmapi.h>
 #include <shellapi.h>
+#include <unordered_set>
 #include <commdlg.h>
 #include <shlobj.h>
 #include <richedit.h>
@@ -8460,8 +8462,18 @@ std::vector<int> MinerGUI::craftRows() const {
     const std::wstring needle = foldForSearch(craftSearch_);
 
     std::vector<int> rows;
+    static const std::unordered_set<std::wstring> patchNames = [] {
+        std::unordered_set<std::wstring> names;
+        names.reserve(PATCH_BLUEPRINT_COUNT);
+        for (const auto& item : PATCH_BLUEPRINTS) names.insert(foldForSearch(toW(item.name)));
+        return names;
+    }();
     for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; b++) {
         const CraftBlueprint& bp = CRAFT_BLUEPRINTS[b];
+        const bool patchItem = patchNames.count(foldForSearch(toW(bp.name))) != 0;
+        if (craftNewPatch_ && !patchItem) continue;
+        if (!craftNewPatch_ && !bp.count) continue;
+        if (!bp.count && (craftType_ >= 0 || craftGroup_ >= 0)) continue;
         if (craftReady_ > 0) {
             auto it = craftAvail_.find(bp.name);
             if (it == craftAvail_.end()) continue;
@@ -9007,6 +9019,19 @@ void MinerGUI::showComponentsForShot() {
     if (crafting_) InvalidateRect(crafting_, nullptr, TRUE);
 }
 
+void MinerGUI::showNewPatchForShot() {
+    craftOpen_ = -1;
+    craftByComponent_ = true;
+    craftNewPatch_ = true;
+    craftMaterial_ = craftType_ = craftGroup_ = craftSize_ = craftClass_ = -1;
+    craftGrade_ = 0;
+    craftOwned_ = craftContract_ = craftReady_ = craftSystem_ = 0;
+    craftFactions_.clear();
+    craftSearch_.clear();
+    craftScroll_ = 0;
+    if (crafting_) InvalidateRect(crafting_, nullptr, TRUE);
+}
+
 void MinerGUI::paintCrafting(HDC hdc) {
     craftSourceViewport_=Gdiplus::RectF();
     RECT rc;
@@ -9405,6 +9430,8 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
     centre.SetLineAlignment(Gdiplus::StringAlignmentCenter);
 
     const float M = (float)scale(MARGIN);
+    int recipeCount = 0;
+    for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; ++b) if (CRAFT_BLUEPRINTS[b].count > 0) ++recipeCount;
     g.FillRectangle(&accentBrush, M, (float)scale(18), scaleF(8), scaleF(8));
     g.DrawString(L"Blueprints", -1, &markFont, Gdiplus::PointF(M + scaleF(14), (float)scale(8)), &textBrush);
     // Where the planner button starts, worked out first - with the very font
@@ -9424,7 +9451,7 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
     // further left than the button: the heading's line runs there.
     float boxLeft = grindLeft;
     {
-        std::wstring sub = std::to_wstring(CRAFT_BLUEPRINT_COUNT) +
+        std::wstring sub = std::to_wstring(recipeCount) +
                            L" recipes  \u00B7  click one for its slots and what quality does to it";
         if (ownedCount() > 0) sub += L"  \u00B7  " + std::to_wstring(ownedCount()) + L" in your library";
         if (!ownedNote_.empty()) sub += L"  \u00B7  " + toW(ownedNote_);
@@ -9568,7 +9595,11 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
 
     if (!craftByComponent_) {
         filterRow(L"All materials", 0, -1, craftMaterial_ < 0,
-                  std::to_wstring(CRAFT_BLUEPRINT_COUNT), COL_TEXT_FAINT, false);
+                  std::to_wstring(recipeCount), COL_TEXT_FAINT, false);
+        y += scaleF(4);
+        const std::wstring newPatchLabel = std::wstring(L"New in ") + toW(PATCH_BLUEPRINT_PATCH);
+        filterRow(newPatchLabel.c_str(), 50, 0, craftNewPatch_,
+                  std::to_wstring(PATCH_BLUEPRINT_COUNT), COL_ACCENT, true);
         y += scaleF(4);
         std::vector<int> mats(CRAFT_MATERIAL_COUNT);
         for (int i = 0; i < CRAFT_MATERIAL_COUNT; i++) mats[i] = i;
@@ -9587,10 +9618,16 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
     } else {
         // How many recipes each type has, counted once
         std::vector<int> perType(CRAFT_TYPE_COUNT, 0);
-        for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; b++) perType[CRAFT_BLUEPRINTS[b].type]++;
+        for (int b = 0; b < CRAFT_BLUEPRINT_COUNT; b++) {
+            if (CRAFT_BLUEPRINTS[b].count > 0) perType[CRAFT_BLUEPRINTS[b].type]++;
+        }
 
         filterRow(L"All components", 7, -1, craftType_ < 0 && craftGroup_ < 0,
-                  std::to_wstring(CRAFT_BLUEPRINT_COUNT), COL_TEXT_FAINT, false);
+                  std::to_wstring(recipeCount), COL_TEXT_FAINT, false);
+        y += scaleF(4);
+        const std::wstring newPatchLabel = std::wstring(L"New in ") + toW(PATCH_BLUEPRINT_PATCH);
+        filterRow(newPatchLabel.c_str(), 50, 0, craftNewPatch_,
+                  std::to_wstring(PATCH_BLUEPRINT_COUNT), COL_ACCENT, true);
         y += scaleF(4);
 
         std::vector<bool> shown(CRAFT_TYPE_COUNT, false);
@@ -9663,7 +9700,8 @@ void MinerGUI::paintCraftingList(Gdiplus::Graphics& g, int cw, int ch) {
     std::transform(title.begin(), title.end(), title.begin(), ::towupper);
     g.DrawString(title.c_str(), -1, &smallFont, Gdiplus::PointF(rx, listTop), &faintBrush);
     {
-        std::wstring count = std::to_wstring((int)rows.size()) + L" of " + std::to_wstring(CRAFT_BLUEPRINT_COUNT);
+        std::wstring count = std::to_wstring((int)rows.size()) + L" of " +
+                             std::to_wstring(craftNewPatch_ ? PATCH_BLUEPRINT_COUNT : recipeCount);
         if (craftGrade_) { count += L"  \u00B7  grade "; count += (wchar_t)craftGrade_; }
         if (craftSize_ >= 0) count += L"  \u00B7  size " + std::to_wstring(craftSize_);
         if (craftClass_ >= 0) count += L"  \u00B7  " + toW(CRAFT_CLASSES[craftClass_]);
@@ -11037,6 +11075,26 @@ void MinerGUI::paintCraftingDetail(Gdiplus::Graphics& g, int cw, int ch) {
 
     g.DrawString(toW(bp.name).c_str(), -1, &markFont,
                  Gdiplus::PointF(M + scaleF(84), (float)scale(9)), &textBrush);
+    static const std::unordered_set<std::wstring> patchNames = [] {
+        std::unordered_set<std::wstring> names;
+        names.reserve(PATCH_BLUEPRINT_COUNT);
+        for (const auto& item : PATCH_BLUEPRINTS) names.insert(foldForSearch(toW(item.name)));
+        return names;
+    }();
+    const std::wstring foldedBlueprintName = foldForSearch(toW(bp.name));
+    for (const auto& added : PATCH_BLUEPRINTS) {
+        if (!patchNames.count(foldForSearch(toW(added.name))) || foldForSearch(toW(added.name)) != foldedBlueprintName) continue;
+        const std::wstring recipe = added.recipeAvailable
+            ? (L"5.0 recipe materials: " + toW(added.materials))
+            : L"5.0 blueprint · recipe materials are not verified in this game reference";
+        Gdiplus::StringFormat oneLine;
+        oneLine.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+        oneLine.SetTrimming(Gdiplus::StringTrimmingEllipsisCharacter);
+        g.DrawString(recipe.c_str(), -1, &subFont,
+                     Gdiplus::RectF(M + scaleF(84), (float)scale(38), (float)cw - M * 2 - scaleF(84), scaleF(18)),
+                     &oneLine, added.recipeAvailable ? &accentBrush : &faintBrush);
+        break;
+    }
     // Owned or not, top right - and a click flips it, for what the log
     // never saw (a blueprint bought, traded, or received before the logs).
     // It carries the tick box the list does, so the two read as one switch.
@@ -12724,6 +12782,9 @@ LRESULT MinerGUI::handleCraftingMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPA
                     craftType_ = -1;
                     craftScroll_ = 0;
                     cartOpen_ = false;
+                } else if (hit.kind == 50) {
+                    craftNewPatch_ = !craftNewPatch_;
+                    craftScroll_ = 0;
                 } else if (hit.kind == 6) {
                     craftByComponent_ = (hit.value == 1);
                     craftScroll_ = 0;
