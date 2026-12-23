@@ -617,6 +617,16 @@ export interface TelemetryBucketRow {
   min_fps?: number | null;
   max_fps?: number | null;
   avg_1pct_fps?: number | null;
+  patch?: string;
+  avg_frametime_ms?: number | null;
+  id?: string;
+  label?: string;
+  started_at?: number;
+  ended_at?: number;
+  active?: boolean;
+  crashes?: number;
+  crashes_per_hour?: number | null;
+  exposure_hours?: number;
   avg_cpu_pct?: number | null;
   avg_sc_cpu_pct?: number | null;
   avg_gpu_pct?: number | null;
@@ -758,6 +768,11 @@ export interface TelemetryState {
     activities?: TelemetryBucketRow[];
     ships?: TelemetryBucketRow[];
     snapshots?: TelemetrySnapshotEntry[];
+    changes?: Array<{
+      id: string; at: number; setting: string; before: string; after: string;
+      note?: string; patch?: string; configuration_id: string;
+    }>;
+    configurations?: TelemetryBucketRow[];
   };
 }
 
@@ -785,6 +800,7 @@ export interface KnickKnacksState {
   items: KnickKnackItem[];
   account_counts?: Record<string, number>;
   account_items?: KnickAccountItem[];
+  account_sync_status?: 'ok' | 'unavailable' | string;
   ship_counts?: Record<string, number>;
   ships?: KnickShipEntry[];
   synth_targets?: { cyan: string[]; red: string[] };
@@ -880,11 +896,18 @@ export interface GameTelemetrySnapshot {
   status?: string;
   observed_at?: number;
   player_name?: string;
+  location?: string;
+  location_path?: string[];
   role?: string;
   credit_balance?: number;
   crime_stat?: number;
   jurisdiction?: string;
   armistice_zone?: boolean;
+  environment?: {
+    external_temperature_c?: number;
+    ambient_radiation_rate?: number;
+    breathable_atmosphere?: boolean;
+  };
   vitals?: Record<string, { current?: number; maximum?: number }>;
   heart_rate?: number;
   contract?: {
@@ -1050,6 +1073,14 @@ export interface AcceptanceWorkspaceState {
     paused_reason?: string;
     error?: string;
     decision?: string;
+  };
+  auto_share?: {
+    fresh?: boolean;
+    enabled?: boolean;
+    due_at?: number;
+    last_at?: number;
+    party_member_count?: number;
+    status?: string;
   };
   status_message?: string;
 }
@@ -1439,6 +1470,7 @@ export type DesktopCommandAction =
   | 'telemetry_start_session'
   | 'telemetry_save_passphrase'
   | 'telemetry_snapshot'
+  | 'telemetry_log_change'
   | 'telemetry_reset'
   | 'telemetry_export'
   | 'telemetry_set_pref'
@@ -1494,6 +1526,10 @@ export interface DesktopCommand {
   player_id?: string;
   player_ids?: string[];
   label?: string;
+  setting?: string;
+  before?: string;
+  after?: string;
+  note?: string;
   alert?: boolean;
   clear_tags?: boolean;
   scope?: 'shard' | 'friends';
@@ -1969,8 +2005,8 @@ export class InMemoryDesktopBridge implements DesktopBridge {
       const on = Boolean(command.enabled);
       this.publish({
         party_auto_share: on,
-        party_auto_share_due: on ? Date.now() / 1000 + 600 : 0,
-        party_auto_share_status: on ? 'Auto-share enabled (9m30s–10m30s jittered interval).' : 'Auto-share paused.',
+        party_auto_share_due: on ? Date.now() / 1000 + 60 : 0,
+        party_auto_share_status: on ? 'Watching for party or contract changes.' : 'Auto-share paused.',
       });
     } else if (command.action === 'set_chat_active') {
       this.publish({ chat_active: Boolean(command.active ?? true) });

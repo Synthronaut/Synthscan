@@ -16,8 +16,6 @@ from party_invites import InviteHistory,PartyInviteQueue,validate_batch_size,MAX
 MARKET_INTERVAL=1800
 ROSTER_INTERVAL=30
 UEX_NOTIFY_INTERVAL=60
-PARTY_SHARE_MIN_INTERVAL=570.0  # 9m 30s
-PARTY_SHARE_MAX_INTERVAL=630.0  # 10m 30s
 HANDLE_TAG_PREFIX='handle:'
 TAG_PRESETS=('Org','Enemy Org','Friend','Friendly','Aggressive','Trader','Org Affiliate','Crew','Buyer','Avoid')
 
@@ -577,6 +575,9 @@ class CompanionService:
         self.voice_dictating=False;self.last_dictated_text=''
         self.party_auto_share=False;self.party_auto_share_due=0.0
         self.party_auto_share_last_at=0.0;self.party_auto_share_status=''
+        self.party_auto_share_known_missions=None;self.party_auto_share_party_ids=None
+        self.party_auto_share_pending=False
+        self.party_auto_share_pending_missions=None;self.party_auto_share_pending_recipients=None
         self.command_dir=self.directory/'companion_commands';self.command_dir.mkdir(exist_ok=True)
     def _load_startup_cache(self):
         prev=load(self.directory/'companion_state.json',None)
@@ -591,6 +592,41 @@ class CompanionService:
             if valid:
                 self._warm_resume=(tok,float(prev.get('roster_at') or 0),valid)
     def changed(self):self.revision+=1;self.next_publish=0
+    def _mark_auto_party_share(self,mission_ids=None,party_ids=None):
+        if not self.party_auto_share:return
+        if not self.party_auto_share_pending:
+            self.party_auto_share_pending=True
+            self.party_auto_share_pending_missions=None if mission_ids is None else set(mission_ids)
+            self.party_auto_share_pending_recipients=None if party_ids is None else set(party_ids)
+            return
+        if self.party_auto_share_pending_missions is not None and mission_ids is not None:
+            self.party_auto_share_pending_missions.update(mission_ids)
+        else:self.party_auto_share_pending_missions=None
+        if self.party_auto_share_pending_recipients is not None and party_ids is not None:
+            self.party_auto_share_pending_recipients.update(party_ids)
+        else:self.party_auto_share_pending_recipients=None
+    def _queue_auto_party_share(self,now):
+        if not self.party_auto_share or not self.session:return False
+        party=self.party_ids(now)
+        self_id=str(self.relationships.get('self_id','') or '')
+        recipients=sorted(uid for uid in party if uid and uid!=self_id)
+        if self.party_auto_share_pending_recipients is not None:
+            recipients=[uid for uid in recipients if uid in self.party_auto_share_pending_recipients]
+        if not recipients:
+            self.party_auto_share_status='Watching for a party; contracts will share when members join.'
+            return False
+        if 'party_share' in self.jobs:
+            return False
+        missions=self.party_auto_share_pending_missions
+        if missions is not None and not missions:
+            self.party_auto_share_pending=False
+            self.party_auto_share_status='No active contracts to share with your party.'
+            return False
+        self.jobs['party_share']=(self.pool.submit(self.social,'share_party_contracts',dict(self.context),confirmed=True,mission_ids=missions,party_ids=recipients),dict(self.context))
+        self.party_auto_share_pending=False
+        self.party_auto_share_pending_missions=None;self.party_auto_share_pending_recipients=None
+        self.party_auto_share_status='Checking active contracts to share with your party…'
+        return True
     def _sync_combat_identity(self):
         self_id=str(self.relationships.get('self_id','') or '')
         self_handle=''
@@ -943,23 +979,24 @@ class CompanionService:
             self.jobs['party_share']=(self.pool.submit(self.social,'share_party_contracts',dict(self.context),confirmed=True),dict(self.context))
             self.action_status='Sharing active contracts with party…'
             self.party_auto_share_status='Sharing active contracts with party…'
-            if self.party_auto_share:
-                self.party_auto_share_due=now+random.uniform(PARTY_SHARE_MIN_INTERVAL,PARTY_SHARE_MAX_INTERVAL)
         elif action=='set_auto_share_contracts':
             enabled=bool(command.get('enabled',False))
             self.party_auto_share=enabled
             if enabled:
-                self.party_auto_share_due=now+random.uniform(PARTY_SHARE_MIN_INTERVAL,PARTY_SHARE_MAX_INTERVAL)
-                if command.get('share_now') and self.session and 'party_share' not in self.jobs:
-                    party_set=set(self.relationships.get('party',[]))
-                    self_id=str(self.relationships.get('self_id','') or '')
-                    if [uid for uid in party_set if uid and uid!=self_id]:
-                        self.jobs['party_share']=(self.pool.submit(self.social,'share_party_contracts',dict(self.context),confirmed=True),dict(self.context))
-                        self.party_auto_share_status='Auto-share enabled · sharing now…'
-                if not self.party_auto_share_status:
-                    self.party_auto_share_status='Auto-share enabled (9m30s–10m30s jittered interval).'
+                self.party_auto_share_due=now
+                self.party_auto_share_known_missions=None
+                self.party_auto_share_party_ids=None
+                self.party_auto_share_pending=False
+                self.party_auto_share_pending_missions=None;self.party_auto_share_pending_recipients=None
+                self._mark_auto_party_share()
+                self.party_auto_share_status='Watching for party and contract changes.'
+                self._queue_auto_party_share(now)
             else:
                 self.party_auto_share_due=0.0
+                self.party_auto_share_known_missions=None
+                self.party_auto_share_party_ids=None
+                self.party_auto_share_pending=False
+                self.party_auto_share_pending_missions=None;self.party_auto_share_pending_recipients=None
                 self.party_auto_share_status='Auto-share paused.'
             self.changed()
         elif action=='send_chat_message':
@@ -1266,6 +1303,11 @@ class CompanionService:
             if token or context.get('connection_status') in ('main_menu','game_closed'):
                 self._warm_resume=None
             self.session=token
+            if self.party_auto_share:
+                self.party_auto_share_due=now
+                self.party_auto_share_known_missions=None
+                self.party_auto_share_party_ids=None
+                self._mark_auto_party_share()
             if warm:
                 self.roster=[dict(r) for r in warm[2]];self.roster_at=warm[1];self.gate.observe(self.roster,now)
             else:
@@ -1401,6 +1443,10 @@ class CompanionService:
                         self.store.save()
                     if result.get('party_at'):
                         new_party=set(result.get('party',[]))
+                        if self.party_auto_share:
+                            if self.party_auto_share_party_ids is not None and new_party-self.party_auto_share_party_ids:
+                                self._mark_auto_party_share(self.party_auto_share_known_missions,new_party-self.party_auto_share_party_ids)
+                            self.party_auto_share_party_ids=new_party
                         if self.known_party is not None:
                             for uid in sorted(new_party-self.known_party):
                                 if uid in self.awaiting_party_response or uid in self.invited or uid in self.pending_party_out:
@@ -1432,11 +1478,27 @@ class CompanionService:
                 elif kind=='chat_send':
                     self.action_status='Chat message sent.'
                     self.chat_due=0
+                elif kind=='party_missions':
+                    active=set(str(mid) for mid in result if mid)
+                    if self.party_auto_share:
+                        previous=self.party_auto_share_known_missions
+                        if previous is not None and active-previous:
+                            self._mark_auto_party_share(active-previous)
+                        self.party_auto_share_known_missions=active
+                        if not self.party_auto_share_pending and 'party_share' not in self.jobs:
+                            self.party_auto_share_status='Watching for party or contract changes.'
                 elif kind=='party_share':
                     msg=result.get('status') or 'Shared active contracts with party.'
                     self.action_status=msg
                     self.party_auto_share_status=msg
                     self.party_auto_share_last_at=result.get('at',now)
+                    if self.party_auto_share and not self.party_auto_share_pending:
+                        if isinstance(result.get('mission_ids'),list):
+                            if self.party_auto_share_known_missions is None:self.party_auto_share_known_missions=set()
+                            self.party_auto_share_known_missions.update(result['mission_ids'])
+                        if isinstance(result.get('party_ids'),list):
+                            if self.party_auto_share_party_ids is None:self.party_auto_share_party_ids=set()
+                            self.party_auto_share_party_ids.update(result['party_ids'])
                     self.store.record_action('party_share','Party',msg,player_id='',outcome=f"Shared {result.get('shared',0)}",session_token=self.session,now=now)
                     if not self.store.read_only:self.store.save()
             except Exception as error:
@@ -1453,6 +1515,9 @@ class CompanionService:
                 elif kind=='party_share':
                     self.action_status=message
                     self.party_auto_share_status=message
+                elif kind=='party_missions':
+                    self.party_auto_share_status='Active contract check failed; will retry.'
+                    self.party_auto_share_due=now+60
                 elif kind.startswith('market:'):
                     for watch in self.store.data['watches']:
                         if watch['item_id']==int(kind.split(':')[1]):watch.update(error='UEX refresh unavailable; cached matches retained.',due_at=now+MARKET_INTERVAL)
@@ -1476,13 +1541,16 @@ class CompanionService:
         if self.session and people_visible and self.chat_active and 'chat' not in self.jobs and now>=self.chat_due:
             known={p['id']:p['handle'] for p in self.available_people().values() if p.get('id') and p.get('handle')}
             self.jobs['chat']=(self.pool.submit(self.social,'chat_snapshot',dict(self.context),known=known,translator=self.translator,auto_translate=self.chat_auto_translate),dict(self.context));self.chat_due=now+4
-        if self.session and self.party_auto_share and 'party_share' not in self.jobs and self.party_auto_share_due>0 and now>=self.party_auto_share_due:
-            self_id=str(self.relationships.get('self_id','') or '')
-            has_mates=any(uid and uid!=self_id for uid in self.party_ids(now))
-            self.party_auto_share_due=now+random.uniform(PARTY_SHARE_MIN_INTERVAL,PARTY_SHARE_MAX_INTERVAL)
-            if has_mates:
-                self.jobs['party_share']=(self.pool.submit(self.social,'share_party_contracts',dict(self.context),confirmed=True),dict(self.context))
-                self.party_auto_share_status='Auto-sharing active contracts with party…'
+        if self.session and self.party_auto_share:
+            if self.party_auto_share_pending and 'party_share' not in self.jobs:
+                self._queue_auto_party_share(now)
+            party=self.party_ids(now);self_id=str(self.relationships.get('self_id','') or '')
+            has_mates=any(uid and uid!=self_id for uid in party)
+            if has_mates and 'party_missions' not in self.jobs and now>=self.party_auto_share_due:
+                self.jobs['party_missions']=(self.pool.submit(self.social,'active_missions',dict(self.context)),dict(self.context))
+                self.party_auto_share_due=now+60
+                if not self.party_auto_share_pending and 'party_share' not in self.jobs:
+                    self.party_auto_share_status='Watching for party or contract changes.'
         if not roster_pending_initial and not self.store.read_only and not any(k.startswith('market:') for k in self.jobs):
             for watch in self.store.data['watches']:
                 if watch['enabled'] and now>=watch.get('due_at',0):

@@ -630,21 +630,29 @@ class PlayerClient:
         self.call('chat','ChatService','SendMessage',req,confirmed=True)
         return dict(sent=True,group_id=group_id,content=outgoing,at=time.time())
 
-    def share_party_contracts(self,context,confirmed=False):
+    def active_mission_ids(self,context):
+        self.scope(context)
+        q=self.message('mission_service','QueryActiveMissionsRequest')()
+        q.queries.add().urn=self.account.subject
+        active_resp=self.call('mission_service','MissionService','QueryActiveMissions',q)
+        return sorted({str(row.mission_id) for row in getattr(active_resp,'mission_ids',[]) if getattr(row,'mission_id','')})
+
+    def share_party_contracts(self,context,confirmed=False,mission_ids=None,party_ids=None):
         import random
         if confirmed is not True:
             raise ValueError('Confirm sharing active contracts with the party.')
         self.scope(context)
-        relations=self.relationships(context)
-        party_ids=[uid for uid in relations.get('party',[]) if uid and uid!=self.account.subject]
+        if party_ids is None:
+            relations=self.relationships(context)
+            party_ids=[uid for uid in relations.get('party',[]) if uid and uid!=self.account.subject]
+        else:
+            party_ids=sorted({str(uid) for uid in party_ids if uid and uid!=self.account.subject})
         if not party_ids:
             raise ValueError('Join a party with other players before sharing contracts.')
-        q=self.message('mission_service','QueryActiveMissionsRequest')()
-        q.queries.add().urn=self.account.subject
-        active_resp=self.call('mission_service','MissionService','QueryActiveMissions',q)
-        mission_ids=[row.mission_id for row in getattr(active_resp,'mission_ids',[]) if getattr(row,'mission_id','')]
+        if mission_ids is None:mission_ids=self.active_mission_ids(context)
+        else:mission_ids=sorted({str(mid) for mid in mission_ids if mid})
         if not mission_ids:
-            return dict(active=0,shared=0,skipped=0,members=len(party_ids),at=time.time(),
+            return dict(active=0,shared=0,skipped=0,members=len(party_ids),mission_ids=[],party_ids=party_ids,at=time.time(),
                         status='No active contracts to share with your party.')
         shared=0;skipped=0
         for idx,mid in enumerate(mission_ids):
@@ -670,7 +678,7 @@ class PlayerClient:
             msg=f"Shared {shared} of {len(mission_ids)} active contract(s) with {len(party_ids)} party member(s)."
         else:
             msg=f"No new contracts shared ({len(mission_ids)} active already shared or ineligible)."
-        return dict(active=len(mission_ids),shared=shared,skipped=skipped,members=len(party_ids),at=time.time(),status=msg)
+        return dict(active=len(mission_ids),shared=shared,skipped=skipped,members=len(party_ids),mission_ids=mission_ids,party_ids=party_ids,at=time.time(),status=msg)
 
 
 def social_job(kind,context,**options):
@@ -680,12 +688,13 @@ def social_job(kind,context,**options):
         if kind=='roster':return client.roster(context,options.get('known'),options.get('cached_rows'))
         if kind=='search':return client.search(options['query'],context)
         if kind=='relationships':return client.relationships(context)
+        if kind=='active_missions':return client.active_mission_ids(context)
         if kind in ('party_many','friend_many'):return client.invite_many(options['people'],context,options.get('confirmed'),options.get('previous',()),options.get('cancel'),options.get('control'),options.get('require_shard',True),'friend' if kind=='friend_many' else 'party',options.get('allow_friends',False))
         if kind in ('friend','party'):return client.send(kind,options['person'],context,options.get('confirmed'))
         if kind in ('kick_party_member','transfer_party_leader','leave_party'):
             return client.party_manage(kind,options.get('player_id',''),context,options.get('confirmed'),options.get('handle',''))
         if kind=='share_party_contracts':
-            return client.share_party_contracts(context,options.get('confirmed'))
+            return client.share_party_contracts(context,options.get('confirmed'),options.get('mission_ids'),options.get('party_ids'))
         if kind=='chat_snapshot':
             return client.chat_snapshot(context,options.get('known'),options.get('translator'),options.get('auto_translate',True))
         if kind=='send_chat':

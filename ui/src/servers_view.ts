@@ -108,7 +108,11 @@ export class ServersViewController {
         r.notes,
         r.interdiction_reports,
         r.locations?.length ?? 0,
+        JSON.stringify(r.telemetry ?? {}),
+        JSON.stringify((r as ServerHistoryRow & { shard_performance?: unknown }).shard_performance ?? {}),
       ]),
+      liveServerFps: this.state.server_fps,
+      liveServerFpsAvg: this.state.server_fps_avg,
       note: this.state.note,
       storageWarning: this.state.storage_warning,
     });
@@ -385,6 +389,12 @@ export class ServersViewController {
     const regions = log?.regions ?? [];
     const total = log?.total ?? 0;
     const count = log?.count ?? 0;
+    const rankings = (log as typeof log & { shard_rankings?: {
+      minimum_samples: number;
+      eligible_count: number;
+      best: { full_shard_id: string; name: string; region: string; average: number; samples: number; visits: number }[];
+      lowest: { full_shard_id: string; name: string; region: string; average: number; samples: number; visits: number }[];
+    } } | undefined)?.shard_rankings;
 
     toolbar.innerHTML = `
       <div class="ss-card ss-srv-toolbar-card">
@@ -423,6 +433,20 @@ export class ServersViewController {
             <button type="button" class="ss-btn ss-btn-default" data-srv-action="export_json">Export JSON…</button>
           </div>
         </div>
+        <details class="ss-srv-subcard ss-srv-ranking-card">
+          <summary class="ss-srv-subhead-row"><span class="ss-srv-subhead">PERSONAL SHARD PERFORMANCE RANKING</span><span class="ss-muted-text">${rankings?.eligible_count ?? 0} shards eligible</span></summary>
+          <div class="ss-muted-text">Ranks average server FPS from this PC's visits only, after at least ${rankings?.minimum_samples ?? 10} observed server samples per shard. It is not a global server rating.</div>
+          ${rankings?.eligible_count ? `
+            <div class="ss-srv-ranking-grid">
+              <div><span class="ss-srv-subhead">HIGHEST OBSERVED SERVER FPS</span>
+                ${(rankings.best ?? []).map((item) => `<div class="ss-srv-ranking-item"><strong>${esc(item.name)}</strong><span>${Number(item.average).toFixed(1)} FPS · ${item.samples} samples · ${item.visits} visits</span><code>${esc(item.full_shard_id)}</code></div>`).join('')}
+              </div>
+              <div><span class="ss-srv-subhead">LOWEST OBSERVED SERVER FPS</span>
+                ${(rankings.lowest ?? []).map((item) => `<div class="ss-srv-ranking-item"><strong>${esc(item.name)}</strong><span>${Number(item.average).toFixed(1)} FPS · ${item.samples} samples · ${item.visits} visits</span><code>${esc(item.full_shard_id)}</code></div>`).join('')}
+              </div>
+            </div>
+          ` : '<div class="ss-muted-text">No shard has enough server FPS samples for a cautious comparison yet.</div>'}
+        </details>
       </div>
     `;
   }
@@ -507,6 +531,19 @@ export class ServersViewController {
     const fpsSamples = row.telemetry?.sfps_samples ?? 0;
     const liveFps = this.state?.server_fps;
     const liveAvgFps = this.state?.server_fps_avg ?? avgFps;
+    const telemetry = row.telemetry as (typeof row.telemetry & Record<string, number | null | undefined>) | undefined;
+    const shardStats = (row as ServerHistoryRow & { shard_performance?: {
+      visits: number;
+      server_fps?: { average: number | null; samples: number };
+      ping_ms?: { average: number | null; samples: number };
+      client_fps?: { average: number | null; samples: number };
+      loss_pct?: { average: number | null; samples: number };
+      pc_fps?: { average: number | null; samples: number };
+      pc_cpu_pct?: { average: number | null; samples: number };
+      pc_gpu_pct?: { average: number | null; samples: number };
+    } }).shard_performance;
+    const fmt = (value: number | null | undefined, digits = 1, unit = '') =>
+      value == null ? '—' : `${Number(value).toFixed(digits)}${unit}`;
 
     pane.innerHTML = `
       <div class="ss-srv-detail-scroll">
@@ -553,16 +590,61 @@ export class ServersViewController {
 
         <details class="ss-srv-subcard ss-srv-fps-details" open>
           <summary class="ss-srv-subhead-row">
-            <span class="ss-srv-subhead">SERVER FPS</span>
+            <span class="ss-srv-subhead">SERVER AND CONNECTION QUALITY</span>
             <span class="ss-srv-fps-summary">${liveFps != null ? `Live ${Number(liveFps).toFixed(1)} FPS` : avgFps != null ? `Avg ${Number(avgFps).toFixed(1)} FPS` : 'No samples yet'}</span>
           </summary>
           <div class="ss-srv-fps-grid">
             <div><span>Current</span><strong>${liveFps != null ? `${Number(liveFps).toFixed(1)} FPS` : '—'}</strong></div>
             <div><span>Session average</span><strong>${liveAvgFps != null ? `${Number(liveAvgFps).toFixed(1)} FPS` : '—'}</strong></div>
             <div><span>Samples</span><strong>${fpsSamples.toLocaleString()}</strong></div>
+            <div><span>Server FPS range</span><strong>${fmt(telemetry?.min_server_fps)} – ${fmt(telemetry?.max_server_fps)}</strong></div>
+            <div><span>Player FPS average</span><strong>${fmt(telemetry?.avg_client_fps, 1, ' FPS')}</strong></div>
+            <div><span>Player FPS samples</span><strong>${(telemetry?.client_fps_samples ?? 0).toLocaleString()}</strong></div>
+            <div><span>Game network ping</span><strong>${fmt(telemetry?.avg_ping, 1, ' ms')}</strong><small>${telemetry?.ping_samples ?? 0} samples</small></div>
+            <div><span>Ping range</span><strong>${fmt(telemetry?.min_ping_ms, 1, '–')} ${telemetry?.max_ping_ms == null ? '' : fmt(telemetry.max_ping_ms, 1, ' ms')}</strong></div>
+            <div><span>Packet loss average</span><strong>${fmt(telemetry?.avg_loss_pct, 2, '%')}</strong><small>${telemetry?.loss_samples ?? 0} samples</small></div>
+            <div><span>Worst sampled packet loss</span><strong>${fmt(telemetry?.max_loss_pct, 2, '%')}</strong></div>
+            <div><span>Inbound bandwidth</span><strong>${fmt(telemetry?.avg_bwin_kbps, 1, ' kbps')}</strong></div>
+            <div><span>Outbound bandwidth</span><strong>${fmt(telemetry?.avg_bwout_kbps, 1, ' kbps')}</strong></div>
+            <div><span>Server frame time bounds</span><strong>${fmt(telemetry?.min_server_min_frame_ms, 1, '–')} ${telemetry?.max_server_max_frame_ms == null ? '' : fmt(telemetry.max_server_max_frame_ms, 1, ' ms')}</strong></div>
+            <div><span>Server hitch counter peak</span><strong>${telemetry?.server_hitch_count_peak ?? '—'}</strong></div>
           </div>
-          <div class="ss-muted-text">Average covers this recorded shard visit. Live telemetry updates while you remain connected.</div>
+          <div class="ss-muted-text">Server and network figures come from Star Citizen Game Telemetry debug statistics. The game only provides these while debug info is enabled; sample counts show coverage. Ping also depends on your route to the server.</div>
         </details>
+
+        <details class="ss-srv-subcard">
+          <summary class="ss-srv-subhead-row"><span class="ss-srv-subhead">PLAYER AND PC PERFORMANCE CONTEXT</span></summary>
+          <div class="ss-srv-fps-grid">
+            <div><span>Client frame time avg</span><strong>${fmt(telemetry?.avg_client_frame_ms, 1, ' ms')}</strong></div>
+            <div><span>Main thread avg</span><strong>${fmt(telemetry?.avg_main_thread_ms, 1, ' ms')}</strong></div>
+            <div><span>Render thread avg</span><strong>${fmt(telemetry?.avg_render_thread_ms, 1, ' ms')}</strong></div>
+            <div><span>Game GPU time avg</span><strong>${fmt(telemetry?.avg_gpu_ms, 1, ' ms')}</strong></div>
+            <div><span>VRAM used / budget</span><strong>${fmt(telemetry?.avg_vram_used_mb, 0, ' / ')}${telemetry?.avg_vram_budget_mb == null ? '' : fmt(telemetry.avg_vram_budget_mb, 0, ' MB')}</strong></div>
+            <div><span>PresentMon FPS avg</span><strong>${fmt(telemetry?.avg_pc_fps, 1, ' FPS')}</strong></div>
+            <div><span>PresentMon 1% FPS avg</span><strong>${fmt(telemetry?.avg_pc_fps_1pct, 1, ' FPS')}</strong></div>
+            <div><span>CPU utilization avg</span><strong>${fmt(telemetry?.avg_pc_cpu_pct, 1, '%')}</strong></div>
+            <div><span>GPU utilization avg</span><strong>${fmt(telemetry?.avg_pc_gpu_pct, 1, '%')}</strong></div>
+            <div><span>GPU temperature avg</span><strong>${fmt(telemetry?.avg_pc_gpu_temp_c, 1, ' °C')}</strong></div>
+            <div><span>System RAM avg</span><strong>${fmt(telemetry?.avg_pc_ram_used_mb, 0, ' MB')}</strong></div>
+            <div><span>Star Citizen CPU avg</span><strong>${fmt(telemetry?.avg_sc_cpu_pct, 1, '%')}</strong></div>
+          </div>
+          <div class="ss-muted-text">Local hardware readings help explain player FPS. Scene, ship, graphics settings and other workloads affect these readings, so compare similar situations.</div>
+        </details>
+
+        ${shardStats && shardStats.visits > 1 ? `
+          <div class="ss-srv-subcard">
+            <div class="ss-srv-subhead">THIS SHARD ACROSS RECORDED VISITS (${shardStats.visits})</div>
+            <div class="ss-srv-fps-grid">
+              <div><span>Server FPS</span><strong>${fmt(shardStats.server_fps?.average, 1, ' FPS')}</strong><small>${shardStats.server_fps?.samples ?? 0} samples</small></div>
+              <div><span>Game network ping</span><strong>${fmt(shardStats.ping_ms?.average, 1, ' ms')}</strong><small>${shardStats.ping_ms?.samples ?? 0} samples</small></div>
+              <div><span>Player FPS</span><strong>${fmt(shardStats.client_fps?.average, 1, ' FPS')}</strong><small>${shardStats.client_fps?.samples ?? 0} samples</small></div>
+              <div><span>Packet loss</span><strong>${fmt(shardStats.loss_pct?.average, 2, '%')}</strong><small>${shardStats.loss_pct?.samples ?? 0} samples</small></div>
+              <div><span>PresentMon FPS</span><strong>${fmt(shardStats.pc_fps?.average, 1, ' FPS')}</strong><small>${shardStats.pc_fps?.samples ?? 0} samples</small></div>
+              <div><span>PC CPU / GPU use</span><strong>${fmt(shardStats.pc_cpu_pct?.average, 0, '%')} / ${fmt(shardStats.pc_gpu_pct?.average, 0, '%')}</strong></div>
+            </div>
+            <div class="ss-muted-text">Weighted by observed samples across visits on this PC. This is a personal shard record, not a population-wide server score.</div>
+          </div>
+        ` : ''}
 
         ${row.exit_upper_bound_local || row.last_confirmed_local || row.prior_visit ? `
           <div class="ss-srv-subcard">

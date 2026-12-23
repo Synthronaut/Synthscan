@@ -12,7 +12,7 @@ export interface DirectoryViewCallbacks {
 
 type DirectorySubTab = 'items' | 'vehicles';
 
-const ITEM_KINDS = ['All', 'Blueprint', 'Item', 'Material', 'Component', 'Favorites'];
+const ITEM_KINDS = ['All', 'Blueprint', 'Item', 'Material', 'Component', 'Location', 'Favorites'];
 const VEHICLE_KINDS = ['All', 'Ship', 'Vehicle', 'Favorites'];
 
 const PARENT_PLANET_GROUPS: { group: string; tokens: string[] }[] = [
@@ -334,7 +334,6 @@ export class DirectoryViewController {
     const matched = this.state?.matched ?? 0;
     const shown = (this.state?.rows ?? []).length;
     const favDefault = Boolean(this.state?.favorites_only_default);
-    const playerLoc = this.state?.player_location || '';
 
     el.innerHTML = `
       <div class="ss-dir-top-bar">
@@ -342,7 +341,6 @@ export class DirectoryViewController {
           <button type="button" class="ss-tab ${!isVeh ? 'is-active' : ''}" role="tab" aria-selected="${!isVeh ? 'true' : 'false'}" data-dir-tab="items">Items &amp; Gear</button>
           <button type="button" class="ss-tab ${isVeh ? 'is-active' : ''}" role="tab" aria-selected="${isVeh ? 'true' : 'false'}" data-dir-tab="vehicles">Ships &amp; Vehicles</button>
         </div>
-        ${playerLoc ? `<span class="ss-srv-pill is-amber">Location: ${esc(playerLoc)}</span>` : ''}
       </div>
 
       <div class="ss-card ss-diary-controls-card ss-dir-controls-card">

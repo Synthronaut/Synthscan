@@ -1509,8 +1509,11 @@ class KnickKnacksRunner:
                     prev['message'] = f'Saved inventory from {source_patch}; waiting for {current_patch} sync.'
                     prev['stale'] = True
                 elif has_cached:
-                    # Keep the last synced fleet & inventory visible on Home while offline or between logins.
-                    prev['status'] = 'ok'
+                    # Keep the last successful snapshot for review, but do not
+                    # present it as current after a failed account read.
+                    prev['status'] = 'stale'
+                    prev['stale'] = True
+                    prev['message'] = 'Showing the last saved inventory; the latest account refresh failed.'
                 else:
                     prev['status'] = sync_kind
                     prev['message'] = sync_msg

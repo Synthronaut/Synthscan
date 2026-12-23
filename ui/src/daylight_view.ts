@@ -2,13 +2,15 @@ import {
   Body,
   bodyFromRecord,
   forecast,
+  rotate,
   type BodyRecord,
   type SiteRecord,
   type Forecast,
 } from './daylight_math';
-import type { DaylightState, DesktopBridge } from './bridge';
+import type { DaylightState, DesktopBridge, GameTelemetrySnapshot } from './bridge';
 import defaultCatalogueJson from './data/daylight_catalogue.json';
 import nyxSites from './data/nyx1.json';
+import { parseShowLocationText } from './piracy_data';
 
 export type ArrivalMode = 'now' | 'minutes' | 'custom';
 
@@ -83,6 +85,7 @@ export class DaylightViewController {
   private selectedSystem = 'Stanton';
   private selectedBody = 'Crusader';
   private selectedSiteName = 'Orison';
+  private coordinateSite: SiteRecord | null = null;
 
   private arrivalMode: ArrivalMode = 'now';
   private offsetMinutes = 15;
@@ -103,6 +106,8 @@ export class DaylightViewController {
   private catalogueSignature = defaultCatalogueJson.signature;
   private patch = '5.0.0';
   private localNyx = false;
+  private liveLocation = '';
+  private liveLocationPath: string[] = [];
 
   private nyxKey(): string {
     return JSON.stringify(['nyx1', this.patch, this.selectedSiteName]);
@@ -159,7 +164,14 @@ export class DaylightViewController {
     }
   }
 
-  public updateFromDaylightState(state?: DaylightState): void {
+  public updateFromDaylightState(state?: DaylightState, telemetry?: GameTelemetrySnapshot): void {
+    this.liveLocation = telemetry?.connected ? (telemetry.location ?? '') : '';
+    this.liveLocationPath = telemetry?.connected ? (telemetry.location_path ?? []) : [];
+    const liveEl = this.container.querySelector<HTMLElement>('#dl-live-location');
+    if (liveEl) liveEl.textContent = this.liveLocation ? `LIVE · ${this.liveLocationPath.join(' / ') || this.liveLocation}` : 'Telemetry location unavailable';
+    const useBtn = this.container.querySelector<HTMLButtonElement>('#dl-use-location-btn');
+    if (useBtn) useBtn.disabled = !this.findLiveSite();
+    this.updateLiveEnvironment(telemetry);
     if (!state) return;
     this.calibration = state.calibration ?? {};
     this.catalogueSignature = state.catalogue?.signature ?? defaultCatalogueJson.signature;
@@ -326,9 +338,11 @@ export class DaylightViewController {
 
   private recalculate(): void {
     let bodyModel = this.bodyModels.get(this.selectedBody);
-    const site = this.sites.find(
+    const namedSite = this.sites.find(
       (s) => s.system === this.selectedSystem && s.body === this.selectedBody && s.name === this.selectedSiteName,
     );
+    const site = this.coordinateSite?.system === this.selectedSystem && this.coordinateSite.body === this.selectedBody
+      ? this.coordinateSite : namedSite;
 
     if (!bodyModel || !site) {
       this.lastCalculationResult = null;
@@ -376,6 +390,20 @@ export class DaylightViewController {
   private renderSkeleton(): void {
     this.container.innerHTML = `
       <div class="ss-daylight-shell">
+        <header class="ss-dl-page-head">
+          <div>
+            <div class="ss-dl-kicker">FIELD PLANNER <span></span> SOLAR CONDITIONS</div>
+            <h1>Day / night forecast</h1>
+            <p>Plan an event around the light at a landing site or a pasted in-game position.</p>
+          </div>
+          <div class="ss-dl-telemetry">
+            <div class="ss-dl-telemetry-copy">
+              <b>GAME TELEMETRY</b>
+              <span id="dl-live-location">Telemetry location unavailable</span>
+            </div>
+            <button id="dl-use-location-btn" type="button" class="ss-btn ss-btn-sm" disabled>Use location</button>
+          </div>
+        </header>
         <!-- Main Controls Panel -->
         <div class="ss-daylight-controls-card ss-card">
           <!-- Top Row: Systems Navigation & Live Sync Status -->
@@ -396,11 +424,11 @@ export class DaylightViewController {
             </div>
           </div>
 
-          <!-- Universal Verse Search across all 416 locations -->
+          <!-- Search across the active destination catalogue -->
           <div class="ss-daylight-field ss-verse-search-field">
             <label class="ss-field-label" for="dl-poi-search">
-              Universal Verse Search
-              <span class="ss-field-hint">(Instant jump across all 416 Stanton &amp; Pyro landing sites)</span>
+              Find a destination
+              <span class="ss-field-hint">Search known landing zones and points of interest</span>
             </label>
             <div class="ss-poi-input-wrap">
               <svg class="ss-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -408,7 +436,7 @@ export class DaylightViewController {
                 id="dl-poi-search"
                 class="ss-input ss-daylight-poi-input ss-verse-search-input"
                 type="text"
-                placeholder="Type any location (e.g. Orison, New Babbage, Lorville, Area18, Ghost Hollow, Jumptown...)"
+                placeholder="Search a landing zone or point of interest…"
                 autocomplete="off"
               />
               <button id="dl-poi-clear-btn" type="button" class="ss-poi-clear-btn" title="Clear search" aria-label="Clear destination filter">&times;</button>
@@ -420,7 +448,7 @@ export class DaylightViewController {
           <div class="ss-daylight-selectors-grid">
             <!-- Celestial Body / Planet / Moon Dropdown -->
             <div class="ss-daylight-field">
-              <label class="ss-field-label" for="dl-body-select">Planet / Moon</label>
+              <label class="ss-field-label" for="dl-body-select">Body</label>
               <div class="ss-select-wrap">
                 <select id="dl-body-select" class="ss-select ss-daylight-select"></select>
               </div>
@@ -428,16 +456,37 @@ export class DaylightViewController {
 
             <!-- Destination Dropdown -->
             <div class="ss-daylight-field">
-              <label class="ss-field-label" for="dl-site-select">Destination on Body</label>
+              <label class="ss-field-label" for="dl-site-select">Destination</label>
               <div class="ss-select-wrap">
                 <select id="dl-site-select" class="ss-select ss-daylight-select"></select>
               </div>
             </div>
           </div>
 
+          <section class="ss-dl-coordinate-card" aria-labelledby="dl-coordinate-title">
+            <div class="ss-dl-coordinate-heading">
+              <div><b>FORECAST AT YOUR POSITION</b><h2 id="dl-coordinate-title">Use an exact in-game location</h2>
+                <p>In Star Citizen, run <code>/showlocation</code>, then paste the copied coordinates here. Choose the matching body first.</p></div>
+              <span class="ss-dl-local-tag">LOCAL ONLY</span>
+            </div>
+            <div class="ss-dl-coordinate-entry">
+              <label class="ss-sr-only" for="dl-coordinate-input">Paste Star Citizen showlocation coordinates</label>
+              <input id="dl-coordinate-input" class="ss-input" type="text" autocomplete="off" placeholder="Coordinates: x:… y:… z:…" />
+              <button id="dl-coordinate-apply" type="button" class="ss-btn ss-btn-accent">Forecast here</button>
+              <button id="dl-coordinate-clear" type="button" class="ss-btn" hidden>Use destination</button>
+            </div>
+            <div id="dl-coordinate-status" class="ss-dl-coordinate-status" role="status">Coordinates are interpreted in the selected body’s system frame.</div>
+          </section>
+
+          <aside class="ss-dl-weather-note" aria-label="Weather forecast status">
+            <span class="ss-dl-weather-glyph" aria-hidden="true">W</span>
+            <div><b>LIVE ENVIRONMENT · STAR CITIZEN TELEMETRY</b><p id="dl-weather-live">Connect game telemetry to see local temperature, radiation and breathable-air status.</p>
+              <small>These are readings around your current player, not conditions at a remote planned coordinate. The game exposes no rain, cloud-cover or storm forecast here; this page’s projection is sunlight only.</small></div>
+          </aside>
+
           <!-- Arrival Planning Bar -->
           <div class="ss-daylight-arrival-bar">
-            <span class="ss-arrival-title">Arrival Time:</span>
+            <span class="ss-arrival-title">ARRIVAL</span>
             <div class="ss-arrival-modes">
               <button type="button" class="ss-tab-pill is-active" data-arr="now">Now (Live)</button>
               <button type="button" class="ss-tab-pill" data-arr="minutes">In Minutes</button>
@@ -634,10 +683,40 @@ export class DaylightViewController {
     // Top-level delegated click handler
     this.container.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
+      if (target.closest('#dl-coordinate-apply')) {
+        this.applyCoordinateSite();
+        return;
+      }
+      if (target.closest('#dl-coordinate-clear')) {
+        this.coordinateSite = null;
+        const clear = this.container.querySelector<HTMLButtonElement>('#dl-coordinate-clear');
+        if (clear) clear.hidden = true;
+        const input = this.container.querySelector<HTMLInputElement>('#dl-coordinate-input');
+        if (input) input.value = '';
+        this.setCoordinateStatus('Using the selected named destination.');
+        this.recalculate();
+        return;
+      }
+      if (target.closest('#dl-use-location-btn')) {
+        const site = this.findLiveSite();
+        if (site) {
+          this.clearCoordinateSite('Using the live telemetry destination.');
+          this.selectedSystem = site.system;
+          this.selectedBody = site.body;
+          this.selectedSiteName = site.name;
+          this.updateSystemPills();
+          this.populateBodySelect();
+          this.populateSiteSelect();
+          this.savePreferences();
+          this.recalculate();
+        }
+        return;
+      }
 
       // System switcher pills
       const sysBtn = target.closest<HTMLButtonElement>('.ss-system-pill');
       if (sysBtn && sysBtn.dataset.sys) {
+        this.clearCoordinateSite('Coordinates cleared because the selected system changed.');
         this.selectedSystem = sysBtn.dataset.sys;
         this.updateSystemPills();
         const available = this.getAvailableBodies(this.selectedSystem);
@@ -665,6 +744,7 @@ export class DaylightViewController {
       // Universal verse search item click
       const poiItem = target.closest<HTMLElement>('.ss-poi-item');
       if (poiItem && poiItem.dataset.site && poiItem.dataset.body && poiItem.dataset.system) {
+        this.clearCoordinateSite('Using the selected named destination.');
         this.selectedSystem = poiItem.dataset.system;
         this.selectedBody = poiItem.dataset.body;
         this.selectedSiteName = poiItem.dataset.site;
@@ -729,6 +809,7 @@ export class DaylightViewController {
     const bodySelect = this.container.querySelector<HTMLSelectElement>('#dl-body-select');
     if (bodySelect) {
       bodySelect.addEventListener('change', () => {
+        this.clearCoordinateSite('Coordinates cleared because the selected body changed.');
         this.selectedBody = bodySelect.value;
         const sites = this.getAvailableSites(this.selectedSystem, this.selectedBody);
         const preferred = DEFAULT_LANDING_ZONES[this.selectedBody];
@@ -747,6 +828,7 @@ export class DaylightViewController {
     const siteSelect = this.container.querySelector<HTMLSelectElement>('#dl-site-select');
     if (siteSelect) {
       siteSelect.addEventListener('change', () => {
+        this.clearCoordinateSite('Using the selected named destination.');
         this.selectedSiteName = siteSelect.value;
         this.savePreferences();
         this.recalculate();
@@ -774,6 +856,7 @@ export class DaylightViewController {
           const matches = this.searchVerseSites(searchInput.value);
           if (matches.length > 0) {
             const first = matches[0];
+            this.clearCoordinateSite('Using the selected named destination.');
             this.selectedSystem = first.system;
             this.selectedBody = first.body;
             this.selectedSiteName = first.name;
@@ -860,6 +943,86 @@ export class DaylightViewController {
       saveModalBtn.addEventListener('click', () => {
         this.saveObservation();
       });
+    }
+  }
+
+  private findLiveSite(): SiteRecord | undefined {
+    const names = this.liveLocationPath.length ? [...this.liveLocationPath].reverse() : [this.liveLocation];
+    return names
+      .map((name) => this.sites.find((site) => site.name.localeCompare(name, undefined, { sensitivity: 'base' }) === 0))
+      .find((site): site is SiteRecord => Boolean(site));
+  }
+
+  private setCoordinateStatus(message: string, error = false): void {
+    const el = this.container.querySelector<HTMLElement>('#dl-coordinate-status');
+    if (el) {
+      el.textContent = message;
+      el.classList.toggle('is-error', error);
+    }
+  }
+
+  private clearCoordinateSite(message: string): void {
+    this.coordinateSite = null;
+    const clear = this.container.querySelector<HTMLButtonElement>('#dl-coordinate-clear');
+    if (clear) clear.hidden = true;
+    this.setCoordinateStatus(message);
+  }
+
+  private updateLiveEnvironment(telemetry?: GameTelemetrySnapshot): void {
+    const el = this.container.querySelector<HTMLElement>('#dl-weather-live');
+    if (!el) return;
+    const environment = telemetry?.connected ? telemetry.environment : undefined;
+    if (!environment) {
+      el.textContent = 'No live environmental sample. Connect telemetry and be in game to see local readings.';
+      return;
+    }
+    const readings: string[] = [];
+    if (typeof environment.external_temperature_c === 'number' && Number.isFinite(environment.external_temperature_c)) {
+      readings.push(`Outside ${environment.external_temperature_c.toFixed(1)} °C`);
+    }
+    if (typeof environment.ambient_radiation_rate === 'number' && Number.isFinite(environment.ambient_radiation_rate)) {
+      readings.push(`Radiation ${environment.ambient_radiation_rate.toFixed(3)}`);
+    }
+    if (typeof environment.breathable_atmosphere === 'boolean') {
+      readings.push(environment.breathable_atmosphere ? 'Air breathable' : 'Air not breathable');
+    }
+    el.textContent = readings.length ? readings.join(' · ') : 'Telemetry connected; the game has no environmental sample right now.';
+  }
+
+  private applyCoordinateSite(): void {
+    const input = this.container.querySelector<HTMLInputElement>('#dl-coordinate-input');
+    const raw = input?.value ?? '';
+    const xyz = parseShowLocationText(raw);
+    const record = this.bodies.find((b) => b.name === this.selectedBody);
+    if (!xyz || !record) {
+      this.setCoordinateStatus('Paste the full /showlocation XYZ line and select the body where you are.', true);
+      return;
+    }
+    try {
+      const globalKm = [xyz.x / 1000, xyz.y / 1000, xyz.z / 1000];
+      const relative = globalKm.map((v, i) => v - record.center_km[i]);
+      const [w, x, y, z] = record.quaternion;
+      const local = rotate([w, -x, -y, -z], relative);
+      const radial = Math.hypot(...local);
+      const altitude = radial - record.radius_km;
+      if (!Number.isFinite(radial) || altitude < -20 || altitude > 250) {
+        this.setCoordinateStatus(`That point is ${altitude.toFixed(1)} km from ${this.selectedBody}'s modeled surface. Check the selected body and pasted coordinates.`, true);
+        return;
+      }
+      this.coordinateSite = {
+        name: `Pasted position · ${local.map((v) => v.toFixed(1)).join(', ')} km`,
+        body: this.selectedBody,
+        system: this.selectedSystem,
+        kind: 'Custom coordinates',
+        note: 'Position pasted from Star Citizen /showlocation.',
+        coordinates_km: local,
+      };
+      const clear = this.container.querySelector<HTMLButtonElement>('#dl-coordinate-clear');
+      if (clear) clear.hidden = false;
+      this.setCoordinateStatus(`Forecasting at ${altitude.toFixed(1)} km from the modeled ${this.selectedBody} surface. This coordinate stays in this page and is not uploaded.`);
+      this.recalculate();
+    } catch {
+      this.setCoordinateStatus('Could not interpret that position against the selected body model.', true);
     }
   }
 
@@ -1017,6 +1180,14 @@ export class DaylightViewController {
     const nextSunsetText = fc.sunset
       ? `${formatLocalStamp(fc.sunset)} (in ${formatDuration(fc.sunset - arrivalTime)})`
       : 'No sunset in this rotation';
+    const nextTransitionAt = isDaylight ? fc.sunset : fc.sunrise;
+    const nextTransitionName = isDaylight ? 'Daylight ends' : 'Night ends';
+    const transitionSummary = nextTransitionAt
+      ? `${nextTransitionName} in ${formatDuration(nextTransitionAt - arrivalTime)}`
+      : `No ${isDaylight ? 'sunset' : 'sunrise'} in this rotation`;
+    const transitionStamp = nextTransitionAt
+      ? `${isDaylight ? 'Sunset' : 'Sunrise'} · ${formatLocalStamp(nextTransitionAt)}`
+      : 'Continuous daylight or night in the current model';
 
     // Upcoming daylight windows
     const windowsHtml =
@@ -1046,6 +1217,10 @@ export class DaylightViewController {
     const coordsStr = site.coordinates_km.map((c) => c.toFixed(1)).join(', ');
     const note =
       site.note ?? 'Spherical horizon estimate. Local mountains, craters and clouds may modify visible sunlight.';
+    const basis =
+      this.localNyx && body.name === 'Nyx I'
+        ? 'Nyx I local site model · timing synced from your observation'
+        : 'Community orbital catalogue · spherical horizon estimate';
 
     // Generate timeline SVG
     const timelineSvg = this.generateTimelineSvg(fc);
@@ -1057,6 +1232,11 @@ export class DaylightViewController {
           <div class="ss-hero-status-tag">
             <span class="ss-hero-status-indicator"></span>
             ${statusTitle}
+          </div>
+          <div class="ss-dl-decision">
+            <span>LIGHT CHANGE AT THIS POSITION</span>
+            <strong>${transitionSummary}</strong>
+            <small>${transitionStamp}${isLive ? '' : ' · from planned arrival'}</small>
           </div>
           <div class="ss-hero-main-metric">
             <span class="ss-altitude-number">${altSign}${altDeg}&deg;</span>
@@ -1093,10 +1273,12 @@ export class DaylightViewController {
         </div>
       </div>
 
+      <div class="ss-dl-basis"><span class="ss-dl-basis-mark">i</span><span><b>${site.name}</b> · ${body.name}, ${this.selectedSystem}<small>${basis}. Nearby terrain and weather can shift the visible horizon.</small></span></div>
+
       <!-- Orbital Timeline Strip -->
       <div class="ss-daylight-timeline-card ss-card">
         <div class="ss-timeline-header">
-          <span class="ss-timeline-title">Orbital Daylight Timeline</span>
+          <span class="ss-timeline-title">Light over the next two rotations</span>
           <div class="ss-timeline-legend">
             <span class="ss-leg-item"><span class="ss-leg-box ss-leg-day"></span> Daylight</span>
             <span class="ss-leg-item"><span class="ss-leg-box ss-leg-night"></span> Night</span>
@@ -1202,8 +1384,8 @@ export class DaylightViewController {
   private copyForecastToClipboard(): void {
     if (!this.lastCalculationResult) return;
     const fc = this.lastCalculationResult;
-    const bodyModel = this.bodyModels.get(this.selectedBody);
-    const site = this.sites.find(
+    const site = this.coordinateSite?.system === this.selectedSystem && this.coordinateSite.body === this.selectedBody
+      ? this.coordinateSite : this.sites.find(
       (s) => s.system === this.selectedSystem && s.body === this.selectedBody && s.name === this.selectedSiteName,
     );
 
@@ -1224,7 +1406,7 @@ export class DaylightViewController {
         : '  Continuous light or night during this planetary cycle';
 
     const text = [
-      `SynthScan Day/Night Forecast · ${this.selectedSiteName} (${this.selectedBody}, ${this.selectedSystem})`,
+      `SynthScan Day/Night Forecast · ${site?.name ?? this.selectedSiteName} (${this.selectedBody}, ${this.selectedSystem})`,
       `Status on Arrival: ${stateStr} (${altStr} elevation)`,
       `Arrival Time: ${arrivalStr}`,
       `Next Sunrise: ${sunriseStr}`,
@@ -1243,7 +1425,7 @@ export class DaylightViewController {
       action: 'daylight_copy_forecast',
       system: this.selectedSystem,
       body: this.selectedBody,
-      site: this.selectedSiteName,
+      site: site?.name ?? this.selectedSiteName,
       text,
     });
 

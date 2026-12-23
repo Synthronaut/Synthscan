@@ -175,34 +175,94 @@ class ServerLogManager:
         def current(at):
             return valid(at) and valid(joined) and at >= joined and 0 <= now-at < 5
         at = frame.get('observed_at')
-        fps = latency = None
+        values = {"server_fps": None, "ping_ms": None, "client_fps": None,
+                  "loss_pct": None, "bwin_kbps": None, "bwout_kbps": None,
+                  "client_frame_ms": None, "main_thread_ms": None, "render_thread_ms": None,
+                  "gpu_ms": None, "vram_used_mb": None, "vram_budget_mb": None,
+                  "server_min_frame_ms": None, "server_max_frame_ms": None,
+                  "server_hitch_count": None}
         if frame.get('connected') and current(at):
             if valid(frame.get('server_fps')) and frame['server_fps'] > 0:
-                fps = frame['server_fps']
+                values['server_fps'] = frame['server_fps']
+            for key in ('client_fps', 'loss_pct', 'bwin_kbps', 'bwout_kbps', 'client_frame_ms',
+                        'main_thread_ms', 'render_thread_ms', 'gpu_ms', 'vram_used_mb', 'vram_budget_mb',
+                        'server_min_frame_ms', 'server_max_frame_ms', 'server_hitch_count'):
+                value = frame.get(key)
+                if valid(value) and (key != 'client_fps' or value > 0):
+                    values[key] = value
             location = frame.get('location')
             if isinstance(location, str) and location.strip():
                 self.record_location(location.strip(), observed_at=at)
         if ping and current(ping.get('observed_at')) and valid(ping.get('ping_ms')):
-            latency = ping['ping_ms']
-        self.record_telemetry_sample(fps, latency, {
-            'server_fps': {'observed_at': at}, 'ping_ms': ping or {}})
+            values['ping_ms'] = ping['ping_ms']
+        metadata = {key: {'observed_at': int((ping or {}).get('observed_at')) if key == 'ping_ms' and valid((ping or {}).get('observed_at'))
+                    else int(at) if valid(at) else at}
+                    for key in values}
+        self.record_telemetry_sample(values['server_fps'], values['ping_ms'], metadata, values)
 
-    def record_telemetry_sample(self, sfps, ping, metadata=None):
+    def record_pc_sample(self, sample, observed_at=None):
+        """Attach the monitor's current PC-side performance reading to the active visit."""
+        at = self.clock() if observed_at is None else observed_at
+        mapping = {
+            'pc_cpu_pct': 'cpu_pct', 'pc_gpu_pct': 'gpu_pct', 'pc_gpu_temp_c': 'gpu_temp_c',
+            'pc_vram_used_mb': 'vram_used_mb', 'pc_ram_used_mb': 'ram_used_mb',
+            'sc_cpu_pct': 'sc_cpu_pct', 'sc_vram_used_mb': 'sc_vram_mb',
+            'sc_ram_used_mb': 'sc_ram_mb', 'sc_io_read_mb_s': 'sc_io_read_mb_s',
+            'pc_fps': 'fps', 'pc_fps_1pct': 'fps_1pct', 'pc_frame_ms': 'frametime_avg_ms',
+        }
+        values = {key: sample.get(source) for key, source in mapping.items()}
+        metadata = {key: {'observed_at': at} for key in values}
+        self.record_telemetry_sample(None, None, metadata, values)
+
+    def record_telemetry_sample(self, sfps, ping, metadata=None, extra=None):
         active = self.get_active_session()
         if not active:
             return
         tel = active.setdefault("telemetry", {})
-        for metric, value, field, counter in (("server_fps", sfps, "avg_sfps", "sfps_samples"),
-                                               ("ping_ms", ping, "avg_ping", "ping_samples")):
+        values = dict(extra or {})
+        values.update(server_fps=sfps, ping_ms=ping)
+        fields = {"server_fps": ("avg_sfps", "sfps_samples"), "ping_ms": ("avg_ping", "ping_samples"),
+                  "client_fps": ("avg_client_fps", "client_fps_samples"), "loss_pct": ("avg_loss_pct", "loss_samples"),
+                  "bwin_kbps": ("avg_bwin_kbps", "bwin_samples"), "bwout_kbps": ("avg_bwout_kbps", "bwout_samples"),
+                  "client_frame_ms": ("avg_client_frame_ms", "client_frame_samples"),
+                  "main_thread_ms": ("avg_main_thread_ms", "main_thread_samples"),
+                  "render_thread_ms": ("avg_render_thread_ms", "render_thread_samples"),
+                  "gpu_ms": ("avg_gpu_ms", "gpu_samples"), "vram_used_mb": ("avg_vram_used_mb", "vram_samples"),
+                  "vram_budget_mb": ("avg_vram_budget_mb", "vram_budget_samples"),
+                  "server_min_frame_ms": ("avg_server_min_frame_ms", "server_min_frame_samples"),
+                  "server_max_frame_ms": ("avg_server_max_frame_ms", "server_max_frame_samples"),
+                  "pc_cpu_pct": ("avg_pc_cpu_pct", "pc_cpu_samples"),
+                  "pc_gpu_pct": ("avg_pc_gpu_pct", "pc_gpu_samples"),
+                  "pc_gpu_temp_c": ("avg_pc_gpu_temp_c", "pc_gpu_temp_samples"),
+                  "pc_vram_used_mb": ("avg_pc_vram_used_mb", "pc_vram_samples"),
+                  "pc_ram_used_mb": ("avg_pc_ram_used_mb", "pc_ram_samples"),
+                  "sc_cpu_pct": ("avg_sc_cpu_pct", "sc_cpu_samples"),
+                  "sc_vram_used_mb": ("avg_sc_vram_used_mb", "sc_vram_samples"),
+                  "sc_ram_used_mb": ("avg_sc_ram_used_mb", "sc_ram_samples"),
+                  "sc_io_read_mb_s": ("avg_sc_io_read_mb_s", "sc_io_samples"),
+                  "pc_fps": ("avg_pc_fps", "pc_fps_samples"),
+                  "pc_fps_1pct": ("avg_pc_fps_1pct", "pc_fps_1pct_samples"),
+                  "pc_frame_ms": ("avg_pc_frame_ms", "pc_frame_samples")}
+        for metric, value in values.items():
+            if metric == "server_hitch_count":
+                if value is not None:
+                    tel["server_hitch_count_last"] = value
+                    tel["server_hitch_count_peak"] = max(value, tel.get("server_hitch_count_peak", value))
+                    self._dirty = True
+                continue
+            if metric not in fields:
+                continue
+            field, counter = fields[metric]
             observed = (metadata or {}).get(metric, {}).get("observed_at", self.clock())
             if value is None or observed == self._sample_times.get(metric):
                 continue
             self._sample_times[metric] = observed
             count = tel.get(counter, 0)
-            # Old exponential averages with no count are not a known sample history.
             prior = tel.get(field) if count else None
             tel[field] = value if prior is None else prior + (value - prior) / (count + 1)
             tel[counter] = count + 1
+            tel[f"min_{metric}"] = min(value, tel.get(f"min_{metric}", value))
+            tel[f"max_{metric}"] = max(value, tel.get(f"max_{metric}", value))
             self._dirty = True
         if self._dirty and self.clock() - self._last_save >= 15:
             self._save()

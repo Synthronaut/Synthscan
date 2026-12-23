@@ -156,16 +156,19 @@ def auto_compboard_counts(directory):
         idx = int(name[6]) - 1
         counts[idx] += max(1, int(item.get('quantity') or 1))
     owned_qty_by_crc: dict[int, int] = {}
-    for row in state.get('account_items') or ():
-        if isinstance(row, dict):
-            c = int(row.get('crc') or 0)
-            if c:
-                owned_qty_by_crc[c] = max(owned_qty_by_crc.get(c, 0), max(1, int(row.get('quantity') or 1)))
-    for s in state.get('ships') or ():
-        if isinstance(s, dict) and s.get('owned'):
-            c = int(s.get('crc') or 0)
-            if c:
-                owned_qty_by_crc[c] = max(owned_qty_by_crc.get(c, 0), max(1, int(s.get('quantity') or 1)))
+    # Entitlements use a separate account stream. Never infer ship ownership
+    # from a previous cached entitlement snapshot when that stream failed.
+    if state.get('account_sync_status') == 'ok':
+        for row in state.get('account_items') or ():
+            if isinstance(row, dict):
+                c = int(row.get('crc') or 0)
+                if c:
+                    owned_qty_by_crc[c] = max(owned_qty_by_crc.get(c, 0), max(1, int(row.get('quantity') or 1)))
+        for s in state.get('ships') or ():
+            if isinstance(s, dict) and s.get('owned'):
+                c = int(s.get('crc') or 0)
+                if c:
+                    owned_qty_by_crc[c] = max(owned_qty_by_crc.get(c, 0), max(1, int(s.get('quantity') or 1)))
     exec_ships = [
         {
             'crc': crc,

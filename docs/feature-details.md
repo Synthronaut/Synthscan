@@ -116,7 +116,7 @@ SynthStrings shortens juvenile creature tags to **Vlk Jr** and irradiated
 juveniles to **Irr Vlk Jr**. Fully restart Star Citizen to load prepared labels.
 Adult names, mission prose and item descriptions retain their existing text.
 
-**More → Automatic acceptance** opens automatic acceptance settings.
+**More → Automations** opens incoming request, join, and party-sharing settings.
 Its background watcher starts with SynthScan, reads only new Game.log events,
 and keeps automatic acceptance **off** until explicitly enabled. Your choice is
 saved on this PC and retained across window closes and game sessions. It waits for
@@ -144,6 +144,11 @@ Invite Accept binding. Letters, digits and common punctuation are supported;
 unsupported/disabled bindings fail closed without changing your game settings.
 Live queue/input timing is still unverified, especially in menus/chat. Keep
 automation off until a parked test; a key sent does not prove game acceptance.
+The same page has **Automatically re-share active contracts with your party**.
+When enabled, it shares newly active contracts and active contracts with new
+party members. It checks the active contract list about once a minute while a
+party is active. It is a session-only setting and resets when SynthScan
+restarts. **Share All Contracts** remains in People → Party for a one-time share.
 
 Download **SynthScan-Setup-Windows-x64.exe** from the
 [SynthScan release hub](https://synthscan.158-101-88-35.sslip.io/releases/).

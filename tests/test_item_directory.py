@@ -61,6 +61,24 @@ class DirectoryTests(unittest.TestCase):
         rows=shop_rows(dict(status='ok',data=[older,newer,sell_only,player]))
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['price'],250)
         self.assertIn('MIC-L2',rows[0]['location'])
+    def test_uuidless_uex_battery_resolves_by_exact_name_then_numeric_price_id(self):
+        calls=[]
+        def source(resource):
+            calls.append(resource)
+            if resource.startswith('items?uuid='):return dict(status='ok',data=None)
+            if resource=='items?id_category=17':
+                return dict(status='ok',data=[dict(id=8319,name='Model-K2 Rifle Battery (40 Cap)',uuid='')])
+            if resource=='items_prices?id_item=8319':
+                return dict(status='ok',data=[dict(id_item=8319,id_terminal=108,terminal_name='CenterMass - New Babbage',
+                    star_system_name='Stanton',planet_name='microTech',city_name='New Babbage',price_buy=446,
+                    game_version='5.0.0',date_modified=100)])
+            raise AssertionError(resource)
+        with patch('item_directory.uex_json',side_effect=source):
+            result=fetch_shops('7624b16b-96ba-4c51-ae7a-a2d34f266626','Model-K2 Rifle Battery (40 cap)')
+        self.assertEqual(calls[-1],'items_prices?id_item=8319')
+        self.assertEqual(len(result['rows']),1)
+        self.assertEqual(result['rows'][0]['price'],446)
+        self.assertEqual(result['rows'][0]['game_version'],'5.0.0')
     def test_source_failures_are_not_empty_successes(self):
         for payload in ([],{'status':'error','data':[]},{'status':'ok','data':None}):
             with self.assertRaises(ValueError):shop_rows(payload)
@@ -86,7 +104,7 @@ class DirectoryTests(unittest.TestCase):
             catalog=SimpleNamespace(items=[bp],sources=lambda b:[mission],data=dict(missions=[mission]),search_text={'bp1':'same a mission'})
             game=SimpleNamespace(entries=entries,image_path=lambda e:None,resolve=lambda value:None,data=dict(provenance={'build':{}}))
             path=Path(temp)/'library.json';library_export(path,game,catalog)
-            rows={r['id']:r for r in json.loads(path.read_text())['rows']}
+            rows={r['id']:r for r in json.loads(path.read_text(encoding='utf-8'))['rows']}
             self.assertIn('A mission',rows[A]['detail']);self.assertNotIn('A mission',rows[B]['detail'])
             self.assertIn('A mission',rows[A]['search']);self.assertEqual(rows['bp1']['item_id'],A)
             self.assertEqual(rows[A]['finder_blueprints'][0]['missions'][0]['title'],'A mission')
@@ -102,7 +120,7 @@ class DirectoryTests(unittest.TestCase):
         game=SimpleNamespace(entries=[dict(id=A,name='Crafted item',kind='Item',type='Missile',category='Weapons')],image_path=lambda e:None,resolve=lambda value:None,data=dict(provenance={'build':{}}))
         with TemporaryDirectory() as folder:
             path=Path(folder)/'library.json';library_export(path,game,catalog)
-            row=next(r for r in json.loads(path.read_text())['rows'] if r['id']==A)
+            row=next(r for r in json.loads(path.read_text(encoding='utf-8'))['rows'] if r['id']==A)
             details=row['finder_blueprints'][0]
             self.assertEqual(details['reference_index'],0);self.assertEqual(details['reference_name'],original['name'])
             self.assertEqual(details['materials'],[dict(material='Copper',amount=2.5,unit='SCU',min_quality=849)])
@@ -115,8 +133,8 @@ class DirectoryServiceTests(unittest.TestCase):
         self.service=ItemDirectoryService(self.root,42,token=lambda:'generation1')
         self.service.pool.shutdown();self.service.pool=Pool()
     def tearDown(self):self.service.close();self.temp.cleanup()
-    def request(self,identifier=A,owner=42,at=100):
-        (self.root/'item_directory_request.json').write_text(json.dumps(dict(owner_pid=owner,at=at,item_id=identifier,row_id=identifier,request_id=identifier)))
+    def request(self,identifier=A,owner=42,at=100,item_name=''):
+        (self.root/'item_directory_request.json').write_text(json.dumps(dict(owner_pid=owner,at=at,item_id=identifier,row_id=identifier,request_id=identifier,item_name=item_name)))
     def result(self):return json.loads((self.root/'item_directory_detail.json').read_text())
     def test_wrong_owner_and_old_requests_do_not_trigger_network(self):
         self.request(owner=99);self.service.tick(100);self.assertIsNone(self.service.lookup)
@@ -151,6 +169,14 @@ class DirectoryServiceTests(unittest.TestCase):
         future.error=OSError('offline');future.ready=True;self.service.tick(102+SHOP_TTL)
         self.assertIn('last successful',self.result()['text']);self.assertIn('240 aUEC',self.result()['text'])
         self.assertIsNone(self.service.lookup)
+    def test_legacy_empty_battery_cache_is_refreshed_after_uex_identity_fix(self):
+        self.service.catalog_needed=lambda:False
+        folder=self.root/'item_shops';folder.mkdir()
+        (folder/f'{A}.json').write_text(json.dumps(dict(item_id=A,checked_at=100,rows=[],source='UEX Corp')))
+        self.request(item_name='Model-K2 Rifle Battery (40 cap)')
+        self.service.tick(101)
+        self.assertIsNotNone(self.service.lookup)
+        self.assertEqual(self.service.pool.jobs[-1][1],(A,'Model-K2 Rifle Battery (40 cap)'))
     def test_catalog_work_starts_only_when_the_app_requests_it(self):
         needed = False
         self.service.catalog_needed = lambda: needed

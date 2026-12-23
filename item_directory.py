@@ -142,17 +142,45 @@ def shop_rows(payload):
     return sorted(result.values(), key=lambda r: (r['price'], r['location']))
 
 
-def fetch_shops(identifier):
+def _uex_item_id(identifier, item_name=''):
+    """Resolve a game UUID to UEX's numeric ID, including records with no UUID."""
+    payload=uex_json('items?uuid='+identifier)
+    candidates=payload.get('data') if isinstance(payload,dict) else None
+    if isinstance(candidates,dict):candidates=[candidates]
+    if isinstance(candidates,list):
+        exact=[row for row in candidates if isinstance(row,dict) and str(row.get('uuid') or '').lower()==identifier.lower()]
+        if len(exact)==1 and isinstance(exact[0].get('id'),int):return exact[0]['id']
+        if len(exact)>1:raise ValueError('UEX returned an ambiguous item UUID')
+    # Some newly added UEX item records omit the game UUID. Batteries are in
+    # UEX's Personal Weapons / Attachments category, so match the full current
+    # item name there before asking prices by UEX ID.
+    if item_name and 'battery' in item_name.casefold():
+        payload=uex_json('items?id_category=17')
+        rows=payload.get('data') if isinstance(payload,dict) else None
+        def normalized(value):return re.sub(r'[^a-z0-9]+',' ',str(value).casefold()).strip()
+        exact=[row for row in rows or () if isinstance(row,dict) and normalized(row.get('name'))==normalized(item_name)]
+        if len(exact)==1 and isinstance(exact[0].get('id'),int):return exact[0]['id']
+        if len(exact)>1:raise ValueError('UEX returned an ambiguous item name')
+    return None
+
+
+def fetch_shops(identifier, item_name=''):
     identifier = lookup_identity(identifier)
     if identifier.startswith('market-'):return dict(item_id=identifier,checked_at=time.time(),rows=[],source='Player market only')
+    lookup_method='uex_id'
     if identifier.startswith('vehicle-'):
         resource='vehicles_purchases_prices?id_vehicle='+identifier.split('-')[1]
-    else:resource='items_prices?uuid='+identifier
+    else:
+        uex_id=_uex_item_id(identifier,item_name)
+        if uex_id:resource='items_prices?id_item='+str(uex_id)
+        else:resource='items_prices?uuid='+identifier;lookup_method='uuid'
     payload=uex_json(resource)
     rows=shop_rows(payload)
     if identifier.startswith('vehicle-') and any(row.get('id_vehicle')!=int(identifier.split('-')[1]) for row in payload['data']):
         raise ValueError('Vehicle price response has a different identity')
-    return dict(item_id=identifier, checked_at=time.time(), rows=rows, source='UEX Corp')
+    if not identifier.startswith('vehicle-') and uex_id and any(row.get('id_item')!=uex_id for row in payload['data']):
+        raise ValueError('UEX returned prices for a different item')
+    return dict(item_id=identifier, checked_at=time.time(), rows=rows, source='UEX Corp',lookup_method=lookup_method)
 
 
 def shop_view(cached, current_patch, now, error=''):
@@ -289,6 +317,11 @@ class ItemDirectoryService:
                 self.cache[identifier] = None
         return self.cache[identifier]
 
+    def _fetch_selected(self, identifier, item_name):
+        # Preserve the one-argument injected callback used by isolated callers.
+        if self.fetch is fetch_shops:return self.fetch(identifier,item_name)
+        return self.fetch(identifier)
+
     def tick(self, now=None, current_patch=None):
         now = time.time() if now is None else now
         if now < self.next_poll:
@@ -354,9 +387,10 @@ class ItemDirectoryService:
         cached = self.cached(identifier)
         age = now - stamp((cached or {}).get('checked_at'))
         ttl=VEHICLE_TTL if identifier.startswith('vehicle-') else SHOP_TTL
-        if self.lookup is None and (not cached or not 0 <= age < ttl) and now >= self.retry.get(identifier, 0):
+        old_battery_lookup=bool(cached and 'battery' in str(self.active.get('item_name') or '').casefold() and not cached.get('lookup_method'))
+        if self.lookup is None and (not cached or not 0 <= age < ttl or old_battery_lookup) and now >= self.retry.get(identifier, 0):
             self.lookup_id = identifier
-            self.lookup = self.pool.submit(self.fetch, identifier)
+            self.lookup = self.pool.submit(self._fetch_selected, identifier, str(self.active.get('item_name') or ''))
         result = dict(owner_pid=self.owner, request_id=self.active['request_id'], row_id=self.active['row_id'],
                       item_id=identifier, loading=bool((not cached or not 0 <= age < ttl) and not self.errors.get(identifier)),
                       error=bool(self.errors.get(identifier)),

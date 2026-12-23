@@ -30,12 +30,39 @@ def time_source(session,key):
     if source:return 'Observed by the app; exact event time unavailable'
     return 'Legacy record; timestamp source not retained'
 
+def shard_performance_index(sessions):
+    """Combine only observed samples across visits to each exact full shard ID."""
+    definitions = {
+        'server_fps': ('avg_sfps', 'sfps_samples'), 'ping_ms': ('avg_ping', 'ping_samples'),
+        'client_fps': ('avg_client_fps', 'client_fps_samples'), 'loss_pct': ('avg_loss_pct', 'loss_samples'),
+        'pc_fps': ('avg_pc_fps', 'pc_fps_samples'), 'pc_cpu_pct': ('avg_pc_cpu_pct', 'pc_cpu_samples'),
+        'pc_gpu_pct': ('avg_pc_gpu_pct', 'pc_gpu_samples'),
+    }
+    totals = {}
+    for session in sessions:
+        full = session.get('full_shard_id') or ''
+        if not full:
+            continue
+        group = totals.setdefault(full, {'visits': 0, **{key: [0.0, 0] for key in definitions}})
+        group['visits'] += 1
+        telemetry = session.get('telemetry') or {}
+        for key, (average_field, count_field) in definitions.items():
+            count, average = telemetry.get(count_field, 0), telemetry.get(average_field)
+            if type(count) is int and count > 0 and type(average) in (int, float):
+                group[key][0] += average * count
+                group[key][1] += count
+    return {full: {'visits': group['visits'], **{
+        key: {'average': total / count if count else None, 'samples': count}
+        for key, (total, count) in ((key, group[key]) for key in definitions)
+    }} for full, group in totals.items()}
+
 def timeline(sessions,now,filters=None,history=None,interdictions=None):
     filters=filters or {};start,stop=date_bounds(filters.get('date_from',''),filters.get('date_to',''))
     query=filters.get('query','').strip().casefold();region=filters.get('region','').strip().casefold()
     ordered=sorted(sessions,key=lambda s:timestamp(s.get('joined_at')) or 0)
     from shard_observations import observation_index
     observations=observation_index(sessions,getattr(history,'shards',{}),now)
+    shard_performances=shard_performance_index(sessions)
     counts={};previous={};rows=[];regions=set();next_joins={};following=None
     reports={}
     for e in interdictions or []:reports.setdefault((e['full_shard_id'],e['joined_utc']),[]).append(e)
@@ -101,6 +128,7 @@ def timeline(sessions,now,filters=None,history=None,interdictions=None):
                          exit_upper_bound_local=local_time(utc_iso(following)) if (left is None and not active and following is not None) else None,
                          end_reason=session.get('end_reason',''),
                          telemetry=dict(session.get('telemetry') or {}),
+                         shard_performance=shard_performances.get(full, {}),
                          locations=[dict(name=str(loc.get('name','')) if isinstance(loc,dict) else str(loc),
                                          observed_at=loc.get('observed_at') if isinstance(loc,dict) else None,
                                          observed_local=local_time(loc.get('observed_at')) if isinstance(loc,dict) else '')
@@ -113,8 +141,23 @@ def timeline(sessions,now,filters=None,history=None,interdictions=None):
         rows[-1]['interdiction_reports']=len(encounters);rows[-1]['interdicted_handles']='; '.join(e['target'] for e in encounters)
         rows[-1]['shard_first_recorded_utc']=observation.get('first_recorded_at')
         rows[-1]['shard_recorded_visits']=observation.get('visits',0)
+    eligible=[]
+    for full, stats in shard_performances.items():
+        metric=stats['server_fps']
+        if metric['samples'] < 10 or metric['average'] is None:
+            continue
+        sample=next((item for item in reversed(ordered) if item.get('full_shard_id')==full), {})
+        name=(history.get_known_name(sample.get('region_raw',''),sample.get('shard_id',''),full)
+              if history else None) or sample.get('server_name') or ('Shard '+str(sample.get('shard_id','?')))
+        eligible.append(dict(full_shard_id=full,name=name,region=sample.get('region_display',sample.get('region_raw','')),
+                             average=metric['average'],samples=metric['samples'],visits=stats['visits']))
+    eligible.sort(key=lambda item:item['average'],reverse=True)
+    top_count=min(3,(len(eligible)+1)//2)
+    bottom_count=min(3,max(0,len(eligible)-top_count))
+    ranked={'minimum_samples':10,'eligible_count':len(eligible),'best':eligible[:top_count],
+            'lowest':list(reversed(eligible[-bottom_count:])) if bottom_count else []}
     return dict(rows=list(reversed(rows)),count=len(rows),total=len(sessions),regions=sorted(x for x in regions if x),
-                timezone=ZONE_LABEL,filters=filters)
+                timezone=ZONE_LABEL,filters=filters,shard_rankings=ranked)
 
 def export_timeline(destination,view,kind):
     path=Path(destination)

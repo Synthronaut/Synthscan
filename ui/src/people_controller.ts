@@ -235,7 +235,6 @@ export class DesktopAppController {
   private partyListEl!: HTMLElement;
   private leavePartyBtn!: HTMLButtonElement;
   private sharePartyContractsBtn!: HTMLButtonElement;
-  private partyAutoShareCheckboxEl!: HTMLInputElement;
   private partyShareStatusEl!: HTMLElement;
   private chatChannelTabsEl!: HTMLElement;
   private chatAutoTranslateCheckboxEl!: HTMLInputElement;
@@ -485,10 +484,6 @@ export class DesktopAppController {
             <div class="ss-pane-meta">
               <span id="people-party-header" class="ss-status-line">Party · Solo</span>
               <div class="ss-toolbar-row">
-                <label class="ss-checkbox-label" title="Automatically re-share all active contracts every 9m30s–10m30s (randomized interval)">
-                  <input id="party-auto-share-checkbox" type="checkbox" />
-                  <span>Auto-share (9:30–10:30)</span>
-                </label>
                 <button id="share-party-contracts-btn" type="button" class="ss-btn ss-btn-xs ss-btn-accent" disabled>Share All Contracts</button>
                 <button id="leave-party-btn" type="button" class="ss-btn ss-btn-xs" hidden>Leave</button>
               </div>
@@ -991,7 +986,6 @@ export class DesktopAppController {
     this.partyListEl = this.root.querySelector('#people-party-list')!;
     this.leavePartyBtn = this.root.querySelector('#leave-party-btn')!;
     this.sharePartyContractsBtn = this.root.querySelector('#share-party-contracts-btn')!;
-    this.partyAutoShareCheckboxEl = this.root.querySelector('#party-auto-share-checkbox')!;
     this.partyShareStatusEl = this.root.querySelector('#party-share-status-line')!;
     this.chatChannelTabsEl = this.root.querySelector('#chat-channel-tabs')!;
     this.chatAutoTranslateCheckboxEl = this.root.querySelector('#chat-auto-translate-checkbox')!;
@@ -1455,14 +1449,6 @@ export class DesktopAppController {
       void this.bridge.sendCommand({
         action: 'share_party_contracts',
         confirmed: true,
-      });
-    });
-
-    this.partyAutoShareCheckboxEl.addEventListener('change', () => {
-      void this.bridge.sendCommand({
-        action: 'set_auto_share_contracts',
-        confirmed: true,
-        enabled: this.partyAutoShareCheckboxEl.checked,
       });
     });
 
@@ -2011,7 +1997,7 @@ export class DesktopAppController {
     this.renderMarket();
     this.renderHome();
     if (snap.daylight && this.daylightController) {
-      this.daylightController.updateFromDaylightState(snap.daylight);
+      this.daylightController.updateFromDaylightState(snap.daylight, snap.sc_telemetry ?? { connected: false });
     }
     if (this.piracyController) {
       this.piracyController.updateFromSnapshot(snap.piracy, snap.session_token ?? snap.session);
@@ -2255,17 +2241,11 @@ export class DesktopAppController {
       this.sharePartyContractsBtn.disabled = Boolean(snap.party_share_busy);
     }
     this.sharePartyContractsBtn.textContent = snap.party_share_busy ? 'Sharing…' : 'Share All Contracts';
-    this.partyAutoShareCheckboxEl.checked = Boolean(snap.party_auto_share);
     const shareParts: string[] = [];
     if (snap.party_auto_share_status) {
       shareParts.push(snap.party_auto_share_status);
     }
-    if (snap.party_auto_share && snap.party_auto_share_due) {
-      const rem = Math.max(0, Math.round(snap.party_auto_share_due - Date.now() / 1000));
-      const m = Math.floor(rem / 60);
-      const s = rem % 60;
-      shareParts.push(`Next in ${m}m ${String(s).padStart(2, '0')}s`);
-    }
+    if (snap.party_auto_share && !snap.party_auto_share_status) shareParts.push('Watching for party and contract changes');
     this.partyShareStatusEl.textContent = shareParts.join(' · ');
 
     const partySig = `${snap.session}|${snap.revision ?? 0}|${leaderId}|${isLeader ? '1' : '0'}|${rawParty.map((p) => `${p.id}:${p.handle}:${p.is_leader ? '1' : '0'}:${p.tag ?? ''}`).join(',')}`;

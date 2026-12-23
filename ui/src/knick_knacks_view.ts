@@ -630,12 +630,16 @@ export class KnickKnacksViewController {
       this.searchEl.placeholder = 'Search elements, symbols (Qn, Lr), ship/ROC/hand ores, harvestables, blueprints, locations…';
     } else if (isAccount) {
       this.searchEl.placeholder = 'Search RSI Hangar ships, liveries, flair, armor, weapons, LTP items…';
-      this.excludedHintEl.textContent = 'Permanent RSI Hangar pledges, flair & Long-Term Persistence items bound to your account';
+      this.excludedHintEl.textContent = st?.account_sync_status === 'unavailable'
+        ? 'Showing saved account items · latest entitlement read unavailable'
+        : 'Permanent RSI Hangar pledges, flair & Long-Term Persistence items bound to your account';
       this.colHeaderRowEl.innerHTML =
         '<th>Item</th><th>Category</th><th>Attribution</th><th>Status</th><th class="ss-kk-num-col">Qty</th>';
     } else {
       this.searchEl.placeholder = 'Search earned ships, pledged fleet, dealerships (New Deal, Astro Armada), Wikelo…';
-      this.excludedHintEl.textContent = 'Compares your saved fleet (earned in-game + pledged) against earnable dealership, Wikelo & Executive Hangar ships';
+      this.excludedHintEl.textContent = st?.account_sync_status === 'unavailable'
+        ? 'Showing saved account ownership · latest entitlement read unavailable'
+        : 'Compares your saved fleet (earned in-game + pledged) against earnable dealership, Wikelo & Executive Hangar ships';
       this.colHeaderRowEl.innerHTML =
         '<th>Ship / Vehicle</th><th>Ownership</th><th>How to Earn / Dealer</th><th>Role</th><th class="ss-kk-num-col">aUEC / Qty</th>';
     }

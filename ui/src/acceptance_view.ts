@@ -30,9 +30,12 @@ export class AcceptanceViewController {
 
   public update(ws?: AcceptanceWorkspaceState | null): void {
     this.state = ws ?? {};
+    const autoShare = this.state.auto_share;
     const sig = JSON.stringify({
       prefs: this.state.prefs,
       status: this.state.status,
+      autoShare,
+      autoShareSecond: autoShare?.enabled && autoShare.due_at ? Math.ceil(autoShare.due_at - Date.now() / 1000) : 0,
       msg: this.state.status_message,
     });
     if (sig !== this.lastSignature) {
@@ -46,6 +49,11 @@ export class AcceptanceViewController {
 
     this.root.addEventListener('change', (ev) => {
       const el = ev.target as HTMLInputElement | null;
+      if (el?.dataset.autoShare === 'true') {
+        void this.bridge.sendCommand({ action: 'set_auto_share_contracts', confirmed: true, enabled: el.checked });
+        this.callbacks.onNotice?.(el.checked ? 'Enabling automatic contract sharing…' : 'Pausing automatic contract sharing…');
+        return;
+      }
       if (!el?.dataset.accPref) return;
       const p = this.state?.prefs ?? {};
       const key = el.dataset.accPref;
@@ -82,6 +90,7 @@ export class AcceptanceViewController {
 
     const p = this.state?.prefs ?? {};
     const st = this.state?.status ?? {};
+    const autoShare = this.state?.auto_share ?? {};
     const fresh = Boolean(st.fresh);
     const armed = Boolean(st.armed);
 
@@ -104,6 +113,14 @@ export class AcceptanceViewController {
         : 'WAITING FOR WATCHER';
 
     const statusLine = st.error || st.decision || (fresh ? 'Ready — changes apply immediately.' : 'Settings saved. Waiting for the background watcher.');
+    const autoShareActive = Boolean(autoShare.fresh && autoShare.enabled);
+    const autoShareDetails = !autoShare.fresh
+      ? 'Party service is waiting for a live session.'
+      : autoShareActive
+        ? autoShare.status || (autoShare.party_member_count && autoShare.party_member_count > 1
+          ? 'On · watching for party or contract changes.'
+          : 'On · waiting for a party')
+        : autoShare.status || 'Automatic sharing is off.';
 
     body.innerHTML = `
       ${this.state?.status_message ? `<div class="ss-set-status-banner">${esc(this.state.status_message)}</div>` : ''}
@@ -166,6 +183,19 @@ export class AcceptanceViewController {
             <div>
               <strong>Hide alerts on the status HUD</strong>
               <span>Removes the ALERTS counter and sliding toast banners from the top in-game overlay ribbon.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="ss-card ss-set-card">
+        <div class="ss-section-heading">PARTY CONTRACT SHARING</div>
+        <div class="ss-set-toggle-list">
+          <label class="ss-set-toggle-card ${autoShareActive ? 'is-on' : ''}">
+            <input type="checkbox" data-auto-share="true" ${autoShareActive ? 'checked' : ''} ${autoShare.fresh ? '' : 'disabled'} />
+            <div>
+              <strong>Automatically re-share active contracts with your party</strong>
+              <span>${esc(autoShareDetails)}. Shares when a new active contract or party member appears, checking for contract changes about once a minute while a party is active. The setting resets when SynthScan restarts.</span>
             </div>
           </label>
         </div>

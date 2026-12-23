@@ -809,7 +809,7 @@ void selection(){
             directoryRowId=row.textOr("id");directoryItemId=row.textOr("item_id");directoryRequestId=std::to_string(GetTickCount64())+":"+directoryRowId;
             directoryText="IN-GAME PURCHASE LOCATIONS — UEX Corp\nChecking shops in the background…";
             directoryShops=obj({{"loading",boolean(true)}});
-            if(!testing)write(data/L"item_directory_request.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())},{"request_id",str(directoryRequestId)},{"row_id",str(directoryRowId)},{"item_id",field(row,"item_id")}}));
+            if(!testing)write(data/L"item_directory_request.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())},{"request_id",str(directoryRequestId)},{"row_id",str(directoryRowId)},{"item_id",field(row,"item_id")},{"item_name",field(row,"name")}}));
         }
     }else{directoryRowId.clear();directoryItemId.clear();directoryRequestId.clear();directoryText.clear();directoryShops=obj({});}
     renderDirectoryDetail(row);icon.reset();
@@ -824,7 +824,7 @@ void requestDirectoryShops(const Json& row){
             directoryRowId=row.textOr("id");directoryItemId=row.textOr("item_id");directoryRequestId=std::to_string(GetTickCount64())+":"+directoryRowId;
             directoryText="IN-GAME PURCHASE LOCATIONS — UEX Corp\nChecking shops in the background…";
             directoryShops=obj({{"loading",boolean(true)}});
-            if(!testing)write(data/L"item_directory_request.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())},{"request_id",str(directoryRequestId)},{"row_id",str(directoryRowId)},{"item_id",field(row,"item_id")}}));
+            if(!testing)write(data/L"item_directory_request.json",obj({{"owner_pid",num(GetCurrentProcessId())},{"at",num(epoch())},{"request_id",str(directoryRequestId)},{"row_id",str(directoryRowId)},{"item_id",field(row,"item_id")},{"item_name",field(row,"name")}}));
         }
     }else{directoryRowId.clear();directoryItemId.clear();directoryRequestId.clear();directoryText.clear();directoryShops=obj({});}
 }
@@ -1681,6 +1681,10 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             const auto watcher=read(data/L"contract_share_status.json");
             const double age=epoch()-watcher.numberOr("at");
             const bool fresh=watcher.numberOr("owner_pid")==GetCurrentProcessId()&&age>=0&&age<4;
+            const auto companion=read(data/L"companion_state.json");
+            const double companionAge=epoch()-companion.numberOr("written_at");
+            const bool companionFresh=companion.numberOr("owner_pid")==GetCurrentProcessId()&&companionAge>=0&&companionAge<4;
+            const auto& partyPeople=field(companion,"party_people").items;
             return obj({
                 {"prefs",obj({
                     {"enabled",boolean(flag(prefs,"enabled",false))},
@@ -1699,6 +1703,14 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
                     {"paused_reason",str(watcher.textOr("paused_reason"))},
                     {"error",str(watcher.textOr("error"))},
                     {"decision",str(watcher.textOr("decision"))}
+                })},
+                {"auto_share",obj({
+                    {"fresh",boolean(companionFresh)},
+                    {"enabled",boolean(companionFresh&&flag(companion,"party_auto_share",false))},
+                    {"due_at",num(companionFresh?companion.numberOr("party_auto_share_due"):0)},
+                    {"last_at",num(companionFresh?companion.numberOr("party_auto_share_last_at"):0)},
+                    {"party_member_count",num(companionFresh?partyPeople.size():0)},
+                    {"status",str(companionFresh?companion.textOr("party_auto_share_status"):"")}
                 })},
                 {"status_message",str(settingsWebNote)}
             });
@@ -1777,7 +1789,7 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
             }
             const bool extSync=dirExternalSync;dirExternalSync=false;
             Json outRows=arr();const Json* chosen=nullptr;
-            const size_t cap=std::min(size_t(300),cands.size());
+            const size_t cap=cands.size();
             for(size_t i=0;i<cap;++i){
                 const auto* r=cands[i];
                 const auto id=r->textOr("id");

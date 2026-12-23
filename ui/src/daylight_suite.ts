@@ -1,4 +1,6 @@
 import { DaylightViewController } from './daylight_view';
+import { rotate } from './daylight_math';
+import catalogue from './data/daylight_catalogue.json';
 import { InMemoryDesktopBridge } from './bridge';
 
 export interface DaylightSuiteResult {
@@ -14,6 +16,9 @@ export interface DaylightSuiteResult {
   daylight_timeline_rendered: boolean;
   preference_command_sent: boolean;
   observation_modal_flow_works: boolean;
+  showlocation_coordinate_forecast_works: boolean;
+  light_change_countdown_rendered: boolean;
+  live_environment_readings_rendered: boolean;
   failures: string[];
 }
 
@@ -36,6 +41,29 @@ export async function runDaylightRegressionSuite(root: HTMLElement): Promise<Day
   const initialSiteOrison = siteSelect?.value === 'Orison';
   if (!initialSiteOrison) failures.push(`Initial site expected Orison, got: ${siteSelect?.value}`);
 
+  const initialBodyRecord = catalogue.bodies.find((row) => row.name === 'Crusader');
+  const initialSite = catalogue.sites.find((row) => row.name === 'Orison' && row.body === 'Crusader');
+  let showlocationCoordinateForecastWorks = false;
+  if (initialBodyRecord && initialSite) {
+    const world = rotate(initialBodyRecord.quaternion, initialSite.coordinates_km)
+      .map((value, index) => (value + initialBodyRecord.center_km[index]) * 1000);
+    const input = root.querySelector<HTMLInputElement>('#dl-coordinate-input');
+    const apply = root.querySelector<HTMLButtonElement>('#dl-coordinate-apply');
+    if (input && apply) {
+      input.value = `Coordinates: x:${world[0]} y:${world[1]} z:${world[2]}`;
+      apply.click();
+      showlocationCoordinateForecastWorks = Boolean(
+        root.querySelector('#dl-coordinate-status')?.textContent?.includes('Forecasting at') &&
+        root.querySelector('#dl-coordinate-clear') &&
+        root.querySelector('.ss-hero-status-tag'),
+      );
+      if (!showlocationCoordinateForecastWorks) failures.push('Pasted /showlocation coordinates did not produce a custom-site forecast');
+      root.querySelector<HTMLButtonElement>('#dl-coordinate-clear')?.click();
+    }
+  } else {
+    failures.push('Could not load the Crusader / Orison coordinate fixture for /showlocation coverage');
+  }
+
   // 3. Changing body updates sites
   let bodyChangeUpdatesSites = false;
   if (bodySelect && siteSelect) {
@@ -51,6 +79,18 @@ export async function runDaylightRegressionSuite(root: HTMLElement): Promise<Day
   const statusTag = root.querySelector('.ss-hero-status-tag')?.textContent?.trim();
   const solarForecastRendered = Boolean(statusTag && (statusTag.includes('DAYLIGHT') || statusTag.includes('NIGHT')));
   if (!solarForecastRendered) failures.push('Solar status tag not rendered in hero section');
+
+  const lightChangeText = root.querySelector('.ss-dl-decision')?.textContent?.trim() ?? '';
+  const lightChangeCountdownRendered = /ends in|no sunrise|no sunset/i.test(lightChangeText);
+  if (!lightChangeCountdownRendered) failures.push('Plain-language light-change countdown not rendered');
+
+  controller.updateFromDaylightState(undefined, {
+    connected: true,
+    environment: { external_temperature_c: -24.5, ambient_radiation_rate: 0.0125, breathable_atmosphere: false },
+  });
+  const liveEnvironmentText = root.querySelector('#dl-weather-live')?.textContent ?? '';
+  const liveEnvironmentReadingsRendered = liveEnvironmentText.includes('-24.5 °C') && liveEnvironmentText.includes('Air not breathable');
+  if (!liveEnvironmentReadingsRendered) failures.push('Live environmental telemetry was not shown on the forecast page');
 
   // 5. Timeline SVG rendered
   const timelineSvg = root.querySelector('.ss-timeline-svg');
@@ -146,6 +186,9 @@ export async function runDaylightRegressionSuite(root: HTMLElement): Promise<Day
     daylight_timeline_rendered: daylightTimelineRendered,
     preference_command_sent: preferenceCommandSent,
     observation_modal_flow_works: observationModalFlowWorks,
+    showlocation_coordinate_forecast_works: showlocationCoordinateForecastWorks,
+    light_change_countdown_rendered: lightChangeCountdownRendered,
+    live_environment_readings_rendered: liveEnvironmentReadingsRendered,
     failures,
   };
 }

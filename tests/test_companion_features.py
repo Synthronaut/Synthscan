@@ -388,31 +388,55 @@ class PartyContractShareTests(unittest.TestCase):
         with patch('time.sleep'):
             res=client.share_party_contracts(CONTEXT,confirmed=True)
         self.assertEqual(res['active'],2);self.assertEqual(res['shared'],2);self.assertEqual(res['members'],2)
+        self.assertEqual(res['mission_ids'],['m-1','m-2']);self.assertEqual(res['party_ids'],[PLAYER_PREFIX+'2',PLAYER_PREFIX+'3'])
         self.assertEqual(calls,[('QueryActiveMissions',False,''),('ShareMission',True,'m-1'),('ShareMission',True,'m-2')])
 
-    def test_auto_share_toggle_schedules_jittered_interval_and_runs_in_tick(self):
+    def test_share_party_contracts_can_target_only_new_missions_and_party_members(self):
+        class UrnList(list):
+            def extend(self,vals):super().extend(vals)
+        client=object.__new__(PlayerClient);client.account=SimpleNamespace(subject=PLAYER_PREFIX+'1');client.scope=Mock()
+        client.message=lambda domain,name:lambda:SimpleNamespace(mission_id='',owner_urn='',player_urns=UrnList())
+        calls=[]
+        client.call=lambda domain,service,method,req,confirmed=False:calls.append((method,req.mission_id,list(req.player_urns),confirmed))
+        res=client.share_party_contracts(CONTEXT,confirmed=True,mission_ids=['m-new'],party_ids=[PLAYER_PREFIX+'3'])
+        self.assertEqual(calls,[('ShareMission','m-new',[PLAYER_PREFIX+'3'],True)])
+        self.assertEqual(res['mission_ids'],['m-new']);self.assertEqual(res['party_ids'],[PLAYER_PREFIX+'3'])
+
+    def test_auto_share_shares_on_new_contract_or_party_member_only(self):
         with tempfile.TemporaryDirectory() as d:
+            active=[['m-1']];party=[[PLAYER_PREFIX+'1',PLAYER_PREFIX+'2']];party_at=[1000];share_calls=[]
             def fake_social(kind,*args,**kwargs):
                 if kind=='relationships':
-                    return dict(self_id=PLAYER_PREFIX+'1',party=[PLAYER_PREFIX+'1',PLAYER_PREFIX+'2'],party_at=1584)
-                return dict(status='Shared 1 of 1 active contract(s) with 1 party member(s).',shared=1,active=1,members=1,at=1600)
+                    return dict(self_id=PLAYER_PREFIX+'1',party=list(party[0]),party_at=party_at[0])
+                if kind=='active_missions':return list(active[0])
+                if kind=='share_party_contracts':
+                    share_calls.append(dict(kwargs))
+                    mids=list(kwargs.get('mission_ids') if kwargs.get('mission_ids') is not None else active[0])
+                    recipients=list(kwargs.get('party_ids') or [])
+                    return dict(status=f'Shared {len(mids)} active contract(s) with {len(recipients)} party member(s).',shared=len(mids),active=len(mids),members=len(recipients),mission_ids=mids,party_ids=recipients,at=1600)
             social=Mock(side_effect=fake_social)
             service=CompanionService(d,42,social=social,pool=ImmediatePool())
             try:
                 service.session='sess-1';service.context=dict(CONTEXT,session_token='sess-1')
                 service.relationships=dict(self_id=PLAYER_PREFIX+'1',party=[PLAYER_PREFIX+'1',PLAYER_PREFIX+'2'],party_at=1000)
-                with patch('random.uniform',return_value=585.0):
-                    service.command(dict(id='cmd-auto',owner_pid=42,at=1000,session_token='sess-1',action='set_auto_share_contracts',enabled=True),1000)
+                service.command(dict(id='cmd-auto',owner_pid=42,at=1000,session_token='sess-1',action='set_auto_share_contracts',enabled=True),1000)
                 self.assertTrue(service.party_auto_share)
-                self.assertAlmostEqual(service.party_auto_share_due,1585.0)
+                self.assertEqual(len(share_calls),1)
+                self.assertEqual(share_calls[0]['party_ids'],[PLAYER_PREFIX+'2'])
                 service.relationships_due=2000
-                service.relationships['party_at']=1580
-                service.tick(dict(CONTEXT,session_token='sess-1'),False,1584)
-                self.assertFalse(any(c.args[0]=='share_party_contracts' for c in social.call_args_list))
-                with patch('random.uniform',return_value=612.0):
-                    service.tick(dict(CONTEXT,session_token='sess-1'),False,1586)
-                self.assertTrue(any(c.args[0]=='share_party_contracts' for c in social.call_args_list))
-                self.assertAlmostEqual(service.party_auto_share_due,1586+612.0)
+                service.tick(dict(CONTEXT,session_token='sess-1'),False,1001)
+                active[0]=['m-1','m-2']
+                service.tick(dict(CONTEXT,session_token='sess-1'),False,1061)
+                service.tick(dict(CONTEXT,session_token='sess-1'),False,1062)
+                self.assertEqual(share_calls[-1]['mission_ids'],{'m-2'})
+                self.assertEqual(share_calls[-1]['party_ids'],[PLAYER_PREFIX+'2'])
+                party[0]=[PLAYER_PREFIX+'1',PLAYER_PREFIX+'2',PLAYER_PREFIX+'3']
+                party_at[0]=1120
+                service.relationships_due=1120
+                service.tick(dict(CONTEXT,session_token='sess-1'),False,1120)
+                service.tick(dict(CONTEXT,session_token='sess-1'),False,1121)
+                self.assertEqual(share_calls[-1]['mission_ids'],{'m-1','m-2'})
+                self.assertEqual(share_calls[-1]['party_ids'],[PLAYER_PREFIX+'3'])
             finally:service.close()
 
 

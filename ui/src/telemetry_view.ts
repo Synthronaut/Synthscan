@@ -172,6 +172,12 @@ export class TelemetryViewController {
   private renderSkeleton(): void {
     this.root.innerHTML = `
       <div class="ss-telem-deck">
+        <nav class="ss-telem-page-tabs" role="tablist" aria-label="Telemetry sections">
+          <button type="button" class="ss-telem-page-tab is-active" data-telem-page="hardware" role="tab" aria-selected="true">Hardware Monitor</button>
+          <button type="button" class="ss-telem-page-tab" data-telem-page="game" role="tab" aria-selected="false">Game Telemetry</button>
+          <button type="button" class="ss-telem-page-tab" data-telem-page="changes" role="tab" aria-selected="false">Changes &amp; Results</button>
+        </nav>
+        <div class="ss-telem-page" data-telem-page-content="hardware" role="tabpanel">
         <div class="ss-telem-scanline" aria-hidden="true"></div>
 
         <!-- Hardware Monitor Header -->
@@ -185,8 +191,6 @@ export class TelemetryViewController {
 
         <!-- 6 MFD Radial Gauges -->
         <section id="ss-telem-gauges" class="ss-telem-gauges"></section>
-
-        <section id="ss-telem-game-state" class="ss-telem-panel" aria-label="Live Star Citizen game state"></section>
 
         <!-- Multi-Channel Oscilloscope -->
         <section class="ss-telem-panel ss-telem-scope-panel">
@@ -265,6 +269,25 @@ export class TelemetryViewController {
 
           <div id="ss-telem-matrix-body" class="ss-telem-matrix-body"></div>
         </section>
+        </div>
+        <div class="ss-telem-page" data-telem-page-content="game" role="tabpanel" hidden>
+          <section id="ss-telem-game-state" class="ss-telem-panel" aria-label="Live Star Citizen game state"></section>
+        </div>
+        <div class="ss-telem-page" data-telem-page-content="changes" role="tabpanel" hidden>
+          <section class="ss-telem-panel">
+            <div class="ss-telem-panel-head"><div><div class="ss-telem-kicker">CONFIGURATION JOURNAL</div><h3 class="ss-telem-panel-title">Log a Game Change</h3></div></div>
+            <div class="ss-telem-change-form">
+              <label>Setting<select id="ss-telem-change-setting" class="ss-select"><option>Graphics renderer</option><option>Graphics preset</option><option>Resolution</option><option>Upscaling</option><option>Driver</option><option>Game patch</option><option>Other</option></select></label>
+              <label>Before<input id="ss-telem-change-before" class="ss-input" maxlength="80" placeholder="Vulkan" /></label>
+              <label>After<input id="ss-telem-change-after" class="ss-input" maxlength="80" placeholder="DirectX 11" /></label>
+              <label class="ss-telem-change-note-field">Note<input id="ss-telem-change-note" class="ss-input" maxlength="240" placeholder="Optional context" /></label>
+              <button id="ss-telem-log-change-btn" type="button" class="ss-btn ss-btn-accent">Log Change</button>
+            </div>
+            <p class="ss-telem-change-caveat">Results show observed performance and crash counts for each period. They cannot prove a setting caused the difference; patch, driver, location and play conditions can also affect results.</p>
+          </section>
+          <section class="ss-telem-panel"><div class="ss-telem-panel-head"><div><div class="ss-telem-kicker">OBSERVATION WINDOWS</div><h3 class="ss-telem-panel-title">Performance &amp; Crash Comparison</h3></div></div><div id="ss-telem-change-results"></div></section>
+          <section class="ss-telem-panel"><div class="ss-telem-panel-head"><div><div class="ss-telem-kicker">LOCAL HISTORY</div><h3 class="ss-telem-panel-title">Logged Changes</h3></div></div><div id="ss-telem-change-list" class="ss-telem-change-list"></div></section>
+        </div>
       </div>
     `;
 
@@ -288,6 +311,29 @@ export class TelemetryViewController {
     this.root.addEventListener('click', (ev) => {
       const target = ev.target as HTMLElement | null;
       if (!target) return;
+
+      const pageBtn = target.closest<HTMLButtonElement>('[data-telem-page]');
+      if (pageBtn) {
+        const page = pageBtn.dataset.telemPage;
+        this.root.querySelectorAll<HTMLButtonElement>('[data-telem-page]').forEach((button) => {
+          const active = button === pageBtn;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-selected', String(active));
+        });
+        this.root.querySelectorAll<HTMLElement>('[data-telem-page-content]').forEach((panel) => {
+          panel.hidden = panel.dataset.telemPageContent !== page;
+        });
+        return;
+      }
+      if (target.closest('#ss-telem-log-change-btn')) {
+        const setting = this.root.querySelector<HTMLSelectElement>('#ss-telem-change-setting')?.value || '';
+        const before = this.root.querySelector<HTMLInputElement>('#ss-telem-change-before')?.value.trim() || '';
+        const after = this.root.querySelector<HTMLInputElement>('#ss-telem-change-after')?.value.trim() || '';
+        const note = this.root.querySelector<HTMLInputElement>('#ss-telem-change-note')?.value.trim() || '';
+        if (!after) { this.callbacks.onNotice?.('Enter the new setting value before logging the change.'); return; }
+        void this.send({ action: 'telemetry_log_change', setting, before, after, note }, 'Logging change and starting a new measurement period…');
+        return;
+      }
 
       const tabBtn = target.closest<HTMLButtonElement>('[data-matrix-tab]');
       if (tabBtn) {
@@ -487,11 +533,33 @@ export class TelemetryViewController {
     this.renderGauges();
     this.renderOscilloscope();
     this.renderCrashLog();
+    this.renderChangeJournal();
     this.renderComparator();
     this.renderMatrix();
     if (telemetry.sources?.action_note) {
       this.statusNoteEl.textContent = telemetry.sources.action_note;
     }
+  }
+
+  private renderChangeJournal(): void {
+    const resultHost = this.root.querySelector<HTMLElement>('#ss-telem-change-results');
+    const listHost = this.root.querySelector<HTMLElement>('#ss-telem-change-list');
+    if (!resultHost || !listHost) return;
+    const comparison = this.state?.comparison;
+    const configs = comparison?.configurations ?? [];
+    const changes = comparison?.changes ?? [];
+    const metric = (v: number | null | undefined, suffix = '') => v == null || !Number.isFinite(v) ? '—' : `${v.toFixed(1)}${suffix}`;
+    resultHost.innerHTML = configs.length ? `<div class="ss-telem-config-grid">${configs.map((c) => `
+      <article class="ss-telem-config-card ${c.active ? 'is-active' : ''}">
+        <div class="ss-telem-config-name">${esc(c.label)}${c.active ? ' <span>ACTIVE</span>' : ''}</div>
+        <div class="ss-telem-config-meta">${fmtDuration(c.duration_s || 0)} observed · ${esc(c.samples || 0)} samples${c.patch ? ` · Patch ${esc(c.patch)}` : ''}</div>
+        <div class="ss-telem-config-metrics">
+          <div><span>Avg FPS</span><strong>${metric(c.avg_fps)}</strong></div><div><span>Avg 1% low</span><strong>${metric(c.avg_1pct_fps)}</strong></div>
+          <div><span>Avg frame time</span><strong>${metric(c.avg_frametime_ms, ' ms')}</strong></div><div><span>Avg RTT</span><strong>${metric(c.avg_rtt_ms, ' ms')}</strong></div>
+          <div><span>Crashes recorded</span><strong>${esc(c.crashes ?? 0)}</strong></div><div><span>Crash rate</span><strong>${c.crashes_per_hour == null ? 'Needs 1h exposure' : metric(c.crashes_per_hour, ' / h')}</strong></div>
+        </div>
+      </article>`).join('')}</div>` : '<div class="ss-telem-empty">Performance periods begin when you launch the game. Log a change to start a new period; later sessions build the comparison.</div>';
+    listHost.innerHTML = changes.length ? changes.map((c) => `<article class="ss-telem-change-row"><time>${esc(new Date(c.at * 1000).toLocaleString())}</time><strong>${esc(c.setting)}:</strong><span>${esc(c.before || 'Unknown')} → ${esc(c.after)}</span>${c.patch ? `<span>Patch ${esc(c.patch)}</span>` : ''}${c.note ? `<p>${esc(c.note)}</p>` : ''}</article>`).join('') : '<div class="ss-telem-empty">No changes logged yet. Record renderer, graphics, resolution, driver or patch changes here.</div>';
   }
 
   private renderGameState(): void {
@@ -584,7 +652,7 @@ export class TelemetryViewController {
   }
 
   private renderCrashLog(): void {
-    const crashes: TelemetryCrashEntry[] = [...(this.state?.crashes ?? [])].reverse();
+    const crashes: TelemetryCrashEntry[] = [...(this.state?.crashes ?? [])].sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, 30);
     this.crashBadgeEl.textContent = crashes.length === 0 ? '0 RECORDED' : `${crashes.length} RECORDED`;
     this.crashBadgeEl.className = `ss-telem-mini-pill ${crashes.length > 0 ? 'is-mem' : ''}`;
     if (crashes.length === 0) {
@@ -683,7 +751,6 @@ export class TelemetryViewController {
     const running = Boolean(s?.game_running);
     const activity = ctx.activity || (running ? 'In Verse' : 'Game Closed');
     const location = ctx.location || '--';
-    const ship = ctx.ship && ctx.ship !== '--' ? ctx.ship : 'No Active Vessel';
     const shard = ctx.shard_name && ctx.shard_name !== '--'
       ? `${ctx.shard_name}${ctx.region && ctx.region !== '--' ? ` · ${ctx.region}` : ''}`
       : 'No Shard Joined';
@@ -715,7 +782,6 @@ export class TelemetryViewController {
           ${ctx.jurisdiction && ctx.jurisdiction !== '--' ? `<span class="ss-telem-juris">${esc(ctx.jurisdiction)}</span>` : ''}
         </div>
         <div class="ss-telem-hero-meta">
-          <span><strong>VESSEL:</strong> ${esc(ship)}</span>
           <span><strong>SHARD:</strong> ${esc(shard)}</span>
           ${members !== null && members !== undefined ? `<span><strong>SHARD GROUP:</strong> ${esc(members)} pilots</span>` : ''}
           ${live.gpu_name ? `<span><strong>GPU:</strong> ${esc(live.gpu_name)}</span>` : ''}

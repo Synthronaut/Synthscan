@@ -306,6 +306,8 @@ def run(data_dir,owner,native=None):
     updates=DataUpdateService(directory,exclusive=True)
     from pc_telemetry import TelemetryMonitor, launch_scheduled_helper
     telemetry=TelemetryMonitor(directory,game_dir=Path(service.reader.log_path).parent)
+    from telemetry_change_journal import TelemetryChangeJournal
+    change_journal=TelemetryChangeJournal(directory)
     from patch_version import PlayHistoryTracker
     play_history=PlayHistoryTracker(directory,game_dir=Path(service.reader.log_path).parent)
     from spawn_status import SpawnStatusService
@@ -509,6 +511,15 @@ def run(data_dir,owner,native=None):
                             telemetry.ledger.reset()
                             telemetry.session_by_location.clear();telemetry.session_by_activity.clear();telemetry.session_by_ship.clear()
                             telemetry._action_note='Telemetry comparison history cleared.'
+                        elif taction=='telemetry_log_change':
+                            try:
+                                change=change_journal.add_change(
+                                    str(tcmd.get('setting') or ''), str(tcmd.get('before') or ''),
+                                    str(tcmd.get('after') or ''), str(tcmd.get('note') or ''),
+                                    at=now_tick, patch=str(updates.local.get('patch') or ''))
+                                telemetry._action_note=f"Logged {change['setting']}: {change['before'] or 'unknown'} → {change['after']}."
+                            except ValueError as exc:
+                                telemetry._action_note=str(exc)
                         elif taction=='telemetry_export':
                             export_path=Path(str(tcmd.get('path') or (directory/'telemetry_export.csv')))
                             export_path.write_text(telemetry.ledger.export_csv(),encoding='utf-8')
@@ -559,11 +570,18 @@ def run(data_dir,owner,native=None):
                     frame_status=frame_status,
                     network_status=net_status,
                 )
+                sample=telem_state['timeline'][-1] if telem_state['timeline'] else {'t':now_tick}
+                change_journal.record_sample(sample, bool(games), str(updates.local.get('patch') or ''))
+                change_journal.observe_crashes(telemetry.crashes.crashes)
+                telem_state['comparison'].update(change_journal.summary())
+                if state.get('session_token'):
+                    service.sessions.record_pc_sample(telem_state.get('live') or {}, observed_at=now_tick)
                 if tcmd and tcmd.get('action')=='telemetry_snapshot' and tcmd.get('owner_pid')==owner:
                     snap_point=telem_state['timeline'][-1] if telem_state['timeline'] else {'t':now_tick}
                     telemetry.ledger.add_snapshot(str(tcmd.get('label') or ''),snap_point,patch=str(updates.local.get('patch') or ''))
                     telemetry._action_note='Benchmark snapshot recorded.'
                     telem_state['comparison']=telemetry.ledger.summary()
+                    telem_state['comparison'].update(change_journal.summary())
                     telem_state['sources']['action_note']=telemetry._action_note
                 hud_map=state.get('hud_state')
                 if isinstance(hud_map,dict):

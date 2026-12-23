@@ -298,7 +298,15 @@ def build_inventory_index(knick_knacks_state: dict) -> dict:
         return dict(by_station=by_station, global_lots=global_lots, station_systems=station_systems, synced=False)
 
     items = knick_knacks_state.get('items') or []
-    synced = bool(knick_knacks_state.get('status') == 'ok' or items or knick_knacks_state.get('updated_at'))
+    # Cached rows are useful for review, but they cannot support a current
+    # "can craft now" answer after an account read failed.
+    synced = bool(
+        knick_knacks_state.get('status') == 'ok'
+        and knick_knacks_state.get('sync_status') not in ('error', 'offline')
+        and not knick_knacks_state.get('stale')
+    )
+    if not synced:
+        return dict(by_station=by_station, global_lots=global_lots, station_systems=station_systems, synced=False)
 
     for row in items:
         if not isinstance(row, dict):

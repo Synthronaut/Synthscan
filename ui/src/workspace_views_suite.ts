@@ -292,6 +292,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
           confirmed: 2,
           decision: 'Watching for prompts',
         },
+        auto_share: { fresh: true, enabled: false, party_member_count: 2, status: 'Automatic sharing is off.' },
       },
     },
   });
@@ -305,6 +306,16 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       accSection.textContent?.includes('WATCHING') &&
       bridge.commands.some((c) => c.action === 'acceptance_save_prefs' && c.party_enabled === true) &&
       accSection.textContent?.includes('Generic r_DisplayInfo, population and HUD OCR are retired'),
+  );
+
+  const autoShareCb = accSection.querySelector<HTMLInputElement>('[data-auto-share="true"]')!;
+  autoShareCb.checked = true;
+  autoShareCb.dispatchEvent(new Event('change', { bubbles: true }));
+  checks.auto_share_is_in_automations = Boolean(
+    autoShareCb &&
+      accSection.textContent?.includes('Automatically re-share active contracts with your party') &&
+      bridge.commands.some((c) => c.action === 'set_auto_share_contracts' && c.enabled === true) &&
+      !root.querySelector('#party-auto-share-checkbox'),
   );
 
   // Switch to Rock Bookmarks

@@ -20,10 +20,14 @@ LOG = logging.getLogger(__name__)
 
 
 def _ensure_grpc_paths():
-    for rel in ("third_party/python_services", "third_party/sc_telemetry"):
-        p = str(ROOT / rel)
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    # Resolve grpcio from the app runtime before exposing python_services.
+    # That directory contains generated service protos plus a source-only
+    # grpc package without grpc._cython.cygrpc; putting it first shadows the
+    # compiled grpcio wheel and makes the telemetry stream unavailable.
+    import grpc  # noqa: F401
+    p = str(ROOT / "third_party/sc_telemetry")
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 
 def load_passphrase(data_dir=None):
@@ -148,6 +152,17 @@ def extract_snapshot(frame, observed_at=None):
             d = g.debug
             if d.fps > 0:
                 out["client_fps"] = round(float(d.fps), 1)
+            if getattr(d, "frame_time_ms", 0) > 0:
+                out["client_frame_ms"] = round(float(d.frame_time_ms), 2)
+            if getattr(d, "main_thread_ms", 0) > 0:
+                out["main_thread_ms"] = round(float(d.main_thread_ms), 2)
+            if getattr(d, "render_thread_ms", 0) > 0:
+                out["render_thread_ms"] = round(float(d.render_thread_ms), 2)
+            if getattr(d, "gpu_ms", 0) > 0:
+                out["gpu_ms"] = round(float(d.gpu_ms), 2)
+            if d.HasField("vram"):
+                out["vram_used_mb"] = int(d.vram.used_mb)
+                out["vram_budget_mb"] = int(d.vram.budget_mb)
             if d.universe_time_unix_ms:
                 out["universe_time_unix_ms"] = int(d.universe_time_unix_ms)
             if d.HasField("shard_id") and d.shard_id:
@@ -159,10 +174,15 @@ def extract_snapshot(frame, observed_at=None):
                 out["ping_ms"] = round(float(net.ping_ms), 1)
                 out["loss_pct"] = round(float(net.packet_loss_percent), 2)
                 out["bwin_kbps"] = round(float(net.bits_per_second_in) / 1000.0, 1)
+                out["bwout_kbps"] = round(float(getattr(net, "bits_per_second_out", 0)) / 1000.0, 1)
             if d.HasField("server"):
                 srv = d.server
                 out["server_fps"] = round(float(srv.fps), 1)
                 out["server_hitch_count"] = int(srv.hitch_count)
+                if getattr(srv, "min_frame_time_ms", 0) > 0:
+                    out["server_min_frame_ms"] = round(float(srv.min_frame_time_ms), 2)
+                if getattr(srv, "max_frame_time_ms", 0) > 0:
+                    out["server_max_frame_ms"] = round(float(srv.max_frame_time_ms), 2)
     if frame.HasField("actor"):
         st = frame.actor.state
         if st.player_name:
@@ -197,6 +217,13 @@ def extract_snapshot(frame, observed_at=None):
             out["vitals"] = {key: dict(current=value.current, maximum=value.max)
                              for field, value in vitals.ListFields()
                              if (key := field.name) in ("health", "oxygen", "hunger", "thirst", "body_temperature")}
+        if frame.actor.HasField("environment"):
+            environment = frame.actor.environment
+            out["environment"] = {
+                "external_temperature_c": float(environment.external_temperature),
+                "ambient_radiation_rate": float(environment.ambient_radiation_rate),
+                "breathable_atmosphere": bool(environment.breathable_atmosphere),
+            }
     if frame.HasField("vehicle") and frame.vehicle.HasField("state"):
         out["vehicle"] = vehicle_readings(frame.vehicle.state)
     return out

@@ -1,4 +1,6 @@
 import tempfile
+import subprocess
+import sys
 import time
 import unittest
 from pathlib import Path
@@ -18,6 +20,15 @@ class _Msg:
 
 
 class ScTelemetryTests(unittest.TestCase):
+    def test_grpcio_wheel_is_loaded_before_service_proto_path(self):
+        root = Path(__file__).resolve().parents[1]
+        code = ('from sc_telemetry import _ensure_grpc_paths; _ensure_grpc_paths(); '
+                'import grpc; print(grpc.__file__)')
+        result = subprocess.run([sys.executable, '-B', '-c', code], cwd=root,
+                                check=True, capture_output=True, text=True)
+        self.assertNotIn(str(root / 'third_party' / 'python_services' / 'grpc').casefold(),
+                         result.stdout.casefold())
+
     def test_passphrase_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp:
             save_passphrase(tmp, "juniper-tundra-triton")
@@ -41,11 +52,17 @@ class ScTelemetryTests(unittest.TestCase):
         state.location.jurisdiction.display_name = "Test"
         state.tracked_contract.details.current_objective.text = "Deliver"
         frame.actor.vitals.health.current = 78
+        frame.actor.environment.external_temperature = -24.5
+        frame.actor.environment.ambient_radiation_rate = 0.0125
+        frame.actor.environment.breathable_atmosphere = False
         frame.vehicle.state.shields.level = 0.5
         snap = extract_snapshot(frame)
         self.assertEqual(snap["location"], "Levski")
         self.assertEqual(snap["jurisdiction"], "Test")
         self.assertEqual(snap["vitals"]["health"]["current"], 78)
+        self.assertEqual(snap["environment"]["external_temperature_c"], -24.5)
+        self.assertAlmostEqual(snap["environment"]["ambient_radiation_rate"], 0.0125, places=6)
+        self.assertFalse(snap["environment"]["breathable_atmosphere"])
         self.assertEqual(snap["contract"]["objective"], "Deliver")
         self.assertEqual(snap["vehicle"]["shields"], 0.5)
         state.location.Clear()
@@ -66,8 +83,9 @@ class ScTelemetryTests(unittest.TestCase):
                     universe_time_unix_ms=1700000000000,
                     shard_id="pub_use1b_1234",
                     shard_name="us-east-1b-1234",
-                    network=_Msg(ping_ms=34.2, packet_loss_percent=0.5, bits_per_second_in=256000),
-                    server=_Msg(fps=29.8, hitch_count=1),
+                    network=_Msg(ping_ms=34.2, packet_loss_percent=0.5, bits_per_second_in=256000, bits_per_second_out=64000),
+                    server=_Msg(fps=29.8, hitch_count=1, min_frame_time_ms=30, max_frame_time_ms=55),
+                    frame_time_ms=11.5, main_thread_ms=9.0, render_thread_ms=8.0, gpu_ms=7.0,
                 ),
             ),
             actor=_Msg(
@@ -85,7 +103,14 @@ class ScTelemetryTests(unittest.TestCase):
         self.assertEqual(snap["ping_ms"], 34.2)
         self.assertEqual(snap["loss_pct"], 0.5)
         self.assertEqual(snap["bwin_kbps"], 256.0)
+        self.assertEqual(snap["bwout_kbps"], 64.0)
         self.assertEqual(snap["client_fps"], 87.4)
+        self.assertEqual(snap["client_frame_ms"], 11.5)
+        self.assertEqual(snap["main_thread_ms"], 9.0)
+        self.assertEqual(snap["render_thread_ms"], 8.0)
+        self.assertEqual(snap["gpu_ms"], 7.0)
+        self.assertEqual(snap["server_min_frame_ms"], 30.0)
+        self.assertEqual(snap["server_max_frame_ms"], 55.0)
         self.assertEqual(snap["shard_id"], "pub_use1b_1234")
         self.assertEqual(snap["shard_name"], "us-east-1b-1234")
         self.assertEqual(snap["location"], "Levski")

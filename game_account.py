@@ -90,6 +90,9 @@ class OwnAccount:
     def __init__(self):
         from account_permission import require_account_access
         require_account_access()
+        # Load the runtime's compiled grpcio wheel before adding the generated
+        # service source directory, which has an incomplete grpc package.
+        import grpc  # noqa: F401
         sys.path.insert(0, str(ROOT / 'third_party/python_services'))
         from installation import reference_paths
         paths=reference_paths();game=paths['game']
