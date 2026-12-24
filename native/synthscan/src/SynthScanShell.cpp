@@ -1392,13 +1392,13 @@ Json sessionAlertSnapshot(){
 void updateSessionRail(){
     HWND game=SCMiner::ScreenCapture::gameWindow();HWND fg=GetForegroundWindow();
     bool focused=game&&fg&&(fg==game||GetAncestor(fg,GA_ROOT)==game)&&!IsIconic(game);
-    bool desktopInteraction=game&&fg==GetShellWindow()&&IsWindowVisible(game)&&!IsIconic(game);
+    bool gameOnScreen=game&&IsWindowVisible(game)&&!IsIconic(game);
     RECT rect{};bool hasRect=game&&GetWindowRect(game,&rect)&&rect.right-rect.left>=600&&rect.bottom-rect.top>=360;
     Json hardware=read(data/L"telemetry_state.json",1024*1024);
     const double hwStamp=hardware.numberOr("written_at");
     if(hwStamp<=0||epoch()-hwStamp<0||epoch()-hwStamp>5)hardware=obj({{"live",obj()}});
     bool railEnabled=showSession&&HudModules::installed(releaseConfig(),"server_hud",true);
-    sessionRail.update(state,hardware,sessionAlertSnapshot(),railEnabled,focused,desktopInteraction,hasRect?&rect:nullptr);
+    sessionRail.update(state,hardware,sessionAlertSnapshot(),railEnabled,focused,gameOnScreen,hasRect?&rect:nullptr);
 }
 
 void timer(){
@@ -2886,8 +2886,8 @@ int uiTest(const std::string& directory){
     Json railHardware=obj({{"written_at",num(epoch())},{"live",obj({{"cpu_pct",num(34.5)},{"gpu_pct",num(72.1)},{"ram_used_mb",num(8192)},{"ram_total_mb",num(32768)},{"vram_used_mb",num(11264)},{"gpu_temp_c",num(61)},{"gpu_power_w",num(238)}})}});
     Json railAlerts=obj({{"count",num(3)},{"items",railItems}});RECT railRect{work.left,work.top,work.right,work.bottom};
     bool minerWasVisible=IsWindowVisible(gui.windowHandle())!=FALSE;ShowWindow(gui.windowHandle(),SW_HIDE);
-    sessionRail.update(railState,railHardware,railAlerts,true,true,false,&railRect);gui.processMessages();Sleep(100);gui.processMessages();
-    sessionRail.update(railState,railHardware,railAlerts,true,true,false,&railRect);gui.processMessages();
+    sessionRail.update(railState,railHardware,railAlerts,true,true,true,&railRect);gui.processMessages();Sleep(100);gui.processMessages();
+    sessionRail.update(railState,railHardware,railAlerts,true,true,true,&railRect);gui.processMessages();
     bool railShown=sessionRail.visible();RECT railBounds{};GetWindowRect(sessionRail.windowHandle(),&railBounds);
     auto captureRail=[&](HWND target,const char* name){
         RECT bounds{};GetWindowRect(target,&bounds);int width=bounds.right-bounds.left,height=bounds.bottom-bounds.top;if(width<=0||height<=0)return false;
@@ -2898,12 +2898,13 @@ int uiTest(const std::string& directory){
         DeleteObject(bitmap);DeleteDC(mem);ReleaseDC(nullptr,screen);return saved;
     };
     bool railShot=railShown&&captureRail(sessionRail.windowHandle(),"session_rail");
-    if(railShown){double sc=sessionRail.status().numberOr("scale_pct",100)/100.;SendMessageW(sessionRail.windowHandle(),WM_LBUTTONUP,0,MAKELPARAM(int(250*sc),int(36*sc)));gui.processMessages();Sleep(50);gui.processMessages();}
+    if(railShown){double sc=sessionRail.status().numberOr("scale_pct",100)/100.;SendMessageW(sessionRail.windowHandle(),WM_LBUTTONUP,0,MAKELPARAM(int(238*sc),int(32*sc)));gui.processMessages();Sleep(50);gui.processMessages();}
     bool panelShown=sessionRail.status().numberOr("panel")==1&&IsWindowVisible(sessionRail.panelHandle());
     bool panelShot=panelShown&&captureRail(sessionRail.panelHandle(),"session_rail_advanced");
-    sessionRail.focusChanged(false);sessionRail.update(railState,railHardware,railAlerts,true,false,false,&railRect);bool focusHide=!sessionRail.visible()&&!IsWindowVisible(sessionRail.panelHandle());
+    sessionRail.focusChanged(false);sessionRail.update(railState,railHardware,railAlerts,true,false,true,&railRect);bool visibleInBackground=sessionRail.visible()&&IsWindowVisible(sessionRail.panelHandle());
+    sessionRail.update(railState,railHardware,railAlerts,true,false,false,&railRect);bool hiddenWhenGameLeaves=!sessionRail.visible()&&!IsWindowVisible(sessionRail.panelHandle());
     RECT railClient{};GetClientRect(sessionRail.windowHandle(),&railClient);
-    write(std::filesystem::u8path(directory)/"session_rail_ui_test.json",obj({{"fixed_width",boolean(railBounds.right-railBounds.left==1182&&railClient.right==1182)},{"width",num(railBounds.right-railBounds.left)},{"shown_in_game_focus",boolean(railShown)},{"rendered_rail",boolean(railShot)},{"fixed_advanced_panel",boolean(panelShown&&railShot&&panelShot)},{"hidden_on_focus_loss",boolean(focusHide)}}));
+    write(std::filesystem::u8path(directory)/"session_rail_ui_test.json",obj({{"fixed_width",boolean(railBounds.right-railBounds.left==1182&&railClient.right==1182)},{"width",num(railBounds.right-railBounds.left)},{"shown_in_game_focus",boolean(railShown)},{"rendered_rail",boolean(railShot)},{"fixed_advanced_panel",boolean(panelShown&&railShot&&panelShot)},{"clickable_over_visible_background_game",boolean(visibleInBackground)},{"hidden_when_game_leaves_screen",boolean(hiddenWhenGameLeaves)}}));
     sessionRail.close();if(minerWasVisible)ShowWindow(gui.windowHandle(),SW_SHOWNOACTIVATE);
     isAutomatic=false;gui.toggleOverlayMode();
     // Module matrix fixture: real controls and rendering, isolated records only.

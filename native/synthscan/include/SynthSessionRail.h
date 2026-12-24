@@ -14,7 +14,7 @@ public:
     void initialize(HWND owner, std::filesystem::path data,
                     std::function<void()> toggleHud);
     void update(const Json& session, const Json& hardware, const Json& alerts,
-                bool enabled, bool gameForeground, bool desktopInteraction, const RECT* gameRect);
+                bool enabled, bool gameForeground, bool gameOnScreen, const RECT* gameRect);
     void focusChanged(bool gameForeground);
     void pollInput();
     void close();
