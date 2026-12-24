@@ -94,6 +94,39 @@ def load_catalog():
     return catalog
 
 
+def career_alerts_for_changes(changes, seen_ids, faction_names, now, baseline=False):
+    """Create fresh rank alerts from measured before/after changes only."""
+    events = []
+    for change in changes:
+        promo = change.get('promotion') if isinstance(change, dict) else None
+        change_id = str(change.get('id') or '') if isinstance(change, dict) else ''
+        if not isinstance(promo, dict) or not change_id or change_id in seen_ids:
+            continue
+        seen_ids.add(change_id)
+        if baseline:
+            continue
+        try:
+            at = float(change.get('end') or now)
+        except (TypeError, ValueError):
+            continue
+        if not 0 <= now - at <= 60:
+            continue
+        entity, _, scope = str(change.get('track', '')).partition('|')
+        faction = str(faction_names.get(entity) or entity or 'Unknown faction')
+        old_rank = str(promo.get('previous_rank') or 'Unranked')
+        new_rank = str(promo.get('rank') or 'New rank')
+        threshold = promo.get('threshold')
+        detail = f"{faction}: {old_rank} → {new_rank}"
+        if isinstance(threshold, (int, float)):
+            detail += f" · {int(threshold):,} reputation threshold"
+        if scope:
+            detail += f" · {scope}"
+        events.append(dict(id='rank-'+change_id, kind='rank_up', category='career', at=at,
+                           title='Reputation rank increased', detail=detail, faction=faction,
+                           previous_rank=old_rank, rank=new_rank, threshold=threshold))
+    return events
+
+
 class Logger:
     def __init__(self, directory, game_log=None):
         self.directory = Path(directory)
@@ -129,6 +162,12 @@ class Logger:
         self._last_full_at = 0.0
         self._view_dirty = True
         self._last_view_state = None
+        self.alert_seen = set()
+        self.alert_events = []
+        self.alert_baseline_ready = False
+        saved_alerts = read(self.directory/'career_alerts.json')
+        self.alert_seen = {str(row.get('id')).removeprefix('rank-') for row in saved_alerts.get('events', []) if isinstance(row, dict) and row.get('id')}
+        self.alert_events = [row for row in saved_alerts.get('events', []) if isinstance(row, dict) and row.get('id')][-40:]
         if not self.book.meta('recording_since'):
             with self.book.db:
                 self.book.set_meta('recording_since', time.time())
@@ -492,6 +531,18 @@ class Logger:
                     raise
         full = self._cached_full
         native = read(self.directory/'native_status.json')
+        # Seed existing measured changes on the first full view. Later alerts
+        # require a newly observed crossing and a fresh event timestamp.
+        alerts = career_alerts_for_changes(
+            full.get('changes', []), self.alert_seen, self.catalog.get('_names') or {}, now,
+            baseline=not self.alert_baseline_ready,
+        )
+        self.alert_baseline_ready = True
+        self.alert_events.extend(alerts)
+        if len(self.alert_events) > 40:
+            self.alert_events = self.alert_events[-40:]
+        publish_json(self.directory/'career_alerts.json', dict(owner_pid=native.get('pid', 0), written_at=now,
+                                                               events=self.alert_events[-20:]))
         from mission_hud import snapshot as hud_snapshot
         context = read(self.directory/'session_state.json')
         hud = hud_snapshot(full, context.get('questing') or {}, self.session, now=now,

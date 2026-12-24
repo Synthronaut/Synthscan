@@ -7158,8 +7158,6 @@ body,
   min-height: 134px;
   padding: 13px;
   gap: 11px;
-  position: relative;
-  padding-right: 48px;
 }
 
 .ss-dir-row.is-ship-card .ss-dir-row-main {
@@ -7174,6 +7172,11 @@ body,
   position: absolute;
   top: 8px;
   right: 8px;
+}
+
+.ss-dir-row.is-ship-card {
+  position: relative;
+  padding-right: 48px;
 }
 
 .ss-dir-row.is-ship-card .ss-dir-manual-btn {

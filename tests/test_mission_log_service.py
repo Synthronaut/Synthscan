@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from mission_log_service import Logger
+from mission_log_service import Logger, career_alerts_for_changes
 from tests.test_mission_log import reputation, CATALOG
 
 
@@ -25,6 +25,18 @@ class LoggerTests(unittest.TestCase):
 
     def save(self, name, data):
         (self.root/name).write_text(json.dumps(data), encoding='utf-8')
+
+    def test_rank_alerts_seed_existing_changes_and_emit_only_fresh_transitions(self):
+        existing = dict(id='old', end=90, track='faction|main', promotion=dict(previous_rank='New', rank='Junior', threshold=100))
+        seen = set()
+        names = {'faction': 'Test Faction'}
+        self.assertEqual(career_alerts_for_changes([existing], seen, names, 100, baseline=True), [])
+        fresh = dict(id='fresh', end=100, track='faction|main', promotion=dict(previous_rank='Junior', rank='Contractor', threshold=200))
+        stale = dict(id='stale', end=20, track='faction|main', promotion=dict(rank='Old'))
+        alerts = career_alerts_for_changes([existing, fresh, stale], seen, names, 100)
+        self.assertEqual([alert['id'] for alert in alerts], ['rank-fresh'])
+        self.assertIn('Test Faction: Junior → Contractor', alerts[0]['detail'])
+        self.assertEqual(career_alerts_for_changes([fresh], seen, names, 101), [])
 
     def test_local_balance_tracks_net_change_without_account_rpc(self):
         self.save('capture_privacy.json', dict(schema=1, account_access=True))

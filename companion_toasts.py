@@ -12,7 +12,7 @@ SCROLL_IN_DURATION = 0.28
 HOLD_DURATION = 10.0
 SCROLL_OUT_DURATION = 0.26
 
-NOTICE_KINDS = ('player_join', 'buyer_match', 'uex_notice', 'uex_message', 'combat_kill', 'combat_death', 'bomb_kill', 'blueprint_acquired', 'test_notice')
+NOTICE_KINDS = ('player_join', 'buyer_match', 'uex_notice', 'uex_message', 'combat_kill', 'combat_death', 'bomb_kill', 'rank_up', 'blueprint_acquired', 'test_notice')
 
 
 class NoticeGate:
@@ -43,7 +43,7 @@ class NoticeGate:
 
 def _event_category(event):
     cat = str(event.get('category', '')).lower()
-    if cat in ('friend', 'org', 'enemy_org', 'tagged', 'uex', 'killed_by', 'you_killed', 'bomb_kill', 'blueprint'):
+    if cat in ('friend', 'org', 'enemy_org', 'tagged', 'uex', 'killed_by', 'you_killed', 'bomb_kill', 'career', 'blueprint'):
         return cat
     kind = str(event.get('kind', '')).lower()
     if kind in ('buyer_match', 'uex_notice', 'uex_message'):
@@ -77,6 +77,10 @@ def event_style(event):
     cat = _event_category(event or {})
     kind = str((event or {}).get('kind', '')).lower()
     styles = {
+        'career': {
+            'accent': '#fbbf24', 'bg': '#171307', 'border': '#59400c',
+            'pill_bg': '#382907', 'pill_fg': '#fbbf24', 'label': 'RANK UP',
+        },
         'blueprint': {
             'accent': '#38bdf8', 'bg': '#08121c', 'border': '#153247',
             'pill_bg': '#0d2538', 'pill_fg': '#38bdf8', 'label': 'BLUEPRINT',

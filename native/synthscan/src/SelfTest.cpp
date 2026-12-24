@@ -2668,8 +2668,9 @@ int runSelfTest() {
         }
         threeHeads.heads.assign(3, SCMiner::MiningLoadout{});
         MinerGUI::ShipFit upgradedGolem=ownLaser;
-        const bool interchangeable=MinerGUI::fitTakes(upgradedGolem,*helix,{}) && upgradedGolem.heads[0].laser==helix;
-        const bool refused = interchangeable && !MinerGUI::fitTakes(flown, *pitman, {}) &&
+        const bool rejectsSwappable= !MinerGUI::fitTakes(upgradedGolem,*helix,{}) &&
+                                     upgradedGolem.heads[0].laser==pitman;
+        const bool refused = rejectsSwappable && !MinerGUI::fitTakes(flown, *pitman, {}) &&
                              !MinerGUI::fitTakes(ownLaser, *SCMiner::laserById("thcn_helix_s2"), {}) &&
                              !MinerGUI::fitTakes(flown, *hofstede, {focus3, rieger3}) &&
                              !MinerGUI::fitTakes(threeHeads, *helix, {}) && flown.heads[0].laser == helix &&
