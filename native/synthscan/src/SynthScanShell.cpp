@@ -1503,7 +1503,7 @@ void timer(){
         if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
     }
     if(controlProcess){DWORD code=STILL_ACTIVE;GetExitCodeProcess(controlProcess,&code);if(code!=STILL_ACTIVE){CloseHandle(controlProcess);controlProcess=nullptr;auto cs=read(data/L"control_status.json");note=code==0?cs.textOr("message",controlCompleted):cs.textOr("error","Helper action failed. See native_control.log in your data folder.");settingsWebNote=note;if(status)SetWindowTextW(status,wide(note).c_str());if(SynthWebView::active()&&(SynthHome::selectedPage()=="settings"||SynthHome::selectedPage()=="acceptance"))SynthCompanion::nudgeRefresh();}}
-    tickAfk();applyHotkey();
+    updateSessionRail();tickAfk();applyHotkey();
     publishNativeStatus();
 }
 LRESULT CALLBACK hostProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
