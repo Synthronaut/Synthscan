@@ -12,7 +12,7 @@ namespace {
 using namespace Gdiplus;
 constexpr wchar_t RAIL_CLASS[] = L"SynthScan.SessionRail.v1";
 constexpr wchar_t PANEL_CLASS[] = L"SynthScan.SessionRailPanel.v1";
-constexpr int RAIL_W = 1028, RAIL_H = 54;
+constexpr int RAIL_W = 1182, RAIL_H = 76;
 constexpr int PANEL_W = 468, PANEL_H = 430;
 const Color Ink(250, 230, 238, 240), Soft(235, 181, 198, 205), Dim(220, 145, 164, 173);
 const Color Cyan(255, 91, 213, 219), Ice(255, 151, 226, 227), Brass(255, 218, 174, 108);
@@ -79,15 +79,17 @@ std::wstring regionTag(const Json& state) {
     return compactRegion(raw);
 }
 std::wstring shardNumber(const Json& state) {
-    auto shard = valueText(state, "shard_id", L"");
-    if (!shard.empty()) return shard;
     auto id = valueText(state, "full_shard_id", L"");
     if (id.rfind(L"pub_", 0) == 0) {
         const auto regionEnd = id.find(L'_', 4);
         const auto shardEnd = regionEnd == std::wstring::npos ? regionEnd : id.find(L'_', regionEnd + 1);
-        if (regionEnd != std::wstring::npos && shardEnd != std::wstring::npos)
-            return id.substr(regionEnd + 1, shardEnd - regionEnd - 1);
+        if (regionEnd != std::wstring::npos && shardEnd != std::wstring::npos) {
+            auto parsed = id.substr(regionEnd + 1, shardEnd - regionEnd - 1);
+            if (parsed.size() <= 3 && !parsed.empty() && std::all_of(parsed.begin(), parsed.end(), iswdigit)) return parsed;
+        }
     }
+    auto shard = valueText(state, "shard_id", L"");
+    if (shard.size() <= 3 && !shard.empty() && std::all_of(shard.begin(), shard.end(), iswdigit)) return shard;
     return L"—";
 }
 std::wstring compactLocation(std::wstring s) {
@@ -107,6 +109,13 @@ std::wstring compactLocation(std::wstring s) {
     return s;
 }
 Color healthColor(double value, double good, double warn) { return value >= good ? Green : value >= warn ? Amber : Red; }
+Color alertColor(const std::wstring& category) {
+    if(category==L"DANGER")return Red;
+    if(category==L"BLUEPRINT")return Cyan;
+    if(category==L"CAREER")return Amber;
+    return Green;
+}
+Color alertColor(const Json& item) { return alertColor(valueText(item,"category",L"")); }
 void sectionRule(Graphics& g, float x) { line(g, x, 12, x, 42, Hair); line(g, x+1, 15, x+1, 39, Color(26, 220, 240, 240)); }
 void metric(Graphics& g, const std::wstring& key, const std::wstring& value, float x, float width, Color color) {
     drawText(g, key, RectF(x, 20, width, 11), 8.3f, Dim, true, StringAlignmentNear, L"Bahnschrift");
@@ -135,25 +144,42 @@ void SessionRail::close() {
 }
 
 void SessionRail::update(const Json& session, const Json& hardware, const Json& alerts,
-                         bool enabled, bool gameForeground, const RECT* gameRect) {
+                         bool enabled, bool gameForeground, bool desktopInteraction, const RECT* gameRect) {
     if (!window_) return;
     session_ = session; hardware_ = hardware; alerts_ = alerts;
     enabled_ = enabled; focused_ = gameForeground;
     const double stamp = session.numberOr("written_at");
     const double now=std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
     sessionFresh_=stamp>0&&now-stamp>=0&&now-stamp<4.0;
+    const auto& alertItems=field(alerts_,"items").items;
+    if(!alertItems.empty()){
+        const auto& latest=alertItems.front();
+        auto title=valueText(latest,"title",L"New alert"), detail=valueText(latest,"detail",L"");
+        const double at=latest.numberOr("at");
+        const auto key=title+L"|"+detail+L"|"+std::to_wstring(at);
+        if(!alertSeeded_){latestAlertKey_=key;alertSeeded_=true;}
+        else if(key!=latestAlertKey_&&at>0&&now-at>=0&&now-at<20){
+            latestAlertKey_=key;alertToastUntil_=now+5.0;alertToastCategory_=valueText(latest,"category",L"PILOT");alertToastText_=title+(detail.empty()?L"":L"  ·  "+detail);
+        }else latestAlertKey_=key;
+    }
+    const double toastRemaining=alertToastUntil_-now;
+    const double toastElapsed=5.0-toastRemaining;
+    const double in=std::clamp(toastElapsed/0.28,0.0,1.0),out=std::clamp(toastRemaining/0.42,0.0,1.0);
+    alertToastProgress_=alertToastUntil_>now?std::min(in,out):0.0;
     const bool gameReady = sessionFresh_ && !flag(session_, "is_loading_screen", false);
-    const bool show = enabled_ && focused_ && gameRect && gameReady && !IsIconic(GetAncestor(owner_, GA_ROOT));
+    interactive_ = gameForeground || desktopInteraction;
+    const bool show = enabled_ && interactive_ && gameRect && gameReady && !IsIconic(GetAncestor(owner_, GA_ROOT));
     if (!show) {
         ShowWindow(window_, SW_HIDE); if (panelWindow_) ShowWindow(panelWindow_, SW_HIDE);
         panel_ = 0; hitTesting_ = false; return;
     }
     place(gameRect); refreshHitTesting();
+    SetWindowPos(window_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     if (!IsWindowVisible(window_)) ShowWindow(window_, SW_SHOWNOACTIVATE);
     InvalidateRect(window_, nullptr, FALSE);
     if (panel_ && panelWindow_) {
         RECT r{}; GetWindowRect(window_, &r);
-        const int anchor = panel_ == 1 ? 220 : panel_ == 2 ? 550 : 950;
+        const int anchor = panel_ == 1 ? 250 : panel_ == 2 ? 626 : 1100;
         int x = std::clamp(r.left + int(anchor * scalePct_ / 100.0) - PANEL_W / 2,
                            gameRect->left + 12, gameRect->right - PANEL_W - 12);
         int y = std::min(r.bottom + 8, gameRect->bottom - PANEL_H - 12);
@@ -165,12 +191,14 @@ void SessionRail::update(const Json& session, const Json& hardware, const Json& 
 void SessionRail::focusChanged(bool gameForeground) {
     focused_ = gameForeground;
     if (gameForeground) return;
-    if (window_) ShowWindow(window_, SW_HIDE);
-    if (panelWindow_) ShowWindow(panelWindow_, SW_HIDE);
-    panel_ = 0; hitTesting_ = false;
+    // Drop out of the topmost band immediately. The next session update either
+    // hides us or re-enables the rail only on the exposed desktop interaction path.
+    if (window_) SetWindowPos(window_, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    if (panelWindow_) SetWindowPos(panelWindow_, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    interactive_ = false; hitTesting_ = false;
 }
 
-void SessionRail::pollInput() { if (focused_ && visible()) refreshHitTesting(); }
+void SessionRail::pollInput() { if (interactive_ && visible()) refreshHitTesting(); }
 
 void SessionRail::place(const RECT* gameRect) {
     const int gameW = gameRect->right - gameRect->left;
@@ -178,17 +206,17 @@ void SessionRail::place(const RECT* gameRect) {
     scalePct_ = int(std::lround(scale * 100));
     const int w = int(RAIL_W * scale), h = int(RAIL_H * scale);
     const int x = gameRect->left + (gameW - w) / 2;
-    const int y = gameRect->top + std::max(8, int(12 * scale));
+    const int y = gameRect->top + std::max(66, int(70 * scale));
     SetWindowPos(window_, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_NOOWNERZORDER);
 }
 
 void SessionRail::setPanel(int panel) {
-    if (panel_ == panel) panel_ = 0; else panel_ = panel;
+    if (panel_ == panel) panel_ = 0; else { panel_ = panel; scroll_ = 0; }
     if (!panel_ && panelWindow_) ShowWindow(panelWindow_, SW_HIDE);
     else if (panelWindow_ && window_ && IsWindowVisible(window_)) {
         RECT bar{}; GetWindowRect(window_, &bar); HMONITOR monitor=MonitorFromWindow(window_,MONITOR_DEFAULTTONEAREST);
         MONITORINFO info{sizeof(info)};GetMonitorInfoW(monitor,&info);
-        int anchor=panel_==1?220:panel_==2?550:950;
+        int anchor=panel_==1?250:panel_==2?626:1100;
         int x=std::clamp(bar.left+int(anchor*scalePct_/100.0)-PANEL_W/2,info.rcMonitor.left+8,info.rcMonitor.right-PANEL_W-8);
         int y=std::min(bar.bottom+8,info.rcMonitor.bottom-PANEL_H-8);
         SetWindowPos(panelWindow_,HWND_TOPMOST,x,y,PANEL_W,PANEL_H,SWP_NOACTIVATE|SWP_SHOWWINDOW);
@@ -203,8 +231,8 @@ void SessionRail::refreshHitTesting() {
     const bool in = p.x >= r.left && p.x < r.right && p.y >= r.top && p.y < r.bottom;
     const double sc = scalePct_ / 100.0; const int lx = int((p.x - r.left) / sc);
     // Only the three disclosure controls and the HUD expander intercept input.
-    const bool wanted = in && ((lx >= 204 && lx < 248) || (lx >= 520 && lx < 566) ||
-                               (lx >= 914 && lx < 970) || (lx >= 970 && lx < RAIL_W));
+    const bool wanted = in && ((lx >= 238 && lx < 276) || (lx >= 602 && lx < 638) ||
+                               (lx >= 1080 && lx < 1110) || (lx >= 1110 && lx < RAIL_W));
     if (wanted == hitTesting_) return;
     hitTesting_ = wanted;
     LONG_PTR ex = GetWindowLongPtrW(window_, GWL_EXSTYLE);
@@ -229,20 +257,25 @@ LRESULT SessionRail::handle(HWND hwnd, UINT message, WPARAM w, LPARAM l) {
         if (hwnd == panelWindow_) return HTCLIENT;
         POINT p{GET_X_LPARAM(l), GET_Y_LPARAM(l)}; ScreenToClient(hwnd, &p);
         const int x = int(p.x * 100 / std::max(82, scalePct_));
-        return ((x >= 204 && x < 248) || (x >= 520 && x < 566) || (x >= 914 && x < 1028)) ? HTCLIENT : HTTRANSPARENT;
+        return ((x >= 238 && x < 276) || (x >= 602 && x < 638) || (x >= 1080 && x < RAIL_W)) ? HTCLIENT : HTTRANSPARENT;
     }
     if (hwnd == panelWindow_) {
-        if (message == WM_MOUSEWHEEL) { scroll_ = std::max(0, scroll_ - GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA); InvalidateRect(hwnd, nullptr, FALSE); return 0; }
+        if (message == WM_MOUSEWHEEL) {
+            const auto& rows=field(panel_==2?session_:alerts_,panel_==2?"session_rows":"items").items;
+            const int visibleRows=panel_==2?5:7;
+            scroll_=std::clamp(scroll_-GET_WHEEL_DELTA_WPARAM(w)/WHEEL_DELTA,0,std::max(0,int(rows.size())-visibleRows));
+            InvalidateRect(hwnd,nullptr,FALSE);return 0;
+        }
         if (message == WM_LBUTTONUP) { setPanel(0); return 0; }
         if (message == WM_KEYDOWN && w == VK_ESCAPE) { setPanel(0); return 0; }
     }
     if (message == WM_MOUSEMOVE) { refreshHitTesting(); return 0; }
     if (message == WM_LBUTTONUP) {
         const int x = int(GET_X_LPARAM(l) * 100 / std::max(82, scalePct_));
-        if (x >= 204 && x < 248) setPanel(1);
-        else if (x >= 520 && x < 566) setPanel(2);
-        else if (x >= 914 && x < 970) setPanel(3);
-        else if (x >= 970 && toggleHud_) toggleHud_();
+        if (x >= 238 && x < 276) setPanel(1);
+        else if (x >= 602 && x < 638) setPanel(2);
+        else if (x >= 1080 && x < 1110) setPanel(3);
+        else if (x >= 1110 && toggleHud_) toggleHud_();
         return 0;
     }
     if (message == WM_KEYDOWN && w == VK_ESCAPE) { setPanel(0); return 0; }
@@ -257,75 +290,80 @@ void SessionRail::paint(HWND hwnd) {
     Graphics g(&bitmap); g.SetSmoothingMode(SmoothingModeAntiAlias); g.SetTextRenderingHint(TextRenderingHintClearTypeGridFit);
     const double scale = hwnd == window_ ? scalePct_ / 100.0 : 1.0; g.ScaleTransform(float(scale), float(scale));
     if (hwnd == window_) {
+        const auto railTransform=g.Save();
+        if(alertToastProgress_>0)g.TranslateTransform(0,float(14*alertToastProgress_));
+        constexpr int bodyHeight=62;
         GraphicsPath body; body.AddArc(0, 0, 14, 14, 180, 90); body.AddArc(RAIL_W-14, 0, 14, 14, 270, 90);
-        body.AddArc(RAIL_W-14, RAIL_H-14, 14, 14, 0, 90); body.AddArc(0, RAIL_H-14, 14, 14, 90, 90); body.CloseFigure();
-        LinearGradientBrush fill(PointF(0, 0), PointF(0, RAIL_H), Surface2, Surface); g.FillPath(&fill, &body);
+        body.AddArc(RAIL_W-14, bodyHeight-14, 14, 14, 0, 90); body.AddArc(0, bodyHeight-14, 14, 14, 90, 90); body.CloseFigure();
+        LinearGradientBrush fill(PointF(0, 0), PointF(0, bodyHeight), Surface2, Surface); g.FillPath(&fill, &body);
         Pen edge(Color(132, 92, 141, 151), 1); g.DrawPath(&edge, &body);
         line(g, 18, 2, RAIL_W-18, 2, Color(22, 225, 243, 240));
         // A distinctive asymmetrical signal mark anchors the rail without turning
         // every field into a boxed chip.
-        line(g, 13, 15, 13, 39, Cyan, 2.0f); line(g, 17, 15, 22, 15, Brass, 1.4f);
-        label(g, L"SYSTEMS", 30, 7, 150);
+        line(g, 13, 17, 13, 47, Cyan, 2.0f); line(g, 17, 17, 22, 17, Brass, 1.4f);
+        label(g, L"SYSTEMS", 30, 9, 210);
         const Json& live = field(hardware_, "live");
         const double cpu = live.numberOr("cpu_pct", -1), gpu = live.numberOr("gpu_pct", -1);
-        metric(g, L"CPU", numberText(live, "cpu_pct", L"%"), 30, 54, cpu < 0 ? Dim : cpu < 75 ? Green : cpu < 92 ? Amber : Red);
-        metric(g, L"GPU", numberText(live, "gpu_pct", L"%"), 92, 54, gpu < 0 ? Dim : gpu < 82 ? Cyan : gpu < 95 ? Amber : Red);
-        metric(g, L"RAM", memoryText(live), 154, 52, Ink);
-        line(g,218,24,224,30,Soft,1.4f);line(g,224,30,230,24,Soft,1.4f);
-        sectionRule(g, 244);
+        metric(g, L"CPU", numberText(live, "cpu_pct", L"%"), 30, 66, cpu < 0 ? Dim : cpu < 75 ? Green : cpu < 92 ? Amber : Red);
+        metric(g, L"GPU", numberText(live, "gpu_pct", L"%"), 102, 66, gpu < 0 ? Dim : gpu < 82 ? Cyan : gpu < 95 ? Amber : Red);
+        metric(g, L"RAM", memoryText(live), 174, 78, Ink);
+        line(g,252,29,258,35,Soft,1.4f);line(g,258,35,264,29,Soft,1.4f);
+        sectionRule(g, 276);
 
         const Json& rawState = field(session_, "hud_state");
         const Json emptyState=obj();const Json& hstate=sessionFresh_?rawState:emptyState;
         const Json& sessionState=sessionFresh_?session_:emptyState;
-        label(g, sessionFresh_?L"PILOT  /  LIVE":L"PILOT  /  LINK STALE", 260, 7, 142);
+        label(g, sessionFresh_?L"PLAYER":L"PLAYER  /  LINK STALE", 292, 9, 150);
         const double pfps = hstate.numberOr("client_fps", -1);
-        drawText(g, pfps >= 0 ? numberText(hstate, "client_fps", L"", 0) : L"—", RectF(260, 20, 58, 22), 19, pfps >= 0 ? Ink : Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, L"FPS", RectF(318, 25, 28, 14), 8, Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, hstate.numberOr("ping_ms", -1) >= 0 ? numberText(hstate, "ping_ms", L" ms", 0) : L"— ms", RectF(350, 22, 56, 18), 11.5f, Cyan, true, StringAlignmentNear, L"Bahnschrift");
-        sectionRule(g, 410);
+        drawText(g, pfps >= 0 ? numberText(hstate, "client_fps", L"", 0) : L"—", RectF(292, 25, 40, 20), 14, pfps >= 0 ? Ink : Dim, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, L"FPS", RectF(334, 28, 26, 14), 10, Dim, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, hstate.numberOr("ping_ms", -1) >= 0 ? numberText(hstate, "ping_ms", L" ms", 0) : L"— ms", RectF(367, 27, 64, 16), 12, Cyan, true, StringAlignmentNear, L"Bahnschrift");
+        sectionRule(g, 452);
 
-        label(g, sessionFresh_?L"INSTANCE  /  SERVER":L"INSTANCE  /  LINK STALE", 426, 7, 130);
-        const auto sfps = hstate.numberOr("server_fps", -1);
-        drawText(g, sfps >= 0 ? numberText(hstate, "server_fps", L"", 1) : L"—", RectF(426, 20, 54, 22), 19, sfps >= 25 ? Green : sfps >= 0 ? Amber : Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, L"FPS", RectF(481, 25, 26, 14), 8, Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, hstate.numberOr("ping_ms", -1) >= 0 ? numberText(hstate, "ping_ms", L" ms", 0) : L"— ms", RectF(508, 22, 58, 18), 11.5f, Cyan, true, StringAlignmentNear, L"Bahnschrift");
-        line(g,544,24,550,30,Soft,1.4f);line(g,550,30,556,24,Soft,1.4f);
-        sectionRule(g, 566);
+        label(g, sessionFresh_?L"SERVER":L"SERVER  /  LINK STALE", 470, 9, 150);
+        const auto sfps=hstate.numberOr("server_fps",-1);
+        drawText(g, sfps>=0?numberText(hstate,"server_fps",L"",1):L"—", RectF(470, 25, 48, 20), 14, sfps >= 25 ? Green : sfps >= 0 ? Amber : Dim, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, L"FPS", RectF(520, 28, 26, 14), 10, Dim, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, hstate.numberOr("ping_ms",-1)>=0?numberText(hstate,"ping_ms",L" ms",0):L"— ms", RectF(554, 27, 64, 16), 12, Cyan, true, StringAlignmentNear, L"Bahnschrift");
+        line(g,620,29,626,35,Soft,1.4f);line(g,626,35,632,29,Soft,1.4f);
+        sectionRule(g, 638);
 
-        label(g, L"SHARD  /  REGION", 582, 7, 150);
-        auto shard = valueText(sessionState, "game_shard_name", L"");
-        if (shard.empty()) shard = valueText(sessionState, "shard_name", L"");
-        if (shard.empty() || shard == L"MAIN MENU") shard = L"SHARD " + shardNumber(sessionState);
-        else if (shard.rfind(L"SHARD ", 0) != 0) shard = L"SHARD " + shardNumber(sessionState) + L"  ·  " + shard;
+        label(g, L"LOCATION  /  INSTANCE", 660, 9, 220);
+        auto shard = L"Shard " + shardNumber(sessionState);
         auto region = regionTag(sessionState);
-        drawText(g, shard, RectF(582, 19, 150, 22), 15, Ink, true, StringAlignmentNear, L"Bahnschrift");
-        rounded(g, RectF(736, 21, 64, 18), 4, Color(50, 91, 213, 219), Color(86, 91, 213, 219));
-        drawText(g, region, RectF(738, 22, 60, 15), 9.5f, Ice, true, StringAlignmentCenter, L"Bahnschrift");
+        drawText(g, shard, RectF(660, 23, 102, 21), 14, Ink, true, StringAlignmentNear, L"Bahnschrift");
+        rounded(g, RectF(770, 25, 86, 18), 4, Color(50, 91, 213, 219), Color(86, 91, 213, 219));
+        drawText(g, region, RectF(774, 26, 78, 15), 10.5f, Ice, true, StringAlignmentCenter, L"Bahnschrift");
         auto location = compactLocation(valueText(sessionState, "location", L"Awaiting location"));
-        drawText(g, location, RectF(582, 39, 214, 11), 8.5f, Soft, false, StringAlignmentNear, L"Segoe UI");
-        sectionRule(g, 802);
+        drawText(g, location, RectF(660, 45, 224, 16), 11.5f, Soft, false, StringAlignmentNear, L"Segoe UI");
+        sectionRule(g, 900);
 
         const auto& events = field(alerts_, "items").items;
-        const size_t alertCount = size_t(std::max(0,int(alerts_.numberOr("count",double(events.size())))));
-        label(g, L"COMMS", 818, 7, 80);
-        drawText(g, alertCount ? std::to_wstring(alertCount) : L"00", RectF(818, 21, 30, 22), 18, alertCount ? Amber : Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, alertCount ? valueText(events.front(), "title", L"New alert") : L"NO ACTIVE ALERTS",
-                 RectF(854, 22, 86, 16), 9.2f, alertCount ? Ink : Soft, true, StringAlignmentNear, L"Bahnschrift");
-        line(g,944,24,950,30,Soft,1.4f);line(g,950,30,956,24,Soft,1.4f);
-        sectionRule(g, 970);
-        drawText(g, L"HUD", RectF(978, 19, 34, 20), 10, Ice, true, StringAlignmentCenter, L"Bahnschrift");
-        drawText(g, L"+", RectF(1010, 18, 14, 21), 15, Brass, true, StringAlignmentCenter, L"Bahnschrift");
+        const auto alertAge = events.empty() ? 1e9 : std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count() - events.front().numberOr("at");
+        const bool recentAlert = !events.empty() && alertAge >= 0 && alertAge <= 30;
+        label(g, L"ALERTS", 920, 9, 120);
+        if(recentAlert){
+            const auto tone=alertColor(events.front());
+            rounded(g,RectF(920,25,68,18),4,Color(45,tone.GetR(),tone.GetG(),tone.GetB()),Color(90,tone.GetR(),tone.GetG(),tone.GetB()));
+            drawText(g,valueText(events.front(),"category",L"PILOT"),RectF(923,26,62,15),9,tone,true,StringAlignmentCenter,L"Bahnschrift");
+            drawText(g,valueText(events.front(),"title",L"New alert"),RectF(995,24,99,21),11,Ink,true,StringAlignmentNear,L"Bahnschrift");
+        }else drawText(g,L"No new alerts",RectF(920,24,174,21),11,Soft,true,StringAlignmentNear,L"Bahnschrift");
+        line(g,1094,29,1100,35,Soft,1.4f);line(g,1100,35,1106,29,Soft,1.4f);
+        sectionRule(g, 1110);
+        drawText(g, L"HUD", RectF(1118, 24, 38, 21), 11, Ice, true, StringAlignmentCenter, L"Bahnschrift");
+        drawText(g, L"+", RectF(1156, 22, 18, 23), 16, Brass, true, StringAlignmentCenter, L"Bahnschrift");
         // Small bottom registration marks make the rail read like a built-in
         // instrument, while keeping the data cells open and calm.
-        line(g, 32, 51, 112, 51, Color(175, 91, 213, 219), 1.2f); line(g, 918, 51, 1004, 51, Color(120, 218, 174, 108), 1.0f);
+        line(g, 32, 51, 112, 51, Color(175, 91, 213, 219), 1.2f); line(g, 1090, 51, 1170, 51, Color(120, 218, 174, 108), 1.0f);
+        g.Restore(railTransform);
     } else {
         rounded(g, RectF(0.5f, 0.5f, PANEL_W-1, PANEL_H-1), 10, Surface2, Color(150, 91, 151, 160));
         line(g, 18, 1, PANEL_W-18, 1, Color(25, 237, 250, 245));
         const wchar_t* title = panel_ == 1 ? L"SYSTEMS TELEMETRY" : panel_ == 2 ? L"SERVER HISTORY" : L"ALERT ARCHIVE";
         drawText(g, title, RectF(22, 15, PANEL_W-44, 20), 14, Ink, true, StringAlignmentNear, L"Bahnschrift");
         drawText(g, panel_ == 1 ? L"LOCAL SENSORS  ·  GAME DEBUG  ·  VALUES SHOWN WHEN OBSERVED" :
-                    panel_ == 2 ? L"RECENT OBSERVED VISITS  ·  NO INFERRED UPTIME" : L"RECENT PLAYER AND SYSTEM NOTICES",
-                 RectF(22, 37, PANEL_W-44, 14), 8, Dim, true, StringAlignmentNear, L"Bahnschrift");
+                    panel_ == 2 ? L"PER-SHARD AVERAGES  ·  WEIGHTED FROM OBSERVED SAMPLES" : L"RECENT PLAYER AND SYSTEM NOTICES",
+                 RectF(22, 37, PANEL_W-44, 14), 9, Dim, true, StringAlignmentNear, L"Bahnschrift");
         line(g, 20, 59, PANEL_W-20, 59, Hair);
         if (panel_ == 1) {
             const Json& hw = field(hardware_, "live"); const Json& gt = field(session_, "sc_telemetry");
@@ -348,28 +386,46 @@ void SessionRail::paint(HWND hwnd) {
             }
             drawText(g, L"Unavailable readings remain blank; nothing is estimated.", RectF(24, 407, 420, 12), 8.5f, Dim, false);
         } else if (panel_ == 2) {
-            const auto& visits = field(session_, "sessions").items; int y = 69;
+            const auto& visits = field(session_, "session_rows").items; int y = 69;
             if (visits.empty()) drawText(g, L"No server visits recorded yet.", RectF(24, 78, 410, 26), 12, Soft);
-            for (int i = scroll_; i < int(visits.size()) && y < PANEL_H-22; ++i) {
-                const Json& v = visits[visits.size()-1-i];
-                auto name = valueText(v,"server_name",L"SHARD"); auto shard = valueText(v,"shard_id",L"—");
+            for (int i = scroll_; i < int(visits.size()) && i < scroll_+5; ++i) {
+                const Json& v = visits[i];
+                auto name = valueText(v,"name",L"SHARD"); auto shard = shardNumber(v);
                 auto region = compactRegion(valueText(v,"region_display",L"—"));
-                drawText(g, name, RectF(24,float(y),235,18), 11.5f, Ink, true, StringAlignmentNear, L"Bahnschrift");
-                drawText(g, L"SHARD " + shard + L"   /   " + region, RectF(270,float(y),168,18), 9, Cyan, true, StringAlignmentNear, L"Bahnschrift");
-                auto joined = valueText(v,"joined_at_local",L"Observed visit");
-                drawText(g, joined, RectF(24,float(y+18),414,14), 8.5f, Dim); line(g,24,float(y+37),PANEL_W-24,float(y+37),Color(55,120,148,154)); y += 44;
+                drawText(g, name, RectF(24,float(y),182,19), 12.5f, Ink, true, StringAlignmentNear, L"Bahnschrift");
+                drawText(g, L"SHARD " + shard + L"   /   " + region, RectF(210,float(y),228,19), 10.5f, Cyan, true, StringAlignmentNear, L"Bahnschrift");
+                const Json& performance=field(v,"shard_performance");
+                const Json& fps=field(performance,"server_fps"); const Json& ping=field(performance,"ping_ms");
+                const auto avgFps=numberText(fps,"average",L" FPS",1),avgPing=numberText(ping,"average",L" ms",0);
+                const int samples=int(std::min(fps.numberOr("samples"),ping.numberOr("samples")));
+                const auto averageLine=(avgFps!=L"— FPS"||avgPing!=L"— ms")?
+                    L"AVG  "+avgFps+L"  ·  "+avgPing+L"  ·  "+std::to_wstring(samples)+L" samples":L"AVERAGE UNAVAILABLE  ·  waiting for more telemetry";
+                drawText(g, averageLine, RectF(24,float(y+19),414,17), 10.5f, (avgFps!=L"— FPS"||avgPing!=L"— ms")?Ice:Dim, true, StringAlignmentNear, L"Bahnschrift");
+                drawText(g, valueText(v,"joined_local",L"Observed visit"), RectF(24,float(y+36),414,14), 9.5f, Dim);
+                line(g,24,float(y+52),PANEL_W-24,float(y+52),Color(55,120,148,154)); y += 58;
             }
         } else {
             const auto& items = field(alerts_, "items").items; int y = 69;
             if (items.empty()) drawText(g, L"No recent alerts.", RectF(24, 78, 410, 26), 12, Soft);
             for (int i = scroll_; i < int(items.size()) && y < PANEL_H-22; ++i) {
                 const Json& item = items[i];
-                drawText(g, valueText(item,"title",L"Notice"), RectF(24,float(y),414,18), 11, Ink, true, StringAlignmentNear, L"Bahnschrift");
-                drawText(g, valueText(item,"detail",L""), RectF(24,float(y+17),414,24), 8.8f, Soft, false);
+                const auto tone=alertColor(item);
+                rounded(g,RectF(24,float(y+1),74,17),4,Color(42,tone.GetR(),tone.GetG(),tone.GetB()),Color(86,tone.GetR(),tone.GetG(),tone.GetB()));
+                drawText(g,valueText(item,"category",L"PILOT"),RectF(28,float(y+2),66,14),9,tone,true,StringAlignmentCenter,L"Bahnschrift");
+                drawText(g, valueText(item,"title",L"Notice"), RectF(108,float(y),330,18), 11.5f, Ink, true, StringAlignmentNear, L"Bahnschrift");
+                drawText(g, valueText(item,"detail",L""), RectF(24,float(y+18),414,28), 10.5f, Soft, false);
                 line(g,24,float(y+43),PANEL_W-24,float(y+43),Color(55,120,148,154)); y += 50;
             }
         }
-        drawText(g, L"ESC closes  ·  Scroll for older entries", RectF(22, PANEL_H-17, PANEL_W-44, 12), 8, Dim);
+        drawText(g, L"ESC closes  ·  Scroll for older entries", RectF(22, PANEL_H-17, PANEL_W-44, 12), 9, Dim);
+    }
+    if(hwnd==window_&&alertToastProgress_>0){
+        const float bannerY=float(-18*(1.0-alertToastProgress_));
+        const auto tone=alertColor(alertToastCategory_);
+        rounded(g,RectF(12,bannerY,RAIL_W-24,18),5,Color(242,13,24,31),Color(185,tone.GetR(),tone.GetG(),tone.GetB()));
+        rounded(g,RectF(20,bannerY+1,70,16),4,Color(42,tone.GetR(),tone.GetG(),tone.GetB()),Color(86,tone.GetR(),tone.GetG(),tone.GetB()));
+        drawText(g,alertToastCategory_,RectF(23,bannerY+2,64,13),9,tone,true,StringAlignmentCenter,L"Bahnschrift");
+        drawText(g,alertToastText_,RectF(100,bannerY+1,RAIL_W-128,16),11.5f,Ink,true,StringAlignmentNear,L"Bahnschrift");
     }
     HBITMAP hb = nullptr; bitmap.GetHBITMAP(Color(0,0,0,0), &hb);
     if (hb) {

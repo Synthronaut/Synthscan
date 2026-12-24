@@ -157,6 +157,23 @@ def owner_alive(pid):
 def game_process_ids():
     return frozenset(named_processes({'starcitizen.exe'}))
 
+def process_start_times(pids):
+    """Return creation times for live PIDs so persisted IDs cannot match reuse."""
+    if os.name!='nt':return {}
+    api=kernel();api.OpenProcess.argtypes=[w.DWORD,w.BOOL,w.DWORD];api.OpenProcess.restype=w.HANDLE
+    api.GetProcessTimes.argtypes=[w.HANDLE,*([ctypes.POINTER(w.FILETIME)]*4)]
+    result={}
+    for pid in pids:
+        handle=api.OpenProcess(0x1000,False,int(pid))
+        if not handle:continue
+        try:
+            created,exited,system,user=(w.FILETIME() for _ in range(4))
+            if api.GetProcessTimes(handle,ctypes.byref(created),ctypes.byref(exited),ctypes.byref(system),ctypes.byref(user)):
+                ticks=(created.dwHighDateTime<<32)|created.dwLowDateTime
+                result[int(pid)]=ticks/10_000_000-11_644_473_600
+        finally:api.CloseHandle(handle)
+    return result
+
 
 def launcher_process_ids():
     """Only launcher roots: Electron renderer restarts are not new sessions."""

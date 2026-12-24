@@ -331,7 +331,10 @@ def patch_presentation(value):
     elif state in ('ready', 'adapted') and not (current_build and value.get('build')):
         kind, status, summary = 'unknown', 'Installed patch not checked', 'Open Text settings to refresh SynthStrings.'
     if value.get('restart_required') and kind == 'ready':
-        kind, status, summary = 'attention', 'Restart Star Citizen', 'SynthStrings is updated. Restart Star Citizen once to load the new game text.'
+        from datetime import datetime
+        changed_at = datetime.fromtimestamp(float(value.get('at') or 0)).strftime('%H:%M')
+        kind, status, summary = ('attention', 'Text updated during this session',
+            f'SynthScan refreshed game text at {changed_at}, while this Star Citizen session was running. Star Citizen loads it on launch.')
     return dict(patch=patch, patch_label=label, status_kind=kind, status_label=status, summary=summary,
                 installed_build=str(metadata.get('RequestedP4ChangeNum', '')),
                 installed_build_date=str(metadata.get('BuildDateStamp', '')))
@@ -351,7 +354,13 @@ def view(profile=PROFILE, pids=()):
                 continue
             if Path(profile).resolve() == PROFILE.resolve() and _is_temp_path(game_path):
                 continue
-            value['restart_required'] = bool(set(pids) & set(value.get('affected_game_pids', [])))
+            from app_lifecycle import process_start_times
+            starts = process_start_times(pids)
+            status_at = float(value.get('at') or 0)
+            value['restart_required'] = any(
+                int(pid) in set(value.get('affected_game_pids', [])) and starts.get(int(pid), status_at + 1) <= status_at
+                for pid in pids
+            )
             value['history'] = [event for event in value.get('history', []) if event.get('detail')]
             value.update(patch_presentation(value))
             values.append(value)

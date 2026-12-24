@@ -199,7 +199,11 @@ class SessionService:
         if not key or key in self.seen_commands:return
         self.last_command=key;self.seen_commands.add(key)
         action=command.get('action')
-        if action in ('session_view','session_export'):
+        if action=='strings_check':
+            from synthstrings_guard import request_check
+            request_check(self.directory,'settings',key)
+            self.note='SynthStrings check queued; it will run when Star Citizen is closed.'
+        elif action in ('session_view','session_export'):
             filters={k:str(command.get(k,'')) for k in ('query','region','date_from','date_to')}
             date_bounds(filters['date_from'],filters['date_to'])
             if action=='session_view':self.session_filters=filters;self.session_offset=max(0,int(command.get('offset',0)));self.note='Session timeline updated.'

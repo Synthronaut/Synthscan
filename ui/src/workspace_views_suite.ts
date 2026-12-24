@@ -100,6 +100,7 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       srvSection.textContent?.includes('ORISON') &&
       srvSection.textContent?.includes('SnarePilot'),
   );
+  bridge.publish({ mode: 'telemetry' });
   const telemetrySection = root.querySelector<HTMLElement>('#ss-view-telemetry')!;
   const gameStateCard = telemetrySection.querySelector<HTMLElement>('#ss-telem-game-state');
   checks.player_vehicle_contract_telemetry_is_on_telemetry_page = Boolean(
@@ -115,6 +116,8 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
     !srvSection.textContent?.includes('Aegis Avenger') &&
     !srvSection.textContent?.includes('Recover Supplies'),
   );
+  bridge.publish({ mode: 'buyer_alerts' });
+  bridge.publish({ mode: 'people' });
   const buyerNotices = root.querySelector<HTMLElement>('#market-notices-tbody');
   const taggedNotices = root.querySelector<HTMLElement>('#people-tagged-notices');
   checks.buyer_alerts_and_citizen_alerts_are_separated = Boolean(
@@ -216,6 +219,11 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
   // Switch to Settings
   bridge.publish({
     mode: 'settings',
+    home: { synthstrings: {
+      state: 'ready', patch_label: 'Star Citizen 5.0.0 · LIVE',
+      status_label: 'SynthStrings ready', status_kind: 'ready',
+      summary: 'Game text verified for this patch.', at: Date.now() / 1000,
+    } },
     workspace: {
       settings: {
         general: {
@@ -272,6 +280,14 @@ export async function runWorkspaceViewsRegressionSuite(root: HTMLElement): Promi
       bridge.commands.some((c) => c.action === 'settings_save_privacy' && c.paused === true) &&
       bridge.commands.some((c) => c.action === 'settings_save_uex' && c.operation === 'connect') &&
       bridge.commands.some((c) => c.action === 'telemetry_save_passphrase' && c.passphrase === 'sample-game-passphrase'),
+  );
+  setSection.querySelector<HTMLButtonElement>('[data-set-action="open_strings"]')?.click();
+  setSection.querySelector<HTMLButtonElement>('[data-set-action="strings_check"]')?.click();
+  checks.synthstrings_lives_inside_settings = Boolean(
+    setSection.textContent?.includes('Star Citizen 5.0.0 · LIVE') &&
+      setSection.textContent?.includes('Last verified:') &&
+      !setSection.textContent?.includes('Restart Star Citizen to refresh') &&
+      bridge.commands.some((c) => c.action === 'strings_check'),
   );
 
   // Switch to Automations

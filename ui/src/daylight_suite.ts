@@ -106,6 +106,7 @@ export async function runDaylightRegressionSuite(root: HTMLElement): Promise<Day
   const systemSwitchToPyro = activeSys === 'Pyro';
   if (!systemSwitchToPyro) failures.push(`System switch to Pyro failed, active is: ${activeSys}`);
 
+
   // Check preference command was sent
   const preferenceCommandSent = bridge.commands.some(
     (c) => c.action === 'daylight_preferences' && c.system === 'Pyro',

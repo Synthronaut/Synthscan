@@ -8,7 +8,7 @@ export interface SettingsViewCallbacks {
   onNotice?: (message: string) => void;
 }
 
-type SettingsTab = 'general' | 'hotkeys' | 'privacy' | 'connections';
+type SettingsTab = 'general' | 'hotkeys' | 'privacy' | 'connections' | 'strings';
 
 function esc(value: unknown): string {
   return String(value ?? '')
@@ -51,6 +51,7 @@ export class SettingsViewController {
   private readonly callbacks: SettingsViewCallbacks;
 
   private state: SettingsWorkspaceState | null = null;
+  private synthstrings: SettingsWorkspaceState['synthstrings'] = undefined;
   private activeTab: SettingsTab = 'general';
 
   // Local drafts so interactive controls stay smooth
@@ -82,8 +83,9 @@ export class SettingsViewController {
     this.renderShell();
   }
 
-  public update(ws?: SettingsWorkspaceState | null): void {
+  public update(ws?: SettingsWorkspaceState | null, synthstrings?: SettingsWorkspaceState['synthstrings']): void {
     this.state = ws ?? {};
+    this.synthstrings = synthstrings;
     const g = this.state.general;
     if (g && !this.generalDirty) {
       this.draftGeneral = {
@@ -110,11 +112,18 @@ export class SettingsViewController {
       privacy: this.state.privacy,
       uex: this.state.uex,
       status: this.state.status_message,
+      synthstrings,
     });
     if (sig !== this.lastSignature) {
       this.lastSignature = sig;
       this.renderBody();
     }
+  }
+
+  public showSynthStrings(): void {
+    this.activeTab = 'strings';
+    this.capturingSlot = null;
+    this.renderBody();
   }
 
   private renderShell(): void {
@@ -208,7 +217,10 @@ export class SettingsViewController {
       } else if (act === 'open_modules') {
         void this.bridge.sendCommand({ action: 'settings_open_modules' });
       } else if (act === 'open_strings') {
-        void this.bridge.sendCommand({ action: 'strings_settings' });
+        this.showSynthStrings();
+      } else if (act === 'strings_check') {
+        void this.bridge.sendCommand({ action: 'strings_check' });
+        this.callbacks.onNotice?.('SynthStrings will check and refresh after Star Citizen closes.');
       } else if (act === 'open_acceptance') {
         void this.bridge.sendCommand({ action: 'navigate', page: 'acceptance' });
       } else if (act === 'uex_connect') {
@@ -311,12 +323,14 @@ export class SettingsViewController {
     const bodyEl = this.root.querySelector<HTMLElement>('#ss-set-body');
     if (!tabsEl || !bodyEl) return;
 
+    const s = this.state ?? {};
     const tabs: [SettingsTab, string][] = [
       ['general', 'Startup & HUD'],
       ['hotkeys', 'HUD Shortcuts'],
       ['privacy', 'Privacy & Capture'],
       ['connections', 'UEX & Packages'],
     ];
+    if (s.general?.strings_available !== false) tabs.push(['strings', 'SynthStrings']);
     tabsEl.innerHTML = tabs
       .map(([id, label]) => `
         <button type="button" class="ss-tab-btn ${this.activeTab === id ? 'is-active' : ''}" data-set-tab="${id}">
@@ -325,7 +339,6 @@ export class SettingsViewController {
       `)
       .join('');
 
-    const s = this.state ?? {};
     const statusBar = s.status_message
       ? `<div class="ss-set-status-banner">${esc(s.status_message)}</div>`
       : '';
@@ -549,6 +562,36 @@ export class SettingsViewController {
               <button type="button" class="ss-btn ss-btn-default" data-set-action="open_privacy_preview">Open live game-capture preview window…</button>
             </div>
           ` : ''}
+        </div>
+      `;
+      return;
+    }
+
+    if (this.activeTab === 'strings') {
+      const status = this.synthstrings ?? {};
+      const statusClass = status.status_kind === 'attention' ? 'is-amber' :
+        status.status_kind === 'off' ? 'is-muted' : status.status_kind === 'updating' ? 'is-amber' : 'is-live';
+      const checked = status.at && Number.isFinite(status.at)
+        ? new Date(status.at * 1000).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+        : 'No completed local check recorded';
+      bodyEl.innerHTML = `
+        ${statusBar}
+        <div class="ss-card ss-set-card">
+          <div class="ss-set-head-row">
+            <div>
+              <div class="ss-section-heading">SYNTHSTRINGS · IN-GAME TEXT</div>
+              <div class="ss-muted-text">Blueprint and mining labels prepared for the installed Star Citizen build.</div>
+            </div>
+            <span class="ss-srv-pill ${statusClass}">${esc(status.status_label || 'Text status unavailable')}</span>
+          </div>
+          <div class="ss-set-strings-patch">${esc(status.patch_label || 'Installed game patch unavailable')}</div>
+          <p class="ss-muted-text ss-set-strings-summary">${esc(status.summary || 'SynthScan checks the installed game text and prepares supported labels when Star Citizen is closed.')}</p>
+          <div class="ss-set-footnote ss-muted-text">Last verified: ${esc(checked)}</div>
+          ${status.restart_required ? '<div class="ss-set-warn">The current Star Citizen session was active when this text file changed. The game loads it only on launch.</div>' : ''}
+          <div class="ss-set-actions">
+            <button type="button" class="ss-btn ss-btn-accent" data-set-action="strings_check">Check game text</button>
+          </div>
+          <div class="ss-set-footnote ss-muted-text">Checks wait until Star Citizen closes before changing its text file.</div>
         </div>
       `;
       return;

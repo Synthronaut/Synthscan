@@ -180,12 +180,14 @@ export interface HomeOverviewState {
   player_welcome?: HomeWelcomeState;
   rep_prefs?: { hide_negative?: boolean; muted?: string[] };
   synthstrings?: {
+    state?: string;
     title?: string;
     patch_label?: string;
     status_label?: string;
     status_kind?: string;
     summary?: string;
     at?: number;
+    restart_required?: boolean;
   };
 }
 
@@ -1061,6 +1063,16 @@ export interface SettingsWorkspaceState {
     suffix?: string;
   };
   status_message?: string;
+  synthstrings?: {
+    title?: string;
+    patch_label?: string;
+    status_label?: string;
+    status_kind?: string;
+    summary?: string;
+    state?: string;
+    at?: number;
+    restart_required?: boolean;
+  };
 }
 
 export interface AcceptanceWorkspaceState {
@@ -1465,6 +1477,7 @@ export type DesktopCommandAction =
   | 'open_uex_ad'
   | 'strings_settings'
   | 'strings_details'
+  | 'strings_check'
   | 'daylight_preferences'
   | 'daylight_observe'
   | 'daylight_refresh'

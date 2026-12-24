@@ -14,7 +14,7 @@ public:
     void initialize(HWND owner, std::filesystem::path data,
                     std::function<void()> toggleHud);
     void update(const Json& session, const Json& hardware, const Json& alerts,
-                bool enabled, bool gameForeground, const RECT* gameRect);
+                bool enabled, bool gameForeground, bool desktopInteraction, const RECT* gameRect);
     void focusChanged(bool gameForeground);
     void pollInput();
     void close();
@@ -39,11 +39,18 @@ private:
     Json session_, hardware_, alerts_;
     bool enabled_ = false;
     bool focused_ = false;
+    bool interactive_ = false;
     bool sessionFresh_ = false;
     bool hitTesting_ = false;
+    bool alertSeeded_ = false;
     int panel_ = 0; // 0 closed, 1 hardware, 2 server visits, 3 alerts
     int scroll_ = 0;
     int scalePct_ = 100;
+    double alertToastUntil_ = 0;
+    double alertToastProgress_ = 0;
+    std::wstring latestAlertKey_;
+    std::wstring alertToastCategory_;
+    std::wstring alertToastText_;
 };
 
 } // namespace SynthScan

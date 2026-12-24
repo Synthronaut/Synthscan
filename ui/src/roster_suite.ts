@@ -74,6 +74,7 @@ export async function runPeopleRosterRegressionSuite(
   const initialPlayers = makeRoster(500);
   const bridge = new InMemoryDesktopBridge({
     revision: 1,
+    mode: 'people',
     session: 'synthetic-500-session',
     players: initialPlayers,
     action_people: [initialPlayers[1], initialPlayers[2]],

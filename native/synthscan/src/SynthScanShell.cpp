@@ -589,7 +589,8 @@ void homeAction(const std::string& value){
         modeControls();SynthPages::mount(mining->windowHandle());
     }else if(value=="strings_settings"){
         if(testing)command(obj({{"action",str("strings_settings")}}));
-        else spawnPython(L"strings_settings.py",{L"--native",(SCMiner::AppPaths::program()/L"SynthScan.exe").wstring(),L"--profile",data.wstring()});
+        else if(SynthWebView::available())SynthCompanion::show(SynthHome::pageHost(),data,"strings_settings");
+        else workspace(4);
     }else if(value=="privacy"){SynthPrivacy::show(SynthHome::pageHost(),data);
     }else if(value=="roulette"){
         if(SynthWebView::available()){
@@ -1367,19 +1368,20 @@ bool automaticSessionEnded() {
 
 Json sessionAlertSnapshot(){
     std::vector<Json> events;
-    for(const wchar_t* file : {L"companion_alerts.json",L"career_alerts.json",L"blueprint_alerts.json"}){
-        const auto snapshot=read(data/file,256*1024);
+    struct Feed { const wchar_t* file; const char* category; };
+    for(const auto& feed : {Feed{L"companion_alerts.json","PILOT"},Feed{L"career_alerts.json","CAREER"},Feed{L"blueprint_alerts.json","BLUEPRINT"}}){
+        const auto snapshot=read(data/feed.file,256*1024);
         for(const auto& event:field(snapshot,"events").items){
             if(event.kind!=Json::Kind::Object)continue;
             std::string title=event.textOr("title",event.textOr("kind",event.textOr("type","Notice")));
             std::string detail=event.textOr("detail",event.textOr("message",event.textOr("description","")));
-            events.push_back(obj({{"title",str(title)},{"detail",str(detail)},{"at",num(event.numberOr("at"))}}));
+            events.push_back(obj({{"title",str(title)},{"detail",str(detail)},{"category",str(feed.category)},{"at",num(event.numberOr("at"))}}));
         }
     }
     for(const auto& event:field(state,"interdictions").items){
         if(event.kind!=Json::Kind::Object)continue;
         auto target=event.textOr("target",event.textOr("victim","Unknown target"));
-        events.push_back(obj({{"title",str("Snare Watch")},{"detail",str("Interdiction reported · "+target)},{"at",num(event.numberOr("at"))}}));
+        events.push_back(obj({{"title",str("Snare Watch")},{"detail",str("Interdiction reported · "+target)},{"category",str("DANGER")},{"at",num(event.numberOr("at"))}}));
     }
     const size_t total=events.size();
     std::stable_sort(events.begin(),events.end(),[](const Json& a,const Json& b){return a.numberOr("at")>b.numberOr("at");});
@@ -1390,12 +1392,13 @@ Json sessionAlertSnapshot(){
 void updateSessionRail(){
     HWND game=SCMiner::ScreenCapture::gameWindow();HWND fg=GetForegroundWindow();
     bool focused=game&&fg&&(fg==game||GetAncestor(fg,GA_ROOT)==game)&&!IsIconic(game);
+    bool desktopInteraction=game&&fg==GetShellWindow()&&IsWindowVisible(game)&&!IsIconic(game);
     RECT rect{};bool hasRect=game&&GetWindowRect(game,&rect)&&rect.right-rect.left>=600&&rect.bottom-rect.top>=360;
     Json hardware=read(data/L"telemetry_state.json",1024*1024);
     const double hwStamp=hardware.numberOr("written_at");
     if(hwStamp<=0||epoch()-hwStamp<0||epoch()-hwStamp>5)hardware=obj({{"live",obj()}});
     bool railEnabled=showSession&&HudModules::installed(releaseConfig(),"server_hud",true);
-    sessionRail.update(state,hardware,sessionAlertSnapshot(),railEnabled,focused,hasRect?&rect:nullptr);
+    sessionRail.update(state,hardware,sessionAlertSnapshot(),railEnabled,focused,desktopInteraction,hasRect?&rect:nullptr);
 }
 
 void timer(){
@@ -1474,18 +1477,9 @@ void timer(){
                 NOTIFYICONDATAW message=tray;message.uFlags=NIF_INFO;
                 message.dwInfoFlags=(flag(strings,"warning")?NIIF_WARNING:NIIF_INFO)|NIIF_RESPECT_QUIET_TIME;
                 wcsncpy_s(message.szInfoTitle,wide(strings.textOr("title")).c_str(),_TRUNCATE);
-                const auto detail=flag(strings,"restart_required")&&stringsState!="attention"?L"Restart Star Citizen once to load the prepared text. Open SynthScan Home for the patch result and recovery details.":L"Open SynthScan Home for the patch result and recovery details.";
+                const auto detail=flag(strings,"restart_required")?L"SynthStrings changed during this running session. Star Citizen loads it on the next launch. Open SynthScan Settings for details.":L"Open SynthScan Settings for the patch result and recovery details.";
                 wcsncpy_s(message.szInfo,detail,_TRUNCATE);stringsBalloon=true;Shell_NotifyIconW(NIM_MODIFY,&message);
             }
-        }
-        const auto rep=next.textOr("reputation_notice");
-        if(!rep.empty()&&rep!=reputationNotice&&notificationsAllowed&&(HudModules::installed(release,"synthstrings",SynthEdition::screenReading)||HudModules::installed(release,"missions",SynthEdition::screenReading))){
-            reputationNotice=rep;
-            NOTIFYICONDATAW message=tray;message.uFlags=NIF_INFO;
-            message.dwInfoFlags=NIIF_INFO|NIIF_RESPECT_QUIET_TIME;
-            wcscpy_s(message.szInfoTitle,L"Your reputation numbers are ready");
-            wcscpy_s(message.szInfo,L"Fully restart Star Citizen when convenient to load the prepared numbers. Click to open setup and reputation status.");
-            stringsBalloon=false;Shell_NotifyIconW(NIM_MODIFY,&message);
         }
         auto key=next.textOr("summary");if(key!=summary){summary=key;if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);}
         if(stamp!=lastStateAt){bool refineryChanged=field(next,"home").textOr("refinery_notice")!=field(state,"home").textOr("refinery_notice");state=std::move(next);lastStateAt=stamp;note=state.textOr("note");if(refineryChanged&&mining)mining->refreshActivityLayout();
@@ -2886,13 +2880,13 @@ int uiTest(const std::string& directory){
     Json railTelemetry=obj({{"client_frame_ms",num(10.2)},{"main_thread_ms",num(7.4)},{"render_thread_ms",num(5.8)},{"gpu_ms",num(6.1)},{"server_hitch_count",num(2)},{"server_max_frame_ms",num(35.5)},{"loss_pct",num(.12)},{"bwin_kbps",num(840)}});
     Json railVisit=obj({{"server_name",str("PSS: DELTA")},{"shard_id",str("010")},{"region_display",str("ASEA1B")},{"joined_at_local",str("24 Dec · 06:29")}});
     Json railVisits=arr();railVisits.items.push_back(railVisit);
-    Json railItems=arr();railItems.items.push_back(obj({{"title",str("Shard transition")},{"detail",str("Arrived at PSS: Delta · ASEA1B")}}));railItems.items.push_back(obj({{"title",str("Server performance")},{"detail",str("Server frame rate recovered above 25 FPS")}}));railItems.items.push_back(obj({{"title",str("Blueprint acquired")},{"detail",str("New reward blueprint recorded in your library")}}));
-    Json railState=obj({{"written_at",num(epoch())},{"is_loading_screen",boolean(false)},{"game_shard_name",str("Shard 010")},{"shard_name",str("Shard 010")},{"full_shard_id",str("pub_asea1b_010_live")},{"location",str("People's Service Station Delta")},{"hud_state",railHud},{"sc_telemetry",railTelemetry},{"sessions",railVisits}});
+    Json railItems=arr();railItems.items.push_back(obj({{"title",str("Shard transition")},{"detail",str("Arrived at PSS: Delta · ASEA1B")},{"category",str("PILOT")},{"at",num(epoch())}}));railItems.items.push_back(obj({{"title",str("Server performance")},{"detail",str("Server frame rate recovered above 25 FPS")},{"category",str("CAREER")},{"at",num(epoch()-1)}}));railItems.items.push_back(obj({{"title",str("Blueprint acquired")},{"detail",str("New reward blueprint recorded in your library")},{"category",str("BLUEPRINT")},{"at",num(epoch()-2)}}));
+    Json railState=obj({{"written_at",num(epoch())},{"is_loading_screen",boolean(false)},{"game_shard_name",str("Shard 010")},{"shard_name",str("Shard 010")},{"full_shard_id",str("pub_asea1b_010_live")},{"server_fps_avg",num(27.8)},{"ping_ms_avg",num(42)},{"location",str("People's Service Station Delta")},{"hud_state",railHud},{"sc_telemetry",railTelemetry},{"sessions",railVisits}});
     Json railHardware=obj({{"written_at",num(epoch())},{"live",obj({{"cpu_pct",num(34.5)},{"gpu_pct",num(72.1)},{"ram_used_mb",num(8192)},{"ram_total_mb",num(32768)},{"vram_used_mb",num(11264)},{"gpu_temp_c",num(61)},{"gpu_power_w",num(238)}})}});
     Json railAlerts=obj({{"count",num(3)},{"items",railItems}});RECT railRect{work.left,work.top,work.right,work.bottom};
     bool minerWasVisible=IsWindowVisible(gui.windowHandle())!=FALSE;ShowWindow(gui.windowHandle(),SW_HIDE);
-    sessionRail.update(railState,railHardware,railAlerts,true,true,&railRect);gui.processMessages();Sleep(100);gui.processMessages();
-    sessionRail.update(railState,railHardware,railAlerts,true,true,&railRect);gui.processMessages();
+    sessionRail.update(railState,railHardware,railAlerts,true,true,false,&railRect);gui.processMessages();Sleep(100);gui.processMessages();
+    sessionRail.update(railState,railHardware,railAlerts,true,true,false,&railRect);gui.processMessages();
     bool railShown=sessionRail.visible();RECT railBounds{};GetWindowRect(sessionRail.windowHandle(),&railBounds);
     auto captureRail=[&](HWND target,const char* name){
         RECT bounds{};GetWindowRect(target,&bounds);int width=bounds.right-bounds.left,height=bounds.bottom-bounds.top;if(width<=0||height<=0)return false;
@@ -2903,12 +2897,12 @@ int uiTest(const std::string& directory){
         DeleteObject(bitmap);DeleteDC(mem);ReleaseDC(nullptr,screen);return saved;
     };
     bool railShot=railShown&&captureRail(sessionRail.windowHandle(),"session_rail");
-    if(railShown){double sc=sessionRail.status().numberOr("scale_pct",100)/100.;SendMessageW(sessionRail.windowHandle(),WM_LBUTTONUP,0,MAKELPARAM(int(220*sc),int(28*sc)));gui.processMessages();Sleep(50);gui.processMessages();}
+    if(railShown){double sc=sessionRail.status().numberOr("scale_pct",100)/100.;SendMessageW(sessionRail.windowHandle(),WM_LBUTTONUP,0,MAKELPARAM(int(250*sc),int(36*sc)));gui.processMessages();Sleep(50);gui.processMessages();}
     bool panelShown=sessionRail.status().numberOr("panel")==1&&IsWindowVisible(sessionRail.panelHandle());
     bool panelShot=panelShown&&captureRail(sessionRail.panelHandle(),"session_rail_advanced");
-    sessionRail.focusChanged(false);bool focusHide=!sessionRail.visible()&&!IsWindowVisible(sessionRail.panelHandle());
+    sessionRail.focusChanged(false);sessionRail.update(railState,railHardware,railAlerts,true,false,false,&railRect);bool focusHide=!sessionRail.visible()&&!IsWindowVisible(sessionRail.panelHandle());
     RECT railClient{};GetClientRect(sessionRail.windowHandle(),&railClient);
-    write(std::filesystem::u8path(directory)/"session_rail_ui_test.json",obj({{"fixed_width",boolean(railBounds.right-railBounds.left==1028&&railClient.right==1028)},{"width",num(railBounds.right-railBounds.left)},{"shown_in_game_focus",boolean(railShown)},{"rendered_rail",boolean(railShot)},{"fixed_advanced_panel",boolean(panelShown&&railShot&&panelShot)},{"hidden_on_focus_loss",boolean(focusHide)}}));
+    write(std::filesystem::u8path(directory)/"session_rail_ui_test.json",obj({{"fixed_width",boolean(railBounds.right-railBounds.left==1182&&railClient.right==1182)},{"width",num(railBounds.right-railBounds.left)},{"shown_in_game_focus",boolean(railShown)},{"rendered_rail",boolean(railShot)},{"fixed_advanced_panel",boolean(panelShown&&railShot&&panelShot)},{"hidden_on_focus_loss",boolean(focusHide)}}));
     sessionRail.close();if(minerWasVisible)ShowWindow(gui.windowHandle(),SW_SHOWNOACTIVATE);
     isAutomatic=false;gui.toggleOverlayMode();
     // Module matrix fixture: real controls and rendering, isolated records only.
@@ -2958,7 +2952,7 @@ int uiTest(const std::string& directory){
         SynthHome::update(obj({{"synthstrings",obj({{"title",str("Removed module stale warning")}})},{"refinery_notice",str("Removed module stale refinery reminder")}}),"Synthetic module check",false);
         HWND home=GetAncestor(SynthHome::pageHost(),GA_ROOT);SynthHome::selectPage("home");
         SetWindowPos(home,nullptr,-32000,-32000,1240,840,SWP_NOZORDER|SWP_NOACTIVATE);
-        require("home_module_controls",!GetDlgItem(home,116)&&bool(GetDlgItem(home,117))&&bool(GetDlgItem(home,200))==(feature("mining_tools")&&feature("mining_recognition"))&&bool(GetDlgItem(home,213))==feature("synthstrings")&&!GetDlgItem(home,113)&&!GetDlgItem(home,115));
+        require("home_module_controls",!GetDlgItem(home,116)&&bool(GetDlgItem(home,117))&&bool(GetDlgItem(home,200))==(feature("mining_tools")&&feature("mining_recognition"))&&bool(GetDlgItem(home,214))==feature("synthstrings")&&!GetDlgItem(home,213)&&!GetDlgItem(home,113)&&!GetDlgItem(home,115));
         require("stale_strings_hidden",feature("synthstrings")||field(read(data/L"home_status.json"),"synthstrings").textOr("title").empty());
         bool routes=true;for(const auto& row:field(moduleModel,"absent_actions").items){SynthHome::navigate(row.text);routes&=SynthHome::selectedPage()=="home";}
         require("absent_routes_ignored",routes);require("home_rendered",render(home,"home"));
@@ -2985,9 +2979,7 @@ int uiTest(const std::string& directory){
             auto target=GetAncestor(SynthHome::pageHost(),GA_ROOT);
             SetWindowPos(target,nullptr,24,24,width,width==900?760:840,SWP_NOZORDER|SWP_NOACTIVATE);
             gui.processMessages();UpdateWindow(target);
-            RECT rc{},button{};GetClientRect(target,&rc);GetWindowRect(GetDlgItem(target,213),&button);MapWindowPoints(nullptr,target,reinterpret_cast<POINT*>(&button),2);
-            fit&=IsWindowVisible(GetDlgItem(target,213))&&button.left>=0&&button.right<=rc.right&&button.bottom<=rc.bottom;
-            GetWindowRect(GetDlgItem(target,214),&button);MapWindowPoints(nullptr,target,reinterpret_cast<POINT*>(&button),2);
+            RECT rc{},button{};GetClientRect(target,&rc);GetWindowRect(GetDlgItem(target,214),&button);MapWindowPoints(nullptr,target,reinterpret_cast<POINT*>(&button),2);
             fit&=IsWindowVisible(GetDlgItem(target,214))&&button.left>=0&&button.right<=rc.right&&button.bottom<=rc.bottom;
             HDC dc=GetDC(target),mem=CreateCompatibleDC(dc);HBITMAP bm=CreateCompatibleBitmap(dc,rc.right,rc.bottom);auto old=SelectObject(mem,bm);
             PrintWindow(target,mem,PW_CLIENTONLY);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=rc.right;bi.bmiHeader.biHeight=-rc.bottom;bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;

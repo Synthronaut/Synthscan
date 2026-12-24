@@ -263,7 +263,7 @@ bool allowedAction(const std::string& action) {
         "start_voice_dictation", "stop_voice_dictation",
         "pause_invites", "resume_invites", "cancel_invites", "clear_action_log",
         "add_watch", "toggle_watch", "remove_watch", "dismiss_notices",
-        "open_uex_ad", "navigate", "strings_settings", "strings_details",
+        "open_uex_ad", "navigate", "strings_settings", "strings_details", "strings_check",
         "daylight_preferences", "daylight_observe", "daylight_refresh", "daylight_copy_forecast",
         "piracy_toggle_wait", "piracy_reset_wait", "piracy_log_pull", "piracy_delete_pull",
         "mission_view", "mission_classify", "mission_export",

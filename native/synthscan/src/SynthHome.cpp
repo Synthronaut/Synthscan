@@ -297,8 +297,7 @@ void layout(){
         else if(b.id>=200&&b.id<=203){x=224+(tileAt++)*(tile+gap);y=98;w=tile;h=66;}
         else if(b.id==218){w=std::min(286.f,main*0.44f);h=26;x=224+main-w;y=176;b.label=sessionDropdownCaption(list,sel);}
         else if(b.id==212){x=224+main-108;y=opsTop+15.f;w=94;h=28;}
-        else if(b.id==213){x=224+main-110;y=patchTop+6.f;w=96;h=24;}
-        else if(b.id==214){x=224+main-228;y=patchTop+6.f;w=110;h=24;}
+        else if(b.id==214){x=224+main-162;y=patchTop+6.f;w=148;h=24;b.label=L"SynthStrings settings";}
         else if(b.id==215){w=120;h=32;x=width-386;y=32;}
         else if(b.id==219){w=128;h=32;x=width-260;y=32;}
         else if(b.id==216){w=108;h=32;x=width-126;y=32;}
@@ -308,7 +307,7 @@ void layout(){
         const auto& repMuted=field(field(overview,"rep_prefs"),"muted").items;
         if(b.id==217)b.label=repHideNeg?L"Show losses":L"Hide losses";
         const bool showRepToggle=(b.id!=217)||(available("strings_settings")||available("mission_log")||!repMuted.empty()||repHideNeg);
-        const bool hasNotice=(b.id!=212||hasRefinery)&&((b.id!=213&&b.id!=214)||hasStrings)&&showRepToggle;
+        const bool hasNotice=(b.id!=212||hasRefinery)&&(b.id!=214||hasStrings)&&showRepToggle;
         pending.place(b.hwnd,int(x*scale),int(y*scale),int(w*scale),int(h*scale),b.navigation||b.id==118||(activePage=="home"&&!isSubTab&&hasNotice)||(activePage=="planner"&&isSubTab));
     }
     pending.apply();
@@ -402,14 +401,6 @@ void paintSurface(Gdiplus::Graphics& g,int widthPixels,int heightPixels){
 void buttonSurface(Gdiplus::Graphics& g,HWND child){
     RECT at{},root{};GetWindowRect(child,&at);MapWindowPoints(nullptr,window,reinterpret_cast<POINT*>(&at),2);GetClientRect(window,&root);
     auto saved=g.Save();g.TranslateTransform(-float(at.left),-float(at.top));paintSurface(g,root.right,root.bottom);g.Restore(saved);
-}
-std::wstring patchDetails(){
-    const auto& strings=field(overview,"synthstrings");
-    std::string text=strings.textOr("patch_label","Star Citizen · patch number unavailable")+"\n\n"+
-        strings.textOr("status_label","Text status unavailable")+"\n"+strings.textOr("summary")+
-        "\n\nSynthStrings adds blueprint and reputation information to in-game text.";
-    if(strings.numberOr("at")>0){std::time_t t=static_cast<std::time_t>(strings.numberOr("at"));std::tm local{};localtime_s(&local,&t);wchar_t label[80]{};wcsftime(label,80,L"%d %b %Y, %H:%M",&local);text+="\nLast text check: "+utf8(label);}
-    return wide(text);
 }
 void openSessionDropdown(HWND anchorBtn){
     auto list=sessionList();
@@ -924,10 +915,6 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             publish();
             return 0;
         }
-        if(id==213){
-            const auto kind=field(overview,"synthstrings").textOr("status_kind");
-            MessageBoxW(hwnd,patchDetails().c_str(),L"Star Citizen patch status",MB_OK|((kind=="attention"||kind=="unknown")?MB_ICONWARNING:MB_ICONINFORMATION));return 0;
-        }
         if(id==218){
             auto found=std::find_if(buttons.begin(),buttons.end(),[](const auto& b){return b.id==218;});
             if(found!=buttons.end())openSessionDropdown(found->hwnd);
@@ -980,8 +967,7 @@ void create(){
     add(202,L"Missions HUD\nContracts & reputation","hud_missions",false);add(203,L"Hangars HUD\nContested-zone timing","hud_hangars",false);
     add(218,L"Current session  \u25BE","",false);
     add(212,L"Dismiss","dismiss_refinery",false);
-    add(213,L"Patch details","strings_details",false);
-    add(214,L"Text settings","strings_settings",false);
+    add(214,L"SynthStrings settings","strings_settings",false);
     add(215,L"Ore Finder","mining_tools",false);
     add(219,L"Mining Diary","diary",false);
     add(216,L"Refinery","refinery",false);
@@ -1202,7 +1188,7 @@ int paintCheck(const std::filesystem::path& output){
         }
     }
     bool sidebarClean=GetDlgItem(window,116)==nullptr;
-    bool screenshots=true,patchShown=patchDetails().find(L"4.10.2")!=std::wstring::npos;
+    bool screenshots=true,settingsButton=false;
     auto models=read(output/L"home_test_model.json");
     auto samples=field(models,"cases").items;
     if(samples.empty())samples.push_back(field(overview,"synthstrings"));
@@ -1210,6 +1196,7 @@ int paintCheck(const std::filesystem::path& output){
     for(const auto& sample:samples)for(int width:{1000,1400}){
         overview=obj({{"synthstrings",sample}});
         SetWindowPos(window,nullptr,0,0,width,width==1000?780:980,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE);layout();
+        settingsButton|=GetDlgItem(window,214)&&IsWindowVisible(GetDlgItem(window,214));
         RECT root{};GetClientRect(window,&root);paint(dc);
         for(const auto& button:buttons){
             if(!IsWindowVisible(button.hwnd)&&!((GetWindowLongPtrW(button.hwnd,GWL_STYLE)&WS_VISIBLE)!=0))continue;
@@ -1222,8 +1209,8 @@ int paintCheck(const std::filesystem::path& output){
         std::unique_ptr<Gdiplus::Bitmap> cropped(frame.Clone(0,0,root.right,root.bottom,PixelFormat32bppRGB));
         auto path=output/(L"home_"+wide(sample.textOr("status_kind","unknown"))+L"_"+std::to_wstring(width)+L".png");
         screenshots&=cropped&&cropped->Save(path.c_str(),&png,nullptr)==Gdiplus::Ok;
-        write(output/(L"patch_dialog_"+wide(sample.textOr("status_kind","unknown"))+L".json"),obj({{"text",str(utf8(patchDetails()))}}));
     }
+    SendMessageW(window,WM_COMMAND,MAKEWPARAM(214,BN_CLICKED),0);settingsButton&=routed=="strings_settings";
     bool helpVerified=SynthPageHelp::find("home")==nullptr;
     selectPage("home");
     helpVerified&=(helpRect.right==helpRect.left);
@@ -1313,9 +1300,9 @@ int paintCheck(const std::filesystem::path& output){
     SendMessageW(window,WM_COMMAND,MAKEWPARAM(117,BN_CLICKED),0);
     bool composited=(GetWindowLongPtrW(window,GWL_EXSTYLE)&WS_EX_COMPOSITED)!=0;
     QueryPerformanceCounter(&finish);bool focus=foreground==GetForegroundWindow();
-    write(output/L"paint_validation.json",obj({{"feature_modules_removed_from_sidebar",SynthScan::boolean(sidebarClean)},{"button_corners_match_parent",SynthScan::boolean(cornersMatch)},{"patch_dialog_has_installed_patch",SynthScan::boolean(patchShown)},{"home_screenshots_saved",SynthScan::boolean(screenshots)},{"page_help_verified",SynthScan::boolean(helpVerified)},{"exit_below_nav_verified",SynthScan::boolean(exitBelowNav)},{"sidebar_order_lock_verified",SynthScan::boolean(lockVerified)},{"erase_stays_dark",SynthScan::boolean(eraseDark)},{"owner_draw_stays_in_bounds",SynthScan::boolean(bounded)},{"buttons_painted",SynthScan::boolean(painted)},{"descendants_composited",SynthScan::boolean(composited)},{"unchanged_layout_notifications",num(notifications)},{"foreground_unchanged",SynthScan::boolean(focus)},{"button_paint_cases",num(cases)},{"elapsed_ms",num((finish.QuadPart-start.QuadPart)*1000./frequency.QuadPart)}}));
+    write(output/L"paint_validation.json",obj({{"feature_modules_removed_from_sidebar",SynthScan::boolean(sidebarClean)},{"button_corners_match_parent",SynthScan::boolean(cornersMatch)},{"synthstrings_settings_button_routes",SynthScan::boolean(settingsButton)},{"home_screenshots_saved",SynthScan::boolean(screenshots)},{"page_help_verified",SynthScan::boolean(helpVerified)},{"exit_below_nav_verified",SynthScan::boolean(exitBelowNav)},{"sidebar_order_lock_verified",SynthScan::boolean(lockVerified)},{"erase_stays_dark",SynthScan::boolean(eraseDark)},{"owner_draw_stays_in_bounds",SynthScan::boolean(bounded)},{"buttons_painted",SynthScan::boolean(painted)},{"descendants_composited",SynthScan::boolean(composited)},{"unchanged_layout_notifications",num(notifications)},{"foreground_unchanged",SynthScan::boolean(focus)},{"button_paint_cases",num(cases)},{"elapsed_ms",num((finish.QuadPart-start.QuadPart)*1000./frequency.QuadPart)}}));
     SelectObject(referenceDC,referenceOld);DeleteObject(referenceBitmap);DeleteDC(referenceDC);
     SelectObject(dc,old);DeleteObject(bitmap);DeleteObject(sentinel);DeleteDC(dc);close();DestroyWindow(fixture);Gdiplus::GdiplusShutdown(token);
-    return sidebarClean&&cornersMatch&&screenshots&&patchShown&&helpVerified&&exitBelowNav&&lockVerified&&eraseDark&&bounded&&painted&&!composited&&focus&&notifications==0&&exitRouted?0:3;
+    return sidebarClean&&cornersMatch&&screenshots&&settingsButton&&helpVerified&&exitBelowNav&&lockVerified&&eraseDark&&bounded&&painted&&!composited&&focus&&notifications==0&&exitRouted?0:3;
 }
 }

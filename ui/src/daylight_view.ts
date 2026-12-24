@@ -113,6 +113,7 @@ export class DaylightViewController {
     return JSON.stringify(['nyx1', this.patch, this.selectedSiteName]);
   }
   private syncStatusText = 'Catalogue ready';
+  private pendingPreferences: { system: string; body: string; site: string; until: number } | null = null;
 
   constructor(container: HTMLElement, bridge: DesktopBridge, options: DaylightViewOptions = {}) {
     this.container = container;
@@ -173,15 +174,30 @@ export class DaylightViewController {
     if (useBtn) useBtn.disabled = !this.findLiveSite();
     this.updateLiveEnvironment(telemetry);
     if (!state) return;
+    let selectionChanged = false;
+    let calculationChanged = false;
     this.calibration = state.calibration ?? {};
-    this.catalogueSignature = state.catalogue?.signature ?? defaultCatalogueJson.signature;
-    this.patch = state.build?.patch || this.patch;
-
-    if (state.catalogue?.bodies && state.catalogue?.sites) {
+    const nextSignature = state.catalogue?.signature ?? defaultCatalogueJson.signature;
+    if (state.catalogue?.bodies && state.catalogue?.sites && nextSignature !== this.catalogueSignature) {
+      this.catalogueSignature = nextSignature;
       this.updateCatalogueData(state.catalogue.bodies, state.catalogue.sites);
+      this.applyPreferences();
+      selectionChanged = true;
+      calculationChanged = true;
+    }
+    if (state.build?.patch && state.build.patch !== this.patch) {
+      this.patch = state.build.patch;
+      calculationChanged = true;
     }
 
     if (state.preferences && !(this.localNyx && this.selectedBody === 'Nyx I')) {
+      const incomingMatches = state.preferences.system === this.selectedSystem &&
+        state.preferences.body === this.selectedBody && state.preferences.site === this.selectedSiteName;
+      if (this.pendingPreferences && incomingMatches) this.pendingPreferences = null;
+      const pendingStillValid = this.pendingPreferences && Date.now() < this.pendingPreferences.until;
+      if (this.pendingPreferences && !pendingStillValid) this.pendingPreferences = null;
+      if (!pendingStillValid) {
+        const before = `${this.selectedSystem}\u0000${this.selectedBody}\u0000${this.selectedSiteName}`;
       if (state.preferences.system && this.getAvailableSystems().includes(state.preferences.system)) {
         this.selectedSystem = state.preferences.system;
       }
@@ -197,12 +213,15 @@ export class DaylightViewController {
       ) {
         this.selectedSiteName = state.preferences.site;
       }
+        selectionChanged ||= before !== `${this.selectedSystem}\u0000${this.selectedBody}\u0000${this.selectedSiteName}`;
+      }
     }
 
-    if (state.calibration && state.calibration[this.selectedBody]) {
-      this.currentCalibrationText = state.calibration[this.selectedBody].quality;
-    } else if (state.build?.patch) {
-      this.currentCalibrationText = `Community estimate · not calibrated for ${state.build.patch}`;
+    const calibration = state.calibration?.[this.selectedBody];
+    const nextCalibrationText = calibration?.quality ?? `Community estimate · not calibrated for ${this.patch}`;
+    if (nextCalibrationText !== this.currentCalibrationText) {
+      this.currentCalibrationText = nextCalibrationText;
+      calculationChanged = true;
     }
 
     if (state.sync?.message) {
@@ -220,10 +239,13 @@ export class DaylightViewController {
       }
     }
 
-    this.updateSystemPills();
-    this.populateBodySelect();
-    this.populateSiteSelect();
-    this.recalculate();
+    if (selectionChanged) {
+      this.updateSystemPills();
+      this.populateBodySelect();
+      this.populateSiteSelect();
+      calculationChanged = true;
+    }
+    if (calculationChanged) this.recalculate();
   }
 
   private getAvailableSystems(): string[] {
@@ -318,7 +340,7 @@ export class DaylightViewController {
       if (this.arrivalMode === 'now') {
         this.recalculate();
       }
-    }, 1000) as unknown as number;
+    }, 30_000) as unknown as number;
   }
 
   private getEffectiveArrivalTime(): number {
@@ -676,6 +698,26 @@ export class DaylightViewController {
       `;
       })
       .join('');
+    const anchorElement = this.container.querySelector<HTMLElement>('.ss-poi-input-wrap');
+    const anchor = anchorElement && typeof anchorElement.getBoundingClientRect === 'function'
+      ? anchorElement.getBoundingClientRect()
+      : null;
+    if (anchor) {
+      const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+      const maxHeight = Math.min(280, Math.max(120, viewportHeight - 24));
+      const below = viewportHeight - anchor.bottom - 12;
+      const top = below >= Math.min(180, matches.length * 48)
+        ? anchor.bottom + 4
+        : Math.max(8, anchor.top - Math.min(maxHeight, matches.length * 48) - 4);
+      Object.assign(dd.style, {
+        position: 'fixed',
+        left: `${Math.max(8, anchor.left)}px`,
+        top: `${top}px`,
+        width: `${Math.max(200, anchor.width)}px`,
+        maxHeight: `${Math.min(maxHeight, Math.max(120, viewportHeight - top - 8))}px`,
+        zIndex: '10000',
+      });
+    }
     dd.hidden = false;
   }
 
@@ -1035,6 +1077,12 @@ export class DaylightViewController {
 
   private savePreferences(): void {
     if (this.localNyx && this.selectedBody === 'Nyx I') return;
+    this.pendingPreferences = {
+      system: this.selectedSystem,
+      body: this.selectedBody,
+      site: this.selectedSiteName,
+      until: Date.now() + 5000,
+    };
     void this.bridge.sendCommand({
       action: 'daylight_preferences',
       system: this.selectedSystem,

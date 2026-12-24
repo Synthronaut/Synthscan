@@ -1922,6 +1922,8 @@ export class DesktopAppController {
   }
 
   public setMode(mode: string): void {
+    const openStrings = mode === 'strings_settings' || mode === 'strings_details';
+    if (openStrings) mode = 'settings';
     this.activeMode = mode as typeof this.activeMode;
     this.peopleSectionEl.hidden = mode !== 'people';
     this.marketSectionEl.hidden = mode !== 'buyer_alerts';
@@ -1939,6 +1941,7 @@ export class DesktopAppController {
     this.directorySectionEl.hidden = mode !== 'directory';
     this.executiveHangarSectionEl.hidden = mode !== 'executive_hangar';
     this.rouletteSectionEl.hidden = mode !== 'roulette';
+    if (openStrings) this.settingsController?.showSynthStrings();
     if (mode === 'mission_log') {
       this.missionController?.activate();
     }
@@ -2007,47 +2010,51 @@ export class DesktopAppController {
       this.setMode(snap.mode);
     }
     this.snapshot = snap;
-    this.renderPeople();
-    this.renderMarketCatalog();
-    this.renderMarket();
-    this.renderHome();
-    if (snap.daylight && this.daylightController) {
+    // Native snapshots arrive every second. Rendering every hidden page on
+    // every tick made ordinary navigation rebuild large lists and charts.
+    if (this.activeMode === 'people') this.renderPeople();
+    if (this.activeMode === 'buyer_alerts') {
+      this.renderMarketCatalog();
+      this.renderMarket();
+    }
+    if (this.activeMode === 'home') this.renderHome();
+    if (this.activeMode === 'daylight' && snap.daylight && this.daylightController) {
       this.daylightController.updateFromDaylightState(snap.daylight, snap.sc_telemetry ?? { connected: false });
     }
-    if (this.piracyController) {
+    if (this.activeMode === 'hud_piracy' && this.piracyController) {
       this.piracyController.updateFromSnapshot(snap.piracy, snap.session_token ?? snap.session);
     }
-    if (this.missionController) {
+    if (this.activeMode === 'mission_log' && this.missionController) {
       this.missionController.updateFromState(snap.mission);
     }
-    if (this.knickKnacksController) {
+    if (this.activeMode === 'knick_knacks' && this.knickKnacksController) {
       this.knickKnacksController.updateFromSnapshot(snap);
     }
-    if (this.telemetryController) {
+    if (this.activeMode === 'telemetry' && this.telemetryController) {
       this.telemetryController.updateFromTelemetryState(snap.telemetry, snap.sc_telemetry);
     }
-    if (this.serversController) {
+    if (this.activeMode === 'servers' && this.serversController) {
       this.serversController.update(snap.workspace?.servers);
     }
-    if (this.diaryController) {
+    if (this.activeMode === 'diary' && this.diaryController) {
       this.diaryController.update(snap.workspace?.diary);
     }
-    if (this.settingsController) {
-      this.settingsController.update(snap.workspace?.settings);
+    if (this.activeMode === 'settings' && this.settingsController) {
+      this.settingsController.update(snap.workspace?.settings, snap.home?.synthstrings);
     }
-    if (this.acceptanceController) {
+    if (this.activeMode === 'acceptance' && this.acceptanceController) {
       this.acceptanceController.update(snap.workspace?.acceptance);
     }
-    if (this.bookmarksController) {
+    if (this.activeMode === 'bookmarks' && this.bookmarksController) {
       this.bookmarksController.update(snap.workspace?.bookmarks);
     }
-    if (this.directoryController) {
+    if (this.activeMode === 'directory' && this.directoryController) {
       this.directoryController.update(snap.workspace?.directory);
     }
-    if (this.executiveHangarController) {
+    if (this.activeMode === 'executive_hangar' && this.executiveHangarController) {
       this.executiveHangarController.update(snap.workspace?.executive_hangar);
     }
-    if (this.rouletteController) {
+    if (this.activeMode === 'roulette' && this.rouletteController) {
       this.rouletteController.update(snap.workspace?.roulette);
     }
     if (this.modalOpen && this.modalMode === 'queue_report') {
@@ -3952,16 +3959,13 @@ export class DesktopAppController {
               ${welcomeMsg ? `<div style="font-size:11.5px;color:var(--ss-accent);margin-top:4px;font-weight:600;">${this.escapeHtml(welcomeMsg)}</div>` : ''}
             </div>
             <div style="display:flex;gap:8px;flex-shrink:0;">
-              <button type="button" class="ss-btn ss-btn-accent" id="home-strings-settings-btn">Text settings</button>
-              <button type="button" class="ss-btn" id="home-strings-patch-btn">Patch status</button>
+              <button type="button" class="ss-btn ss-btn-accent" id="home-strings-settings-btn">SynthStrings settings</button>
             </div>
           </div>
         `;
         patchEl.querySelector('#home-strings-settings-btn')?.addEventListener('click', () => {
-          void this.bridge.sendCommand({ action: 'strings_settings' });
-        });
-        patchEl.querySelector('#home-strings-patch-btn')?.addEventListener('click', () => {
-          void this.bridge.sendCommand({ action: 'strings_details' });
+          this.settingsController?.showSynthStrings();
+          void this.bridge.sendCommand({ action: 'navigate', page: 'settings' });
         });
       } else {
         patchEl.style.display = 'none';

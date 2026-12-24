@@ -168,7 +168,7 @@ inline const std::vector<PageHelp>& catalog() {
                 L"Many helper features—such as the automatic contract acceptor, party/friend auto-accept, and automatic global chat disabler (F12)—only work while Star Citizen is the active, focused window. If you are alt-tabbed or clicked onto another monitor when they activate, they will not trigger.",
                 L"Click \"HUD keyboard / mouse shortcuts\" to bind spare keys (such as F23 / F24 for Logitech G502 X G8/G7 buttons) to toggle or cycle HUD tabs.",
                 L"\"Privacy & capture\" lets you pause screen reading anytime, auto-pause when alt-tabbed, inspect the game-only frame, or toggle CIG account features.",
-                L"On Home, use \"Patch status\" and \"Text settings\" at the bottom to manage SynthStrings (custom in-game blueprint tags and ore colors)."
+                L"Open Settings → SynthStrings to review game text status and check whether current patch labels need an update."
             }
         },
         {

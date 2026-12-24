@@ -113,10 +113,18 @@ class PatchGuardTests(PatchFixture, unittest.TestCase):
         self.assertTrue(result['written'])
         self.assertTrue(self.ini.exists())
         self.assertEqual(guard.view(self.profile, [21])['state'], 'adapted')
-        self.assertTrue(guard.view(self.profile, [21])['restart_required'])
-        self.assertFalse(guard.view(self.profile, [22])['restart_required'])
+        with patch('app_lifecycle.process_start_times', return_value={21: time.time() - 10, 22: time.time() - 10}):
+            self.assertTrue(guard.view(self.profile, [21])['restart_required'])
+            self.assertFalse(guard.view(self.profile, [22])['restart_required'])
         self.assertFalse(guard.view(self.profile, [])['restart_required'])
         self.assertEqual(self.manager.read()['files'][INI]['source']['build'], 'build-b')
+
+    def test_reused_game_pid_does_not_request_restart(self):
+        self.install()
+        self.patch_game()
+        self.apply(pids=[21])
+        with patch('app_lifecycle.process_start_times', return_value={21: time.time() + 10}):
+            self.assertFalse(guard.view(self.profile, [21])['restart_required'])
 
     def test_success_before_game_start_does_not_request_restart(self):
         self.install()
@@ -295,9 +303,10 @@ class PatchPresentationTests(PatchFixture, unittest.TestCase):
         value = load(self.manager.folder / 'guard_status.json')
         value['affected_game_pids'] = [7]
         save(self.manager.folder / 'guard_status.json', value)
-        result = guard.view(self.profile, [7])
-        self.assertEqual(result['status_label'], 'Restart Star Citizen')
-        self.assertEqual(result['status_kind'], 'attention')
+        with patch('app_lifecycle.process_start_times', return_value={7: time.time() - 10}):
+            result = guard.view(self.profile, [7])
+            self.assertEqual(result['status_label'], 'Text updated during this session')
+            self.assertEqual(result['status_kind'], 'attention')
 
 
 if __name__ == '__main__':
