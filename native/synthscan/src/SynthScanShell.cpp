@@ -30,6 +30,7 @@
 #include "UexReports.h"
 #include "HudHotkeys.h"
 #include "HudModules.h"
+#include "SynthSessionRail.h"
 #include "MissionHud.h"
 #include "AppPaths.h"
 #include "ScreenCapture.h"
@@ -77,6 +78,7 @@ HudHotkeys::Config hudKeys;HudHotkeys::Gate hudKeyGate;HudHotkeys::Binding edite
 HudHotkeys::Edge hudKeyEdges[2];HWND keyForeground=nullptr;
 HWINEVENTHOOK foregroundHook=nullptr;bool keyEditing=false,keyScopeActive=false,toggleKeyOK=false,cycleKeyOK=false;
 std::string keyError;unsigned togglePresses=0,cyclePresses=0,windowsKeyMessages=0,polledKeyEdges=0;double lastHudKeyAt=0;
+SessionRail sessionRail;
 int missionTab=0;Json missionHud;
 bool hangarBoards=false;Json boardHud,hangarDesktop;
 std::string boardPending,boardNote;double boardSentAt=0;
@@ -163,7 +165,7 @@ double uiScale=1;
 int px(int value){return int(std::lround(value*uiScale));}
 constexpr int HOTKEY=31001,HOTKEY_CYCLE=31002,TRAY=WM_APP+41;
 constexpr UINT HOTKEY_REFRESH=WM_APP+43;
-constexpr UINT_PTR HUD_KEY_TIMER=4;
+constexpr UINT_PTR HUD_KEY_TIMER=4,SESSION_RAIL_INPUT_TIMER=5;
 constexpr COLORREF BG=RGB(20,23,29),CARD=RGB(29,33,41),TEXT=RGB(233,237,241),MUTED=RGB(149,160,173),GOLD=RGB(98,204,255);
 double epoch(){return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();}
 bool boardReady(){
@@ -426,7 +428,12 @@ void applyHotkey(){
     if(panel&&currentTab==7&&status&&IsWindow(status))SetWindowTextW(status,hotkeyStatus().c_str());
 }
 void resetHotkeyRegistration(){KillTimer(host,HUD_KEY_TIMER);for(auto& edge:hudKeyEdges)edge.reset();UnregisterHotKey(host,HOTKEY);UnregisterHotKey(host,HOTKEY_CYCLE);keyScopeActive=hotkeyOK=toggleKeyOK=cycleKeyOK=false;applyHotkey();}
-void CALLBACK foregroundChanged(HWINEVENTHOOK,DWORD,HWND,LONG,LONG,DWORD,DWORD){if(host)PostMessageW(host,HOTKEY_REFRESH,0,0);}
+void CALLBACK foregroundChanged(HWINEVENTHOOK,DWORD,HWND,LONG,LONG,DWORD,DWORD){
+    HWND game=SCMiner::ScreenCapture::gameWindow();HWND fg=GetForegroundWindow();
+    bool active=game&&fg&&(fg==game||GetAncestor(fg,GA_ROOT)==game)&&!IsIconic(game);
+    sessionRail.focusChanged(active);
+    if(host)PostMessageW(host,HOTKEY_REFRESH,0,0);
+}
 LRESULT CALLBACK shortcutEdit(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR which){
     if(message==WM_GETDLGCODE)return DLGC_WANTALLKEYS|DLGC_WANTARROWS|DLGC_WANTCHARS;
     if(message==WM_SETFOCUS){keyEditing=true;applyHotkey();SetWindowTextW(hwnd,L"Press a shortcut…");return 0;}
@@ -991,7 +998,7 @@ void rebuild(int tab){
         autoCheck=control(L"BUTTON",L"Choose automatic launch in Automations",BS_PUSHBUTTON,28,y,390,30,301);y+=38;
         scanCheck=feature("mining_recognition")&&feature("mining_tools")?check(L"Start mining scans automatically with the game",302,scanOnLaunch):nullptr;
         hudCheck=activity?check(L"Show activity HUD",303,hudVisible):nullptr;
-        sessionCheck=feature("server_hud")?check(L"Show the server information ribbon",304,showSession):nullptr;
+        sessionCheck=feature("server_hud")?check(L"Show the in-game session rail",304,showSession):nullptr;
         if(feature("piracy"))check(L"Snare Watch: sound + banner for logged interdiction reports",311,snareAlerts);
         if(activity)control(L"BUTTON",L"HUD keyboard / mouse shortcuts",BS_PUSHBUTTON,28,y,390,28,340);
         control(L"BUTTON",L"Privacy & capture",BS_PUSHBUTTON,activity?432:28,y,396,28,341);y+=40;
@@ -1350,6 +1357,39 @@ bool automaticSessionEnded() {
     return now - absentSince >= 10000;
 }
 
+Json sessionAlertSnapshot(){
+    std::vector<Json> events;
+    for(const wchar_t* file : {L"companion_alerts.json",L"career_alerts.json",L"blueprint_alerts.json"}){
+        const auto snapshot=read(data/file,256*1024);
+        for(const auto& event:field(snapshot,"events").items){
+            if(event.kind!=Json::Kind::Object)continue;
+            std::string title=event.textOr("title",event.textOr("kind",event.textOr("type","Notice")));
+            std::string detail=event.textOr("detail",event.textOr("message",event.textOr("description","")));
+            events.push_back(obj({{"title",str(title)},{"detail",str(detail)},{"at",num(event.numberOr("at"))}}));
+        }
+    }
+    for(const auto& event:field(state,"interdictions").items){
+        if(event.kind!=Json::Kind::Object)continue;
+        auto target=event.textOr("target",event.textOr("victim","Unknown target"));
+        events.push_back(obj({{"title",str("Snare Watch")},{"detail",str("Interdiction reported · "+target)},{"at",num(event.numberOr("at"))}}));
+    }
+    const size_t total=events.size();
+    std::stable_sort(events.begin(),events.end(),[](const Json& a,const Json& b){return a.numberOr("at")>b.numberOr("at");});
+    if(events.size()>24)events.resize(24);
+    auto rows=arr();rows.items=std::move(events);return obj({{"items",rows},{"count",num(double(total))}});
+}
+
+void updateSessionRail(){
+    HWND game=SCMiner::ScreenCapture::gameWindow();HWND fg=GetForegroundWindow();
+    bool focused=game&&fg&&(fg==game||GetAncestor(fg,GA_ROOT)==game)&&!IsIconic(game);
+    RECT rect{};bool hasRect=game&&GetWindowRect(game,&rect)&&rect.right-rect.left>=600&&rect.bottom-rect.top>=360;
+    Json hardware=read(data/L"telemetry_state.json",1024*1024);
+    const double hwStamp=hardware.numberOr("written_at");
+    if(hwStamp<=0||epoch()-hwStamp<0||epoch()-hwStamp>5)hardware=obj({{"live",obj()}});
+    bool railEnabled=showSession&&HudModules::installed(releaseConfig(),"server_hud",true);
+    sessionRail.update(state,hardware,sessionAlertSnapshot(),railEnabled,focused,hasRect?&rect:nullptr);
+}
+
 void timer(){
     if (mining && automaticSessionEnded()) {
         automaticExitRequested = true;
@@ -1470,7 +1510,7 @@ LRESULT CALLBACK hostProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     LRESULT menuResult=0;if(SynthMenus::message(message,w,l,menuResult))return menuResult;
     if(message==TRAY&&l==NIN_BALLOONUSERCLICK){if(stringsBalloon){SynthHome::navigate("home");desktop();}else spawnPython(L"app_launcher.py",{L"--status"});return 0;}
     if(message==WM_APP+42){activityControl();publishNativeStatus();return 0;}
-    if(message==WM_TIMER){if(w==AFK_PULSE_TIMER)pulseAfk();else if(w==HUD_KEY_TIMER)pollHudKeys();else timer();return 0;}
+    if(message==WM_TIMER){if(w==AFK_PULSE_TIMER)pulseAfk();else if(w==HUD_KEY_TIMER)pollHudKeys();else if(w==SESSION_RAIL_INPUT_TIMER)sessionRail.pollInput();else timer();return 0;}
     if(message==HOTKEY_REFRESH){applyHotkey();return 0;}
     if(message==WM_HOTKEY){handleHudHotkey(int(w),l);return 0;}
     if(message==TRAY){if(l==WM_LBUTTONDBLCLK){desktop();return 0;}if(l==WM_RBUTTONUP){HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,1,L"Open SynthScan");AppendMenuW(menu,MF_STRING,2,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,3,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),5,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),6,L"HUD mode: Piracy / Flight");AppendMenuW(menu,MF_STRING|(quest?MF_CHECKED:0),8,L"HUD mode: Missions");AppendMenuW(menu,MF_STRING|(placementLocked?MF_CHECKED:0),7,L"Lock HUD position");AppendMenuW(menu,MF_STRING,20,L"Dock HUD top right");AppendMenuW(menu,MF_STRING|(finder?MF_CHECKED:0),19,L"HUD mode: Finder");AppendMenuW(menu,MF_STRING|(hangars?MF_CHECKED:0),9,L"HUD mode: Hangars");AppendMenuW(menu,MF_STRING,11,L"Day/Night Forecast");appendAfkMenu(menu,12);AppendMenuW(menu,MF_STRING,13,L"Automatic acceptance…");POINT at;GetCursorPos(&at);SetForegroundWindow(hwnd);appendProfileMenu(menu);pruneHudMenu(menu,true);AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING,4,L"Exit SynthScan");int choice=SynthMenus::track(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,at.x,at.y,0,hwnd,nullptr);DestroyMenu(menu);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==1)desktop();if(choice==2)showHud(!hudVisible);if(choice==3){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==5||choice==6)setMode(choice==6);if(choice==8)setMode(2);if(choice==7)togglePlacement();if(choice==9){setMode(3);showHud(true);setActivityExpanded(true);}if(choice==11)spawnPython(L"daylight_planner.py",{});if(choice==12)toggleAfk();if(choice==13)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==4&&mining){markUserExit();PostMessageW(mining->windowHandle(),WM_CLOSE,0,0);}return 0;}}
@@ -2252,7 +2292,8 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
     font=CreateFontW(-px(15),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Segoe UI");
     titleFont=CreateFontW(-px(24),0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Bahnschrift");
     WNDCLASSW wc{};wc.hInstance=GetModuleHandleW(nullptr);wc.lpfnWndProc=hostProc;wc.lpszClassName=L"SynthScanHost";RegisterClassW(&wc);host=CreateWindowW(wc.lpszClassName,L"SynthScan services",0,0,0,0,0,nullptr,nullptr,wc.hInstance,nullptr);
-    SetWindowSubclass(gui->windowHandle(),mainSubclass,1,0);SetWindowTextW(GetDlgItem(gui->windowHandle(),1017),L"More");if(!testing)foregroundHook=SetWinEventHook(EVENT_SYSTEM_FOREGROUND,EVENT_SYSTEM_FOREGROUND,nullptr,foregroundChanged,0,0,WINEVENT_OUTOFCONTEXT);applyHotkey();SetTimer(host,1,500,nullptr);
+    sessionRail.initialize(host,data,[]{setActivityExpanded(!activityExpanded);});
+    SetWindowSubclass(gui->windowHandle(),mainSubclass,1,0);SetWindowTextW(GetDlgItem(gui->windowHandle(),1017),L"More");if(!testing)foregroundHook=SetWinEventHook(EVENT_SYSTEM_FOREGROUND,EVENT_SYSTEM_FOREGROUND,nullptr,foregroundChanged,0,0,WINEVENT_OUTOFCONTEXT);applyHotkey();SetTimer(host,1,500,nullptr);SetTimer(host,SESSION_RAIL_INPUT_TIMER,40,nullptr);
     if(!testing){
         job=CreateJobObjectW(nullptr,nullptr);if(job){JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};info.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE|JOB_OBJECT_LIMIT_BREAKAWAY_OK;SetInformationJobObject(job,JobObjectExtendedLimitInformation,&info,sizeof(info));}
         std::error_code error;std::filesystem::remove(data/L"bridge_stop.json",error);
@@ -2711,6 +2752,7 @@ bool closeToTray(){
 }
 void shutdown(){
     if(libraryJob.valid())libraryJob.wait();
+    sessionRail.close();
     if(foregroundHook){UnhookWinEvent(foregroundHook);foregroundHook=nullptr;}
     if(host)KillTimer(host,AFK_PULSE_TIMER);afkPulse.cancel();afk=AfkNudge{};
     hangarImage.reset();icon.reset();
@@ -2810,6 +2852,34 @@ int uiTest(const std::string& directory){
     bool startupPlacement=!IsWindowVisible(gui.windowHandle())&&GetForegroundWindow()==startupForeground&&restoredAt.left==work.left+64&&restoredAt.top==work.top+64;
     gui.setHeadless(true);gui.show();isAutomatic=true;attach(&gui,[](const std::string&){return true;});
     bool automaticOverlay=gui.isOverlayMode()&&(GetWindowLongPtrW(gui.windowHandle(),GWL_EXSTYLE)&WS_EX_TOPMOST)!=0&&GetForegroundWindow()==startupForeground;
+    Json railHud=obj({{"client_fps",num(98)},{"ping_ms",num(41)},{"server_fps",num(28.4)},{"region_raw",str("asea1b")}});
+    Json railTelemetry=obj({{"client_frame_ms",num(10.2)},{"main_thread_ms",num(7.4)},{"render_thread_ms",num(5.8)},{"gpu_ms",num(6.1)},{"server_hitch_count",num(2)},{"server_max_frame_ms",num(35.5)},{"loss_pct",num(.12)},{"bwin_kbps",num(840)}});
+    Json railVisit=obj({{"server_name",str("PSS: DELTA")},{"shard_id",str("010")},{"region_display",str("ASEA1B")},{"joined_at_local",str("24 Dec · 06:29")}});
+    Json railVisits=arr();railVisits.items.push_back(railVisit);
+    Json railItems=arr();railItems.items.push_back(obj({{"title",str("Shard transition")},{"detail",str("Arrived at PSS: Delta · ASEA1B")}}));railItems.items.push_back(obj({{"title",str("Server performance")},{"detail",str("Server frame rate recovered above 25 FPS")}}));railItems.items.push_back(obj({{"title",str("Blueprint acquired")},{"detail",str("New reward blueprint recorded in your library")}}));
+    Json railState=obj({{"written_at",num(epoch())},{"is_loading_screen",boolean(false)},{"game_shard_name",str("Shard 010")},{"shard_name",str("Shard 010")},{"full_shard_id",str("pub_asea1b_010_live")},{"location",str("People's Service Station Delta")},{"hud_state",railHud},{"sc_telemetry",railTelemetry},{"sessions",railVisits}});
+    Json railHardware=obj({{"written_at",num(epoch())},{"live",obj({{"cpu_pct",num(34.5)},{"gpu_pct",num(72.1)},{"ram_used_mb",num(8192)},{"ram_total_mb",num(32768)},{"vram_used_mb",num(11264)},{"gpu_temp_c",num(61)},{"gpu_power_w",num(238)}})}});
+    Json railAlerts=obj({{"count",num(3)},{"items",railItems}});RECT railRect{work.left,work.top,work.right,work.bottom};
+    bool minerWasVisible=IsWindowVisible(gui.windowHandle())!=FALSE;ShowWindow(gui.windowHandle(),SW_HIDE);
+    sessionRail.update(railState,railHardware,railAlerts,true,true,&railRect);gui.processMessages();Sleep(100);gui.processMessages();
+    sessionRail.update(railState,railHardware,railAlerts,true,true,&railRect);gui.processMessages();
+    bool railShown=sessionRail.visible();RECT railBounds{};GetWindowRect(sessionRail.windowHandle(),&railBounds);
+    auto captureRail=[&](HWND target,const char* name){
+        RECT bounds{};GetWindowRect(target,&bounds);int width=bounds.right-bounds.left,height=bounds.bottom-bounds.top;if(width<=0||height<=0)return false;
+        HDC screen=GetDC(nullptr),mem=CreateCompatibleDC(screen);HBITMAP bitmap=CreateCompatibleBitmap(screen,width,height);auto old=SelectObject(mem,bitmap);
+        bool copied=BitBlt(mem,0,0,width,height,screen,bounds.left,bounds.top,SRCCOPY)!=FALSE;
+        BITMAPINFO info{};info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);info.bmiHeader.biWidth=width;info.bmiHeader.biHeight=-height;info.bmiHeader.biPlanes=1;info.bmiHeader.biBitCount=32;info.bmiHeader.biCompression=BI_RGB;
+        cv::Mat image(height,width,CV_8UC4);SelectObject(mem,old);bool saved=copied&&GetDIBits(screen,bitmap,0,height,image.data,&info,DIB_RGB_COLORS)==height&&cv::imwrite((std::filesystem::u8path(directory)/(std::string(name)+".png")).string(),image);
+        DeleteObject(bitmap);DeleteDC(mem);ReleaseDC(nullptr,screen);return saved;
+    };
+    bool railShot=railShown&&captureRail(sessionRail.windowHandle(),"session_rail");
+    if(railShown){double sc=sessionRail.status().numberOr("scale_pct",100)/100.;SendMessageW(sessionRail.windowHandle(),WM_LBUTTONUP,0,MAKELPARAM(int(220*sc),int(28*sc)));gui.processMessages();Sleep(50);gui.processMessages();}
+    bool panelShown=sessionRail.status().numberOr("panel")==1&&IsWindowVisible(sessionRail.panelHandle());
+    bool panelShot=panelShown&&captureRail(sessionRail.panelHandle(),"session_rail_advanced");
+    sessionRail.focusChanged(false);bool focusHide=!sessionRail.visible()&&!IsWindowVisible(sessionRail.panelHandle());
+    RECT railClient{};GetClientRect(sessionRail.windowHandle(),&railClient);
+    write(std::filesystem::u8path(directory)/"session_rail_ui_test.json",obj({{"fixed_width",boolean(railBounds.right-railBounds.left==1028&&railClient.right==1028)},{"width",num(railBounds.right-railBounds.left)},{"shown_in_game_focus",boolean(railShown)},{"rendered_rail",boolean(railShot)},{"fixed_advanced_panel",boolean(panelShown&&railShot&&panelShot)},{"hidden_on_focus_loss",boolean(focusHide)}}));
+    sessionRail.close();if(minerWasVisible)ShowWindow(gui.windowHandle(),SW_SHOWNOACTIVATE);
     isAutomatic=false;gui.toggleOverlayMode();
     // Module matrix fixture: real controls and rendering, isolated records only.
     const auto moduleModel=read(std::filesystem::u8path(directory)/"module_test_model.json");

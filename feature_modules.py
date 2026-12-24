@@ -20,7 +20,7 @@ FEATURES = {
     'item_finder': ('Item & Ship Finder', (), ('internet',),
         'Search items, ships, equipment, shops and public market listings.'),
     'server_hud': ('Server HUD', (), (),
-        'The permanent region and shard ribbon, using supported background sources.'),
+        'The in-game session rail for hardware, player/server telemetry, shard identity and alerts.'),
     'server_history': ('Server History', (), (),
         'Timestamped visits, shard identities, hop history and notes.'),
     'people': ('Citizens', (), ('account',),

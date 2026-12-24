@@ -1,4 +1,4 @@
-"""Optional People/Piracy alerts when the permanent server ribbon is not installed.
+"""Transient People/Piracy alerts alongside the native in-game session rail.
 
 Only draws existing, fresh observations. No capture, game input or RPC calls.
 """
@@ -24,9 +24,10 @@ def main():
     from app_lifecycle import SingleInstance
     from feature_modules import enabled
     from installation import PROFILE
-    from app_lifecycle import owner_alive
+    from app_lifecycle import owner_alive,game_process_ids
     from telemetry_ipc import read_shared_json
     from hud_controller import game_window_rect
+    from overlay_input import foreground_process_id
     import tkinter as tk
     lock=SingleInstance('native-top-hud')
     if not lock.acquired:return
@@ -45,13 +46,15 @@ def main():
     def poll():
         if not owner_alive(args.owner):root.destroy();return
         now=time.time();snapshot=read('session_ribbon.json');settings=read('native_settings.json');token=fresh_token(snapshot,args.owner,now)
-        visible=bool(token and settings.get('show_hud',True) and game_window_rect())
+        bounds=game_window_rect();game_pids=set(game_process_ids())
+        visible=bool(token and settings.get('session_strip',True) and bounds and foreground_process_id() in game_pids)
         if pirate_gate:
             from interdiction_watch import piracy_alerts_enabled
             active=visible and piracy_alerts_enabled(settings,True)
             pirate_window.update(pirate_gate.consume(snapshot,args.owner,now,active),token,active)
         if people_gate:
             notices=people_gate.consume(read('companion_alerts.json',65536),args.owner,token,visible,now)
+            notices+=people_gate.consume(read('career_alerts.json',65536),args.owner,token,visible,now)
             notices+=people_gate.consume(read('blueprint_alerts.json',65536),args.owner,token,visible,now)
             people_window.update(notices,visible,now,token)
         root.after(250,poll)

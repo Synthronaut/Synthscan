@@ -44,8 +44,8 @@ stay in AppData.
 
 HUDs and navigation show only installed features. Mining HUD also requires Live
 Mining Recognition; Mining Tools alone provides planning and manual records.
-The server ribbon requires Server HUD, and its visit-history dropdown separately
-requires Server History. No installed activity HUD means no activity toggle,
+The in-game session rail requires Server HUD. Its visit history remains available
+through the rail's server-history panel. No installed activity HUD means no activity toggle,
 cycle shortcut or empty HUD window. Saved modes fall back to an installed mode.
 
 Removing SynthStrings also stops patch watching and hides its old notifications.

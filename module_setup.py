@@ -149,7 +149,7 @@ import pathlib,sys,json
 sys.path.insert(0,sys.argv[1])
 import native_bridge,app_updates,module_distribution,feature_modules
 from feature_modules import enabled
-if enabled('server_hud'):import native_session_hud,hud_controller
+if enabled('people') or enabled('piracy'):import native_alert_host,hud_controller
 if enabled('missions'):import mission_log_service,mission_hud
 if enabled('people'):import companion_features
 if enabled('hangars'):import hangar_card

@@ -26,7 +26,7 @@ def optional_state(path):
     except (OSError,ValueError):return {}
 
 def ribbon_snapshot(state):
-    """Publish the small server ribbon before optional catalog/reputation work."""
+    """Publish the compact session snapshot before optional catalog/reputation work."""
     keys=('schema','written_at','owner_pid','game_pids','session_token','full_shard_id','joined_at',
           'region','shard_name','game_shard_name','shard_name_source','hop','location','hud_state','sc_telemetry','shard_observation','sessions','interdictions','menu_status')
     out={key:state[key] for key in keys if key in state}
@@ -346,7 +346,10 @@ def run(data_dir,owner,native=None):
     finder_services=FinderServices(item_directory,finder_market,extras=extras)
     finder_services.current_patch=updates.local.get('patch','')
     finder_services.start()
-    top_script='native_session_hud.py' if enabled('server_hud') else 'native_alert_host.py'
+    # The fixed session rail now belongs to the native C++ shell. Keep this
+    # lightweight helper only for transient people and interdiction notices;
+    # it no longer creates or paints a second top-of-screen ribbon.
+    top_script='native_alert_host.py'
     top_hud = contract_helper = None
     acceptance = enabled('acceptance')
     if acceptance:
@@ -371,7 +374,7 @@ def run(data_dir,owner,native=None):
                 prefs = optional_state(directory/'contract_share_preferences.json')
                 contract_needed = any(acceptance_settings(prefs).values()) or prefs.get('hide_global_chat') is True
             if games:
-                if any(enabled(name) for name in ('server_hud','people','piracy')) and (top_hud is None or top_hud.poll() is not None):
+                if any(enabled(name) for name in ('people','piracy')) and (top_hud is None or top_hud.poll() is not None):
                     top_hud=start_helper(top_script,'--owner',str(owner),native=native)
                 if contract_needed and (contract_helper is None or contract_helper.poll() is not None):
                     contract_helper=start_helper('contract_share_helper.py','--owner',str(owner),'--watch',native=native)

@@ -28,7 +28,8 @@ OWNERS = {}
 RETIRED = {'main.py','detector.py','telemetry_hud.py','blueprint_library_ui.py',
     'telemetry_hud.py','overlay.py','performance_lab_ui.py','performance_lab.py',
     'terminal_tracking_ui.py','radar_db.py','voice.py',
-    'mining_planner_ui.py','mining_setup_ui.py','game_library_ui.py'}
+    'mining_planner_ui.py','mining_setup_ui.py','game_library_ui.py',
+    'native_session_hud.py'}
 
 
 def production_file(relative):

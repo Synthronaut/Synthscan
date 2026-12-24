@@ -371,8 +371,8 @@ export class SettingsViewController {
                 <label class="ss-set-toggle-card ${this.draftGeneral.session_strip ? 'is-on' : ''}">
                   <input type="checkbox" data-set-general-key="session_strip" ${this.draftGeneral.session_strip ? 'checked' : ''} />
                   <div>
-                    <strong>Show top server information ribbon</strong>
-                    <span>Keeps shard ID, region, FPS, network ping, and jurisdiction alerts pinned unobtrusively.</span>
+                    <strong>Show in-game session rail</strong>
+                    <span>Shows hardware, player and server telemetry, shard identity and recent alerts while Star Citizen is foreground.</span>
                   </div>
                 </label>
               ` : ''}

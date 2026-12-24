@@ -68,7 +68,7 @@ Name: "mining_tools"; Description: "Mining Tools - planner, diary, rock bookmark
 Name: "mining_recognition"; Description: "Live Mining Recognition [SCREEN READING] - signatures, rock details and refinery imports"; Types: complete
 Name: "blueprints"; Description: "Crafting & Blueprints - library, recipes, quality and acquisition details"; Types: complete standard; Flags: fixed
 Name: "item_finder"; Description: "Item & Ship Finder - equipment, locations and market information"; Types: complete standard; Flags: fixed
-Name: "server_hud"; Description: "Server HUD - region, shard and supported background measurements (no OCR)"; Types: complete standard; Flags: fixed
+Name: "server_hud"; Description: "Session Rail - hardware, player/server telemetry, shard identity and alerts"; Types: complete standard; Flags: fixed
 Name: "server_history"; Description: "Server History - visits, timestamps, hopping history and notes"; Types: complete standard; Flags: fixed
 Name: "people"; Description: "Citizens - player lists, tags, relationships and alerts"; Types: complete standard; Flags: fixed
 Name: "piracy"; Description: "Piracy - manual timer and available log reports (no OCR)"; Types: complete standard; Flags: fixed

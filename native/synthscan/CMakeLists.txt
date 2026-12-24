@@ -216,6 +216,7 @@ set(SOURCES
     src/ScreenCapture.cpp
     src/DxgiCapture.cpp
     src/SynthGameCapture.cpp
+    src/SynthSessionRail.cpp
     src/FrameRecorder.cpp
     src/Application.cpp
     src/MiningReference.cpp
@@ -248,6 +249,7 @@ set(HEADERS
     include/Application.h
     include/MiningData.h
     include/MinerGUI.h
+    include/SynthSessionRail.h
     include/BlueprintLibrary.h
     include/Reputation.h
     include/GameState.h
