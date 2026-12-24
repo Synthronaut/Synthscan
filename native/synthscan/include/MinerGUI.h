@@ -573,6 +573,7 @@ public:
     // Shows, places and names the overlay's switch for it
     void placeOreRowsButton();
     void refreshActivityLayout();
+    void refreshAfkButton();
     // The overlay's size after what it shows (MinerGUI.cpp, keepOverlayHeight)
     void measureOverlay();
     void fitOverlay();
@@ -1084,6 +1085,7 @@ private:
     HWND btnPlan_ = nullptr;
     HWND btnCraft_ = nullptr;
     HWND btnKeys_ = nullptr;
+    HWND btnAfk_ = nullptr;
     HWND btnRefinery_ = nullptr;
     HWND btnAbout_ = nullptr;
     // The keys, on a card over the window.

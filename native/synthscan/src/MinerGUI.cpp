@@ -92,6 +92,7 @@ constexpr int HOTKEY_SNAPSHOT = 2;
 #define ID_BTN_PLAN        1013
 #define ID_BTN_CRAFT       1015
 #define ID_BTN_KEYS        1017
+#define ID_BTN_AFK         1022
 #define ID_BTN_REFINERY    1019
 #define ID_BTN_ABOUT       1020
 #define ID_BTN_ORE_ROWS    1021
@@ -1157,6 +1158,8 @@ void MinerGUI::createControls() {
 
     btnKeys_ = CreateWindowW(L"BUTTON", L"Keys", btnStyle,
         0, 0, 10, 10, hwnd_, (HMENU)ID_BTN_KEYS, hInstance_, nullptr);
+    btnAfk_ = CreateWindowW(L"BUTTON", L"AFK OFF", btnStyle & ~WS_VISIBLE,
+        0, 0, 10, 10, hwnd_, (HMENU)ID_BTN_AFK, hInstance_, nullptr);
 
     CreateWindowW(L"BUTTON",L"Mining",btnStyle,0,0,10,10,hwnd_,(HMENU)31810,hInstance_,nullptr);
     CreateWindowW(L"BUTTON",L"Flight / Piracy",btnStyle,0,0,10,10,hwnd_,(HMENU)31811,hInstance_,nullptr);
@@ -1193,7 +1196,7 @@ void MinerGUI::createControls() {
 #ifdef _WIN32
     for(int id=31930;id<=31947;++id)
         SetWindowSubclass(GetDlgItem(hwnd_,id),passiveOverlayButton,1,reinterpret_cast<DWORD_PTR>(this));
-    for (int id : {1002,1011,1017,1021,31810,31811,31813,31814,31815,31817,31818,31819,31920,31921,31922,31923})
+    for (int id : {1002,1011,1017,1021,1022,31810,31811,31813,31814,31815,31817,31818,31819,31920,31921,31922,31923})
         SetWindowSubclass(GetDlgItem(hwnd_, id), passiveOverlayButton, 1, reinterpret_cast<DWORD_PTR>(this));
 #endif
 }
@@ -1211,16 +1214,17 @@ void MinerGUI::layoutControls() {
     if (overlayMode_) {
         for (HWND h : fullOnly) ShowWindow(h, SW_HIDE);
         ShowWindow(btnKeys_,SW_SHOW);SetWindowTextW(btnKeys_,L"More");
+        ShowWindow(btnAfk_,SW_SHOWNOACTIVATE);refreshAfkButton();
 
         // Compact: LIVE toggle + FULL button in the top-right corner, grown
         // or shrunk with the overlay
         auto z = [&](int pixels) { return overlayZoomed(pixels); };
         const int btnH = z(scale(20));
         const int btnY = z(scale(8));
-        MoveWindow(btnOverlay_, cw - z(scale(8)) - z(scale(46)), btnY, z(scale(46)), btnH, TRUE);
-        MoveWindow(btnLiveMode_, cw - z(scale(8)) - z(scale(46)) - z(scale(4)) - z(scale(58)), btnY,
-                   z(scale(58)), btnH, TRUE);
-        MoveWindow(btnKeys_,cw-z(scale(8+46+4+58+4+52)),btnY,z(scale(52)),btnH,TRUE);
+        MoveWindow(btnOverlay_, cw - z(scale(8+80+4+46)), btnY, z(scale(46)), btnH, TRUE);
+        MoveWindow(btnAfk_,cw-z(scale(8+80)),btnY,z(scale(80)),btnH,TRUE);
+        MoveWindow(btnLiveMode_, cw - z(scale(8+80+4+46+4+58)), btnY, z(scale(58)), btnH, TRUE);
+        MoveWindow(btnKeys_,cw-z(scale(8+80+4+46+4+58+4+52)),btnY,z(scale(52)),btnH,TRUE);
         auto modes=SynthScan::availableHudModes();
         for(int id:{31810,31811,31813,31818,31819})ShowWindow(GetDlgItem(hwnd_,id),SW_HIDE);
         for(size_t at=0;at<modes.size();++at){
@@ -1230,12 +1234,12 @@ void MinerGUI::layoutControls() {
             ShowWindow(tab,SW_SHOWNOACTIVATE);MoveWindow(tab,margin+int(at)*(width+gap),rc.bottom-z(scale(27)),width,z(scale(22)),TRUE);
         }
         ShowWindow(btnLiveMode_,(SynthScan::hangarsMode()||SynthScan::finderMode())?SW_HIDE:SW_SHOWNOACTIVATE);
-        if(SynthScan::hangarsMode()||SynthScan::finderMode())MoveWindow(btnKeys_,cw-z(scale(8+46+4+52)),btnY,z(scale(52)),btnH,TRUE);
+        if(SynthScan::hangarsMode()||SynthScan::finderMode())MoveWindow(btnKeys_,cw-z(scale(8+80+4+46+4+52)),btnY,z(scale(52)),btnH,TRUE);
         placeOreRowsButton();
         return;
     }
 
-    ShowWindow(GetDlgItem(hwnd_,31810),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31811),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31813),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31818),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31819),SW_HIDE);ShowWindow(btnLiveMode_,SW_SHOW);
+    ShowWindow(GetDlgItem(hwnd_,31810),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31811),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31813),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31818),SW_HIDE);ShowWindow(GetDlgItem(hwnd_,31819),SW_HIDE);ShowWindow(btnLiveMode_,SW_SHOW);ShowWindow(btnAfk_,SW_HIDE);
     SetWindowTextW(btnKeys_,L"More");
     for (HWND h : fullOnly) ShowWindow(h, SW_SHOW);
     // Blueprints are reached through the sidebar; absent tools have no shortcut.
@@ -1412,6 +1416,13 @@ void MinerGUI::refreshActivityLayout(){
     SetLayeredWindowAttributes(hwnd_,0,HudTheme::Opacity,LWA_ALPHA);
     fitSmallerSince_=std::chrono::steady_clock::now()-std::chrono::milliseconds(FIT_SHRINK_MS+1);
     measureOverlay();fitOverlay();layoutControls();InvalidateRect(hwnd_,nullptr,FALSE);
+}
+
+void MinerGUI::refreshAfkButton(){
+    if(!btnAfk_||!IsWindow(btnAfk_))return;
+    const auto label=SynthScan::afkHudLabel();
+    wchar_t current[32]{};GetWindowTextW(btnAfk_,current,31);
+    if(label!=current){SetWindowTextW(btnAfk_,label.c_str());InvalidateRect(btnAfk_,nullptr,FALSE);}
 }
 
 int MinerGUI::overlayHeight() const {
@@ -2604,6 +2615,10 @@ LRESULT MinerGUI::handleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
             }
             else if (wmId == ID_BTN_KEYS) {
                 showKeys(!keysOpen_);
+            }
+            else if (wmId == ID_BTN_AFK) {
+                SynthScan::toggleAfkFromHud();
+                refreshAfkButton();
             }
             else if (wmId == ID_BTN_CRAFT) {
                 if(SynthPages::contains(hwnd_))SynthHome::navigate("blueprints");else toggleCrafting();
@@ -13731,9 +13746,9 @@ void MinerGUI::drawCompactUpdateChip(Gdiplus::Graphics& g, int cw, float leftOf)
                                              : std::wstring(L"Install");
     Gdiplus::RectF measured;
     g.MeasureString(label.c_str(), -1, &chipFont, Gdiplus::PointF(0, 0), &measured);
-    // Where layoutControls puts LIVE, the leftmost of the two buttons, and
+    // Where layoutControls puts More, the leftmost of the overlay controls, and
     // the face drawOwnerButton gives them: half a pixel in from the window
-    const float buttonsLeft = (float)cw - scaleF(8+46+4+58+4+52);
+    const float buttonsLeft = (float)cw - scaleF(8+80+4+46+4+58+4+52);
     const float chipW = measured.Width + scaleF(14);
     Gdiplus::RectF chip(buttonsLeft - scaleF(6) - chipW, scaleF(8), chipW, scaleF(20));
     if (chip.X <= leftOf + scaleF(8)) return;
@@ -14267,7 +14282,7 @@ void MinerGUI::drawCompact(Gdiplus::Graphics& g, int cw, int ch) {
         sigRight += scaleF(20);
     }
     // ...clear of LIVE and FULL
-    wantWidth(sigRight + scaleF(10) + scaleF(8 + 46 + 4 + 58 + 4 + 52));
+    wantWidth(sigRight + scaleF(10) + scaleF(8 + 80 + 4 + 46 + 4 + 58 + 4 + 52));
 
     drawCompactUpdateChip(g, cw, sigRight);
 
@@ -14462,6 +14477,14 @@ void MinerGUI::paintOwnerButton(Gdiplus::Graphics& g, const DRAWITEMSTRUCT* dis)
         Gdiplus::SolidBrush ink(COL_GREEN);
         g.DrawString(label, -1, &font, face, &centred, &ink);
         return;
+    }
+    if (id == ID_BTN_AFK) {
+        const int afkState=SynthScan::afkHudState();
+        const Gdiplus::Color accent=afkState==1?COL_GREEN:afkState==2?Gdiplus::Color(220,174,108):afkState==3?COL_CYAN:afkState==4?COL_RED:HudTheme::Text;
+        fillRoundRect(g,face,radius,afkState==0?COL_CARD_HI:tint(accent,26));
+        strokeRoundRect(g,face,radius,afkState==0?tint(HudTheme::Border,95):tint(accent,afkState==4?185:145));
+        Gdiplus::StringFormat centred;centred.SetAlignment(Gdiplus::StringAlignmentCenter);centred.SetLineAlignment(Gdiplus::StringAlignmentCenter);
+        Gdiplus::SolidBrush ink(afkState==0?HudTheme::Muted:accent);g.DrawString(label,-1,&font,face,&centred,&ink);return;
     }
     const bool on = (id == ID_BTN_AUTO_REGION && regionAuto_) || (id==31810&&!SynthScan::activityMode()) || (id==31811&&SynthScan::piracyMode()) || (id==31813&&SynthScan::questingMode()) || (id==31818&&SynthScan::hangarsMode()) || (id==31819&&SynthScan::finderMode()) || (id>=31920&&id<31924&&SynthScan::questingMode()&&SynthScan::missionsHudTab()==id-31920);
     if(id==31810||id==31811||id==31813||id==31818||id==31819||(id>=31920&&id<31924)){

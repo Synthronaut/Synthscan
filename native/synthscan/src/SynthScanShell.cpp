@@ -67,7 +67,6 @@ HFONT font=nullptr,titleFont=nullptr;
 HBRUSH background=nullptr,card=nullptr;
 bool isAutomatic=false,testing=false,attached=false,hudVisible=true,scanOnLaunch=true,showSession=true,hotkeyOK=false,snareAlerts=true,hangars=false,finder=false;
 bool pirateDetails=false,quest=false,pirate=false,miningResume=true,placementLocked=false,activityExpanded=true;
-bool manualHudPreview=false;
 std::string activityCommandId;
 std::string directoryRowId,directoryItemId,directoryRequestId,directoryText,libraryRevision,libraryLoadingRevision,relatedItemId;
 std::filesystem::file_time_type knickKnacksStamp{};
@@ -113,12 +112,14 @@ AfkNudge afk;
 AfkMousePulse afkPulse;
 HWND afkGame=nullptr;
 constexpr UINT_PTR AFK_PULSE_TIMER=3;
+constexpr UINT HUD_FOCUS_CHANGED=WM_APP+43;
 double lastAfkPulseAt=0;
+std::uint64_t afkFeedbackUntil=0;
 void updateAfkIndicator(){
     if(mining)SetWindowTextW(GetDlgItem(mining->windowHandle(),1017),mining->isOverlayMode()?L"More":L"Home");
     if(tray.hWnd){auto label=wide(std::string("SynthScan — AFK ")+(afk.armed?"ON: ":"")+afk.status);wcsncpy_s(tray.szTip,label.c_str(),_TRUNCATE);tray.uFlags=NIF_TIP;Shell_NotifyIconW(NIM_MODIFY,&tray);}
 }
-void toggleAfk(){if(host)KillTimer(host,AFK_PULSE_TIMER);afkPulse.cancel();afkGame=nullptr;afk.toggle(GetTickCount64());updateAfkIndicator();}
+void toggleAfk(){if(host)KillTimer(host,AFK_PULSE_TIMER);afkPulse.cancel();afkGame=nullptr;afkFeedbackUntil=0;afk.toggle(GetTickCount64());updateAfkIndicator();}
 void appendAfkMenu(HMENU menu,UINT id){
     auto label=wide(std::string("AFK mouse jiggler: ")+(afk.armed?"ON — ":"OFF — ")+afk.status);
     AppendMenuW(menu,MF_STRING|(afk.armed?MF_CHECKED:0),id,label.c_str());
@@ -428,11 +429,18 @@ void applyHotkey(){
     if(panel&&currentTab==7&&status&&IsWindow(status))SetWindowTextW(status,hotkeyStatus().c_str());
 }
 void resetHotkeyRegistration(){KillTimer(host,HUD_KEY_TIMER);for(auto& edge:hudKeyEdges)edge.reset();UnregisterHotKey(host,HOTKEY);UnregisterHotKey(host,HOTKEY_CYCLE);keyScopeActive=hotkeyOK=toggleKeyOK=cycleKeyOK=false;applyHotkey();}
-void CALLBACK foregroundChanged(HWINEVENTHOOK,DWORD,HWND,LONG,LONG,DWORD,DWORD){
+bool gameIsForeground(){
     HWND game=SCMiner::ScreenCapture::gameWindow();HWND fg=GetForegroundWindow();
-    bool active=game&&fg&&(fg==game||GetAncestor(fg,GA_ROOT)==game)&&!IsIconic(game);
-    sessionRail.focusChanged(active);
-    if(host)PostMessageW(host,HOTKEY_REFRESH,0,0);
+    return game&&fg&&(fg==game||GetAncestor(fg,GA_ROOT)==game)&&!IsIconic(game);
+}
+bool gameHudReady(){
+    const double age=epoch()-lastStateAt;
+    const bool fresh=lastStateAt>0&&age>=0&&age<12&&state.numberOr("owner_pid")==GetCurrentProcessId();
+    return gameIsForeground()&&fresh&&!flag(state,"is_loading_screen",false);
+}
+void CALLBACK foregroundChanged(HWINEVENTHOOK,DWORD,HWND,LONG,LONG,DWORD,DWORD){
+    sessionRail.focusChanged(gameIsForeground());
+    if(host){PostMessageW(host,HOTKEY_REFRESH,0,0);PostMessageW(host,HUD_FOCUS_CHANGED,0,0);}
 }
 LRESULT CALLBACK shortcutEdit(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR which){
     if(message==WM_GETDLGCODE)return DLGC_WANTALLKEYS|DLGC_WANTARROWS|DLGC_WANTCHARS;
@@ -452,7 +460,7 @@ LRESULT CALLBACK shortcutEdit(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,
 
 void syncHudOverlay(bool persist){
     if(mining&&!SynthPages::contains(mining->windowHandle())){
-        if(HudVisibility::shouldShow(hudVisible,activityExpanded,SCMiner::ScreenCapture::gameWindow()!=nullptr,manualHudPreview)){
+        if(HudVisibility::shouldShow(hudVisible,activityExpanded,gameHudReady())){
             if(!mining->isOverlayMode()){
                 auto window=mining->windowHandle();
                 bool hadNoActivate=(GetWindowLongPtrW(window,GWL_EXSTYLE)&WS_EX_NOACTIVATE)!=0;
@@ -1253,7 +1261,7 @@ void pulseAfk(){
     }
     afkPulse.sent(GetTickCount64(),event.mi.time);
     if(!afkPulse.active){
-        KillTimer(host,AFK_PULSE_TIMER);afk.sent(GetTickCount64(),true);lastAfkPulseAt=epoch();updateAfkIndicator();publishNativeStatus();
+        KillTimer(host,AFK_PULSE_TIMER);afk.sent(GetTickCount64(),true);lastAfkPulseAt=epoch();afkFeedbackUntil=GetTickCount64()+4000;updateAfkIndicator();publishNativeStatus();
     }
 }
 void tickAfk(){
@@ -1399,11 +1407,11 @@ void timer(){
     updateBoardHud();hangarDesktop=read(data/L"hangar_desktop.json",32768);
     SynthExecutiveHangar::update(boardHud,hangarDesktop,!boardPending.empty(),boardNote);
     static bool previousGame=false;bool game=SCMiner::ScreenCapture::gameWindow()!=nullptr;
-    if(previousGame&&!game)manualHudPreview=false;previousGame=game;
+    previousGame=game;
     if(mining){
         bool inHost=SynthPages::contains(mining->windowHandle());
         if(!inHost){
-            bool wanted=mining->isOverlayMode()&&HudVisibility::shouldShow(hudVisible,activityExpanded,game,manualHudPreview);
+            bool wanted=mining->isOverlayMode()&&HudVisibility::shouldShow(hudVisible,activityExpanded,gameHudReady());
             if(bool(IsWindowVisible(mining->windowHandle()))!=wanted)ShowWindow(mining->windowHandle(),wanted?SW_SHOWNOACTIVATE:SW_HIDE);
             if(!wanted&&!mining->isOverlayMode()&&GetParent(mining->windowHandle())==nullptr){
                 RECT r{};GetWindowRect(mining->windowHandle(),&r);
@@ -1503,13 +1511,14 @@ void timer(){
         if(mining)InvalidateRect(mining->windowHandle(),nullptr,FALSE);
     }
     if(controlProcess){DWORD code=STILL_ACTIVE;GetExitCodeProcess(controlProcess,&code);if(code!=STILL_ACTIVE){CloseHandle(controlProcess);controlProcess=nullptr;auto cs=read(data/L"control_status.json");note=code==0?cs.textOr("message",controlCompleted):cs.textOr("error","Helper action failed. See native_control.log in your data folder.");settingsWebNote=note;if(status)SetWindowTextW(status,wide(note).c_str());if(SynthWebView::active()&&(SynthHome::selectedPage()=="settings"||SynthHome::selectedPage()=="acceptance"))SynthCompanion::nudgeRefresh();}}
-    updateSessionRail();tickAfk();applyHotkey();
+    updateSessionRail();tickAfk();applyHotkey();if(mining)mining->refreshAfkButton();
     publishNativeStatus();
 }
 LRESULT CALLBACK hostProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     LRESULT menuResult=0;if(SynthMenus::message(message,w,l,menuResult))return menuResult;
     if(message==TRAY&&l==NIN_BALLOONUSERCLICK){if(stringsBalloon){SynthHome::navigate("home");desktop();}else spawnPython(L"app_launcher.py",{L"--status"});return 0;}
     if(message==WM_APP+42){activityControl();publishNativeStatus();return 0;}
+    if(message==HUD_FOCUS_CHANGED){syncHudOverlay(false);return 0;}
     if(message==WM_TIMER){if(w==AFK_PULSE_TIMER)pulseAfk();else if(w==HUD_KEY_TIMER)pollHudKeys();else if(w==SESSION_RAIL_INPUT_TIMER)sessionRail.pollInput();else timer();return 0;}
     if(message==HOTKEY_REFRESH){applyHotkey();return 0;}
     if(message==WM_HOTKEY){handleHudHotkey(int(w),l);return 0;}
@@ -1572,6 +1581,27 @@ bool piracyMode(){return pirate;}
 bool piracyDetails(){return pirateDetails;}
 int piracyHeight(){return pirateDetails?HudTheme::MainHeight:210;}
 int activityFooterHeight(){return 30;}
+int afkHudState(){
+    if(std::string(afk.status).rfind("error",0)==0)return 4;
+    if(afkPulse.active||GetTickCount64()<afkFeedbackUntil)return 3;
+    if(!afk.armed)return 0;
+    return afk.nextInSeconds>=0?1:2;
+}
+std::wstring afkHudLabel(){
+    const int state=afkHudState();
+    if(state==0)return L"AFK OFF";
+    if(state==3)return L"AFK SENT";
+    if(state==4)return L"AFK ERROR";
+    if(state==2){
+        const std::string status=afk.status?afk.status:"";
+        if(status.rfind("paused",0)==0)return L"AFK PAUSE";
+        if(status=="waiting for game"||status=="waiting for session")return L"AFK LINK";
+        return L"AFK WAIT";
+    }
+    const int seconds=std::max(0,afk.nextInSeconds);
+    wchar_t text[32]{};swprintf_s(text,L"AFK %02d:%02d",seconds/60,seconds%60);return text;
+}
+void toggleAfkFromHud(){toggleAfk();}
 bool questingMode(){return quest;}
 int missionsHudTab(){return missionTab;}
 bool activityMode(){return pirate||quest||hangars||finder;}
@@ -2315,7 +2345,7 @@ void attach(SCMiner::MinerGUI* gui,std::function<bool(const std::string&)> confi
         if((scanOnLaunch&&!pirate&&!quest&&!hangars&&!finder)!=(text(GetDlgItem(gui->windowHandle(),1002))==L"Live on"))SendMessageW(gui->windowHandle(),WM_COMMAND,MAKEWPARAM(1002,BN_CLICKED),0);
         modeControls();
         if(gui->isOverlayMode()){
-            ShowWindow(gui->windowHandle(),HudVisibility::shouldShow(hudVisible,activityExpanded,SCMiner::ScreenCapture::gameWindow()!=nullptr,false)?SW_SHOWNOACTIVATE:SW_HIDE);
+            ShowWindow(gui->windowHandle(),HudVisibility::shouldShow(hudVisible,activityExpanded,gameHudReady())?SW_SHOWNOACTIVATE:SW_HIDE);
             gui->updateClickThrough();
             gui->keepOverlayAboveGame(true);
         }else{
@@ -2908,6 +2938,22 @@ int uiTest(const std::string& directory){
             if(wanted){RECT r{};GetWindowRect(button,&r);MapWindowPoints(nullptr,gui.windowHandle(),reinterpret_cast<POINT*>(&r),2);tabs&=r.left>=lastRight&&r.right>r.left;lastRight=r.right;}
         }
         require("hud_tabs_reflow",tabs);require("hud_rendered",render(gui.windowHandle(),"hud"));
+        HWND afkButton=GetDlgItem(gui.windowHandle(),1022),fullButton=GetDlgItem(gui.windowHandle(),1011);
+        HWND moreButton=GetDlgItem(gui.windowHandle(),1017),liveButton=GetDlgItem(gui.windowHandle(),1002);
+        RECT afkRect{},fullRect{},moreRect{},liveRect{},hudClient{};GetClientRect(gui.windowHandle(),&hudClient);
+        if(afkButton)GetWindowRect(afkButton,&afkRect);if(fullButton)GetWindowRect(fullButton,&fullRect);
+        if(moreButton)GetWindowRect(moreButton,&moreRect);if(liveButton)GetWindowRect(liveButton,&liveRect);
+        if(afkButton)MapWindowPoints(nullptr,gui.windowHandle(),reinterpret_cast<POINT*>(&afkRect),2);
+        if(fullButton)MapWindowPoints(nullptr,gui.windowHandle(),reinterpret_cast<POINT*>(&fullRect),2);
+        if(moreButton)MapWindowPoints(nullptr,gui.windowHandle(),reinterpret_cast<POINT*>(&moreRect),2);
+        if(liveButton)MapWindowPoints(nullptr,gui.windowHandle(),reinterpret_cast<POINT*>(&liveRect),2);
+        wchar_t afkLabel[32]{};if(afkButton)GetWindowTextW(afkButton,afkLabel,31);
+        require("afk_button_visible",present(afkButton));
+        require("afk_button_fixed_top_right",afkButton&&fullButton&&afkRect.left>fullRect.right&&afkRect.right<=hudClient.right&&afkRect.top>=0&&afkRect.top<hudClient.bottom/4);
+        require("afk_header_controls_do_not_overlap",moreButton&&fullButton&&afkButton&&moreRect.right<fullRect.left&&fullRect.right<afkRect.left&&(!present(liveButton)||(moreRect.right<liveRect.left&&liveRect.right<fullRect.left)));
+        require("afk_button_off_state_clear",std::wstring(afkLabel)==L"AFK OFF");
+        ShowWindow(gui.windowHandle(),SW_SHOWNOACTIVATE);syncHudOverlay(false);
+        require("popout_hidden_without_focused_game",!IsWindowVisible(gui.windowHandle()));
         gui.hide();if(expected.empty()){showHud(true);require("no_empty_hud",!IsWindowVisible(gui.windowHandle()));}
         SynthHome::update(obj({{"synthstrings",obj({{"title",str("Removed module stale warning")}})},{"refinery_notice",str("Removed module stale refinery reminder")}}),"Synthetic module check",false);
         HWND home=GetAncestor(SynthHome::pageHost(),GA_ROOT);SynthHome::selectPage("home");

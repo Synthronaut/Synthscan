@@ -205,7 +205,7 @@ int runSelfTest() {
     {
         using namespace SCMiner;
         bool controls = true;
-        for (int id : {1002,1011,1017,1021,31810,31811,31813,31814,31815,31817,31818,31819,31920,31921,31922,31923})
+            for (int id : {1002,1011,1017,1021,1022,31810,31811,31813,31814,31815,31817,31818,31920,31921,31922,31923})
             controls = controls && overlayButtonId(id);
           for(int id=31930;id<=31947;++id)controls=controls&&overlayButtonId(id);
           allPassed &= check(controls && !overlayButtonId(31948) && !overlayButtonId(0) && !overlayButtonId(1015),
@@ -4877,7 +4877,7 @@ int runSelfTest() {
                        "Blueprint list checkbox toggles ownership without opening details or resetting scroll; names still open recipes");
 #endif
     {
-        allPassed &= check(!HudVisibility::shouldShow(true,true,false,false)&&HudVisibility::shouldShow(true,true,true,false)&&HudVisibility::shouldShow(true,true,false,true)&&!HudVisibility::shouldShow(false,true,true,true)&&!HudVisibility::shouldShow(true,false,true,true),"HUD auto-visibility requires the game; an explicit preview works without it and disabled/collapsed HUDs stay hidden");
+        allPassed &= check(!HudVisibility::shouldShow(true,true,false)&&HudVisibility::shouldShow(true,true,true)&&!HudVisibility::shouldShow(false,true,true)&&!HudVisibility::shouldShow(true,false,true)&&!HudVisibility::shouldShow(true,true,true,true),"HUD auto-visibility requires game foreground, hides during loading, and respects disabled/collapsed state");
         allPassed &= check(HudVisibility::miningOcrAllowed(false,true,true,true,true,false)&&HudVisibility::miningOcrAllowed(false,true,false,false,false,false)&&!HudVisibility::miningOcrAllowed(true,true,true,true,true,false)&&!HudVisibility::miningOcrAllowed(false,false,true,true,true,false)&&!HudVisibility::miningOcrAllowed(false,true,true,false,true,false)&&!HudVisibility::miningOcrAllowed(false,true,true,true,false,false)&&!HudVisibility::miningOcrAllowed(false,true,false,true,true,true),"Mining OCR only runs when Mining HUD is visible and not in another activity mode, hidden, collapsed, or minimized");
         auto normal=FinderLayout::calculate(1000,780),large=FinderLayout::calculate(1800,1150),compact=FinderLayout::calculate(720,650);
         allPassed &= check(!normal.sideBySide&&large.sideBySide&&large.details.height>normal.details.height&&large.details.width>normal.details.width/2,"Finder uses available height and switches to side-by-side results/details on wide windows");

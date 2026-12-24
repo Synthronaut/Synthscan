@@ -1,6 +1,6 @@
 #pragma once
 namespace HudVisibility {
-inline bool shouldShow(bool enabled,bool expanded,bool gameVisible,bool preview){return enabled&&expanded&&(gameVisible||preview);}
+inline bool shouldShow(bool enabled,bool expanded,bool gameForeground,bool loading=false){return enabled&&expanded&&gameForeground&&!loading;}
 inline bool miningOcrAllowed(bool activityMode,bool windowVisible,bool overlayMode,bool hudEnabled,bool expanded,bool rootIconic){
     if(activityMode||!windowVisible||rootIconic)return false;
     return !overlayMode||(hudEnabled&&expanded);
