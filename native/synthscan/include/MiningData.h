@@ -27,9 +27,9 @@ namespace SCMiner {
 //                   not a cap.
 //   - salvage:      base 2000 per panel.
 //
-// Sources, cross-checked:
-//   https://scmdb.net           (build 4.10.0-live, base values and rarities)
-//   https://strata.celd.space   (per-family node counts incl. ground/FPS)
+// Base signatures and rarities are generated from the installed game's
+// Game2.dcb (LIVE 13468618). The family node-count model is a separate
+// reference, not an observed spawn-rate claim.
 // ---------------------------------------------------------------------------
 
 enum class Rarity {

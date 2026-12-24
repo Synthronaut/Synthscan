@@ -41,6 +41,7 @@ class MiningPlannerPage(ctk.CTkFrame):
         ctk.CTkButton(row3, text='Mark Red', width=95, fg_color='#5a232b', command=lambda: self.toggle_color('red')).pack(side='left', padx=4)
         ctk.CTkButton(row3, text='Clear Colors', width=95, fg_color='#303847', command=self.clear_colors).pack(side='left', padx=4)
         self.note = self.label(self, 'Preset weights compare configured deposits within an equipment family. They are not a live spawn rate or guaranteed haul.', 12, MUTED)
+        self.label(self, 'Nyx I surface deposits are not included: the local 5.0 provider preset records contain no Nyx I surface preset.', 12, GOLD)
         body = ctk.CTkFrame(self, fg_color='transparent')
         body.pack(fill='both', expand=True, pady=8)
         body.grid_rowconfigure(0, weight=1)

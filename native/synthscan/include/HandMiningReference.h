@@ -1,6 +1,6 @@
 #pragma once
 // Generated from installed-game quality quantization by tools/export_hand_mining_reference.py.
-// Reference build: 12913470. No inferred yield or piece counts.
+// Reference build: 13468618. No inferred yield or piece counts.
 #include "MiningHardware.h"
 namespace SCMiner {
 inline const OreBands HAND_MINING_BANDS[] = {

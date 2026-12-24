@@ -155,7 +155,7 @@ def marker_match(result):
                 candidates=candidates,alternates=candidates[1:],ambiguous=ambiguous,count=None if ambiguous else candidates[0]['count'],
                 base_rs=None,diff=0,match_kind='native_exact',details=' | '.join(c['label'] for c in candidates),
                 reader_score=marker.get('ocr_confidence'),reader_method=marker.get('method'),source='native_mining_core',
-                game_version_family='4.10'),marker['value']
+                game_version_family='5.0'),marker['value']
 
 
 def native_refinery_orders(result, station_hint=''):

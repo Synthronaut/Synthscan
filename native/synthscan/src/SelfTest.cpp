@@ -3122,15 +3122,16 @@ int runSelfTest() {
             std::istringstream reload(saved.str());auto back=SCMiner::MinerGUI::readLoadoutFile(reload);
             const auto* golem=SCMiner::shipById("golem");
             const auto* helix=SCMiner::laserById("thcn_helix_s1");
-            bool valid=back.fits.size()==4 && back.fit=="Golem Helix" && golem && !golem->fixedLaser && helix;
+            const auto* pitman=SCMiner::laserById("drak_golem_s1");
+            bool valid=back.fits.size()==4 && back.fit=="Golem Helix" && golem &&
+                golem->fixedLaser && std::strcmp(golem->fixedLaser,"drak_golem_s1")==0 && helix && pitman;
             if(valid){
                 const auto& crafted=back.fits[0].heads[0];
-                valid=crafted.laser==helix && crafted.craftedPower==25 &&
-                    std::abs(SCMiner::outputOf(crafted).fracture-helix->fracture*1.25f)<0.01f &&
+                valid=crafted.laser==pitman && crafted.craftedPower==0 &&
                     back.fits[1].heads[0].craftedPower==0 && back.fits[2].heads[2].craftedPower==30 &&
                     back.fits[3].heads[0].craftedPower==0;
             }
-            allPassed &= check(valid,"four named mining profiles preserve Golem Helix I +25% and separate MOLE crafting bonuses");
+            allPassed &= check(valid,"saved Golem head migrates to its fixed Pitman while independent MOLE bonuses remain");
         }
 
         // The Golem with the game's own labels written out - MASS:,

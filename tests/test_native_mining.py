@@ -20,12 +20,10 @@ def fit(ship='prospector',laser='thcn_helix_s1',slot=1):
 
 
 class FitAndAdapterTests(unittest.TestCase):
-    def test_golem_accepts_crafted_helix_one_and_keeps_its_bonus(self):
-        raw=fit('golem','thcn_helix_s1');raw['heads'][0]['crafted_power']=25
-        result=validate_fit(raw)
-        self.assertEqual(result['heads'][0]['crafted_power'],25)
-        self.assertFalse(next(s for s in hardware()['ships'] if s['id']=='golem')['fixed_laser'])
+    def test_golem_head_is_fixed_to_pitman(self):
+        self.assertEqual(next(s for s in hardware()['ships'] if s['id']=='golem')['fixed_laser'],'drak_golem_s1')
         self.assertEqual(validate_fit(fit('golem','drak_golem_s1'))['heads'][0]['laser'],'drak_golem_s1')
+        with self.assertRaises(ValueError):validate_fit(fit('golem','thcn_helix_s1'))
         with self.assertRaises(ValueError):validate_fit(fit('golem','thcn_helix_s2'))
 
     def test_fit_preserves_mole_position_and_normalizes_numbers(self):

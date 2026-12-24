@@ -58,23 +58,19 @@ ORE_KEY = {
     "TUNGSTEN": "Tungsten (Ore)",
 }
 
-# The names and the ratings as the refinery terminal shows them. They do
-# not agree with the numbers, and that is the game's doing, not a mistake
-# here: the terminal calls Dinyx Solventation "High Cost" while it is the
-# cheapest of the nine, and Gaskin "Moderate Cost" while it is the dearest.
-# global.ini is no guide here: it has paired the same nine names with
-# ratings that DO match the numbers. The app shows what the terminal shows;
-# the figures beside them are measured rather than described.
+# Names and ratings from the installed game's refinery_ui_ProcessingType_*
+# localization entries. The ratings are 5.0's UI text, not the app's numeric
+# factors; those remain table-derived and calibrated against real work orders.
 METHOD_NAMES = {
-    "PYROMETRIC_CHROMALYSIS": ("Pyrometric Chromalysis", "Very Low Speed // Low Cost // High Yield"),
-    "GASKIN_PROCESS":         ("Gaskin Process",         "Low Speed // Moderate Cost // High Yield"),
-    "XCR_REACTION":           ("XCR Reaction",           "High Speed // High Cost // Low Yield"),
-    "FERRON_EXCHANGE":        ("Ferron Exchange",        "Low Speed // Low Cost // Moderate Yield"),
-    "ELECTROSTAROLYSIS":      ("Electrostarolysis",      "Moderate Speed // Low Cost // Low Yield"),
-    "CORMACK":                ("Cormack Method",         "High Speed // Moderate Cost // Low Yield"),
-    "DINYX_SOLVENTATION":     ("Dinyx Solventation",     "Low Speed // High Cost // High Yield"),
-    "THERMONATIC_DEPOSITION": ("Thermonatic Deposition", "High Speed // High Cost // Moderate Yield"),
-    "KAZEN_WINNOWING":        ("Kazen Winnowing",        "Moderate Speed // Moderate Cost // Moderate Yield"),
+    "PYROMETRIC_CHROMALYSIS": ("Pyrometric Chromalysis", "High Yield // High Cost // Slightly Fast"),
+    "GASKIN_PROCESS":         ("Gaskin Process",         "Moderate Yield // High Cost // Fast"),
+    "XCR_REACTION":           ("XCR Reaction",           "Low Yield // High Cost // Fastest"),
+    "FERRON_EXCHANGE":        ("Ferron Exchange",        "High Yield // Moderate Cost // Very Slow"),
+    "ELECTROSTAROLYSIS":      ("Electrostarolysis",      "Moderate Yield // Moderate Cost // Moderate Speed"),
+    "CORMACK":                ("Cormack Method",         "Low Yield // Moderate Cost // Very Fast"),
+    "DINYX_SOLVENTATION":     ("Dinyx Solventation",     "High Yield // Low Cost // Slowest"),
+    "THERMONATIC_DEPOSITION": ("Thermonatic Deposition", "Moderate Yield // Low Cost // Slow"),
+    "KAZEN_WINNOWING":        ("Kazen Winnowing",        "Low Yield // Low Cost // Slightly Slow"),
 }
 
 # --- calibrated against a real work order -------------------------------
