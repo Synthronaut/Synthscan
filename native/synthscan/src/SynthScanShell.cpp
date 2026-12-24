@@ -112,6 +112,12 @@ AfkNudge afk;
 AfkMousePulse afkPulse;
 HWND afkGame=nullptr;
 constexpr UINT_PTR AFK_PULSE_TIMER=3;
+constexpr UINT_PTR AUTO_RUN_TIMER=6;
+int autoRunMode=0; // 0 off, 1 W, 2 W+Shift
+HWND autoRunGame=nullptr;
+HWND autoRunCandidate=nullptr;
+std::uint64_t autoRunCandidateAt=0;
+DWORD autoRunInputStamp=0;
 constexpr UINT HUD_FOCUS_CHANGED=WM_APP+43;
 double lastAfkPulseAt=0;
 std::uint64_t afkFeedbackUntil=0;
@@ -169,6 +175,48 @@ constexpr UINT HOTKEY_REFRESH=WM_APP+43;
 constexpr UINT_PTR HUD_KEY_TIMER=4,SESSION_RAIL_INPUT_TIMER=5;
 constexpr COLORREF BG=RGB(20,23,29),CARD=RGB(29,33,41),TEXT=RGB(233,237,241),MUTED=RGB(149,160,173),GOLD=RGB(98,204,255);
 double epoch(){return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();}
+bool sendAutoRunKey(WORD key,bool down){INPUT in{};in.type=INPUT_KEYBOARD;in.ki.wVk=key;if(!down)in.ki.dwFlags=KEYEVENTF_KEYUP;return SendInput(1,&in,sizeof(in))==1;}
+double epoch();
+extern double lastStateAt;
+void stopAutoRun(const char* reason="off"){
+    if(host)KillTimer(host,AUTO_RUN_TIMER);
+    if(autoRunMode){sendAutoRunKey('W',false);if(autoRunMode==2)sendAutoRunKey(VK_LSHIFT,false);}
+    autoRunMode=0;autoRunGame=nullptr;autoRunInputStamp=0;
+    if(tray.hWnd){auto label=wide(std::string("SynthScan — Auto-run ")+reason);wcsncpy_s(tray.szTip,label.c_str(),_TRUNCATE);tray.uFlags=NIF_TIP;Shell_NotifyIconW(NIM_MODIFY,&tray);}
+}
+void toggleAutoRun(int mode){
+    if(autoRunMode==mode){stopAutoRun();return;}
+    stopAutoRun();if(testing)return;
+    HWND game=GetForegroundWindow();DWORD pid=0;GetWindowThreadProcessId(game,&pid);
+    bool isGame=false;for(const auto& candidate:field(state,"game_pids").items)if(pid&&candidate.number==pid)isGame=true;
+    if(!isGame&&autoRunCandidate&&GetTickCount64()-autoRunCandidateAt<=3000){game=autoRunCandidate;SetForegroundWindow(game);if(GetForegroundWindow()!=game)return;GetWindowThreadProcessId(game,&pid);}
+    bool connected=false;for(const auto& candidate:field(state,"game_pids").items)if(pid&&candidate.number==pid)connected=true;
+    if(!game||!connected||epoch()-lastStateAt<0||epoch()-lastStateAt>=4||state.textOr("session_token").empty())return;
+    autoRunMode=mode;autoRunGame=game;
+    if((mode==2&&!sendAutoRunKey(VK_LSHIFT,true))||!sendAutoRunKey('W',true)){stopAutoRun("error");return;}
+    LASTINPUTINFO input{sizeof(input)};if(GetLastInputInfo(&input))autoRunInputStamp=input.dwTime;
+    if(!SetTimer(host,AUTO_RUN_TIMER,40,nullptr)){stopAutoRun("error");return;}
+    if(tray.hWnd){auto label=wide(mode==2?"SynthScan — Auto-run W + Shift":"SynthScan — Auto-run W");wcsncpy_s(tray.szTip,label.c_str(),_TRUNCATE);tray.uFlags=NIF_TIP;Shell_NotifyIconW(NIM_MODIFY,&tray);}
+}
+void pollAutoRun(){
+    if(!autoRunMode)return;
+    DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);bool connected=false;
+    for(const auto& candidate:field(state,"game_pids").items)if(pid&&candidate.number==pid)connected=true;
+    LASTINPUTINFO input{sizeof(input)};
+    bool unexpectedHeld=false;
+    for(int key=1;key<255;key++){
+        const bool autoKey=key=='W'||(autoRunMode==2&&(key==VK_SHIFT||key==VK_LSHIFT||key==VK_RSHIFT));
+        if(!autoKey&&(GetAsyncKeyState(key)&0x8000)){unexpectedHeld=true;break;}
+    }
+    if(GetForegroundWindow()!=autoRunGame||!connected||epoch()-lastStateAt<0||epoch()-lastStateAt>=4||
+       state.textOr("session_token").empty()||unexpectedHeld||!GetLastInputInfo(&input)||
+       (autoRunInputStamp&&input.dwTime!=autoRunInputStamp)){stopAutoRun("paused");return;}
+}
+void appendAutoRunMenu(HMENU menu,UINT id){
+    AppendMenuW(menu,MF_STRING|(autoRunMode==1?MF_CHECKED:0),id,autoRunMode==1?L"Auto-run: W (ON)":L"Auto-run: W");
+    AppendMenuW(menu,MF_STRING|(autoRunMode==2?MF_CHECKED:0),id+1,autoRunMode==2?L"Auto-run: W + Shift (ON)":L"Auto-run: W + Shift");
+}
+
 bool boardReady(){
     if(boardHud.numberOr("owner_pid")!=GetCurrentProcessId()||epoch()-boardHud.numberOr("at")<0||epoch()-boardHud.numberOr("at")>=3||flag(boardHud,"unavailable"))return false;
     const auto& counts=field(boardHud,"counts").items;
@@ -439,6 +487,8 @@ bool gameHudReady(){
     return gameIsForeground()&&fresh&&!flag(state,"is_loading_screen",false);
 }
 void CALLBACK foregroundChanged(HWINEVENTHOOK,DWORD,HWND,LONG,LONG,DWORD,DWORD){
+    HWND foreground=GetForegroundWindow();DWORD pid=0;GetWindowThreadProcessId(foreground,&pid);
+    for(const auto& candidate:field(state,"game_pids").items)if(pid&&candidate.number==pid){autoRunCandidate=foreground;autoRunCandidateAt=GetTickCount64();break;}
     sessionRail.focusChanged(gameIsForeground());
     if(host){PostMessageW(host,HOTKEY_REFRESH,0,0);PostMessageW(host,HUD_FOCUS_CHANGED,0,0);}
 }
@@ -1513,10 +1563,10 @@ LRESULT CALLBACK hostProc(HWND hwnd,UINT message,WPARAM w,LPARAM l){
     if(message==TRAY&&l==NIN_BALLOONUSERCLICK){if(stringsBalloon){SynthHome::navigate("home");desktop();}else spawnPython(L"app_launcher.py",{L"--status"});return 0;}
     if(message==WM_APP+42){activityControl();publishNativeStatus();return 0;}
     if(message==HUD_FOCUS_CHANGED){syncHudOverlay(false);return 0;}
-    if(message==WM_TIMER){if(w==AFK_PULSE_TIMER)pulseAfk();else if(w==HUD_KEY_TIMER)pollHudKeys();else if(w==SESSION_RAIL_INPUT_TIMER)sessionRail.pollInput();else timer();return 0;}
+    if(message==WM_TIMER){if(w==AFK_PULSE_TIMER)pulseAfk();else if(w==AUTO_RUN_TIMER)pollAutoRun();else if(w==HUD_KEY_TIMER)pollHudKeys();else if(w==SESSION_RAIL_INPUT_TIMER)sessionRail.pollInput();else timer();return 0;}
     if(message==HOTKEY_REFRESH){applyHotkey();return 0;}
     if(message==WM_HOTKEY){handleHudHotkey(int(w),l);return 0;}
-    if(message==TRAY){if(l==WM_LBUTTONDBLCLK){desktop();return 0;}if(l==WM_RBUTTONUP){HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,1,L"Open SynthScan");AppendMenuW(menu,MF_STRING,2,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,3,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),5,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),6,L"HUD mode: Piracy / Flight");AppendMenuW(menu,MF_STRING|(quest?MF_CHECKED:0),8,L"HUD mode: Missions");AppendMenuW(menu,MF_STRING|(placementLocked?MF_CHECKED:0),7,L"Lock HUD position");AppendMenuW(menu,MF_STRING,20,L"Dock HUD top right");AppendMenuW(menu,MF_STRING|(finder?MF_CHECKED:0),19,L"HUD mode: Finder");AppendMenuW(menu,MF_STRING|(hangars?MF_CHECKED:0),9,L"HUD mode: Hangars");AppendMenuW(menu,MF_STRING,11,L"Day/Night Forecast");appendAfkMenu(menu,12);AppendMenuW(menu,MF_STRING,13,L"Automatic acceptance…");POINT at;GetCursorPos(&at);SetForegroundWindow(hwnd);appendProfileMenu(menu);pruneHudMenu(menu,true);AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING,4,L"Exit SynthScan");int choice=SynthMenus::track(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,at.x,at.y,0,hwnd,nullptr);DestroyMenu(menu);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==1)desktop();if(choice==2)showHud(!hudVisible);if(choice==3){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==5||choice==6)setMode(choice==6);if(choice==8)setMode(2);if(choice==7)togglePlacement();if(choice==9){setMode(3);showHud(true);setActivityExpanded(true);}if(choice==11)spawnPython(L"daylight_planner.py",{});if(choice==12)toggleAfk();if(choice==13)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==4&&mining){markUserExit();PostMessageW(mining->windowHandle(),WM_CLOSE,0,0);}return 0;}}
+    if(message==TRAY){if(l==WM_LBUTTONDBLCLK){desktop();return 0;}if(l==WM_RBUTTONUP){HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,1,L"Open SynthScan");AppendMenuW(menu,MF_STRING,2,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,3,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),5,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),6,L"HUD mode: Piracy / Flight");AppendMenuW(menu,MF_STRING|(quest?MF_CHECKED:0),8,L"HUD mode: Missions");AppendMenuW(menu,MF_STRING|(placementLocked?MF_CHECKED:0),7,L"Lock HUD position");AppendMenuW(menu,MF_STRING,20,L"Dock HUD top right");AppendMenuW(menu,MF_STRING|(finder?MF_CHECKED:0),19,L"HUD mode: Finder");AppendMenuW(menu,MF_STRING|(hangars?MF_CHECKED:0),9,L"HUD mode: Hangars");AppendMenuW(menu,MF_STRING,11,L"Day/Night Forecast");appendAfkMenu(menu,12);appendAutoRunMenu(menu,21);AppendMenuW(menu,MF_STRING,13,L"Automatic acceptance…");POINT at;GetCursorPos(&at);SetForegroundWindow(hwnd);appendProfileMenu(menu);pruneHudMenu(menu,true);AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING,4,L"Exit SynthScan");int choice=SynthMenus::track(menu,TPM_RETURNCMD|TPM_RIGHTBUTTON,at.x,at.y,0,hwnd,nullptr);DestroyMenu(menu);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==21||choice==22){toggleAutoRun(choice==21?1:2);return 0;}if(choice==1)desktop();if(choice==2)showHud(!hudVisible);if(choice==3){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==5||choice==6)setMode(choice==6);if(choice==8)setMode(2);if(choice==7)togglePlacement();if(choice==9){setMode(3);showHud(true);setActivityExpanded(true);}if(choice==11)spawnPython(L"daylight_planner.py",{});if(choice==12)toggleAfk();if(choice==13)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==4&&mining){markUserExit();PostMessageW(mining->windowHandle(),WM_CLOSE,0,0);}return 0;}}
     return DefWindowProcW(hwnd,message,w,l);
 }
 LRESULT CALLBACK mainSubclass(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,DWORD_PTR){
@@ -1554,12 +1604,13 @@ LRESULT CALLBACK mainSubclass(HWND hwnd,UINT message,WPARAM w,LPARAM l,UINT_PTR,
     if(message==WM_COMMAND&&LOWORD(w)==1017){
         if(mining&&!mining->isOverlayMode()){SynthHome::selectPage("home");desktop();return 0;}
         if(mining&&mining->isOverlayMode()){
-            HMENU mode=CreatePopupMenu();AppendMenuW(mode,MF_STRING|(activityMode()?0:MF_CHECKED),10,L"Mining HUD");AppendMenuW(mode,MF_STRING|(pirate?MF_CHECKED:0),11,L"Piracy / Flight HUD");AppendMenuW(mode,MF_STRING|(quest?MF_CHECKED:0),13,L"Missions HUD");AppendMenuW(mode,MF_STRING|(finder?MF_CHECKED:0),19,L"Finder HUD");AppendMenuW(mode,MF_STRING|(hangars?MF_CHECKED:0),15,L"Hangars HUD");AppendMenuW(mode,MF_STRING|(placementLocked?MF_CHECKED:0),12,L"Lock HUD position");AppendMenuW(mode,MF_STRING,20,L"Dock HUD top right");AppendMenuW(mode,MF_STRING,16,L"Day/Night Forecast");appendAfkMenu(mode,17);AppendMenuW(mode,MF_STRING,18,L"Automatic acceptance…");AppendMenuW(mode,MF_SEPARATOR,0,nullptr);AppendMenuW(mode,MF_STRING,4,L"Server log & interdiction history");AppendMenuW(mode,MF_STRING,6,L"Startup & HUD settings");AppendMenuW(mode,MF_STRING,14,L"Setup & reputation status");
-            POINT at;GetCursorPos(&at);appendProfileMenu(mode);pruneHudMenu(mode);int choice=SynthMenus::track(mode,TPM_RETURNCMD,at.x,at.y,0,hwnd,nullptr);DestroyMenu(mode);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==18)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==17)toggleAfk();if(choice==16)spawnPython(L"daylight_planner.py",{});if(choice==12)togglePlacement();if(choice==15)setMode(3);if(choice==13)setMode(2);if(choice==10||choice==11)setMode(choice==11);if(choice==4){if(SynthWebView::available()){desktop();SynthHome::navigate("servers");}else workspace(2);}if(choice==6){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==14)spawnPython(L"app_launcher.py",{L"--status"});return 0;
+            HMENU mode=CreatePopupMenu();AppendMenuW(mode,MF_STRING|(activityMode()?0:MF_CHECKED),10,L"Mining HUD");AppendMenuW(mode,MF_STRING|(pirate?MF_CHECKED:0),11,L"Piracy / Flight HUD");AppendMenuW(mode,MF_STRING|(quest?MF_CHECKED:0),13,L"Missions HUD");AppendMenuW(mode,MF_STRING|(finder?MF_CHECKED:0),19,L"Finder HUD");AppendMenuW(mode,MF_STRING|(hangars?MF_CHECKED:0),15,L"Hangars HUD");AppendMenuW(mode,MF_STRING|(placementLocked?MF_CHECKED:0),12,L"Lock HUD position");AppendMenuW(mode,MF_STRING,20,L"Dock HUD top right");AppendMenuW(mode,MF_STRING,16,L"Day/Night Forecast");appendAfkMenu(mode,17);appendAutoRunMenu(mode,21);AppendMenuW(mode,MF_STRING,18,L"Automatic acceptance…");AppendMenuW(mode,MF_SEPARATOR,0,nullptr);AppendMenuW(mode,MF_STRING,4,L"Server log & interdiction history");AppendMenuW(mode,MF_STRING,6,L"Startup & HUD settings");AppendMenuW(mode,MF_STRING,14,L"Setup & reputation status");
+            POINT at;GetCursorPos(&at);appendProfileMenu(mode);pruneHudMenu(mode);int choice=SynthMenus::track(mode,TPM_RETURNCMD,at.x,at.y,0,hwnd,nullptr);DestroyMenu(mode);if(choice==21||choice==22){toggleAutoRun(choice==21?1:2);return 0;}if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}if(choice==18)spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});if(choice==17)toggleAfk();if(choice==16)spawnPython(L"daylight_planner.py",{});if(choice==12)togglePlacement();if(choice==15)setMode(3);if(choice==13)setMode(2);if(choice==10||choice==11)setMode(choice==11);if(choice==4){if(SynthWebView::available()){desktop();SynthHome::navigate("servers");}else workspace(2);}if(choice==6){if(SynthWebView::available()){desktop();SynthHome::navigate("settings");}else workspace(4);}if(choice==14)spawnPython(L"app_launcher.py",{L"--status"});return 0;
         }
         HMENU menu=CreatePopupMenu();AppendMenuW(menu,MF_STRING,2,L"Item directory");AppendMenuW(menu,MF_STRING,3,L"Material picker");AppendMenuW(menu,MF_STRING,4,L"Server log");AppendMenuW(menu,MF_STRING,5,L"Review imported records");AppendMenuW(menu,MF_STRING,6,L"Startup & HUD settings");AppendMenuW(menu,MF_STRING,7,L"Show / hide HUD");AppendMenuW(menu,MF_STRING,8,L"Mining tools & personal records");AppendMenuW(menu,MF_STRING,9,L"Rock bookmarks & return test");AppendMenuW(menu,MF_STRING,16,L"Day/Night Forecast");AppendMenuW(menu,MF_STRING,14,L"Setup & reputation status");
-        appendAfkMenu(menu,17);AppendMenuW(menu,MF_STRING,18,L"Automatic acceptance…");AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),10,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),11,L"HUD mode: Piracy / Flight");
+        appendAfkMenu(menu,17);appendAutoRunMenu(menu,21);AppendMenuW(menu,MF_STRING,18,L"Automatic acceptance…");AppendMenuW(menu,MF_SEPARATOR,0,nullptr);AppendMenuW(menu,MF_STRING|(activityMode()?0:MF_CHECKED),10,L"HUD mode: Mining");AppendMenuW(menu,MF_STRING|(pirate?MF_CHECKED:0),11,L"HUD mode: Piracy / Flight");
         AppendMenuW(menu,MF_STRING|(quest?MF_CHECKED:0),13,L"HUD mode: Missions");AppendMenuW(menu,MF_STRING|(finder?MF_CHECKED:0),19,L"HUD mode: Finder");AppendMenuW(menu,MF_STRING|(hangars?MF_CHECKED:0),15,L"HUD mode: Hangars");AppendMenuW(menu,MF_STRING|(placementLocked?MF_CHECKED:0),12,L"Lock HUD position");AppendMenuW(menu,MF_STRING,20,L"Dock HUD top right");POINT at;GetCursorPos(&at);appendProfileMenu(menu);pruneHudMenu(menu);int choice=SynthMenus::track(menu,TPM_RETURNCMD,at.x,at.y,0,hwnd,nullptr);DestroyMenu(menu);if(choice==20){dockHud();return 0;}if(handleProfileChoice(choice))return 0;if(choice==19){setMode(4);showHud(true);setActivityExpanded(true);return 0;}
+        if(choice==21||choice==22){toggleAutoRun(choice==21?1:2);return 0;}
         if(choice==18){spawnPython(L"contract_share_helper.py",{L"--owner",std::to_wstring(GetCurrentProcessId())});return 0;}
         if(choice==17){toggleAfk();return 0;}
         if(choice==16){spawnPython(L"daylight_planner.py",{});return 0;}
@@ -2778,7 +2829,7 @@ void shutdown(){
     if(libraryJob.valid())libraryJob.wait();
     sessionRail.close();
     if(foregroundHook){UnhookWinEvent(foregroundHook);foregroundHook=nullptr;}
-    if(host)KillTimer(host,AFK_PULSE_TIMER);afkPulse.cancel();afk=AfkNudge{};
+    stopAutoRun();if(host)KillTimer(host,AFK_PULSE_TIMER);afkPulse.cancel();afk=AfkNudge{};
     hangarImage.reset();icon.reset();
     SynthExecutiveHangar::close();SynthPrivacy::close();SynthMissionLog::close();SynthCompanion::close();SynthHome::close();SynthFinder::close();SynthScanDiary::close();SynthScanNav::close();
     if(attached&&!testing){Json exit=obj({{"at",num(epoch())},{"pid",num(GetCurrentProcessId())},{"reason",str(userExitRequested?"user":"shutdown")},{"game_pids",field(state,"game_pids")}});write(data/L"native_exit.json",exit);}

@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add foreground-session Auto-run controls for W and W + Shift in HUD More and the tray menu. Stop and release the keys on focus loss, other input, stale session data, game exit, or app shutdown.
+
 ## 0.1.0-alpha.11.7 — 2026-11-28
 
 - Use a lightweight native game watcher at Windows sign-in. Check for patches while RSI Launcher is open and start SynthScan with Star Citizen.

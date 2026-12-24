@@ -202,6 +202,14 @@ game reset its AFK timer. There is no verified minimum mouse distance for the
 current game build. Avoiding an inactivity kick still needs a parked in-game
 idle-session test; a subtle twitch alone does not establish success or failure.
 
+**Auto-run** is available from the HUD's **More** menu and the SynthScan tray
+menu. Choose **Auto-run: W** to hold forward, or **Auto-run: W + Shift** to
+hold forward and sprint. Choose the active option again to stop, or choose the
+other option to switch. It starts only with a fresh connected Star Citizen
+session in the foreground, starts off after launch, and releases both keys on
+focus loss, other keyboard or mouse input, stale session data, game exit, or
+SynthScan shutdown. It does not select a route or steer around obstacles.
+
 Run a newer installer over the existing installation to upgrade. Your player
 records stay under `%LOCALAPPDATA%/SynthScan`; upgrades and uninstall keep them.
 Uninstall removes this installation's startup entry and restores reputation name
