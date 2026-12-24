@@ -5,16 +5,16 @@ native app and continues while its owner is running. It uses the existing
 **Privacy & capture → game-account access** permission. Turning that permission
 off stops new collection and account requests; saved history remains available.
 
-The page opens on mission history and provides **Missions**, **All activity**, **Reputation changes**,
-**Mission rewards**, **aUEC ledger**, and **Session recaps** views. Search and
-filter by outcome, current/all sessions, increases/decreases, and wallet category.
-Select an entry to inspect the underlying balance window and comparisons.
-
 In the audited 5.0 profile, authenticated reputation reads are failing and no
 post-patch reputation observations have been recorded. Historical reputation
 rows remain in the log, but current rank and point totals are unavailable. Local
 telemetry UEC balance observations and Game.log mission events are separate
 sources and do not establish reputation or exact mission payouts.
+
+The page opens on mission history and provides **Missions**, **All activity**, **Reputation changes**,
+**Mission rewards**, **aUEC ledger**, and **Session recaps** views. Search and
+filter by outcome, current/all sessions, increases/decreases, and wallet category.
+Select an entry to inspect the underlying balance window and comparisons.
 
 The top summary prioritizes completed missions and the newest recorded game
 session. Its aUEC summary shows the first and last saved balance reads and their
