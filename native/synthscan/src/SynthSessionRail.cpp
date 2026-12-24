@@ -147,6 +147,8 @@ void SessionRail::update(const Json& session, const Json& hardware, const Json& 
                          bool enabled, bool gameForeground, bool desktopInteraction, const RECT* gameRect) {
     if (!window_) return;
     session_ = session; hardware_ = hardware; alerts_ = alerts;
+    if(panel_==2)scroll_=std::min(scroll_,std::max(0,int(field(session_,"session_rows").items.size())-5));
+    else if(panel_==3)scroll_=std::min(scroll_,std::max(0,int(field(alerts_,"items").items.size())-7));
     enabled_ = enabled; focused_ = gameForeground;
     const double stamp = session.numberOr("written_at");
     const double now=std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
@@ -397,9 +399,8 @@ void SessionRail::paint(HWND hwnd) {
                 const Json& performance=field(v,"shard_performance");
                 const Json& fps=field(performance,"server_fps"); const Json& ping=field(performance,"ping_ms");
                 const auto avgFps=numberText(fps,"average",L" FPS",1),avgPing=numberText(ping,"average",L" ms",0);
-                const int samples=int(std::min(fps.numberOr("samples"),ping.numberOr("samples")));
                 const auto averageLine=(avgFps!=L"— FPS"||avgPing!=L"— ms")?
-                    L"AVG  "+avgFps+L"  ·  "+avgPing+L"  ·  "+std::to_wstring(samples)+L" samples":L"AVERAGE UNAVAILABLE  ·  waiting for more telemetry";
+                    L"AVG  "+avgFps+L"  ·  "+avgPing:L"AVERAGE UNAVAILABLE  ·  waiting for more telemetry";
                 drawText(g, averageLine, RectF(24,float(y+19),414,17), 10.5f, (avgFps!=L"— FPS"||avgPing!=L"— ms")?Ice:Dim, true, StringAlignmentNear, L"Bahnschrift");
                 drawText(g, valueText(v,"joined_local",L"Observed visit"), RectF(24,float(y+36),414,14), 9.5f, Dim);
                 line(g,24,float(y+52),PANEL_W-24,float(y+52),Color(55,120,148,154)); y += 58;
