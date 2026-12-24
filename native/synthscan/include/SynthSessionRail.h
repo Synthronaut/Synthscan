@@ -37,6 +37,8 @@ private:
     std::filesystem::path data_;
     std::function<void()> toggleHud_;
     Json session_, hardware_, alerts_;
+    std::wstring locationSessionToken_;
+    std::wstring lastLocation_;
     bool enabled_ = false;
     bool focused_ = false;
     bool interactive_ = false;

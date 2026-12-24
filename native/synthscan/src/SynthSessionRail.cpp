@@ -77,19 +77,34 @@ std::wstring regionTag(const Json& state) {
         if(id.rfind(L"pub_",0)==0){auto end=id.find(L'_',4);if(end!=std::wstring::npos)raw=id.substr(4,end-4);}
     }
     if(raw.empty())raw=valueText(state,"region_display",L"—");
-    return compactRegion(raw);
+    raw = compactRegion(raw);
+    const auto zone = std::find_if(raw.begin(), raw.end(), iswdigit);
+    if (zone != raw.end() && zone != raw.begin()) raw.insert(size_t(zone - raw.begin()), L" ");
+    return raw;
 }
 std::wstring shardNumber(const Json& state) {
-    auto id = valueText(state, "full_shard_id", L"");
-    if (id.rfind(L"pub_", 0) == 0) {
-        const auto regionEnd = id.find(L'_', 4);
-        const auto shardEnd = regionEnd == std::wstring::npos ? regionEnd : id.find(L'_', regionEnd + 1);
-        if (regionEnd != std::wstring::npos && shardEnd != std::wstring::npos) {
-            auto parsed = id.substr(regionEnd + 1, shardEnd - regionEnd - 1);
-            if (parsed.size() <= 3 && !parsed.empty() && std::all_of(parsed.begin(), parsed.end(), iswdigit)) return parsed;
+    const auto parseFullId = [](const std::wstring& id) -> std::wstring {
+        if (id.rfind(L"pub_", 0) != 0) return L"";
+        std::vector<std::wstring> parts;
+        size_t start = 4;
+        while (start <= id.size()) {
+            const auto end = id.find(L'_', start);
+            parts.push_back(id.substr(start, end == std::wstring::npos ? end : end - start));
+            if (end == std::wstring::npos) break;
+            start = end + 1;
         }
-    }
+        // Current CIG IDs are pub_region_deployment_shard. Older stored
+        // sessions used pub_region_shard_suffix; inspect short numeric fields
+        // from the end so the deployment ID is never shown as the shard.
+        for (auto it = parts.rbegin(); it != parts.rend(); ++it)
+            if (!it->empty() && it->size() <= 3 && std::all_of(it->begin(), it->end(), iswdigit)) return *it;
+        return L"";
+    };
+    auto parsed = parseFullId(valueText(state, "full_shard_id", L""));
+    if (!parsed.empty()) return parsed;
     auto shard = valueText(state, "shard_id", L"");
+    parsed = parseFullId(shard);
+    if (!parsed.empty()) return parsed;
     if (shard.size() <= 3 && !shard.empty() && std::all_of(shard.begin(), shard.end(), iswdigit)) return shard;
     return L"—";
 }
@@ -154,6 +169,14 @@ void SessionRail::update(const Json& session, const Json& hardware, const Json& 
     const double stamp = session.numberOr("written_at");
     const double now=std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
     sessionFresh_=stamp>0&&now-stamp>=0&&now-stamp<4.0;
+    const auto sessionToken=valueText(session,"session_token",L"");
+    if (!sessionToken.empty() && sessionToken != locationSessionToken_) {
+        locationSessionToken_ = sessionToken;
+        lastLocation_.clear();
+    }
+    const auto location=valueText(session,"location",L"");
+    if (sessionFresh_ && !location.empty() && location!=L"Awaiting location" && location!=L"--" && location!=L"—")
+        lastLocation_=compactLocation(location);
     const auto& alertItems=field(alerts_,"items").items;
     if(!alertItems.empty()){
         const auto& latest=alertItems.front();
@@ -162,12 +185,12 @@ void SessionRail::update(const Json& session, const Json& hardware, const Json& 
         const auto key=title+L"|"+detail+L"|"+std::to_wstring(at);
         if(!alertSeeded_){latestAlertKey_=key;alertSeeded_=true;}
         else if(key!=latestAlertKey_&&at>0&&now-at>=0&&now-at<20){
-            latestAlertKey_=key;alertToastUntil_=now+5.0;alertToastCategory_=valueText(latest,"category",L"PILOT");alertToastText_=title+(detail.empty()?L"":L"  ·  "+detail);
+            latestAlertKey_=key;alertToastUntil_=now+10.0;alertToastCategory_=valueText(latest,"category",L"PILOT");alertToastText_=title+(detail.empty()?L"":L"  ·  "+detail);
         }else latestAlertKey_=key;
-    }
+    } else alertSeeded_=true;
     const double toastRemaining=alertToastUntil_-now;
-    const double toastElapsed=5.0-toastRemaining;
-    const double in=std::clamp(toastElapsed/0.28,0.0,1.0),out=std::clamp(toastRemaining/0.42,0.0,1.0);
+    const double toastElapsed=10.0-toastRemaining;
+    const double in=std::clamp(toastElapsed/0.24,0.0,1.0),out=std::clamp(toastRemaining/0.28,0.0,1.0);
     alertToastProgress_=alertToastUntil_>now?std::min(in,out):0.0;
     const bool gameReady = sessionFresh_ && !flag(session_, "is_loading_screen", false);
     interactive_ = gameOnScreen;
@@ -185,7 +208,7 @@ void SessionRail::update(const Json& session, const Json& hardware, const Json& 
         const int anchor = panel_ == 1 ? 238 : panel_ == 2 ? 590 : 1084;
         int x = std::clamp(r.left + int(anchor * scalePct_ / 100.0) - PANEL_W / 2,
                            gameRect->left + 12, gameRect->right - PANEL_W - 12);
-        int y = std::min(r.top + int(60 * scalePct_ / 100.0) + 8, gameRect->bottom - PANEL_H - 12);
+        int y = std::min(r.top + int(52 * scalePct_ / 100.0) + 8, gameRect->bottom - PANEL_H - 12);
         SetWindowPos(panelWindow_, HWND_TOPMOST, x, y, PANEL_W, PANEL_H, SWP_NOACTIVATE | SWP_SHOWWINDOW);
         InvalidateRect(panelWindow_, nullptr, FALSE);UpdateWindow(panelWindow_);
     }
@@ -219,7 +242,7 @@ void SessionRail::setPanel(int panel) {
         MONITORINFO info{sizeof(info)};GetMonitorInfoW(monitor,&info);
         int anchor=panel_==1?238:panel_==2?590:1084;
         int x=std::clamp(bar.left+int(anchor*scalePct_/100.0)-PANEL_W/2,info.rcMonitor.left+8,info.rcMonitor.right-PANEL_W-8);
-        int y=std::min(bar.top+int(60*scalePct_/100.0)+8,info.rcMonitor.bottom-PANEL_H-8);
+        int y=std::min(bar.top+int(52*scalePct_/100.0)+8,info.rcMonitor.bottom-PANEL_H-8);
         SetWindowPos(panelWindow_,HWND_TOPMOST,x,y,PANEL_W,PANEL_H,SWP_NOACTIVATE|SWP_SHOWWINDOW);
         InvalidateRect(panelWindow_,nullptr,FALSE);UpdateWindow(panelWindow_);
     }
@@ -292,8 +315,8 @@ void SessionRail::paint(HWND hwnd) {
     const double scale = hwnd == window_ ? scalePct_ / 100.0 : 1.0; g.ScaleTransform(float(scale), float(scale));
     if (hwnd == window_) {
         const auto railTransform=g.Save();
-        if(alertToastProgress_>0)g.TranslateTransform(0,float(14*alertToastProgress_));
-        constexpr int bodyHeight=58;
+        if(alertToastProgress_>0)g.TranslateTransform(0,float(24*alertToastProgress_));
+        constexpr int bodyHeight=50;
         GraphicsPath body; body.AddArc(0, 0, 14, 14, 180, 90); body.AddArc(RAIL_W-14, 0, 14, 14, 270, 90);
         body.AddArc(RAIL_W-14, bodyHeight-14, 14, 14, 0, 90); body.AddArc(0, bodyHeight-14, 14, 14, 90, 90); body.CloseFigure();
         LinearGradientBrush fill(PointF(0, 0), PointF(0, bodyHeight), Surface2, Surface); g.FillPath(&fill, &body);
@@ -317,15 +340,15 @@ void SessionRail::paint(HWND hwnd) {
         label(g, sessionFresh_?L"PLAYER":L"PLAYER  /  LINK STALE", 268, 7, 140);
         const double pfps = hstate.numberOr("client_fps", -1);
         drawText(g, pfps >= 0 ? numberText(hstate, "client_fps", L"", 0) : L"—", RectF(268, 23, 38, 20), 14, pfps >= 0 ? Ink : Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, L"FPS", RectF(307, 25, 28, 16), 10.5f, Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, hstate.numberOr("ping_ms", -1) >= 0 ? numberText(hstate, "ping_ms", L" ms", 0) : L"— ms", RectF(348, 25, 66, 16), 12, Cyan, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, L"FPS", RectF(296, 25, 28, 16), 10.5f, Dim, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, hstate.numberOr("ping_ms", -1) >= 0 ? numberText(hstate, "ping_ms", L" ms", 0) : L"— ms", RectF(331, 25, 74, 16), 12, Cyan, true, StringAlignmentNear, L"Bahnschrift");
         sectionRule(g, 420);
 
         label(g, sessionFresh_?L"SERVER":L"SERVER  /  LINK STALE", 438, 7, 132);
         const auto sfps=hstate.numberOr("server_fps",-1);
         drawText(g, sfps>=0?numberText(hstate,"server_fps",L"",1):L"—", RectF(438, 23, 42, 20), 14, sfps >= 25 ? Green : sfps >= 0 ? Amber : Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, L"FPS", RectF(480, 25, 28, 16), 10.5f, Dim, true, StringAlignmentNear, L"Bahnschrift");
-        drawText(g, hstate.numberOr("ping_ms",-1)>=0?numberText(hstate,"ping_ms",L" ms",0):L"— ms", RectF(514, 25, 66, 16), 12, Cyan, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, L"FPS", RectF(472, 25, 28, 16), 10.5f, Dim, true, StringAlignmentNear, L"Bahnschrift");
+        drawText(g, hstate.numberOr("ping_ms",-1)>=0?numberText(hstate,"ping_ms",L" ms",0):L"— ms", RectF(507, 25, 74, 16), 12, Cyan, true, StringAlignmentNear, L"Bahnschrift");
         line(g,584,27,590,33,Soft,1.4f);line(g,590,33,596,27,Soft,1.4f);
         sectionRule(g, 612);
 
@@ -333,10 +356,8 @@ void SessionRail::paint(HWND hwnd) {
         label(g, L"LOCATION", 786, 7, 94);
         auto shard = L"Shard " + shardNumber(sessionState);
         auto region = regionTag(sessionState);
-        drawText(g, shard, RectF(632, 23, 82, 20), 13, Ink, true, StringAlignmentNear, L"Bahnschrift");
-        rounded(g, RectF(716, 24, 60, 18), 4, Color(50, 91, 213, 219), Color(86, 91, 213, 219));
-        drawText(g, region, RectF(719, 25, 54, 15), 10.5f, Ice, true, StringAlignmentCenter, L"Bahnschrift");
-        auto location = compactLocation(valueText(sessionState, "location", L"Awaiting location"));
+        drawText(g, shard + L"  " + region, RectF(632, 23, 148, 20), 12.5f, Ink, true, StringAlignmentNear, L"Bahnschrift");
+        auto location = lastLocation_.empty() ? L"Awaiting location" : lastLocation_;
         drawText(g, location, RectF(786, 23, 94, 20), 12.5f, Soft, true, StringAlignmentNear, L"Segoe UI");
         sectionRule(g, 890);
 
@@ -354,9 +375,6 @@ void SessionRail::paint(HWND hwnd) {
         sectionRule(g, 1110);
         drawText(g, L"HUD", RectF(1118, 22, 38, 21), 11, Ice, true, StringAlignmentCenter, L"Bahnschrift");
         drawText(g, L"+", RectF(1156, 20, 18, 23), 16, Brass, true, StringAlignmentCenter, L"Bahnschrift");
-        // Small bottom registration marks make the rail read like a built-in
-        // instrument, while keeping the data cells open and calm.
-        line(g, 32, 51, 112, 51, Color(175, 91, 213, 219), 1.2f); line(g, 1090, 51, 1170, 51, Color(120, 218, 174, 108), 1.0f);
         g.Restore(railTransform);
     } else {
         rounded(g, RectF(0.5f, 0.5f, PANEL_W-1, PANEL_H-1), 10, Surface2, Color(150, 91, 151, 160));
@@ -421,12 +439,12 @@ void SessionRail::paint(HWND hwnd) {
         drawText(g, L"ESC closes  ·  Scroll for older entries", RectF(22, PANEL_H-17, PANEL_W-44, 12), 9, Dim);
     }
     if(hwnd==window_&&alertToastProgress_>0){
-        const float bannerY=float(-18*(1.0-alertToastProgress_));
+        const float bannerY=float(-24*(1.0-alertToastProgress_));
         const auto tone=alertColor(alertToastCategory_);
-        rounded(g,RectF(12,bannerY,RAIL_W-24,18),5,Color(242,13,24,31),Color(185,tone.GetR(),tone.GetG(),tone.GetB()));
-        rounded(g,RectF(20,bannerY+1,70,16),4,Color(42,tone.GetR(),tone.GetG(),tone.GetB()),Color(86,tone.GetR(),tone.GetG(),tone.GetB()));
-        drawText(g,alertToastCategory_,RectF(23,bannerY+2,64,13),9,tone,true,StringAlignmentCenter,L"Bahnschrift");
-        drawText(g,alertToastText_,RectF(100,bannerY+1,RAIL_W-128,16),11.5f,Ink,true,StringAlignmentNear,L"Bahnschrift");
+        rounded(g,RectF(8,bannerY,RAIL_W-16,22),5,Color(246,13,24,31),Color(205,tone.GetR(),tone.GetG(),tone.GetB()));
+        rounded(g,RectF(16,bannerY+2,92,18),4,Color(48,tone.GetR(),tone.GetG(),tone.GetB()),Color(105,tone.GetR(),tone.GetG(),tone.GetB()));
+        drawText(g,alertToastCategory_,RectF(21,bannerY+3,82,16),10,tone,true,StringAlignmentCenter,L"Bahnschrift");
+        drawText(g,alertToastText_,RectF(124,bannerY+2,RAIL_W-148,18),13,Ink,true,StringAlignmentNear,L"Bahnschrift");
     }
     HBITMAP hb = nullptr; bitmap.GetHBITMAP(Color(0,0,0,0), &hb);
     if (hb) {
