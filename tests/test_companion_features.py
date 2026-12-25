@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock,patch
 
-from companion_features import CompanionService,CompanionStore,PresenceChanges,tag_labels,is_org,MARKET_INTERVAL,_weapon_kind
+from companion_features import CompanionService,CompanionStore,PresenceChanges,tag_labels,is_org,MARKET_INTERVAL,_weapon_kind,fetch_rsi_citizen_main_org
 import companion_features
 from companion_toasts import NoticeGate
 from player_services import PlayerClient,PLAYER_PREFIX,PlayerLeftShard
@@ -525,6 +525,11 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 self.assertEqual(service.store.data['notifications'],[])
                 self.assertEqual(service.combat_watch.player_id,'205621716799')
                 self.assertEqual(service.combat_watch.player_handle,'Synthronaut')
+                service.rsi_org_cache.update({
+                    'twinkiefingers':(1000,dict(status='found',name='Test Org',sid='TESTORG')),
+                    'selsi01':(1000,dict(status='none')),
+                    'funtimeauditorium':(1000,dict(status='redacted')),
+                })
 
                 # Append live combat events:
                 # 1) Direct gunfire death (flags [4066]) by Selsi01
@@ -565,7 +570,7 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 n_kill=next(n for n in notices if n['kind']=='combat_kill')
                 self.assertEqual(n_kill['category'],'you_killed')
                 self.assertEqual(n_kill['title'],'YOU KILLED: Twinkiefingers (Aegis Gladius)')
-                self.assertIn('[Known org: TESTORG]',n_kill['detail'])
+                self.assertIn('[RSI main org: Test Org (TESTORG)]',n_kill['detail'])
                 self.assertNotIn('flag',n_kill['detail'].lower())
 
                 # 4. Multi-vehicle bomb kill by Synthronaut
@@ -579,6 +584,20 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 self.assertIn('Drake Corsair',n_bomb_kill['detail'])
                 self.assertIn('Drake Dragonfly',n_bomb_kill['detail'])
             finally:service.close()
+
+    def test_rsi_citizen_main_org_lookup_reads_public_profile_and_redaction(self):
+        page='''<div class="main-org right-col visibility-V"><div class="thumb"><a href="/orgs/TESTORG"><img src="/logo.png" /></a></div><div class="info"><p><a href="/orgs/TESTORG" class="value data10">The Test Org</a></p></div></div>'''
+        response=Mock(status=200)
+        response.read.return_value=page.encode()
+        with patch('urllib.request.urlopen') as urlopen:
+            urlopen.return_value.__enter__.return_value=response
+            result=fetch_rsi_citizen_main_org('Pilot-One')
+        self.assertEqual(result,dict(status='found',name='The Test Org',sid='TESTORG'))
+        response.read.return_value=b'<div class="main-org right-col visibility-R"><span>Redacted</span></div>'
+        with patch('urllib.request.urlopen') as urlopen:
+            urlopen.return_value.__enter__.return_value=response
+            result=fetch_rsi_citizen_main_org('Pilot-One')
+        self.assertEqual(result,dict(status='redacted'))
 
     def test_weapon_alert_kind_distinguishes_torpedoes_from_bombs(self):
         self.assertEqual(_weapon_kind('AEGS_Retaliator_Torpedo', 'S9_Torpedo', 'Explosion'),'torpedo')

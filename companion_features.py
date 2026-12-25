@@ -1,6 +1,7 @@
 """Buyer watches, player tags and bounded background social operations."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+from html import unescape as html_unescape
 import logging
 import math
 from pathlib import Path
@@ -9,6 +10,7 @@ import re
 from threading import Event
 import time
 import uuid
+from urllib.parse import quote
 
 from telemetry_ipc import read_shared_json,publish_json
 from party_invites import InviteHistory,PartyInviteQueue,validate_batch_size,MAX_BATCH_REQUESTS
@@ -77,6 +79,42 @@ def fetch_rsi_org_members(symbol,max_members=1000):
         page+=1
         time.sleep(0.12)
     return dict(symbol=symbol,handles=handles,total_rows=total_rows,error='' if handles else f'No public members found for {symbol}.')
+
+
+def fetch_rsi_citizen_main_org(handle,timeout=3):
+    """Read the public main-org section of an RSI citizen dossier."""
+    import urllib.request
+    handle=str(handle or '').strip()
+    if not handle:return dict(status='missing')
+    url='https://robertsspaceindustries.com/en/citizens/'+quote(handle,safe='')
+    request=urllib.request.Request(url,headers={'User-Agent':'SynthScan/1.0 (Star Citizen companion)','Accept':'text/html'})
+    try:
+        with urllib.request.urlopen(request,timeout=timeout) as response:
+            if response.status!=200:return dict(status='unavailable')
+            page=response.read(2*1024*1024).decode('utf-8','replace')
+    except Exception:
+        return dict(status='unavailable')
+    opening=re.search(r'<div\b[^>]*class=["\'][^"\']*\bmain-org\b[^"\']*["\'][^>]*>',page,re.I)
+    if not opening:return dict(status='hidden')
+    start=opening.start();depth=0;end=None
+    for match in re.finditer(r'<div\b[^>]*>|</div\s*>',page[start:],re.I):
+        if match.group(0).lower().startswith('</div'):
+            depth-=1
+            if depth==0:
+                end=start+match.end();break
+        else:depth+=1
+    if end is None:return dict(status='unavailable')
+    block=page[start:end]
+    visibility=re.search(r'\bvisibility-([VRH])\b',opening.group(0),re.I)
+    if visibility and visibility.group(1).upper()=='R':return dict(status='redacted')
+    if visibility and visibility.group(1).upper()=='H':return dict(status='hidden')
+    sid_match=re.search(r'href=["\']/orgs/([A-Za-z0-9_-]{1,20})["\']',block,re.I)
+    if not sid_match:return dict(status='none')
+    sid=sid_match.group(1).upper()
+    name_matches=re.findall(r'<a\b[^>]*href=["\']/orgs/'+re.escape(sid)+r'["\'][^>]*>(.*?)</a>',block,re.I|re.S)
+    name=html_unescape(re.sub(r'<[^>]*>',' ',next((value for value in name_matches if re.sub(r'<[^>]*>','',value).strip()),'')))
+    name=' '.join(name.split())
+    return dict(status='found',name=name or sid,sid=sid)
 
 
 class PresenceChanges:
@@ -548,6 +586,7 @@ class CompanionService:
         self.directory=Path(directory);self.directory.mkdir(parents=True,exist_ok=True)
         self.owner=owner;self.store=CompanionStore(directory);self.social=social or social_job;self.market=market;self.uex_notify=uex_notify
         self.combat_watch=CombatLogWatch(combat_log_path,auto_discover=auto_combat_log)
+        self.rsi_org_cache={}
         self.pool=pool or ThreadPoolExecutor(max_workers=4,thread_name_prefix='companion')
         self.context={};self.session=None;self.roster=[];self.search=[];self.roster_at=0;self.roster_due=0
         self.known_handles={};self._warm_resume=None;self._cold_wait=0;self._load_startup_cache()
@@ -651,6 +690,21 @@ class CompanionService:
         if g in self.combat_watch.handles_by_geid:
             return self.combat_watch.handles_by_geid[g]
         return fallback
+    def _combat_rsi_org_suffix(self,handle,now):
+        key=str(handle or '').strip().casefold()
+        if not key:return ''
+        cached=self.rsi_org_cache.get(key)
+        if not cached or now-cached[0]>=300:
+            result=fetch_rsi_citizen_main_org(handle)
+            cached=(now,result);self.rsi_org_cache[key]=cached
+            if len(self.rsi_org_cache)>500:
+                self.rsi_org_cache={k:v for k,v in self.rsi_org_cache.items() if now-v[0]<300}
+        result=cached[1]
+        if result.get('status')=='found':return f" · [RSI main org: {result['name']} ({result['sid']})]"
+        if result.get('status')=='redacted':return ' · [RSI main org: redacted]'
+        if result.get('status')=='hidden':return ' · [RSI main org: hidden]'
+        if result.get('status')=='none':return ' · [RSI main org: none listed]'
+        return ''
     def _combat_tag_suffix(self,geid,handle,now):
         g=str(geid or '').strip()
         if g.startswith('urn:sc:global:player:geid:'):
@@ -667,17 +721,9 @@ class CompanionService:
         friends=self.friend_ids(now)
         if ((pref and pref in friends) or (g and g in friends)) and 'Friend' not in labels:
             labels.append('Friend')
-        org_entry=self.store.data.get('org_handles',{}).get(h_cf) if h_cf else None
-        if org_entry:
-            org_sid=str(org_entry.get('org') or '').strip().upper()
-            org_tag=str(org_entry.get('tag') or '').strip()
-            if org_sid:
-                labels=[label for label in labels if label.casefold() not in ('org','org affiliate')]
-                affiliation=f"Known org: {org_sid}"+(f" ({org_tag})" if org_tag and org_tag.casefold()!='org' else '')
-                labels.append(affiliation)
-            elif org_tag and org_tag not in labels:
-                labels.append(org_tag)
-        return f" · [{', '.join(labels)}]" if labels else ''
+        tag_suffix=f" · [{', '.join(labels)}]" if labels else ''
+        org_suffix=self._combat_rsi_org_suffix(handle,now)
+        return tag_suffix+org_suffix
     def observe_combat_logs(self,lines,now=None,emit=True):
         now=time.time() if now is None else now
         self._sync_combat_identity()

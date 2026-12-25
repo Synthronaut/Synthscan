@@ -24,7 +24,7 @@ style metadata, freshness gate, and toast animation.
 | `player_join` | People service → `companion_alerts.json` | A friend, org member, or tagged player appeared on the current shard. Carries a session token. |
 | `buyer_match` | UEX watcher → `companion_alerts.json` | A watched commodity buy request matched. |
 | `uex_notice`, `uex_message` | UEX watcher → `companion_alerts.json` | A new UEX notification or negotiation message. |
-| `combat_kill`, `combat_death`, `bomb_kill` | Combat telemetry/game-log correlation → `companion_alerts.json` | A kill, death, or explosive event. The category differentiates killer/victim/ordnance presentation. Vehicle/crew interpretation and any local cached org-roster match belong to the producer and should be shown in `detail`. A cached roster match does not establish current main-org membership. |
+| `combat_kill`, `combat_death`, `bomb_kill` | Combat telemetry/game-log correlation → `companion_alerts.json` | A kill, death, or explosive event. The category differentiates killer/victim/ordnance presentation. Vehicle/crew interpretation and a public RSI main-org lookup belong to the producer and should be shown in `detail`. |
 | `rank_up` | Mission/reputation service → `career_alerts.json` | A measured faction rank transition, with faction and previous/new rank when known. |
 | `blueprint_acquired` | Native blueprint library → `blueprint_alerts.json` | Newly observed ownership transition after the initial library snapshot; includes verified recipe materials or an explicit unverified notice. |
 | Piracy interdiction/snare | Interdiction service → `session_ribbon.json` | A detected snare/interdiction event, rendered through the separate piracy gate. |
