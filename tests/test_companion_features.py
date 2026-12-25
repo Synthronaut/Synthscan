@@ -519,6 +519,7 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
             service=CompanionService(d,42,social=Mock(return_value=dict(rows=[],observed_at=1000)),pool=ImmediatePool(),combat_log_path=log_file)
             try:
                 service.store.data['tags'][PLAYER_PREFIX+'210417742818']=dict(handle='FuntimeAuditorium',label='Aggressive',alert=True)
+                service.store.data['org_handles']['twinkiefingers']=dict(handle='Twinkiefingers',org='TESTORG',tag='Org')
                 # Initial tick attaches to Game.log at EOF without re-emitting OldKiller
                 service.tick(CONTEXT,False,1000)
                 self.assertEqual(service.store.data['notifications'],[])
@@ -564,6 +565,7 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
                 n_kill=next(n for n in notices if n['kind']=='combat_kill')
                 self.assertEqual(n_kill['category'],'you_killed')
                 self.assertEqual(n_kill['title'],'YOU KILLED: Twinkiefingers (Aegis Gladius)')
+                self.assertIn('[Known org: TESTORG]',n_kill['detail'])
                 self.assertNotIn('flag',n_kill['detail'].lower())
 
                 # 4. Multi-vehicle bomb kill by Synthronaut

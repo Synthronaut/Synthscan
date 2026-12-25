@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Add foreground-session Auto-run controls for W and W + Shift in HUD More and the tray menu. Stop and release the keys on focus loss, other input, stale session data, game exit, or app shutdown.
+- Include a known org symbol in combat notices when a player matches a previously imported org roster; keep the label explicit that it comes from cached membership data.
 
 ## 0.1.0-alpha.11.7 — 2026-11-28
 

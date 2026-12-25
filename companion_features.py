@@ -668,8 +668,15 @@ class CompanionService:
         if ((pref and pref in friends) or (g and g in friends)) and 'Friend' not in labels:
             labels.append('Friend')
         org_entry=self.store.data.get('org_handles',{}).get(h_cf) if h_cf else None
-        if org_entry and org_entry.get('tag') and org_entry['tag'] not in labels:
-            labels.append(org_entry['tag'])
+        if org_entry:
+            org_sid=str(org_entry.get('org') or '').strip().upper()
+            org_tag=str(org_entry.get('tag') or '').strip()
+            if org_sid:
+                labels=[label for label in labels if label.casefold() not in ('org','org affiliate')]
+                affiliation=f"Known org: {org_sid}"+(f" ({org_tag})" if org_tag and org_tag.casefold()!='org' else '')
+                labels.append(affiliation)
+            elif org_tag and org_tag not in labels:
+                labels.append(org_tag)
         return f" · [{', '.join(labels)}]" if labels else ''
     def observe_combat_logs(self,lines,now=None,emit=True):
         now=time.time() if now is None else now

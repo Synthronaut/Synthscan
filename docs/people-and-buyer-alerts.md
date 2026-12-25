@@ -80,6 +80,11 @@ their saved tags. This feature is strictly current-shard-only; there is no
 off-shard/all-saved-players mode. Confirmed roster updates remove players no
 longer reported on the shard. A new joined game session starts an empty list.
 
+Combat notices can include **Known org: SID** when the player's handle matches
+an org roster you previously imported. This is a cached roster match, not a
+live profile lookup, and does not establish that the org is their current main
+org. RSI-hidden members are not added to imported rosters.
+
 The controls under the Action list apply to everyone in it. Choosing **Org** and
 **Add tag** adds Org while preserving other tags, using the same control as every
 other category. For multiple players, **Apply tags** adds the typed
