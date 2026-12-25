@@ -11,6 +11,7 @@ This document is the operational runbook for keeping SynthScan's game data, loca
 | **Public Website & Update Hub** | `https://synthscan.158-101-88-35.sslip.io/` | Serves installer downloads (`/releases/`), SHA-256 data manifest (`/data/manifest.json`), and landing page (`index.html`). |
 | **Oracle Server Paths** | `/var/www/synthscan/` (web root)<br>`/home/ubuntu/synthscan/` (scripts, logs, upstream) | Isolated from all other projects on `158.101.88.35`. Nginx config: `/etc/nginx/sites-available/synthscan-app`. |
 | **Server Auto-Sync Timer** | `synthscan-sync.timer` (every 6h) | Runs `/home/ubuntu/synthscan/scripts/sync_data.py` to check `SynthScan`, merge `isReward: true` blueprints, and republish `/var/www/synthscan/data/manifest.json`. |
+| **RSI Citizen Lookup** | `/api/rsi/citizen-lookup` → `synthscan-rsi-lookup.service` | The Oracle server fetches and briefly caches public RSI citizen dossiers for combat-alert main-org labels. The desktop client sends a handle and receives JSON; it does not fetch the RSI profile. |
 | **Client Data Updater** | `data_updates.py` (`sync_oracle_hub()`) | Automatically downloads changed catalogs from `/data/manifest.json`, verifies SHA-256 hashes, and runs `synthstrings_sync.py`. |
 | **Client App Updater** | `app_updates.py` + `update_trust.json` | Automatically downloads and stages signed app updates from `https://synthscan.158-101-88-35.sslip.io/releases/`. |
 
@@ -43,6 +44,17 @@ Verify the rendered page, guide navigation and download links on desktop and mob
 Run `.\publish_release.ps1 -WebsiteOnly` to upload and atomically replace the public
 landing page. This mode skips Git staging, desktop builds and catalog publication.
 Then verify the public page and installer URL return HTTP 200.
+
+### Deploying the Oracle RSI lookup service
+
+The lookup service is isolated to SynthScan's existing Nginx site and listens
+only on `127.0.0.1:8792`. To update its code or service configuration, copy
+`oracle/rsi_lookup.py`, `oracle/synthscan-rsi-lookup.service`, and
+`oracle/deploy_rsi_lookup.sh` to `/tmp` on `ubuntu@158.101.88.35`, then run the
+deploy script. It modifies only `/etc/nginx/sites-available/synthscan-app`,
+validates Nginx before reloading, and enables `synthscan-rsi-lookup.service`.
+The service caches public dossier results in its own `/var/lib/synthscan-rsi/`
+state directory and applies a per-client rate limit.
 
 ---
 

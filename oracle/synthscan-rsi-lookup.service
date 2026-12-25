@@ -1,0 +1,24 @@
+[Unit]
+Description=SynthScan RSI Citizen Lookup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/synthscan
+Environment=SYNTHSCAN_RSI_CACHE=/var/lib/synthscan-rsi/citizens.sqlite3
+ExecStart=/usr/bin/python3 /home/ubuntu/synthscan/rsi_lookup.py
+Restart=on-failure
+RestartSec=3
+StateDirectory=synthscan-rsi
+StateDirectoryMode=0750
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/synthscan-rsi
+
+[Install]
+WantedBy=multi-user.target

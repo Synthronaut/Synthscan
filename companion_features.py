@@ -1,7 +1,6 @@
 """Buyer watches, player tags and bounded background social operations."""
 from concurrent.futures import ThreadPoolExecutor
 import json
-from html import unescape as html_unescape
 import logging
 import math
 from pathlib import Path
@@ -10,7 +9,6 @@ import re
 from threading import Event
 import time
 import uuid
-from urllib.parse import quote
 
 from telemetry_ipc import read_shared_json,publish_json
 from party_invites import InviteHistory,PartyInviteQueue,validate_batch_size,MAX_BATCH_REQUESTS
@@ -81,40 +79,27 @@ def fetch_rsi_org_members(symbol,max_members=1000):
     return dict(symbol=symbol,handles=handles,total_rows=total_rows,error='' if handles else f'No public members found for {symbol}.')
 
 
-def fetch_rsi_citizen_main_org(handle,timeout=3):
-    """Read the public main-org section of an RSI citizen dossier."""
+def fetch_rsi_citizen_main_org(handle,timeout=6):
+    """Ask the SynthScan Oracle service for a public RSI dossier lookup."""
     import urllib.request
     handle=str(handle or '').strip()
     if not handle:return dict(status='missing')
-    url='https://robertsspaceindustries.com/en/citizens/'+quote(handle,safe='')
-    request=urllib.request.Request(url,headers={'User-Agent':'SynthScan/1.0 (Star Citizen companion)','Accept':'text/html'})
+    url='https://synthscan.158-101-88-35.sslip.io/api/rsi/citizen-lookup'
+    payload=json.dumps({'handle':handle}).encode('utf-8')
+    request=urllib.request.Request(url,data=payload,headers={'User-Agent':'SynthScan/1.0','Content-Type':'application/json','Accept':'application/json'},method='POST')
     try:
         with urllib.request.urlopen(request,timeout=timeout) as response:
             if response.status!=200:return dict(status='unavailable')
-            page=response.read(2*1024*1024).decode('utf-8','replace')
+            result=json.loads(response.read(4096).decode('utf-8','replace'))
     except Exception:
         return dict(status='unavailable')
-    opening=re.search(r'<div\b[^>]*class=["\'][^"\']*\bmain-org\b[^"\']*["\'][^>]*>',page,re.I)
-    if not opening:return dict(status='hidden')
-    start=opening.start();depth=0;end=None
-    for match in re.finditer(r'<div\b[^>]*>|</div\s*>',page[start:],re.I):
-        if match.group(0).lower().startswith('</div'):
-            depth-=1
-            if depth==0:
-                end=start+match.end();break
-        else:depth+=1
-    if end is None:return dict(status='unavailable')
-    block=page[start:end]
-    visibility=re.search(r'\bvisibility-([VRH])\b',opening.group(0),re.I)
-    if visibility and visibility.group(1).upper()=='R':return dict(status='redacted')
-    if visibility and visibility.group(1).upper()=='H':return dict(status='hidden')
-    sid_match=re.search(r'href=["\']/orgs/([A-Za-z0-9_-]{1,20})["\']',block,re.I)
-    if not sid_match:return dict(status='none')
-    sid=sid_match.group(1).upper()
-    name_matches=re.findall(r'<a\b[^>]*href=["\']/orgs/'+re.escape(sid)+r'["\'][^>]*>(.*?)</a>',block,re.I|re.S)
-    name=html_unescape(re.sub(r'<[^>]*>',' ',next((value for value in name_matches if re.sub(r'<[^>]*>','',value).strip()),'')))
-    name=' '.join(name.split())
-    return dict(status='found',name=name or sid,sid=sid)
+    if result.get('ok') is not True:return dict(status='unavailable')
+    status=str(result.get('status') or 'unavailable')
+    if status=='found':
+        name=str(result.get('name') or '').strip()[:120]
+        sid=str(result.get('sid') or '').strip().upper()[:20]
+        return dict(status='found',name=name or sid,sid=sid) if sid else dict(status='unavailable')
+    return dict(status=status if status in ('redacted','hidden','none') else 'unavailable')
 
 
 class PresenceChanges:

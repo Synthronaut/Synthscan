@@ -586,14 +586,17 @@ class TaggedArrivalAndUexNotificationTests(unittest.TestCase):
             finally:service.close()
 
     def test_rsi_citizen_main_org_lookup_reads_public_profile_and_redaction(self):
-        page='''<div class="main-org right-col visibility-V"><div class="thumb"><a href="/orgs/TESTORG"><img src="/logo.png" /></a></div><div class="info"><p><a href="/orgs/TESTORG" class="value data10">The Test Org</a></p></div></div>'''
         response=Mock(status=200)
-        response.read.return_value=page.encode()
+        response.read.return_value=json.dumps(dict(ok=True,status='found',name='The Test Org',sid='TESTORG')).encode()
         with patch('urllib.request.urlopen') as urlopen:
             urlopen.return_value.__enter__.return_value=response
             result=fetch_rsi_citizen_main_org('Pilot-One')
         self.assertEqual(result,dict(status='found',name='The Test Org',sid='TESTORG'))
-        response.read.return_value=b'<div class="main-org right-col visibility-R"><span>Redacted</span></div>'
+        request=urlopen.call_args.args[0]
+        self.assertEqual(request.get_method(),'POST')
+        self.assertEqual(request.full_url,'https://synthscan.158-101-88-35.sslip.io/api/rsi/citizen-lookup')
+        self.assertEqual(json.loads(request.data),dict(handle='Pilot-One'))
+        response.read.return_value=json.dumps(dict(ok=True,status='redacted')).encode()
         with patch('urllib.request.urlopen') as urlopen:
             urlopen.return_value.__enter__.return_value=response
             result=fetch_rsi_citizen_main_org('Pilot-One')

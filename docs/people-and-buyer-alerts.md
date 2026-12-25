@@ -80,11 +80,12 @@ their saved tags. This feature is strictly current-shard-only; there is no
 off-shard/all-saved-players mode. Confirmed roster updates remove players no
 longer reported on the shard. A new joined game session starts an empty list.
 
-Combat notices look up the player's public RSI citizen dossier and include the
-main organization name and SID when visible. The lookup is cached briefly per
-handle so repeated events do not hammer RSI. Redacted or hidden organizations
-are labeled as such; unavailable profiles and network failures do not invent an
-affiliation.
+Combat notices ask the SynthScan Oracle service to look up the player's public
+RSI citizen dossier and include the main organization name and SID when visible.
+The upstream profile request and cache run on the Oracle server; the PC sends
+only the player handle and receives a small JSON result. Redacted and hidden
+organizations are labeled as such; unavailable profiles and network failures do
+not invent an affiliation.
 
 The controls under the Action list apply to everyone in it. Choosing **Org** and
 **Add tag** adds Org while preserving other tags, using the same control as every
